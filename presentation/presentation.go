@@ -341,7 +341,7 @@ type PresentationText struct{ Slides []*SlideText }
 // can be used to add the image to a run and place it in the document contents.
 func (_afec *Presentation) AddImage(i _da.Image) (_da.ImageRef, error) {
 	_adac := _da.MakeImageRef(i, &_afec.DocBase, _afec._fbc)
-	if i.Data == nil && i.Path == "" {
+	if i.Data == nil && i.Path == "" && i.URL == "" {
 		return _adac, _ca.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
 	}
 	if i.Format == "" {

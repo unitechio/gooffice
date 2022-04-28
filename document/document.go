@@ -6131,7 +6131,7 @@ func (_ceaag HyperLink) SetTarget(url string) {
 // can be used to add the image to a run and place it in the document contents.
 func (_gbadf *Document) AddImage(i _ga.Image) (_ga.ImageRef, error) {
 	_cea := _ga.MakeImageRef(i, &_gbadf.DocBase, _gbadf._dab)
-	if i.Data == nil && i.Path == "" {
+	if i.Data == nil && i.Path == "" && i.URL == "" {
 		return _cea, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
 	}
 	if i.Format == "" {
