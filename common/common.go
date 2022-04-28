@@ -3,6 +3,7 @@ package common
 import (
 	_d "archive/zip"
 	_c "bytes"
+	_ctx "context"
 	_feb "encoding/xml"
 	_ff "errors"
 	_gd "fmt"
@@ -273,6 +274,26 @@ func ImageFromFile(path string) (Image, error) {
 	return _dggf, nil
 }
 
+// ImageFromURL reads an image from a url. It doesn't keep the image
+// in memory and only reads it to determine the format and size. You can also
+// construct an Image directly if the file and size are known.
+func ImageFromURL(url string) (Image, error) {
+	resp, err := HTTPGet(_ctx.Background(), url)
+	img := Image{}
+	if err != nil {
+		return img, _gd.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", err)
+	}
+	defer resp.Body.Close()
+	_bfge, _fffa, err := _ab.Decode(resp.Body)
+	if err != nil {
+		return img, _gd.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", err)
+	}
+	img.URL = url
+	img.Format = _fffa
+	img.Size = _bfge.Bounds().Size()
+	return img, nil
+}
+
 // Image is a container for image information. It's used as we need format and
 // and size information to use images.
 // It contains either the filesystem path to the image, or the image itself.
@@ -280,6 +301,7 @@ type Image struct {
 	Size   _ab.Point
 	Format string
 	Path   string
+	URL    string
 	Data   *[]byte
 }
 

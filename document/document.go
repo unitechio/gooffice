@@ -2168,7 +2168,7 @@ func (_bbbd Header) AddImage(i _ga.Image) (_ga.ImageRef, error) {
 		}
 	}
 	_bbga := _ga.MakeImageRef(i, &_bbbd._dbagd.DocBase, _deeba)
-	if i.Data == nil && i.Path == "" {
+	if i.Data == nil && i.Path == "" && i.URL == "" {
 		return _bbga, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
 	}
 	if i.Format == "" {
