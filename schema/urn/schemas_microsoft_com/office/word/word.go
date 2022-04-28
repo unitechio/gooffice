@@ -1,0 +1,1375 @@
+package word
+
+import (
+	_d "encoding/xml"
+	_ec "fmt"
+	_b "strconv"
+
+	_g "bitbucket.org/shenghui0779/gooffice"
+)
+
+func (_fcc ST_HorizontalAnchor) String() string {
+	switch _fcc {
+	case 0:
+		return ""
+	case 1:
+		return "\u006d\u0061\u0072\u0067\u0069\u006e"
+	case 2:
+		return "\u0070\u0061\u0067\u0065"
+	case 3:
+		return "\u0074\u0065\u0078\u0074"
+	case 4:
+		return "\u0063\u0068\u0061\u0072"
+	}
+	return ""
+}
+func (_cac ST_WrapSide) Validate() error { return _cac.ValidateWithPath("") }
+func (_gdb *CT_AnchorLock) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_dcd, _ce := d.Token()
+		if _ce != nil {
+			return _ec.Errorf("\u0070a\u0072\u0073\u0069\u006eg\u0020\u0043\u0054\u005f\u0041n\u0063h\u006fr\u004c\u006f\u0063\u006b\u003a\u0020\u0025s", _ce)
+		}
+		if _abcd, _aec := _dcd.(_d.EndElement); _aec && _abcd.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the Borderbottom and its children
+func (_bb *Borderbottom) Validate() error {
+	return _bb.ValidateWithPath("\u0042\u006f\u0072d\u0065\u0072\u0062\u006f\u0074\u0074\u006f\u006d")
+}
+func (_aeg *Bordertop) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0062o\u0072\u0064\u0065\u0072\u0074\u006fp"
+	return _aeg.CT_Border.MarshalXML(e, start)
+}
+
+type CT_Border struct {
+	TypeAttr   ST_BorderType
+	WidthAttr  *uint32
+	ShadowAttr ST_BorderShadow
+}
+type Borderleft struct{ CT_Border }
+type Bordertop struct{ CT_Border }
+
+func NewBorderleft() *Borderleft {
+	_abc := &Borderleft{}
+	_abc.CT_Border = *NewCT_Border()
+	return _abc
+}
+func (_ffd ST_BorderType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ffd.String(), start)
+}
+
+const (
+	ST_HorizontalAnchorUnset  ST_HorizontalAnchor = 0
+	ST_HorizontalAnchorMargin ST_HorizontalAnchor = 1
+	ST_HorizontalAnchorPage   ST_HorizontalAnchor = 2
+	ST_HorizontalAnchorText   ST_HorizontalAnchor = 3
+	ST_HorizontalAnchorChar   ST_HorizontalAnchor = 4
+)
+const (
+	ST_VerticalAnchorUnset  ST_VerticalAnchor = 0
+	ST_VerticalAnchorMargin ST_VerticalAnchor = 1
+	ST_VerticalAnchorPage   ST_VerticalAnchor = 2
+	ST_VerticalAnchorText   ST_VerticalAnchor = 3
+	ST_VerticalAnchorLine   ST_VerticalAnchor = 4
+)
+
+// ValidateWithPath validates the Borderright and its children, prefixing error messages with path
+func (_dfg *Borderright) ValidateWithPath(path string) error {
+	if _cgd := _dfg.CT_Border.ValidateWithPath(path); _cgd != nil {
+		return _cgd
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_AnchorLock and its children, prefixing error messages with path
+func (_ff *CT_AnchorLock) ValidateWithPath(path string) error { return nil }
+func (_gd *Anchorlock) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0061\u006e\u0063\u0068\u006f\u0072\u006c\u006f\u0063\u006b"
+	return _gd.CT_AnchorLock.MarshalXML(e, start)
+}
+func (_ccf ST_HorizontalAnchor) Validate() error { return _ccf.ValidateWithPath("") }
+
+type Borderbottom struct{ CT_Border }
+
+func (_bege *ST_HorizontalAnchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dgdg, _gfdg := d.Token()
+	if _gfdg != nil {
+		return _gfdg
+	}
+	if _ddf, _cda := _dgdg.(_d.EndElement); _cda && _ddf.Name == start.Name {
+		*_bege = 1
+		return nil
+	}
+	if _gebb, _dbfa := _dgdg.(_d.CharData); !_dbfa {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dgdg)
+	} else {
+		switch string(_gebb) {
+		case "":
+			*_bege = 0
+		case "\u006d\u0061\u0072\u0067\u0069\u006e":
+			*_bege = 1
+		case "\u0070\u0061\u0067\u0065":
+			*_bege = 2
+		case "\u0074\u0065\u0078\u0074":
+			*_bege = 3
+		case "\u0063\u0068\u0061\u0072":
+			*_bege = 4
+		}
+	}
+	_dgdg, _gfdg = d.Token()
+	if _gfdg != nil {
+		return _gfdg
+	}
+	if _dcac, _cbd := _dgdg.(_d.EndElement); _cbd && _dcac.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dgdg)
+}
+
+// Validate validates the Borderleft and its children
+func (_ade *Borderleft) Validate() error {
+	return _ade.ValidateWithPath("\u0042\u006f\u0072\u0064\u0065\u0072\u006c\u0065\u0066\u0074")
+}
+
+type Wrap struct{ CT_Wrap }
+
+func (_cbf *ST_BorderType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_acg, _bea := d.Token()
+	if _bea != nil {
+		return _bea
+	}
+	if _daa, _gdfg := _acg.(_d.EndElement); _gdfg && _daa.Name == start.Name {
+		*_cbf = 1
+		return nil
+	}
+	if _dbag, _ggg := _acg.(_d.CharData); !_ggg {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _acg)
+	} else {
+		switch string(_dbag) {
+		case "":
+			*_cbf = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_cbf = 1
+		case "\u0073\u0069\u006e\u0067\u006c\u0065":
+			*_cbf = 2
+		case "\u0074\u0068\u0069c\u006b":
+			*_cbf = 3
+		case "\u0064\u006f\u0075\u0062\u006c\u0065":
+			*_cbf = 4
+		case "\u0068\u0061\u0069\u0072\u006c\u0069\u006e\u0065":
+			*_cbf = 5
+		case "\u0064\u006f\u0074":
+			*_cbf = 6
+		case "\u0064\u0061\u0073\u0068":
+			*_cbf = 7
+		case "\u0064o\u0074\u0044\u0061\u0073\u0068":
+			*_cbf = 8
+		case "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0044\u006f\u0074":
+			*_cbf = 9
+		case "\u0074\u0072\u0069\u0070\u006c\u0065":
+			*_cbf = 10
+		case "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bS\u006d\u0061\u006c\u006c":
+			*_cbf = 11
+		case "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eS\u006d\u0061\u006c\u006c":
+			*_cbf = 12
+		case "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u0053\u006d\u0061\u006c\u006c":
+			*_cbf = 13
+		case "\u0074h\u0069\u006e\u0054\u0068\u0069\u0063k":
+			*_cbf = 14
+		case "\u0074h\u0069\u0063\u006b\u0054\u0068\u0069n":
+			*_cbf = 15
+		case "\u0074\u0068i\u0063\u006b\u0042e\u0074\u0077\u0065\u0065\u006e\u0054\u0068\u0069\u006e":
+			*_cbf = 16
+		case "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bL\u0061\u0072\u0067\u0065":
+			*_cbf = 17
+		case "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eL\u0061\u0072\u0067\u0065":
+			*_cbf = 18
+		case "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u004c\u0061\u0072\u0067\u0065":
+			*_cbf = 19
+		case "\u0077\u0061\u0076\u0065":
+			*_cbf = 20
+		case "\u0064\u006f\u0075\u0062\u006c\u0065\u0057\u0061\u0076\u0065":
+			*_cbf = 21
+		case "d\u0061\u0073\u0068\u0065\u0064\u0053\u006d\u0061\u006c\u006c":
+			*_cbf = 22
+		case "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0053\u0074r\u006f\u006b\u0065\u0064":
+			*_cbf = 23
+		case "\u0074\u0068\u0072e\u0065\u0044\u0045\u006d\u0062\u006f\u0073\u0073":
+			*_cbf = 24
+		case "\u0074\u0068\u0072\u0065\u0065\u0044\u0045\u006e\u0067\u0072\u0061\u0076\u0065":
+			*_cbf = 25
+		case "\u0048\u0054\u004d\u004c\u004f\u0075\u0074\u0073\u0065\u0074":
+			*_cbf = 26
+		case "\u0048T\u004d\u004c\u0049\u006e\u0073\u0065t":
+			*_cbf = 27
+		}
+	}
+	_acg, _bea = d.Token()
+	if _bea != nil {
+		return _bea
+	}
+	if _adac, _bce := _acg.(_d.EndElement); _bce && _adac.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _acg)
+}
+
+type Anchorlock struct{ CT_AnchorLock }
+type ST_HorizontalAnchor byte
+
+const (
+	ST_BorderShadowUnset ST_BorderShadow = 0
+	ST_BorderShadowT     ST_BorderShadow = 1
+	ST_BorderShadowTrue  ST_BorderShadow = 2
+	ST_BorderShadowF     ST_BorderShadow = 3
+	ST_BorderShadowFalse ST_BorderShadow = 4
+)
+
+// ValidateWithPath validates the Anchorlock and its children, prefixing error messages with path
+func (_fa *Anchorlock) ValidateWithPath(path string) error {
+	if _ba := _fa.CT_AnchorLock.ValidateWithPath(path); _ba != nil {
+		return _ba
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Border and its children, prefixing error messages with path
+func (_acc *CT_Border) ValidateWithPath(path string) error {
+	if _ag := _acc.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _ag != nil {
+		return _ag
+	}
+	if _ceb := _acc.ShadowAttr.ValidateWithPath(path + "/\u0053\u0068\u0061\u0064\u006f\u0077\u0041\u0074\u0074\u0072"); _ceb != nil {
+		return _ceb
+	}
+	return nil
+}
+
+// Validate validates the CT_AnchorLock and its children
+func (_bfac *CT_AnchorLock) Validate() error {
+	return _bfac.ValidateWithPath("\u0043\u0054\u005f\u0041\u006e\u0063\u0068\u006f\u0072\u004c\u006f\u0063\u006b")
+}
+func (_fgc *CT_AnchorLock) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_Wrap struct {
+	TypeAttr    ST_WrapType
+	SideAttr    ST_WrapSide
+	AnchorxAttr ST_HorizontalAnchor
+	AnchoryAttr ST_VerticalAnchor
+}
+
+const (
+	ST_WrapTypeUnset        ST_WrapType = 0
+	ST_WrapTypeTopAndBottom ST_WrapType = 1
+	ST_WrapTypeSquare       ST_WrapType = 2
+	ST_WrapTypeNone         ST_WrapType = 3
+	ST_WrapTypeTight        ST_WrapType = 4
+	ST_WrapTypeThrough      ST_WrapType = 5
+)
+
+func (_ffc ST_BorderType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_aada := _d.Attr{}
+	_aada.Name = name
+	switch _ffc {
+	case ST_BorderTypeUnset:
+		_aada.Value = ""
+	case ST_BorderTypeNone:
+		_aada.Value = "\u006e\u006f\u006e\u0065"
+	case ST_BorderTypeSingle:
+		_aada.Value = "\u0073\u0069\u006e\u0067\u006c\u0065"
+	case ST_BorderTypeThick:
+		_aada.Value = "\u0074\u0068\u0069c\u006b"
+	case ST_BorderTypeDouble:
+		_aada.Value = "\u0064\u006f\u0075\u0062\u006c\u0065"
+	case ST_BorderTypeHairline:
+		_aada.Value = "\u0068\u0061\u0069\u0072\u006c\u0069\u006e\u0065"
+	case ST_BorderTypeDot:
+		_aada.Value = "\u0064\u006f\u0074"
+	case ST_BorderTypeDash:
+		_aada.Value = "\u0064\u0061\u0073\u0068"
+	case ST_BorderTypeDotDash:
+		_aada.Value = "\u0064o\u0074\u0044\u0061\u0073\u0068"
+	case ST_BorderTypeDashDotDot:
+		_aada.Value = "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0044\u006f\u0074"
+	case ST_BorderTypeTriple:
+		_aada.Value = "\u0074\u0072\u0069\u0070\u006c\u0065"
+	case ST_BorderTypeThinThickSmall:
+		_aada.Value = "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bS\u006d\u0061\u006c\u006c"
+	case ST_BorderTypeThickThinSmall:
+		_aada.Value = "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eS\u006d\u0061\u006c\u006c"
+	case ST_BorderTypeThickBetweenThinSmall:
+		_aada.Value = "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u0053\u006d\u0061\u006c\u006c"
+	case ST_BorderTypeThinThick:
+		_aada.Value = "\u0074h\u0069\u006e\u0054\u0068\u0069\u0063k"
+	case ST_BorderTypeThickThin:
+		_aada.Value = "\u0074h\u0069\u0063\u006b\u0054\u0068\u0069n"
+	case ST_BorderTypeThickBetweenThin:
+		_aada.Value = "\u0074\u0068i\u0063\u006b\u0042e\u0074\u0077\u0065\u0065\u006e\u0054\u0068\u0069\u006e"
+	case ST_BorderTypeThinThickLarge:
+		_aada.Value = "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bL\u0061\u0072\u0067\u0065"
+	case ST_BorderTypeThickThinLarge:
+		_aada.Value = "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eL\u0061\u0072\u0067\u0065"
+	case ST_BorderTypeThickBetweenThinLarge:
+		_aada.Value = "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u004c\u0061\u0072\u0067\u0065"
+	case ST_BorderTypeWave:
+		_aada.Value = "\u0077\u0061\u0076\u0065"
+	case ST_BorderTypeDoubleWave:
+		_aada.Value = "\u0064\u006f\u0075\u0062\u006c\u0065\u0057\u0061\u0076\u0065"
+	case ST_BorderTypeDashedSmall:
+		_aada.Value = "d\u0061\u0073\u0068\u0065\u0064\u0053\u006d\u0061\u006c\u006c"
+	case ST_BorderTypeDashDotStroked:
+		_aada.Value = "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0053\u0074r\u006f\u006b\u0065\u0064"
+	case ST_BorderTypeThreeDEmboss:
+		_aada.Value = "\u0074\u0068\u0072e\u0065\u0044\u0045\u006d\u0062\u006f\u0073\u0073"
+	case ST_BorderTypeThreeDEngrave:
+		_aada.Value = "\u0074\u0068\u0072\u0065\u0065\u0044\u0045\u006e\u0067\u0072\u0061\u0076\u0065"
+	case ST_BorderTypeHTMLOutset:
+		_aada.Value = "\u0048\u0054\u004d\u004c\u004f\u0075\u0074\u0073\u0065\u0074"
+	case ST_BorderTypeHTMLInset:
+		_aada.Value = "\u0048T\u004d\u004c\u0049\u006e\u0073\u0065t"
+	}
+	return _aada, nil
+}
+func (_dbf ST_WrapSide) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_caa := _d.Attr{}
+	_caa.Name = name
+	switch _dbf {
+	case ST_WrapSideUnset:
+		_caa.Value = ""
+	case ST_WrapSideBoth:
+		_caa.Value = "\u0062\u006f\u0074\u0068"
+	case ST_WrapSideLeft:
+		_caa.Value = "\u006c\u0065\u0066\u0074"
+	case ST_WrapSideRight:
+		_caa.Value = "\u0072\u0069\u0067h\u0074"
+	case ST_WrapSideLargest:
+		_caa.Value = "\u006ca\u0072\u0067\u0065\u0073\u0074"
+	}
+	return _caa, nil
+}
+func (_dfb *CT_Wrap) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _bca := range start.Attr {
+		if _bca.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_dfb.TypeAttr.UnmarshalXMLAttr(_bca)
+			continue
+		}
+		if _bca.Name.Local == "\u0073\u0069\u0064\u0065" {
+			_dfb.SideAttr.UnmarshalXMLAttr(_bca)
+			continue
+		}
+		if _bca.Name.Local == "\u0061n\u0063\u0068\u006f\u0072\u0078" {
+			_dfb.AnchorxAttr.UnmarshalXMLAttr(_bca)
+			continue
+		}
+		if _bca.Name.Local == "\u0061n\u0063\u0068\u006f\u0072\u0079" {
+			_dfb.AnchoryAttr.UnmarshalXMLAttr(_bca)
+			continue
+		}
+	}
+	for {
+		_ebf, _dcc := d.Token()
+		if _dcc != nil {
+			return _ec.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0057\u0072\u0061\u0070\u003a\u0020\u0025\u0073", _dcc)
+		}
+		if _eee, _be := _ebf.(_d.EndElement); _be && _eee.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_cgdf *CT_Wrap) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cgdf.TypeAttr != ST_WrapTypeUnset {
+		_cd, _de := _cgdf.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _de != nil {
+			return _de
+		}
+		start.Attr = append(start.Attr, _cd)
+	}
+	if _cgdf.SideAttr != ST_WrapSideUnset {
+		_gefc, _gfd := _cgdf.SideAttr.MarshalXMLAttr(_d.Name{Local: "\u0073\u0069\u0064\u0065"})
+		if _gfd != nil {
+			return _gfd
+		}
+		start.Attr = append(start.Attr, _gefc)
+	}
+	if _cgdf.AnchorxAttr != ST_HorizontalAnchorUnset {
+		_gdc, _agc := _cgdf.AnchorxAttr.MarshalXMLAttr(_d.Name{Local: "\u0061n\u0063\u0068\u006f\u0072\u0078"})
+		if _agc != nil {
+			return _agc
+		}
+		start.Attr = append(start.Attr, _gdc)
+	}
+	if _cgdf.AnchoryAttr != ST_VerticalAnchorUnset {
+		_cea, _aad := _cgdf.AnchoryAttr.MarshalXMLAttr(_d.Name{Local: "\u0061n\u0063\u0068\u006f\u0072\u0079"})
+		if _aad != nil {
+			return _aad
+		}
+		start.Attr = append(start.Attr, _cea)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_aab ST_BorderType) String() string {
+	switch _aab {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0073\u0069\u006e\u0067\u006c\u0065"
+	case 3:
+		return "\u0074\u0068\u0069c\u006b"
+	case 4:
+		return "\u0064\u006f\u0075\u0062\u006c\u0065"
+	case 5:
+		return "\u0068\u0061\u0069\u0072\u006c\u0069\u006e\u0065"
+	case 6:
+		return "\u0064\u006f\u0074"
+	case 7:
+		return "\u0064\u0061\u0073\u0068"
+	case 8:
+		return "\u0064o\u0074\u0044\u0061\u0073\u0068"
+	case 9:
+		return "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0044\u006f\u0074"
+	case 10:
+		return "\u0074\u0072\u0069\u0070\u006c\u0065"
+	case 11:
+		return "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bS\u006d\u0061\u006c\u006c"
+	case 12:
+		return "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eS\u006d\u0061\u006c\u006c"
+	case 13:
+		return "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u0053\u006d\u0061\u006c\u006c"
+	case 14:
+		return "\u0074h\u0069\u006e\u0054\u0068\u0069\u0063k"
+	case 15:
+		return "\u0074h\u0069\u0063\u006b\u0054\u0068\u0069n"
+	case 16:
+		return "\u0074\u0068i\u0063\u006b\u0042e\u0074\u0077\u0065\u0065\u006e\u0054\u0068\u0069\u006e"
+	case 17:
+		return "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bL\u0061\u0072\u0067\u0065"
+	case 18:
+		return "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eL\u0061\u0072\u0067\u0065"
+	case 19:
+		return "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u004c\u0061\u0072\u0067\u0065"
+	case 20:
+		return "\u0077\u0061\u0076\u0065"
+	case 21:
+		return "\u0064\u006f\u0075\u0062\u006c\u0065\u0057\u0061\u0076\u0065"
+	case 22:
+		return "d\u0061\u0073\u0068\u0065\u0064\u0053\u006d\u0061\u006c\u006c"
+	case 23:
+		return "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0053\u0074r\u006f\u006b\u0065\u0064"
+	case 24:
+		return "\u0074\u0068\u0072e\u0065\u0044\u0045\u006d\u0062\u006f\u0073\u0073"
+	case 25:
+		return "\u0074\u0068\u0072\u0065\u0065\u0044\u0045\u006e\u0067\u0072\u0061\u0076\u0065"
+	case 26:
+		return "\u0048\u0054\u004d\u004c\u004f\u0075\u0074\u0073\u0065\u0074"
+	case 27:
+		return "\u0048T\u004d\u004c\u0049\u006e\u0073\u0065t"
+	}
+	return ""
+}
+func NewBordertop() *Bordertop { _eab := &Bordertop{}; _eab.CT_Border = *NewCT_Border(); return _eab }
+func (_aag ST_VerticalAnchor) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fgd := _d.Attr{}
+	_fgd.Name = name
+	switch _aag {
+	case ST_VerticalAnchorUnset:
+		_fgd.Value = ""
+	case ST_VerticalAnchorMargin:
+		_fgd.Value = "\u006d\u0061\u0072\u0067\u0069\u006e"
+	case ST_VerticalAnchorPage:
+		_fgd.Value = "\u0070\u0061\u0067\u0065"
+	case ST_VerticalAnchorText:
+		_fgd.Value = "\u0074\u0065\u0078\u0074"
+	case ST_VerticalAnchorLine:
+		_fgd.Value = "\u006c\u0069\u006e\u0065"
+	}
+	return _fgd, nil
+}
+func NewBorderright() *Borderright {
+	_db := &Borderright{}
+	_db.CT_Border = *NewCT_Border()
+	return _db
+}
+
+// ValidateWithPath validates the Borderleft and its children, prefixing error messages with path
+func (_fg *Borderleft) ValidateWithPath(path string) error {
+	if _bf := _fg.CT_Border.ValidateWithPath(path); _bf != nil {
+		return _bf
+	}
+	return nil
+}
+func (_bdc *CT_Border) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bdc.TypeAttr != ST_BorderTypeUnset {
+		_cbg, _gc := _bdc.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _gc != nil {
+			return _gc
+		}
+		start.Attr = append(start.Attr, _cbg)
+	}
+	if _bdc.WidthAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0077\u0069\u0064t\u0068"}, Value: _ec.Sprintf("\u0025\u0076", *_bdc.WidthAttr)})
+	}
+	if _bdc.ShadowAttr != ST_BorderShadowUnset {
+		_gg, _bda := _bdc.ShadowAttr.MarshalXMLAttr(_d.Name{Local: "\u0073\u0068\u0061\u0064\u006f\u0077"})
+		if _bda != nil {
+			return _bda
+		}
+		start.Attr = append(start.Attr, _gg)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type ST_BorderShadow byte
+
+func (_ddb ST_BorderShadow) Validate() error { return _ddb.ValidateWithPath("") }
+func (_fccg ST_HorizontalAnchor) ValidateWithPath(path string) error {
+	switch _fccg {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fccg))
+	}
+	return nil
+}
+func (_af *Borderleft) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0062\u006f\u0072\u0064\u0065\u0072\u006c\u0065\u0066\u0074"
+	return _af.CT_Border.MarshalXML(e, start)
+}
+func (_bgc ST_VerticalAnchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bgc.String(), start)
+}
+
+type ST_VerticalAnchor byte
+
+// ValidateWithPath validates the Borderbottom and its children, prefixing error messages with path
+func (_eg *Borderbottom) ValidateWithPath(path string) error {
+	if _fe := _eg.CT_Border.ValidateWithPath(path); _fe != nil {
+		return _fe
+	}
+	return nil
+}
+
+// Validate validates the Bordertop and its children
+func (_febf *Bordertop) Validate() error {
+	return _febf.ValidateWithPath("\u0042o\u0072\u0064\u0065\u0072\u0074\u006fp")
+}
+func (_egac ST_VerticalAnchor) Validate() error { return _egac.ValidateWithPath("") }
+func (_gad ST_BorderShadow) String() string {
+	switch _gad {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074"
+	case 2:
+		return "\u0074\u0072\u0075\u0065"
+	case 3:
+		return "\u0066"
+	case 4:
+		return "\u0066\u0061\u006cs\u0065"
+	}
+	return ""
+}
+func (_afad ST_BorderType) Validate() error { return _afad.ValidateWithPath("") }
+func (_fea *ST_WrapType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fea = 0
+	case "\u0074\u006f\u0070A\u006e\u0064\u0042\u006f\u0074\u0074\u006f\u006d":
+		*_fea = 1
+	case "\u0073\u0071\u0075\u0061\u0072\u0065":
+		*_fea = 2
+	case "\u006e\u006f\u006e\u0065":
+		*_fea = 3
+	case "\u0074\u0069\u0067h\u0074":
+		*_fea = 4
+	case "\u0074h\u0072\u006f\u0075\u0067\u0068":
+		*_fea = 5
+	}
+	return nil
+}
+func NewAnchorlock() *Anchorlock {
+	_c := &Anchorlock{}
+	_c.CT_AnchorLock = *NewCT_AnchorLock()
+	return _c
+}
+func (_aga *ST_BorderShadow) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_aga = 0
+	case "\u0074":
+		*_aga = 1
+	case "\u0074\u0072\u0075\u0065":
+		*_aga = 2
+	case "\u0066":
+		*_aga = 3
+	case "\u0066\u0061\u006cs\u0065":
+		*_aga = 4
+	}
+	return nil
+}
+func NewCT_Border() *CT_Border { _fdc := &CT_Border{}; return _fdc }
+
+// ValidateWithPath validates the CT_Wrap and its children, prefixing error messages with path
+func (_ged *CT_Wrap) ValidateWithPath(path string) error {
+	if _ef := _ged.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _ef != nil {
+		return _ef
+	}
+	if _ege := _ged.SideAttr.ValidateWithPath(path + "\u002fS\u0069\u0064\u0065\u0041\u0074\u0074r"); _ege != nil {
+		return _ege
+	}
+	if _ced := _ged.AnchorxAttr.ValidateWithPath(path + "\u002f\u0041\u006ec\u0068\u006f\u0072\u0078\u0041\u0074\u0074\u0072"); _ced != nil {
+		return _ced
+	}
+	if _bfae := _ged.AnchoryAttr.ValidateWithPath(path + "\u002f\u0041\u006ec\u0068\u006f\u0072\u0079\u0041\u0074\u0074\u0072"); _bfae != nil {
+		return _bfae
+	}
+	return nil
+}
+func (_agd ST_VerticalAnchor) ValidateWithPath(path string) error {
+	switch _agd {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_agd))
+	}
+	return nil
+}
+
+// Validate validates the Borderright and its children
+func (_bd *Borderright) Validate() error {
+	return _bd.ValidateWithPath("B\u006f\u0072\u0064\u0065\u0072\u0072\u0069\u0067\u0068\u0074")
+}
+
+// Validate validates the CT_Wrap and its children
+func (_ebe *CT_Wrap) Validate() error {
+	return _ebe.ValidateWithPath("\u0043T\u005f\u0057\u0072\u0061\u0070")
+}
+func (_gfe *ST_BorderType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gfe = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_gfe = 1
+	case "\u0073\u0069\u006e\u0067\u006c\u0065":
+		*_gfe = 2
+	case "\u0074\u0068\u0069c\u006b":
+		*_gfe = 3
+	case "\u0064\u006f\u0075\u0062\u006c\u0065":
+		*_gfe = 4
+	case "\u0068\u0061\u0069\u0072\u006c\u0069\u006e\u0065":
+		*_gfe = 5
+	case "\u0064\u006f\u0074":
+		*_gfe = 6
+	case "\u0064\u0061\u0073\u0068":
+		*_gfe = 7
+	case "\u0064o\u0074\u0044\u0061\u0073\u0068":
+		*_gfe = 8
+	case "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0044\u006f\u0074":
+		*_gfe = 9
+	case "\u0074\u0072\u0069\u0070\u006c\u0065":
+		*_gfe = 10
+	case "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bS\u006d\u0061\u006c\u006c":
+		*_gfe = 11
+	case "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eS\u006d\u0061\u006c\u006c":
+		*_gfe = 12
+	case "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u0053\u006d\u0061\u006c\u006c":
+		*_gfe = 13
+	case "\u0074h\u0069\u006e\u0054\u0068\u0069\u0063k":
+		*_gfe = 14
+	case "\u0074h\u0069\u0063\u006b\u0054\u0068\u0069n":
+		*_gfe = 15
+	case "\u0074\u0068i\u0063\u006b\u0042e\u0074\u0077\u0065\u0065\u006e\u0054\u0068\u0069\u006e":
+		*_gfe = 16
+	case "\u0074\u0068\u0069\u006e\u0054\u0068\u0069\u0063\u006bL\u0061\u0072\u0067\u0065":
+		*_gfe = 17
+	case "\u0074\u0068\u0069\u0063\u006b\u0054\u0068\u0069\u006eL\u0061\u0072\u0067\u0065":
+		*_gfe = 18
+	case "t\u0068\u0069\u0063\u006bBe\u0074w\u0065\u0065\u006e\u0054\u0068i\u006e\u004c\u0061\u0072\u0067\u0065":
+		*_gfe = 19
+	case "\u0077\u0061\u0076\u0065":
+		*_gfe = 20
+	case "\u0064\u006f\u0075\u0062\u006c\u0065\u0057\u0061\u0076\u0065":
+		*_gfe = 21
+	case "d\u0061\u0073\u0068\u0065\u0064\u0053\u006d\u0061\u006c\u006c":
+		*_gfe = 22
+	case "\u0064\u0061\u0073\u0068\u0044\u006f\u0074\u0053\u0074r\u006f\u006b\u0065\u0064":
+		*_gfe = 23
+	case "\u0074\u0068\u0072e\u0065\u0044\u0045\u006d\u0062\u006f\u0073\u0073":
+		*_gfe = 24
+	case "\u0074\u0068\u0072\u0065\u0065\u0044\u0045\u006e\u0067\u0072\u0061\u0076\u0065":
+		*_gfe = 25
+	case "\u0048\u0054\u004d\u004c\u004f\u0075\u0074\u0073\u0065\u0074":
+		*_gfe = 26
+	case "\u0048T\u004d\u004c\u0049\u006e\u0073\u0065t":
+		*_gfe = 27
+	}
+	return nil
+}
+func (_bbe ST_WrapType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_add := _d.Attr{}
+	_add.Name = name
+	switch _bbe {
+	case ST_WrapTypeUnset:
+		_add.Value = ""
+	case ST_WrapTypeTopAndBottom:
+		_add.Value = "\u0074\u006f\u0070A\u006e\u0064\u0042\u006f\u0074\u0074\u006f\u006d"
+	case ST_WrapTypeSquare:
+		_add.Value = "\u0073\u0071\u0075\u0061\u0072\u0065"
+	case ST_WrapTypeNone:
+		_add.Value = "\u006e\u006f\u006e\u0065"
+	case ST_WrapTypeTight:
+		_add.Value = "\u0074\u0069\u0067h\u0074"
+	case ST_WrapTypeThrough:
+		_add.Value = "\u0074h\u0072\u006f\u0075\u0067\u0068"
+	}
+	return _add, nil
+}
+func (_fgeg ST_WrapSide) String() string {
+	switch _fgeg {
+	case 0:
+		return ""
+	case 1:
+		return "\u0062\u006f\u0074\u0068"
+	case 2:
+		return "\u006c\u0065\u0066\u0074"
+	case 3:
+		return "\u0072\u0069\u0067h\u0074"
+	case 4:
+		return "\u006ca\u0072\u0067\u0065\u0073\u0074"
+	}
+	return ""
+}
+
+const (
+	ST_WrapSideUnset   ST_WrapSide = 0
+	ST_WrapSideBoth    ST_WrapSide = 1
+	ST_WrapSideLeft    ST_WrapSide = 2
+	ST_WrapSideRight   ST_WrapSide = 3
+	ST_WrapSideLargest ST_WrapSide = 4
+)
+
+// Validate validates the Wrap and its children
+func (_aba *Wrap) Validate() error { return _aba.ValidateWithPath("\u0057\u0072\u0061\u0070") }
+func (_aefe *ST_WrapSide) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_aefe = 0
+	case "\u0062\u006f\u0074\u0068":
+		*_aefe = 1
+	case "\u006c\u0065\u0066\u0074":
+		*_aefe = 2
+	case "\u0072\u0069\u0067h\u0074":
+		*_aefe = 3
+	case "\u006ca\u0072\u0067\u0065\u0073\u0074":
+		*_aefe = 4
+	}
+	return nil
+}
+func NewCT_AnchorLock() *CT_AnchorLock { _dca := &CT_AnchorLock{}; return _dca }
+func (_eedg ST_WrapSide) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_eedg.String(), start)
+}
+func (_bg *Borderbottom) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0062\u006f\u0072d\u0065\u0072\u0062\u006f\u0074\u0074\u006f\u006d"
+	return _bg.CT_Border.MarshalXML(e, start)
+}
+
+type CT_AnchorLock struct{}
+
+func (_cbb *ST_WrapSide) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dfbe, _ecd := d.Token()
+	if _ecd != nil {
+		return _ecd
+	}
+	if _ffcd, _gdfb := _dfbe.(_d.EndElement); _gdfb && _ffcd.Name == start.Name {
+		*_cbb = 1
+		return nil
+	}
+	if _dced, _gac := _dfbe.(_d.CharData); !_gac {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dfbe)
+	} else {
+		switch string(_dced) {
+		case "":
+			*_cbb = 0
+		case "\u0062\u006f\u0074\u0068":
+			*_cbb = 1
+		case "\u006c\u0065\u0066\u0074":
+			*_cbb = 2
+		case "\u0072\u0069\u0067h\u0074":
+			*_cbb = 3
+		case "\u006ca\u0072\u0067\u0065\u0073\u0074":
+			*_cbb = 4
+		}
+	}
+	_dfbe, _ecd = d.Token()
+	if _ecd != nil {
+		return _ecd
+	}
+	if _gecd, _bag := _dfbe.(_d.EndElement); _bag && _gecd.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dfbe)
+}
+func NewCT_Wrap() *CT_Wrap { _fee := &CT_Wrap{}; return _fee }
+func (_dc *Borderbottom) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dc.CT_Border = *NewCT_Border()
+	for _, _a := range start.Attr {
+		if _a.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_dc.TypeAttr.UnmarshalXMLAttr(_a)
+			continue
+		}
+		if _a.Name.Local == "\u0077\u0069\u0064t\u0068" {
+			_ae, _ad := _b.ParseUint(_a.Value, 10, 32)
+			if _ad != nil {
+				return _ad
+			}
+			_ab := uint32(_ae)
+			_dc.WidthAttr = &_ab
+			continue
+		}
+		if _a.Name.Local == "\u0073\u0068\u0061\u0064\u006f\u0077" {
+			_dc.ShadowAttr.UnmarshalXMLAttr(_a)
+			continue
+		}
+	}
+	for {
+		_ca, _ed := d.Token()
+		if _ed != nil {
+			return _ec.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0042\u006f\u0072\u0064\u0065r\u0062\u006f\u0074\u0074\u006f\u006d\u003a\u0020\u0025\u0073", _ed)
+		}
+		if _bgg, _fd := _ca.(_d.EndElement); _fd && _bgg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dd *Borderright) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "b\u006f\u0072\u0064\u0065\u0072\u0072\u0069\u0067\u0068\u0074"
+	return _dd.CT_Border.MarshalXML(e, start)
+}
+
+const (
+	ST_BorderTypeUnset                 ST_BorderType = 0
+	ST_BorderTypeNone                  ST_BorderType = 1
+	ST_BorderTypeSingle                ST_BorderType = 2
+	ST_BorderTypeThick                 ST_BorderType = 3
+	ST_BorderTypeDouble                ST_BorderType = 4
+	ST_BorderTypeHairline              ST_BorderType = 5
+	ST_BorderTypeDot                   ST_BorderType = 6
+	ST_BorderTypeDash                  ST_BorderType = 7
+	ST_BorderTypeDotDash               ST_BorderType = 8
+	ST_BorderTypeDashDotDot            ST_BorderType = 9
+	ST_BorderTypeTriple                ST_BorderType = 10
+	ST_BorderTypeThinThickSmall        ST_BorderType = 11
+	ST_BorderTypeThickThinSmall        ST_BorderType = 12
+	ST_BorderTypeThickBetweenThinSmall ST_BorderType = 13
+	ST_BorderTypeThinThick             ST_BorderType = 14
+	ST_BorderTypeThickThin             ST_BorderType = 15
+	ST_BorderTypeThickBetweenThin      ST_BorderType = 16
+	ST_BorderTypeThinThickLarge        ST_BorderType = 17
+	ST_BorderTypeThickThinLarge        ST_BorderType = 18
+	ST_BorderTypeThickBetweenThinLarge ST_BorderType = 19
+	ST_BorderTypeWave                  ST_BorderType = 20
+	ST_BorderTypeDoubleWave            ST_BorderType = 21
+	ST_BorderTypeDashedSmall           ST_BorderType = 22
+	ST_BorderTypeDashDotStroked        ST_BorderType = 23
+	ST_BorderTypeThreeDEmboss          ST_BorderType = 24
+	ST_BorderTypeThreeDEngrave         ST_BorderType = 25
+	ST_BorderTypeHTMLOutset            ST_BorderType = 26
+	ST_BorderTypeHTMLInset             ST_BorderType = 27
+)
+
+func (_cf *Borderleft) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cf.CT_Border = *NewCT_Border()
+	for _, _cg := range start.Attr {
+		if _cg.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_cf.TypeAttr.UnmarshalXMLAttr(_cg)
+			continue
+		}
+		if _cg.Name.Local == "\u0077\u0069\u0064t\u0068" {
+			_ga, _adf := _b.ParseUint(_cg.Value, 10, 32)
+			if _adf != nil {
+				return _adf
+			}
+			_abd := uint32(_ga)
+			_cf.WidthAttr = &_abd
+			continue
+		}
+		if _cg.Name.Local == "\u0073\u0068\u0061\u0064\u006f\u0077" {
+			_cf.ShadowAttr.UnmarshalXMLAttr(_cg)
+			continue
+		}
+	}
+	for {
+		_feb, _gf := d.Token()
+		if _gf != nil {
+			return _ec.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0042\u006f\u0072\u0064\u0065\u0072\u006c\u0065\u0066\u0074\u003a\u0020%\u0073", _gf)
+		}
+		if _ac, _afa := _feb.(_d.EndElement); _afa && _ac.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the Bordertop and its children, prefixing error messages with path
+func (_abe *Bordertop) ValidateWithPath(path string) error {
+	if _fdb := _abe.CT_Border.ValidateWithPath(path); _fdb != nil {
+		return _fdb
+	}
+	return nil
+}
+func (_bcd *ST_BorderShadow) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ega, _eabd := d.Token()
+	if _eabd != nil {
+		return _eabd
+	}
+	if _cebb, _aece := _ega.(_d.EndElement); _aece && _cebb.Name == start.Name {
+		*_bcd = 1
+		return nil
+	}
+	if _gb, _eed := _ega.(_d.CharData); !_eed {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ega)
+	} else {
+		switch string(_gb) {
+		case "":
+			*_bcd = 0
+		case "\u0074":
+			*_bcd = 1
+		case "\u0074\u0072\u0075\u0065":
+			*_bcd = 2
+		case "\u0066":
+			*_bcd = 3
+		case "\u0066\u0061\u006cs\u0065":
+			*_bcd = 4
+		}
+	}
+	_ega, _eabd = d.Token()
+	if _eabd != nil {
+		return _eabd
+	}
+	if _bge, _cgc := _ega.(_d.EndElement); _cgc && _bge.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ega)
+}
+
+type ST_WrapSide byte
+type ST_WrapType byte
+
+func (_cfa ST_BorderShadow) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bac := _d.Attr{}
+	_bac.Name = name
+	switch _cfa {
+	case ST_BorderShadowUnset:
+		_bac.Value = ""
+	case ST_BorderShadowT:
+		_bac.Value = "\u0074"
+	case ST_BorderShadowTrue:
+		_bac.Value = "\u0074\u0072\u0075\u0065"
+	case ST_BorderShadowF:
+		_bac.Value = "\u0066"
+	case ST_BorderShadowFalse:
+		_bac.Value = "\u0066\u0061\u006cs\u0065"
+	}
+	return _bac, nil
+}
+
+// Validate validates the Anchorlock and its children
+func (_eb *Anchorlock) Validate() error {
+	return _eb.ValidateWithPath("\u0041\u006e\u0063\u0068\u006f\u0072\u006c\u006f\u0063\u006b")
+}
+func (_gece ST_WrapType) ValidateWithPath(path string) error {
+	switch _gece {
+	case 0, 1, 2, 3, 4, 5:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gece))
+	}
+	return nil
+}
+
+type Borderright struct{ CT_Border }
+
+func (_f *Anchorlock) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_f.CT_AnchorLock = *NewCT_AnchorLock()
+	for {
+		_ge, _gdf := d.Token()
+		if _gdf != nil {
+			return _ec.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0041\u006e\u0063\u0068\u006f\u0072\u006c\u006f\u0063\u006b\u003a\u0020%\u0073", _gdf)
+		}
+		if _ee, _ea := _ge.(_d.EndElement); _ea && _ee.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Border and its children
+func (_afae *CT_Border) Validate() error {
+	return _afae.ValidateWithPath("\u0043T\u005f\u0042\u006f\u0072\u0064\u0065r")
+}
+func (_beg ST_WrapType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_beg.String(), start)
+}
+func (_adb *ST_HorizontalAnchor) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_adb = 0
+	case "\u006d\u0061\u0072\u0067\u0069\u006e":
+		*_adb = 1
+	case "\u0070\u0061\u0067\u0065":
+		*_adb = 2
+	case "\u0074\u0065\u0078\u0074":
+		*_adb = 3
+	case "\u0063\u0068\u0061\u0072":
+		*_adb = 4
+	}
+	return nil
+}
+func NewBorderbottom() *Borderbottom {
+	_fb := &Borderbottom{}
+	_fb.CT_Border = *NewCT_Border()
+	return _fb
+}
+func (_dg *Wrap) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dg.CT_Wrap = *NewCT_Wrap()
+	for _, _ada := range start.Attr {
+		if _ada.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_dg.TypeAttr.UnmarshalXMLAttr(_ada)
+			continue
+		}
+		if _ada.Name.Local == "\u0073\u0069\u0064\u0065" {
+			_dg.SideAttr.UnmarshalXMLAttr(_ada)
+			continue
+		}
+		if _ada.Name.Local == "\u0061n\u0063\u0068\u006f\u0072\u0078" {
+			_dg.AnchorxAttr.UnmarshalXMLAttr(_ada)
+			continue
+		}
+		if _ada.Name.Local == "\u0061n\u0063\u0068\u006f\u0072\u0079" {
+			_dg.AnchoryAttr.UnmarshalXMLAttr(_ada)
+			continue
+		}
+	}
+	for {
+		_ccb, _eef := d.Token()
+		if _eef != nil {
+			return _ec.Errorf("\u0070\u0061r\u0073\u0069\u006eg\u0020\u0057\u0072\u0061\u0070\u003a\u0020\u0025\u0073", _eef)
+		}
+		if _aca, _febc := _ccb.(_d.EndElement); _febc && _aca.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_faf ST_VerticalAnchor) String() string {
+	switch _faf {
+	case 0:
+		return ""
+	case 1:
+		return "\u006d\u0061\u0072\u0067\u0069\u006e"
+	case 2:
+		return "\u0070\u0061\u0067\u0065"
+	case 3:
+		return "\u0074\u0065\u0078\u0074"
+	case 4:
+		return "\u006c\u0069\u006e\u0065"
+	}
+	return ""
+}
+func (_gfb ST_WrapSide) ValidateWithPath(path string) error {
+	switch _gfb {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gfb))
+	}
+	return nil
+}
+func (_dba *Borderright) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dba.CT_Border = *NewCT_Border()
+	for _, _df := range start.Attr {
+		if _df.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_dba.TypeAttr.UnmarshalXMLAttr(_df)
+			continue
+		}
+		if _df.Name.Local == "\u0077\u0069\u0064t\u0068" {
+			_ace, _dbb := _b.ParseUint(_df.Value, 10, 32)
+			if _dbb != nil {
+				return _dbb
+			}
+			_aed := uint32(_ace)
+			_dba.WidthAttr = &_aed
+			continue
+		}
+		if _df.Name.Local == "\u0073\u0068\u0061\u0064\u006f\u0077" {
+			_dba.ShadowAttr.UnmarshalXMLAttr(_df)
+			continue
+		}
+	}
+	for {
+		_aef, _bgd := d.Token()
+		if _bgd != nil {
+			return _ec.Errorf("\u0070\u0061\u0072si\u006e\u0067\u0020\u0042\u006f\u0072\u0064\u0065\u0072\u0072\u0069\u0067\u0068\u0074\u003a\u0020\u0025\u0073", _bgd)
+		}
+		if _fbg, _gec := _aef.(_d.EndElement); _gec && _fbg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_fga *Bordertop) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fga.CT_Border = *NewCT_Border()
+	for _, _fdd := range start.Attr {
+		if _fdd.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_fga.TypeAttr.UnmarshalXMLAttr(_fdd)
+			continue
+		}
+		if _fdd.Name.Local == "\u0077\u0069\u0064t\u0068" {
+			_fbd, _aa := _b.ParseUint(_fdd.Value, 10, 32)
+			if _aa != nil {
+				return _aa
+			}
+			_bfa := uint32(_fbd)
+			_fga.WidthAttr = &_bfa
+			continue
+		}
+		if _fdd.Name.Local == "\u0073\u0068\u0061\u0064\u006f\u0077" {
+			_fga.ShadowAttr.UnmarshalXMLAttr(_fdd)
+			continue
+		}
+	}
+	for {
+		_cc, _fge := d.Token()
+		if _fge != nil {
+			return _ec.Errorf("p\u0061\u0072\u0073\u0069ng\u0020B\u006f\u0072\u0064\u0065\u0072t\u006f\u0070\u003a\u0020\u0025\u0073", _fge)
+		}
+		if _cb, _bad := _cc.(_d.EndElement); _bad && _cb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_ggb ST_HorizontalAnchor) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fbe := _d.Attr{}
+	_fbe.Name = name
+	switch _ggb {
+	case ST_HorizontalAnchorUnset:
+		_fbe.Value = ""
+	case ST_HorizontalAnchorMargin:
+		_fbe.Value = "\u006d\u0061\u0072\u0067\u0069\u006e"
+	case ST_HorizontalAnchorPage:
+		_fbe.Value = "\u0070\u0061\u0067\u0065"
+	case ST_HorizontalAnchorText:
+		_fbe.Value = "\u0074\u0065\u0078\u0074"
+	case ST_HorizontalAnchorChar:
+		_fbe.Value = "\u0063\u0068\u0061\u0072"
+	}
+	return _fbe, nil
+}
+
+type ST_BorderType byte
+
+func (_fc *Wrap) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0077\u0072\u0061\u0070"
+	return _fc.CT_Wrap.MarshalXML(e, start)
+}
+func (_egd *CT_Border) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _gdd := range start.Attr {
+		if _gdd.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_egd.TypeAttr.UnmarshalXMLAttr(_gdd)
+			continue
+		}
+		if _gdd.Name.Local == "\u0077\u0069\u0064t\u0068" {
+			_fdg, _bc := _b.ParseUint(_gdd.Value, 10, 32)
+			if _bc != nil {
+				return _bc
+			}
+			_eaf := uint32(_fdg)
+			_egd.WidthAttr = &_eaf
+			continue
+		}
+		if _gdd.Name.Local == "\u0073\u0068\u0061\u0064\u006f\u0077" {
+			_egd.ShadowAttr.UnmarshalXMLAttr(_gdd)
+			continue
+		}
+	}
+	for {
+		_eaa, _gde := d.Token()
+		if _gde != nil {
+			return _ec.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0042\u006f\u0072d\u0065\u0072\u003a\u0020\u0025\u0073", _gde)
+		}
+		if _bcf, _gef := _eaa.(_d.EndElement); _gef && _bcf.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_bcb ST_WrapType) Validate() error { return _bcb.ValidateWithPath("") }
+func (_effa *ST_VerticalAnchor) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_effa = 0
+	case "\u006d\u0061\u0072\u0067\u0069\u006e":
+		*_effa = 1
+	case "\u0070\u0061\u0067\u0065":
+		*_effa = 2
+	case "\u0074\u0065\u0078\u0074":
+		*_effa = 3
+	case "\u006c\u0069\u006e\u0065":
+		*_effa = 4
+	}
+	return nil
+}
+func (_bae *ST_WrapType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_geb, _fae := d.Token()
+	if _fae != nil {
+		return _fae
+	}
+	if _eda, _bab := _geb.(_d.EndElement); _bab && _eda.Name == start.Name {
+		*_bae = 1
+		return nil
+	}
+	if _eff, _efe := _geb.(_d.CharData); !_efe {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _geb)
+	} else {
+		switch string(_eff) {
+		case "":
+			*_bae = 0
+		case "\u0074\u006f\u0070A\u006e\u0064\u0042\u006f\u0074\u0074\u006f\u006d":
+			*_bae = 1
+		case "\u0073\u0071\u0075\u0061\u0072\u0065":
+			*_bae = 2
+		case "\u006e\u006f\u006e\u0065":
+			*_bae = 3
+		case "\u0074\u0069\u0067h\u0074":
+			*_bae = 4
+		case "\u0074h\u0072\u006f\u0075\u0067\u0068":
+			*_bae = 5
+		}
+	}
+	_geb, _fae = d.Token()
+	if _fae != nil {
+		return _fae
+	}
+	if _dce, _eeg := _geb.(_d.EndElement); _eeg && _dce.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _geb)
+}
+func NewWrap() *Wrap { _aeb := &Wrap{}; _aeb.CT_Wrap = *NewCT_Wrap(); return _aeb }
+func (_gaf ST_WrapType) String() string {
+	switch _gaf {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074\u006f\u0070A\u006e\u0064\u0042\u006f\u0074\u0074\u006f\u006d"
+	case 2:
+		return "\u0073\u0071\u0075\u0061\u0072\u0065"
+	case 3:
+		return "\u006e\u006f\u006e\u0065"
+	case 4:
+		return "\u0074\u0069\u0067h\u0074"
+	case 5:
+		return "\u0074h\u0072\u006f\u0075\u0067\u0068"
+	}
+	return ""
+}
+func (_gba ST_BorderShadow) ValidateWithPath(path string) error {
+	switch _gba {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gba))
+	}
+	return nil
+}
+func (_fad ST_HorizontalAnchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_fad.String(), start)
+}
+
+// ValidateWithPath validates the Wrap and its children, prefixing error messages with path
+func (_gea *Wrap) ValidateWithPath(path string) error {
+	if _dgd := _gea.CT_Wrap.ValidateWithPath(path); _dgd != nil {
+		return _dgd
+	}
+	return nil
+}
+func (_dgb *ST_VerticalAnchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gddf, _dge := d.Token()
+	if _dge != nil {
+		return _dge
+	}
+	if _adbc, _gfa := _gddf.(_d.EndElement); _gfa && _adbc.Name == start.Name {
+		*_dgb = 1
+		return nil
+	}
+	if _bbed, _aea := _gddf.(_d.CharData); !_aea {
+		return _ec.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gddf)
+	} else {
+		switch string(_bbed) {
+		case "":
+			*_dgb = 0
+		case "\u006d\u0061\u0072\u0067\u0069\u006e":
+			*_dgb = 1
+		case "\u0070\u0061\u0067\u0065":
+			*_dgb = 2
+		case "\u0074\u0065\u0078\u0074":
+			*_dgb = 3
+		case "\u006c\u0069\u006e\u0065":
+			*_dgb = 4
+		}
+	}
+	_gddf, _dge = d.Token()
+	if _dge != nil {
+		return _dge
+	}
+	if _fadc, _ecc := _gddf.(_d.EndElement); _ecc && _fadc.Name == start.Name {
+		return nil
+	}
+	return _ec.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gddf)
+}
+func (_bff ST_BorderType) ValidateWithPath(path string) error {
+	switch _bff {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27:
+	default:
+		return _ec.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bff))
+	}
+	return nil
+}
+func (_gab ST_BorderShadow) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gab.String(), start)
+}
+func init() {
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0043T\u005f\u0042\u006f\u0072\u0064\u0065r", NewCT_Border)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0043T\u005f\u0057\u0072\u0061\u0070", NewCT_Wrap)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0043\u0054\u005f\u0041\u006e\u0063\u0068\u006f\u0072\u004c\u006f\u0063\u006b", NewCT_AnchorLock)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0062o\u0072\u0064\u0065\u0072\u0074\u006fp", NewBordertop)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0062\u006f\u0072\u0064\u0065\u0072\u006c\u0065\u0066\u0074", NewBorderleft)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "b\u006f\u0072\u0064\u0065\u0072\u0072\u0069\u0067\u0068\u0074", NewBorderright)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0062\u006f\u0072d\u0065\u0072\u0062\u006f\u0074\u0074\u006f\u006d", NewBorderbottom)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0077\u0072\u0061\u0070", NewWrap)
+	_g.RegisterConstructor("\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0061\u006e\u0063\u0068\u006f\u0072\u006c\u006f\u0063\u006b", NewAnchorlock)
+}

@@ -1,0 +1,14895 @@
+package diagram
+
+import (
+	_d "encoding/xml"
+	_a "fmt"
+	_ge "strconv"
+
+	_b "bitbucket.org/shenghui0779/gooffice"
+	_af "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+)
+
+type CT_ColorTransformHeaderLst struct{ ColorsDefHdr []*CT_ColorTransformHeader }
+
+func (_cfce *CT_CTName) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfce.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_cfce.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _cfce.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_DiagramDefinitionHeaderLst struct{ LayoutDefHdr []*CT_DiagramDefinitionHeader }
+type CT_SDCategory struct {
+	TypeAttr string
+	PriAttr  uint32
+}
+
+const (
+	ST_TextBlockDirectionUnset ST_TextBlockDirection = 0
+	ST_TextBlockDirectionHorz  ST_TextBlockDirection = 1
+	ST_TextBlockDirectionVert  ST_TextBlockDirection = 2
+)
+
+func (_dbbegg ST_Direction) String() string {
+	switch _dbbegg {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u0072\u006d"
+	case 2:
+		return "\u0072\u0065\u0076"
+	}
+	return ""
+}
+
+// Validate validates the CT_AnimLvl and its children
+func (_age *CT_AnimLvl) Validate() error {
+	return _age.ValidateWithPath("\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004c\u0076\u006c")
+}
+func NewCT_HierBranchStyle() *CT_HierBranchStyle { _eefc := &CT_HierBranchStyle{}; return _eefc }
+func (_cfgef ST_GrowDirection) Validate() error  { return _cfgef.ValidateWithPath("") }
+
+type CT_NumericRule struct {
+	ValAttr     *float64
+	FactAttr    *float64
+	MaxAttr     *float64
+	ExtLst      *_c.CT_OfficeArtExtensionList
+	TypeAttr    ST_ConstraintType
+	ForAttr     ST_ConstraintRelationship
+	ForNameAttr *string
+	PtTypeAttr  ST_ElementType
+}
+
+func NewCT_ForEach() *CT_ForEach { _aabg := &CT_ForEach{}; return _aabg }
+
+type AG_IteratorAttributes struct {
+	AxisAttr          *ST_AxisTypes
+	PtTypeAttr        *ST_ElementTypes
+	HideLastTransAttr *ST_Booleans
+	StAttr            *ST_Ints
+	CntAttr           *ST_UnsignedInts
+	StepAttr          *ST_Ints
+}
+type CT_Algorithm struct {
+	TypeAttr ST_AlgorithmType
+	RevAttr  *uint32
+	Param    []*CT_Parameter
+	ExtLst   *_c.CT_OfficeArtExtensionList
+}
+
+func (_cfcec *CT_When) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfcec.NameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.NameAttr)})
+	}
+	_gcgff, _eacfc := _cfcec.FuncAttr.MarshalXMLAttr(_d.Name{Local: "\u0066\u0075\u006e\u0063"})
+	if _eacfc != nil {
+		return _eacfc
+	}
+	start.Attr = append(start.Attr, _gcgff)
+	if _cfcec.ArgAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0061\u0072\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.ArgAttr)})
+	}
+	_gcgff, _eacfc = _cfcec.OpAttr.MarshalXMLAttr(_d.Name{Local: "\u006f\u0070"})
+	if _eacfc != nil {
+		return _eacfc
+	}
+	start.Attr = append(start.Attr, _gcgff)
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _cfcec.ValAttr)})
+	if _cfcec.AxisAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0061\u0078\u0069\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.AxisAttr)})
+	}
+	if _cfcec.PtTypeAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.PtTypeAttr)})
+	}
+	if _cfcec.HideLastTransAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.HideLastTransAttr)})
+	}
+	if _cfcec.StAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.StAttr)})
+	}
+	if _cfcec.CntAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u006e\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.CntAttr)})
+	}
+	if _cfcec.StepAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074\u0065\u0070"}, Value: _a.Sprintf("\u0025\u0076", *_cfcec.StepAttr)})
+	}
+	e.EncodeToken(start)
+	if _cfcec.Alg != nil {
+		_gfaa := _d.StartElement{Name: _d.Name{Local: "\u0061\u006c\u0067"}}
+		for _, _dgacg := range _cfcec.Alg {
+			e.EncodeElement(_dgacg, _gfaa)
+		}
+	}
+	if _cfcec.Shape != nil {
+		_faffc := _d.StartElement{Name: _d.Name{Local: "\u0073\u0068\u0061p\u0065"}}
+		for _, _dgga := range _cfcec.Shape {
+			e.EncodeElement(_dgga, _faffc)
+		}
+	}
+	if _cfcec.PresOf != nil {
+		_gadg := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}}
+		for _, _dfef := range _cfcec.PresOf {
+			e.EncodeElement(_dfef, _gadg)
+		}
+	}
+	if _cfcec.ConstrLst != nil {
+		_gfdd := _d.StartElement{Name: _d.Name{Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}}
+		for _, _acbd := range _cfcec.ConstrLst {
+			e.EncodeElement(_acbd, _gfdd)
+		}
+	}
+	if _cfcec.RuleLst != nil {
+		_egdd := _d.StartElement{Name: _d.Name{Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}}
+		for _, _bcbb := range _cfcec.RuleLst {
+			e.EncodeElement(_bcbb, _egdd)
+		}
+	}
+	if _cfcec.ForEach != nil {
+		_gcfg := _d.StartElement{Name: _d.Name{Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}}
+		for _, _efda := range _cfcec.ForEach {
+			e.EncodeElement(_efda, _gcfg)
+		}
+	}
+	if _cfcec.LayoutNode != nil {
+		_cfgg := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}}
+		for _, _gfeb := range _cfcec.LayoutNode {
+			e.EncodeElement(_gfeb, _cfgg)
+		}
+	}
+	if _cfcec.Choose != nil {
+		_fgff := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}}
+		for _, _fadbf := range _cfcec.Choose {
+			e.EncodeElement(_fadbf, _fgff)
+		}
+	}
+	if _cfcec.ExtLst != nil {
+		_acce := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		for _, _dccbb := range _cfcec.ExtLst {
+			e.EncodeElement(_dccbb, _acce)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type ST_SecondaryLinearDirection byte
+type ST_PtType byte
+type ST_AnimOneStr byte
+
+// Validate validates the CT_CTCategory and its children
+func (_bde *CT_CTCategory) Validate() error {
+	return _bde.ValidateWithPath("\u0043\u0054\u005f\u0043\u0054\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079")
+}
+
+// ValidateWithPath validates the StyleDefHdrLst and its children, prefixing error messages with path
+func (_cecf *StyleDefHdrLst) ValidateWithPath(path string) error {
+	if _adgde := _cecf.CT_StyleDefinitionHeaderLst.ValidateWithPath(path); _adgde != nil {
+		return _adgde
+	}
+	return nil
+}
+func (_ccba ST_DiagramHorizontalAlignment) ValidateWithPath(path string) error {
+	switch _ccba {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ccba))
+	}
+	return nil
+}
+
+const (
+	ST_BendPointUnset ST_BendPoint = 0
+	ST_BendPointBeg   ST_BendPoint = 1
+	ST_BendPointDef   ST_BendPoint = 2
+	ST_BendPointEnd   ST_BendPoint = 3
+)
+
+type StyleDefHdr struct{ CT_StyleDefinitionHeader }
+
+func (_bdea *CT_DiagramDefinition) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bdea.UniqueIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_bdea.UniqueIdAttr)})
+	}
+	if _bdea.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_bdea.MinVerAttr)})
+	}
+	if _bdea.DefStyleAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_bdea.DefStyleAttr)})
+	}
+	e.EncodeToken(start)
+	if _bdea.Title != nil {
+		_efg := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+		for _, _bgddf := range _bdea.Title {
+			e.EncodeElement(_bgddf, _efg)
+		}
+	}
+	if _bdea.Desc != nil {
+		_dgcg := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+		for _, _fbbf := range _bdea.Desc {
+			e.EncodeElement(_fbbf, _dgcg)
+		}
+	}
+	if _bdea.CatLst != nil {
+		_decg := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_bdea.CatLst, _decg)
+	}
+	if _bdea.SampData != nil {
+		_cdfee := _d.StartElement{Name: _d.Name{Local: "\u0073\u0061\u006d\u0070\u0044\u0061\u0074\u0061"}}
+		e.EncodeElement(_bdea.SampData, _cdfee)
+	}
+	if _bdea.StyleData != nil {
+		_dceg := _d.StartElement{Name: _d.Name{Local: "\u0073t\u0079\u006c\u0065\u0044\u0061\u0074a"}}
+		e.EncodeElement(_bdea.StyleData, _dceg)
+	}
+	if _bdea.ClrData != nil {
+		_dafg := _d.StartElement{Name: _d.Name{Local: "\u0063l\u0072\u0044\u0061\u0074\u0061"}}
+		e.EncodeElement(_bdea.ClrData, _dafg)
+	}
+	_fbf := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}}
+	e.EncodeElement(_bdea.LayoutNode, _fbf)
+	if _bdea.ExtLst != nil {
+		_agbcc := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_bdea.ExtLst, _agbcc)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_cbbed ST_NodeVerticalAlignment) Validate() error { return _cbbed.ValidateWithPath("") }
+func (_dcff *CT_SDCategories) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_fdfbe:
+	for {
+		_gfdbf, _ccddb := d.Token()
+		if _ccddb != nil {
+			return _ccddb
+		}
+		switch _bcgb := _gfdbf.(type) {
+		case _d.StartElement:
+			switch _bcgb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074"}:
+				_aeac := NewCT_SDCategory()
+				if _ddcdg := d.DecodeElement(_aeac, &_bcgb); _ddcdg != nil {
+					return _ddcdg
+				}
+				_dcff.Cat = append(_dcff.Cat, _aeac)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0044\u0043a\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073\u0020\u0025\u0076", _bcgb.Name)
+				if _cdbge := d.Skip(); _cdbge != nil {
+					return _cdbge
+				}
+			}
+		case _d.EndElement:
+			break _fdfbe
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gfggc ST_BendPoint) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dagccc := _d.Attr{}
+	_dagccc.Name = name
+	switch _gfggc {
+	case ST_BendPointUnset:
+		_dagccc.Value = ""
+	case ST_BendPointBeg:
+		_dagccc.Value = "\u0062\u0065\u0067"
+	case ST_BendPointDef:
+		_dagccc.Value = "\u0064\u0065\u0066"
+	case ST_BendPointEnd:
+		_dagccc.Value = "\u0065\u006e\u0064"
+	}
+	return _dagccc, nil
+}
+func NewCT_PtList() *CT_PtList { _baca := &CT_PtList{}; return _baca }
+func (_cfaddg ST_DiagramTextAlignment) String() string {
+	switch _cfaddg {
+	case 0:
+		return ""
+	case 1:
+		return "\u006c"
+	case 2:
+		return "\u0063\u0074\u0072"
+	case 3:
+		return "\u0072"
+	}
+	return ""
+}
+
+type CT_Cxn struct {
+	ModelIdAttr    ST_ModelId
+	TypeAttr       ST_CxnType
+	SrcIdAttr      ST_ModelId
+	DestIdAttr     ST_ModelId
+	SrcOrdAttr     uint32
+	DestOrdAttr    uint32
+	ParTransIdAttr *ST_ModelId
+	SibTransIdAttr *ST_ModelId
+	PresIdAttr     *string
+	ExtLst         *_c.CT_OfficeArtExtensionList
+}
+
+const (
+	ST_BreakpointUnset  ST_Breakpoint = 0
+	ST_BreakpointEndCnv ST_Breakpoint = 1
+	ST_BreakpointBal    ST_Breakpoint = 2
+	ST_BreakpointFixed  ST_Breakpoint = 3
+)
+
+func (_ggc *CT_AnimOne) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _add := range start.Attr {
+		if _add.Name.Local == "\u0076\u0061\u006c" {
+			_ggc.ValAttr.UnmarshalXMLAttr(_add)
+			continue
+		}
+	}
+	for {
+		_adb, _egc := d.Token()
+		if _egc != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004f\u006e\u0065\u003a\u0020%\u0073", _egc)
+		}
+		if _bb, _aefa := _adb.(_d.EndElement); _aefa && _bb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewAG_ConstraintRefAttributes() *AG_ConstraintRefAttributes {
+	_dd := &AG_ConstraintRefAttributes{}
+	return _dd
+}
+func ParseSliceST_Ints(s string) (ST_Ints, error) { return ST_Ints{}, nil }
+func (_dgcga *ST_LayoutShapeType) ValidateWithPath(path string) error {
+	_bfgbe := []string{}
+	if _dgcga.ST_ShapeType != _c.ST_ShapeTypeUnset {
+		_bfgbe = append(_bfgbe, "\u0053\u0054\u005fS\u0068\u0061\u0070\u0065\u0054\u0079\u0070\u0065")
+	}
+	if _dgcga.ST_OutputShapeType != ST_OutputShapeTypeUnset {
+		_bfgbe = append(_bfgbe, "\u0053T\u005fO\u0075\u0074\u0070\u0075\u0074S\u0068\u0061p\u0065\u0054\u0079\u0070\u0065")
+	}
+	if len(_bfgbe) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _bfgbe)
+	}
+	return nil
+}
+
+type CT_Direction struct{ ValAttr ST_Direction }
+type CT_ChildPref struct{ ValAttr *int32 }
+
+func (_gfcd *CT_CTCategory) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0074\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", _gfcd.TypeAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0069"}, Value: _a.Sprintf("\u0025\u0076", _gfcd.PriAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_ResizeHandles struct{ ValAttr ST_ResizeHandlesStr }
+
+// Validate validates the CT_StyleDefinitionHeaderLst and its children
+func (_fafe *CT_StyleDefinitionHeaderLst) Validate() error {
+	return _fafe.ValidateWithPath("C\u0054\u005f\u0053\u0074\u0079\u006ce\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006fn\u0048\u0065\u0061d\u0065r\u004c\u0073\u0074")
+}
+
+// ValidateWithPath validates the CT_StyleLabel and its children, prefixing error messages with path
+func (_egcc *CT_StyleLabel) ValidateWithPath(path string) error {
+	if _egcc.Scene3d != nil {
+		if _dedff := _egcc.Scene3d.ValidateWithPath(path + "\u002f\u0053\u0063\u0065\u006e\u0065\u0033\u0064"); _dedff != nil {
+			return _dedff
+		}
+	}
+	if _egcc.Sp3d != nil {
+		if _abdaf := _egcc.Sp3d.ValidateWithPath(path + "\u002f\u0053\u00703\u0064"); _abdaf != nil {
+			return _abdaf
+		}
+	}
+	if _egcc.TxPr != nil {
+		if _ffbaa := _egcc.TxPr.ValidateWithPath(path + "\u002f\u0054\u0078P\u0072"); _ffbaa != nil {
+			return _ffbaa
+		}
+	}
+	if _egcc.Style != nil {
+		if _cedbd := _egcc.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _cedbd != nil {
+			return _cedbd
+		}
+	}
+	if _egcc.ExtLst != nil {
+		if _cgge := _egcc.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _cgge != nil {
+			return _cgge
+		}
+	}
+	return nil
+}
+func (_ddbef ST_ConnectorDimension) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ddbef.String(), start)
+}
+
+const (
+	ST_LinearDirectionUnset ST_LinearDirection = 0
+	ST_LinearDirectionFromL ST_LinearDirection = 1
+	ST_LinearDirectionFromR ST_LinearDirection = 2
+	ST_LinearDirectionFromT ST_LinearDirection = 3
+	ST_LinearDirectionFromB ST_LinearDirection = 4
+)
+
+func NewCT_AnimLvl() *CT_AnimLvl { _ff := &CT_AnimLvl{}; return _ff }
+
+const (
+	ST_HueDirUnset ST_HueDir = 0
+	ST_HueDirCw    ST_HueDir = 1
+	ST_HueDirCcw   ST_HueDir = 2
+)
+
+func (_gfg *CT_Constraint) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dagb := range start.Attr {
+		if _dagb.Name.Local == "\u006f\u0070" {
+			_gfg.OpAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0076\u0061\u006c" {
+			_bdb, _feca := _ge.ParseFloat(_dagb.Value, 64)
+			if _feca != nil {
+				return _feca
+			}
+			_gfg.ValAttr = &_bdb
+			continue
+		}
+		if _dagb.Name.Local == "\u0066\u0061\u0063\u0074" {
+			_abda, _cdba := _ge.ParseFloat(_dagb.Value, 64)
+			if _cdba != nil {
+				return _cdba
+			}
+			_gfg.FactAttr = &_abda
+			continue
+		}
+		if _dagb.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_gfg.TypeAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0066\u006f\u0072" {
+			_gfg.ForAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0066o\u0072\u004e\u0061\u006d\u0065" {
+			_abbe, _deae := _dagb.Value, error(nil)
+			if _deae != nil {
+				return _deae
+			}
+			_gfg.ForNameAttr = &_abbe
+			continue
+		}
+		if _dagb.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_gfg.PtTypeAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0072e\u0066\u0054\u0079\u0070\u0065" {
+			_gfg.RefTypeAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0072\u0065\u0066\u0046\u006f\u0072" {
+			_gfg.RefForAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+		if _dagb.Name.Local == "\u0072\u0065\u0066\u0046\u006f\u0072\u004e\u0061\u006d\u0065" {
+			_cbag, _facf := _dagb.Value, error(nil)
+			if _facf != nil {
+				return _facf
+			}
+			_gfg.RefForNameAttr = &_cbag
+			continue
+		}
+		if _dagb.Name.Local == "\u0072e\u0066\u0050\u0074\u0054\u0079\u0070e" {
+			_gfg.RefPtTypeAttr.UnmarshalXMLAttr(_dagb)
+			continue
+		}
+	}
+_cgb:
+	for {
+		_eff, _gfgf := d.Token()
+		if _gfgf != nil {
+			return _gfgf
+		}
+		switch _facbe := _eff.(type) {
+		case _d.StartElement:
+			switch _facbe.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_gfg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _abf := d.DecodeElement(_gfg.ExtLst, &_facbe); _abf != nil {
+					return _abf
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043o\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074 \u0025\u0076", _facbe.Name)
+				if _fbd := d.Skip(); _fbd != nil {
+					return _fbd
+				}
+			}
+		case _d.EndElement:
+			break _cgb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ggedc ST_CxnType) String() string {
+	switch _ggedc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0070\u0061\u0072O\u0066"
+	case 2:
+		return "\u0070\u0072\u0065\u0073\u004f\u0066"
+	case 3:
+		return "\u0070r\u0065\u0073\u0050\u0061\u0072\u004ff"
+	case 4:
+		return "\u0075\u006e\u006b\u006eow\u006e\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"
+	}
+	return ""
+}
+func (_fddf ST_BendPoint) Validate() error { return _fddf.ValidateWithPath("") }
+
+type ST_TextDirection byte
+
+func (_fedf *CT_ChildMax) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fbc := range start.Attr {
+		if _fbc.Name.Local == "\u0076\u0061\u006c" {
+			_fgga, _feed := _ge.ParseInt(_fbc.Value, 10, 32)
+			if _feed != nil {
+				return _feed
+			}
+			_gcae := int32(_fgga)
+			_fedf.ValAttr = &_gcae
+			continue
+		}
+	}
+	for {
+		_ggea, _bfgf := d.Token()
+		if _bfgf != nil {
+			return _a.Errorf("\u0070\u0061\u0072si\u006e\u0067\u0020\u0043\u0054\u005f\u0043\u0068\u0069\u006c\u0064\u004d\u0061\u0078\u003a\u0020\u0025\u0073", _bfgf)
+		}
+		if _dcae, _dbf := _ggea.(_d.EndElement); _dbf && _dcae.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_bafc ST_Offset) Validate() error { return _bafc.ValidateWithPath("") }
+func (_edff ST_ModelId) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _edff.Int32 != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", *_edff.Int32)))
+	}
+	if _edff.ST_Guid != nil {
+		e.EncodeToken(_d.CharData(*_edff.ST_Guid))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+
+// Validate validates the StyleDefHdrLst and its children
+func (_dadeg *StyleDefHdrLst) Validate() error {
+	return _dadeg.ValidateWithPath("\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048d\u0072\u004c\u0073\u0074")
+}
+
+type AG_ConstraintRefAttributes struct {
+	RefTypeAttr    ST_ConstraintType
+	RefForAttr     ST_ConstraintRelationship
+	RefForNameAttr *string
+	RefPtTypeAttr  ST_ElementType
+}
+
+func (_egfad ST_LayoutShapeType) String() string {
+	if _egfad.ST_ShapeType != _c.ST_ShapeTypeUnset {
+		return _egfad.ST_ShapeType.String()
+	}
+	if _egfad.ST_OutputShapeType != ST_OutputShapeTypeUnset {
+		return _egfad.ST_OutputShapeType.String()
+	}
+	return ""
+}
+
+type CT_Adj struct {
+	IdxAttr uint32
+	ValAttr float64
+}
+type ST_RotationPath byte
+
+func NewCT_ColorTransform() *CT_ColorTransform { _abbb := &CT_ColorTransform{}; return _abbb }
+
+const (
+	ST_FunctionTypeUnset    ST_FunctionType = 0
+	ST_FunctionTypeCnt      ST_FunctionType = 1
+	ST_FunctionTypePos      ST_FunctionType = 2
+	ST_FunctionTypeRevPos   ST_FunctionType = 3
+	ST_FunctionTypePosEven  ST_FunctionType = 4
+	ST_FunctionTypePosOdd   ST_FunctionType = 5
+	ST_FunctionTypeVar      ST_FunctionType = 6
+	ST_FunctionTypeDepth    ST_FunctionType = 7
+	ST_FunctionTypeMaxDepth ST_FunctionType = 8
+)
+
+type CT_HierBranchStyle struct{ ValAttr ST_HierBranchStyle }
+
+func NewCT_CTName() *CT_CTName { _eab := &CT_CTName{}; return _eab }
+func (_bggg ST_GrowDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bggg.String(), start)
+}
+func ParseSliceST_Booleans(s string) (ST_Booleans, error) { return ST_Booleans{}, nil }
+
+// Validate validates the RelIds and its children
+func (_faabd *RelIds) Validate() error {
+	return _faabd.ValidateWithPath("\u0052\u0065\u006c\u0049\u0064\u0073")
+}
+
+type ColorsDefHdr struct{ CT_ColorTransformHeader }
+
+// Validate validates the CT_ChildPref and its children
+func (_cdde *CT_ChildPref) Validate() error {
+	return _cdde.ValidateWithPath("\u0043\u0054\u005fC\u0068\u0069\u006c\u0064\u0050\u0072\u0065\u0066")
+}
+func NewColorsDefHdrLst() *ColorsDefHdrLst {
+	_bgbaf := &ColorsDefHdrLst{}
+	_bgbaf.CT_ColorTransformHeaderLst = *NewCT_ColorTransformHeaderLst()
+	return _bgbaf
+}
+func (_dcdad *ST_AlgorithmType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bgfab, _bfgd := d.Token()
+	if _bfgd != nil {
+		return _bfgd
+	}
+	if _gedg, _aedgd := _bgfab.(_d.EndElement); _aedgd && _gedg.Name == start.Name {
+		*_dcdad = 1
+		return nil
+	}
+	if _bcdf, _fgeff := _bgfab.(_d.CharData); !_fgeff {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bgfab)
+	} else {
+		switch string(_bcdf) {
+		case "":
+			*_dcdad = 0
+		case "\u0063o\u006d\u0070\u006f\u0073\u0069\u0074e":
+			*_dcdad = 1
+		case "\u0063\u006f\u006e\u006e":
+			*_dcdad = 2
+		case "\u0063\u0079\u0063l\u0065":
+			*_dcdad = 3
+		case "\u0068i\u0065\u0072\u0043\u0068\u0069\u006cd":
+			*_dcdad = 4
+		case "\u0068\u0069\u0065\u0072\u0052\u006f\u006f\u0074":
+			*_dcdad = 5
+		case "\u0070\u0079\u0072\u0061":
+			*_dcdad = 6
+		case "\u006c\u0069\u006e":
+			*_dcdad = 7
+		case "\u0073\u0070":
+			*_dcdad = 8
+		case "\u0074\u0078":
+			*_dcdad = 9
+		case "\u0073\u006e\u0061k\u0065":
+			*_dcdad = 10
+		}
+	}
+	_bgfab, _bfgd = d.Token()
+	if _bfgd != nil {
+		return _bfgd
+	}
+	if _deba, _bdad := _bgfab.(_d.EndElement); _bdad && _deba.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bgfab)
+}
+func (_cdb *CT_Algorithm) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	_cbd, _cfb := _cdb.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+	if _cfb != nil {
+		return _cfb
+	}
+	start.Attr = append(start.Attr, _cbd)
+	if _cdb.RevAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0076"}, Value: _a.Sprintf("\u0025\u0076", *_cdb.RevAttr)})
+	}
+	e.EncodeToken(start)
+	if _cdb.Param != nil {
+		_aef := _d.StartElement{Name: _d.Name{Local: "\u0070\u0061\u0072a\u006d"}}
+		for _, _afa := range _cdb.Param {
+			e.EncodeElement(_afa, _aef)
+		}
+	}
+	if _cdb.ExtLst != nil {
+		_fda := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_cdb.ExtLst, _fda)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+const (
+	ST_ResizeHandlesStrUnset ST_ResizeHandlesStr = 0
+	ST_ResizeHandlesStrExact ST_ResizeHandlesStr = 1
+	ST_ResizeHandlesStrRel   ST_ResizeHandlesStr = 2
+)
+
+func (_dbe *CT_ChildPref) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _dbe.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_dbe.ValAttr)})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_gbefd ST_PyramidAccentTextMargin) String() string {
+	switch _gbefd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0074\u0065\u0070"
+	case 2:
+		return "\u0073\u0074\u0061c\u006b"
+	}
+	return ""
+}
+
+type CT_Constraint struct {
+	OpAttr         ST_BoolOperator
+	ValAttr        *float64
+	FactAttr       *float64
+	ExtLst         *_c.CT_OfficeArtExtensionList
+	TypeAttr       ST_ConstraintType
+	ForAttr        ST_ConstraintRelationship
+	ForNameAttr    *string
+	PtTypeAttr     ST_ElementType
+	RefTypeAttr    ST_ConstraintType
+	RefForAttr     ST_ConstraintRelationship
+	RefForNameAttr *string
+	RefPtTypeAttr  ST_ElementType
+}
+
+// Validate validates the CT_Categories and its children
+func (_ggcd *CT_Categories) Validate() error {
+	return _ggcd.ValidateWithPath("\u0043\u0054\u005f\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073")
+}
+func (_dgbeb *ST_CxnType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dgbeb = 0
+	case "\u0070\u0061\u0072O\u0066":
+		*_dgbeb = 1
+	case "\u0070\u0072\u0065\u0073\u004f\u0066":
+		*_dgbeb = 2
+	case "\u0070r\u0065\u0073\u0050\u0061\u0072\u004ff":
+		*_dgbeb = 3
+	case "\u0075\u006e\u006b\u006eow\u006e\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070":
+		*_dgbeb = 4
+	}
+	return nil
+}
+func (_accf *CT_HierBranchStyle) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _accf.ValAttr != ST_HierBranchStyleUnset {
+		_dfcd, _gbgc := _accf.ValAttr.MarshalXMLAttr(_d.Name{Local: "\u0076\u0061\u006c"})
+		if _gbgc != nil {
+			return _gbgc
+		}
+		start.Attr = append(start.Attr, _dfcd)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_bafa ST_CxnType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_effd := _d.Attr{}
+	_effd.Name = name
+	switch _bafa {
+	case ST_CxnTypeUnset:
+		_effd.Value = ""
+	case ST_CxnTypeParOf:
+		_effd.Value = "\u0070\u0061\u0072O\u0066"
+	case ST_CxnTypePresOf:
+		_effd.Value = "\u0070\u0072\u0065\u0073\u004f\u0066"
+	case ST_CxnTypePresParOf:
+		_effd.Value = "\u0070r\u0065\u0073\u0050\u0061\u0072\u004ff"
+	case ST_CxnTypeUnknownRelationship:
+		_effd.Value = "\u0075\u006e\u006b\u006eow\u006e\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"
+	}
+	return _effd, nil
+}
+
+const (
+	ST_ContinueDirectionUnset   ST_ContinueDirection = 0
+	ST_ContinueDirectionRevDir  ST_ContinueDirection = 1
+	ST_ContinueDirectionSameDir ST_ContinueDirection = 2
+)
+
+// Validate validates the CT_OrgChart and its children
+func (_ddbf *CT_OrgChart) Validate() error {
+	return _ddbf.ValidateWithPath("C\u0054\u005f\u004f\u0072\u0067\u0043\u0068\u0061\u0072\u0074")
+}
+
+const (
+	ST_HierarchyAlignmentUnset   ST_HierarchyAlignment = 0
+	ST_HierarchyAlignmentTL      ST_HierarchyAlignment = 1
+	ST_HierarchyAlignmentTR      ST_HierarchyAlignment = 2
+	ST_HierarchyAlignmentTCtrCh  ST_HierarchyAlignment = 3
+	ST_HierarchyAlignmentTCtrDes ST_HierarchyAlignment = 4
+	ST_HierarchyAlignmentBL      ST_HierarchyAlignment = 5
+	ST_HierarchyAlignmentBR      ST_HierarchyAlignment = 6
+	ST_HierarchyAlignmentBCtrCh  ST_HierarchyAlignment = 7
+	ST_HierarchyAlignmentBCtrDes ST_HierarchyAlignment = 8
+	ST_HierarchyAlignmentLT      ST_HierarchyAlignment = 9
+	ST_HierarchyAlignmentLB      ST_HierarchyAlignment = 10
+	ST_HierarchyAlignmentLCtrCh  ST_HierarchyAlignment = 11
+	ST_HierarchyAlignmentLCtrDes ST_HierarchyAlignment = 12
+	ST_HierarchyAlignmentRT      ST_HierarchyAlignment = 13
+	ST_HierarchyAlignmentRB      ST_HierarchyAlignment = 14
+	ST_HierarchyAlignmentRCtrCh  ST_HierarchyAlignment = 15
+	ST_HierarchyAlignmentRCtrDes ST_HierarchyAlignment = 16
+)
+
+// Validate validates the CT_CTStyleLabel and its children
+func (_fecc *CT_CTStyleLabel) Validate() error {
+	return _fecc.ValidateWithPath("\u0043T\u005fC\u0054\u0053\u0074\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c")
+}
+func (_eace ST_FallbackDimension) String() string {
+	switch _eace {
+	case 0:
+		return ""
+	case 1:
+		return "\u0031\u0044"
+	case 2:
+		return "\u0032\u0044"
+	}
+	return ""
+}
+func (_eaeg ST_NodeHorizontalAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_eaeg.String(), start)
+}
+
+// ValidateWithPath validates the CT_SDCategory and its children, prefixing error messages with path
+func (_aadbc *CT_SDCategory) ValidateWithPath(path string) error { return nil }
+func (_eaa *CT_ColorTransform) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _faed := range start.Attr {
+		if _faed.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_dbag, _ddba := _faed.Value, error(nil)
+			if _ddba != nil {
+				return _ddba
+			}
+			_eaa.UniqueIdAttr = &_dbag
+			continue
+		}
+		if _faed.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_gggd, _agg := _faed.Value, error(nil)
+			if _agg != nil {
+				return _agg
+			}
+			_eaa.MinVerAttr = &_gggd
+			continue
+		}
+	}
+_abgb:
+	for {
+		_cag, _dbff := d.Token()
+		if _dbff != nil {
+			return _dbff
+		}
+		switch _ebac := _cag.(type) {
+		case _d.StartElement:
+			switch _ebac.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_adf := NewCT_CTName()
+				if _aad := d.DecodeElement(_adf, &_ebac); _aad != nil {
+					return _aad
+				}
+				_eaa.Title = append(_eaa.Title, _adf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_cbbe := NewCT_CTDescription()
+				if _cgd := d.DecodeElement(_cbbe, &_ebac); _cgd != nil {
+					return _cgd
+				}
+				_eaa.Desc = append(_eaa.Desc, _cbbe)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_eaa.CatLst = NewCT_CTCategories()
+				if _ggdc := d.DecodeElement(_eaa.CatLst, &_ebac); _ggdc != nil {
+					return _ggdc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}:
+				_gdf := NewCT_CTStyleLabel()
+				if _ege := d.DecodeElement(_gdf, &_ebac); _ege != nil {
+					return _ege
+				}
+				_eaa.StyleLbl = append(_eaa.StyleLbl, _gdf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_eaa.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _gbce := d.DecodeElement(_eaa.ExtLst, &_ebac); _gbce != nil {
+					return _gbce
+				}
+			default:
+				_af.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061\u006e\u0073\u0066\u006f\u0072\u006d\u0020\u0025\u0076", _ebac.Name)
+				if _bacc := d.Skip(); _bacc != nil {
+					return _bacc
+				}
+			}
+		case _d.EndElement:
+			break _abgb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ecec ST_ArrowheadStyle) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bffed := _d.Attr{}
+	_bffed.Name = name
+	switch _ecec {
+	case ST_ArrowheadStyleUnset:
+		_bffed.Value = ""
+	case ST_ArrowheadStyleAuto:
+		_bffed.Value = "\u0061\u0075\u0074\u006f"
+	case ST_ArrowheadStyleArr:
+		_bffed.Value = "\u0061\u0072\u0072"
+	case ST_ArrowheadStyleNoArr:
+		_bffed.Value = "\u006e\u006f\u0041r\u0072"
+	}
+	return _bffed, nil
+}
+func (_faef *CT_SDCategory) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dgcgc := range start.Attr {
+		if _dgcgc.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_acgfd, _dfcec := _dgcgc.Value, error(nil)
+			if _dfcec != nil {
+				return _dfcec
+			}
+			_faef.TypeAttr = _acgfd
+			continue
+		}
+		if _dgcgc.Name.Local == "\u0070\u0072\u0069" {
+			_fdge, _cbfec := _ge.ParseUint(_dgcgc.Value, 10, 32)
+			if _cbfec != nil {
+				return _cbfec
+			}
+			_faef.PriAttr = uint32(_fdge)
+			continue
+		}
+	}
+	for {
+		_abedf, _beda := d.Token()
+		if _beda != nil {
+			return _a.Errorf("\u0070a\u0072\u0073\u0069\u006eg\u0020\u0043\u0054\u005f\u0053D\u0043a\u0074e\u0067\u006f\u0072\u0079\u003a\u0020\u0025s", _beda)
+		}
+		if _aabda, _eaccc := _abedf.(_d.EndElement); _eaccc && _aabda.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_ecgg *ST_ResizeHandlesStr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_acgc, _daggb := d.Token()
+	if _daggb != nil {
+		return _daggb
+	}
+	if _dgebg, _geefd := _acgc.(_d.EndElement); _geefd && _dgebg.Name == start.Name {
+		*_ecgg = 1
+		return nil
+	}
+	if _gebcg, _fgedb := _acgc.(_d.CharData); !_fgedb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _acgc)
+	} else {
+		switch string(_gebcg) {
+		case "":
+			*_ecgg = 0
+		case "\u0065\u0078\u0061c\u0074":
+			*_ecgg = 1
+		case "\u0072\u0065\u006c":
+			*_ecgg = 2
+		}
+	}
+	_acgc, _daggb = d.Token()
+	if _daggb != nil {
+		return _daggb
+	}
+	if _gagcd, _caeaa := _acgc.(_d.EndElement); _caeaa && _gagcd.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _acgc)
+}
+func (_gdg *CT_DiagramDefinitionHeader) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _gdg.UniqueIdAttr)})
+	if _gdg.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_gdg.MinVerAttr)})
+	}
+	if _gdg.DefStyleAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_gdg.DefStyleAttr)})
+	}
+	if _gdg.ResIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0073I\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_gdg.ResIdAttr)})
+	}
+	e.EncodeToken(start)
+	_afb := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+	for _, _fab := range _gdg.Title {
+		e.EncodeElement(_fab, _afb)
+	}
+	_bfce := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+	for _, _faeg := range _gdg.Desc {
+		e.EncodeElement(_faeg, _bfce)
+	}
+	if _gdg.CatLst != nil {
+		_cdc := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_gdg.CatLst, _cdc)
+	}
+	if _gdg.ExtLst != nil {
+		_bdd := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_gdg.ExtLst, _bdd)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fdbf *CT_Constraints) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_bdge:
+	for {
+		_ffa, _bfde := d.Token()
+		if _bfde != nil {
+			return _bfde
+		}
+		switch _gfgg := _ffa.(type) {
+		case _d.StartElement:
+			switch _gfgg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u006f\u006e\u0073\u0074\u0072"}:
+				_gcdg := NewCT_Constraint()
+				if _faae := d.DecodeElement(_gcdg, &_gfgg); _faae != nil {
+					return _faae
+				}
+				_fdbf.Constr = append(_fdbf.Constr, _gcdg)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061i\u006et\u0073\u0020\u0025\u0076", _gfgg.Name)
+				if _agbf := d.Skip(); _agbf != nil {
+					return _agbf
+				}
+			}
+		case _d.EndElement:
+			break _bdge
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Algorithm and its children
+func (_gfe *CT_Algorithm) Validate() error {
+	return _gfe.ValidateWithPath("\u0043\u0054\u005fA\u006c\u0067\u006f\u0072\u0069\u0074\u0068\u006d")
+}
+
+// ValidateWithPath validates the CT_Category and its children, prefixing error messages with path
+func (_fgc *CT_Category) ValidateWithPath(path string) error { return nil }
+
+// ValidateWithPath validates the ColorsDefHdrLst and its children, prefixing error messages with path
+func (_cggd *ColorsDefHdrLst) ValidateWithPath(path string) error {
+	if _ecbd := _cggd.CT_ColorTransformHeaderLst.ValidateWithPath(path); _ecbd != nil {
+		return _ecbd
+	}
+	return nil
+}
+func (_ebgb ST_ParameterId) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ebgb.String(), start)
+}
+
+type CT_Shape struct {
+	RotAttr       *float64
+	TypeAttr      *ST_LayoutShapeType
+	BlipAttr      *string
+	ZOrderOffAttr *int32
+	HideGeomAttr  *bool
+	LkTxEntryAttr *bool
+	BlipPhldrAttr *bool
+	AdjLst        *CT_AdjLst
+	ExtLst        *_c.CT_OfficeArtExtensionList
+}
+
+func (_gea *CT_Algorithm) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gea.TypeAttr = ST_AlgorithmType(1)
+	for _, _gba := range start.Attr {
+		if _gba.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_gea.TypeAttr.UnmarshalXMLAttr(_gba)
+			continue
+		}
+		if _gba.Name.Local == "\u0072\u0065\u0076" {
+			_dag, _gg := _ge.ParseUint(_gba.Value, 10, 32)
+			if _gg != nil {
+				return _gg
+			}
+			_fgg := uint32(_dag)
+			_gea.RevAttr = &_fgg
+			continue
+		}
+	}
+_dfg:
+	for {
+		_dae, _feg := d.Token()
+		if _feg != nil {
+			return _feg
+		}
+		switch _gfd := _dae.(type) {
+		case _d.StartElement:
+			switch _gfd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0061\u0072a\u006d"}:
+				_gbe := NewCT_Parameter()
+				if _dcg := d.DecodeElement(_gbe, &_gfd); _dcg != nil {
+					return _dcg
+				}
+				_gea.Param = append(_gea.Param, _gbe)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_gea.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _bfg := d.DecodeElement(_gea.ExtLst, &_gfd); _bfg != nil {
+					return _bfg
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_A\u006c\u0067o\u0072\u0069\u0074\u0068\u006d\u0020\u0025\u0076", _gfd.Name)
+				if _gga := d.Skip(); _gga != nil {
+					return _gga
+				}
+			}
+		case _d.EndElement:
+			break _dfg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func ParseUnionST_FunctionArgument(s string) (ST_FunctionArgument, error) {
+	return ST_FunctionArgument{}, nil
+}
+
+// ValidateWithPath validates the CT_Categories and its children, prefixing error messages with path
+func (_dbbe *CT_Categories) ValidateWithPath(path string) error {
+	for _abbge, _ffg := range _dbbe.Cat {
+		if _efbb := _ffg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0061\u0074\u005b\u0025\u0064\u005d", path, _abbge)); _efbb != nil {
+			return _efbb
+		}
+	}
+	return nil
+}
+
+const (
+	ST_OffsetUnset ST_Offset = 0
+	ST_OffsetCtr   ST_Offset = 1
+	ST_OffsetOff   ST_Offset = 2
+)
+
+// Validate validates the CT_ColorTransformHeaderLst and its children
+func (_baeb *CT_ColorTransformHeaderLst) Validate() error {
+	return _baeb.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061n\u0073\u0066\u006f\u0072\u006d\u0048\u0065\u0061\u0064\u0065r\u004c\u0073\u0074")
+}
+
+// Validate validates the CT_DataModel and its children
+func (_dbg *CT_DataModel) Validate() error {
+	return _dbg.ValidateWithPath("\u0043\u0054\u005fD\u0061\u0074\u0061\u004d\u006f\u0064\u0065\u006c")
+}
+func (_eced *LayoutDef) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_eced.CT_DiagramDefinition = *NewCT_DiagramDefinition()
+	for _, _ggdd := range start.Attr {
+		if _ggdd.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_bbcag, _fggec := _ggdd.Value, error(nil)
+			if _fggec != nil {
+				return _fggec
+			}
+			_eced.UniqueIdAttr = &_bbcag
+			continue
+		}
+		if _ggdd.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_ddbea, _dgefg := _ggdd.Value, error(nil)
+			if _dgefg != nil {
+				return _dgefg
+			}
+			_eced.MinVerAttr = &_ddbea
+			continue
+		}
+		if _ggdd.Name.Local == "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065" {
+			_afecc, _cabf := _ggdd.Value, error(nil)
+			if _cabf != nil {
+				return _cabf
+			}
+			_eced.DefStyleAttr = &_afecc
+			continue
+		}
+	}
+_bfdg:
+	for {
+		_acfa, _afcda := d.Token()
+		if _afcda != nil {
+			return _afcda
+		}
+		switch _bcaaa := _acfa.(type) {
+		case _d.StartElement:
+			switch _bcaaa.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_bcegd := NewCT_Name()
+				if _fecef := d.DecodeElement(_bcegd, &_bcaaa); _fecef != nil {
+					return _fecef
+				}
+				_eced.Title = append(_eced.Title, _bcegd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_abbga := NewCT_Description()
+				if _gfbe := d.DecodeElement(_abbga, &_bcaaa); _gfbe != nil {
+					return _gfbe
+				}
+				_eced.Desc = append(_eced.Desc, _abbga)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_eced.CatLst = NewCT_Categories()
+				if _aggda := d.DecodeElement(_eced.CatLst, &_bcaaa); _aggda != nil {
+					return _aggda
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0061\u006d\u0070\u0044\u0061\u0074\u0061"}:
+				_eced.SampData = NewCT_SampleData()
+				if _ceeff := d.DecodeElement(_eced.SampData, &_bcaaa); _ceeff != nil {
+					return _ceeff
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073t\u0079\u006c\u0065\u0044\u0061\u0074a"}:
+				_eced.StyleData = NewCT_SampleData()
+				if _eafc := d.DecodeElement(_eced.StyleData, &_bcaaa); _eafc != nil {
+					return _eafc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063l\u0072\u0044\u0061\u0074\u0061"}:
+				_eced.ClrData = NewCT_SampleData()
+				if _caaa := d.DecodeElement(_eced.ClrData, &_bcaaa); _caaa != nil {
+					return _caaa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				if _eecef := d.DecodeElement(_eced.LayoutNode, &_bcaaa); _eecef != nil {
+					return _eecef
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_eced.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _gffed := d.DecodeElement(_eced.ExtLst, &_bcaaa); _gffed != nil {
+					return _gffed
+				}
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u004c\u0061\u0079\u006f\u0075\u0074D\u0065\u0066 \u0025\u0076", _bcaaa.Name)
+				if _gcggc := d.Skip(); _gcggc != nil {
+					return _gcggc
+				}
+			}
+		case _d.EndElement:
+			break _bfdg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+const (
+	ST_ElementTypeUnset    ST_ElementType = 0
+	ST_ElementTypeAll      ST_ElementType = 1
+	ST_ElementTypeDoc      ST_ElementType = 2
+	ST_ElementTypeNode     ST_ElementType = 3
+	ST_ElementTypeNorm     ST_ElementType = 4
+	ST_ElementTypeNonNorm  ST_ElementType = 5
+	ST_ElementTypeAsst     ST_ElementType = 6
+	ST_ElementTypeNonAsst  ST_ElementType = 7
+	ST_ElementTypeParTrans ST_ElementType = 8
+	ST_ElementTypePres     ST_ElementType = 9
+	ST_ElementTypeSibTrans ST_ElementType = 10
+)
+
+func (_gffd *CT_StyleDefinitionHeaderLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_bbab:
+	for {
+		_fbfg, _bace := d.Token()
+		if _bace != nil {
+			return _bace
+		}
+		switch _bfgb := _fbfg.(type) {
+		case _d.StartElement:
+			switch _bfgb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "s\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_bgde := NewCT_StyleDefinitionHeader()
+				if _ccag := d.DecodeElement(_bgde, &_bfgb); _ccag != nil {
+					return _ccag
+				}
+				_gffd.StyleDefHdr = append(_gffd.StyleDefHdr, _bgde)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065a\u0064\u0065\u0072\u004c\u0073\u0074\u0020\u0025\u0076", _bfgb.Name)
+				if _ceedf := d.Skip(); _ceedf != nil {
+					return _ceedf
+				}
+			}
+		case _d.EndElement:
+			break _bbab
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_dfefc *ST_DiagramTextAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cgadb, _cebfd := d.Token()
+	if _cebfd != nil {
+		return _cebfd
+	}
+	if _eacad, _fbcg := _cgadb.(_d.EndElement); _fbcg && _eacad.Name == start.Name {
+		*_dfefc = 1
+		return nil
+	}
+	if _aefe, _fgce := _cgadb.(_d.CharData); !_fgce {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cgadb)
+	} else {
+		switch string(_aefe) {
+		case "":
+			*_dfefc = 0
+		case "\u006c":
+			*_dfefc = 1
+		case "\u0063\u0074\u0072":
+			*_dfefc = 2
+		case "\u0072":
+			*_dfefc = 3
+		}
+	}
+	_cgadb, _cebfd = d.Token()
+	if _cebfd != nil {
+		return _cebfd
+	}
+	if _fgade, _ccdec := _cgadb.(_d.EndElement); _ccdec && _fgade.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cgadb)
+}
+func (_cfgfgb ST_ChildDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dcgbga := _d.Attr{}
+	_dcgbga.Name = name
+	switch _cfgfgb {
+	case ST_ChildDirectionUnset:
+		_dcgbga.Value = ""
+	case ST_ChildDirectionHorz:
+		_dcgbga.Value = "\u0068\u006f\u0072\u007a"
+	case ST_ChildDirectionVert:
+		_dcgbga.Value = "\u0076\u0065\u0072\u0074"
+	}
+	return _dcgbga, nil
+}
+func (_bgga ST_FallbackDimension) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bageac := _d.Attr{}
+	_bageac.Name = name
+	switch _bgga {
+	case ST_FallbackDimensionUnset:
+		_bageac.Value = ""
+	case ST_FallbackDimension1D:
+		_bageac.Value = "\u0031\u0044"
+	case ST_FallbackDimension2D:
+		_bageac.Value = "\u0032\u0044"
+	}
+	return _bageac, nil
+}
+
+type ST_FallbackDimension byte
+
+// Validate validates the CT_PresentationOf and its children
+func (_dadg *CT_PresentationOf) Validate() error {
+	return _dadg.ValidateWithPath("\u0043\u0054\u005f\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u004f\u0066")
+}
+func NewCT_Categories() *CT_Categories { _acg := &CT_Categories{}; return _acg }
+
+type LayoutDef struct{ CT_DiagramDefinition }
+
+func (_acaaa *CT_NumericRule) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dcfcg := range start.Attr {
+		if _dcfcg.Name.Local == "\u0076\u0061\u006c" {
+			_gbgb, _fadeg := _ge.ParseFloat(_dcfcg.Value, 64)
+			if _fadeg != nil {
+				return _fadeg
+			}
+			_acaaa.ValAttr = &_gbgb
+			continue
+		}
+		if _dcfcg.Name.Local == "\u0066\u0061\u0063\u0074" {
+			_edbc, _abggb := _ge.ParseFloat(_dcfcg.Value, 64)
+			if _abggb != nil {
+				return _abggb
+			}
+			_acaaa.FactAttr = &_edbc
+			continue
+		}
+		if _dcfcg.Name.Local == "\u006d\u0061\u0078" {
+			_fefb, _cdcc := _ge.ParseFloat(_dcfcg.Value, 64)
+			if _cdcc != nil {
+				return _cdcc
+			}
+			_acaaa.MaxAttr = &_fefb
+			continue
+		}
+		if _dcfcg.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_acaaa.TypeAttr.UnmarshalXMLAttr(_dcfcg)
+			continue
+		}
+		if _dcfcg.Name.Local == "\u0066\u006f\u0072" {
+			_acaaa.ForAttr.UnmarshalXMLAttr(_dcfcg)
+			continue
+		}
+		if _dcfcg.Name.Local == "\u0066o\u0072\u004e\u0061\u006d\u0065" {
+			_cccb, _facg := _dcfcg.Value, error(nil)
+			if _facg != nil {
+				return _facg
+			}
+			_acaaa.ForNameAttr = &_cccb
+			continue
+		}
+		if _dcfcg.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_acaaa.PtTypeAttr.UnmarshalXMLAttr(_dcfcg)
+			continue
+		}
+	}
+_eaf:
+	for {
+		_eaef, _bcg := d.Token()
+		if _bcg != nil {
+			return _bcg
+		}
+		switch _ggdfg := _eaef.(type) {
+		case _d.StartElement:
+			switch _ggdfg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_acaaa.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _befg := d.DecodeElement(_acaaa.ExtLst, &_ggdfg); _befg != nil {
+					return _befg
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004e\u0075\u006d\u0065\u0072\u0069\u0063R\u0075l\u0065\u0020\u0025\u0076", _ggdfg.Name)
+				if _gefba := d.Skip(); _gefba != nil {
+					return _gefba
+				}
+			}
+		case _d.EndElement:
+			break _eaf
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cffga ST_TextAnchorHorizontal) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cfada := _d.Attr{}
+	_cfada.Name = name
+	switch _cffga {
+	case ST_TextAnchorHorizontalUnset:
+		_cfada.Value = ""
+	case ST_TextAnchorHorizontalNone:
+		_cfada.Value = "\u006e\u006f\u006e\u0065"
+	case ST_TextAnchorHorizontalCtr:
+		_cfada.Value = "\u0063\u0074\u0072"
+	}
+	return _cfada, nil
+}
+func (_cgffg *ST_ConstraintType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cgffg = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_cgffg = 1
+	case "\u0061\u006c\u0069\u0067\u006e\u004f\u0066\u0066":
+		*_cgffg = 2
+	case "\u0062e\u0067\u004d\u0061\u0072\u0067":
+		*_cgffg = 3
+	case "\u0062\u0065\u006e\u0064\u0044\u0069\u0073\u0074":
+		*_cgffg = 4
+	case "\u0062\u0065\u0067\u0050\u0061\u0064":
+		*_cgffg = 5
+	case "\u0062":
+		*_cgffg = 6
+	case "\u0062\u004d\u0061r\u0067":
+		*_cgffg = 7
+	case "\u0062\u004f\u0066\u0066":
+		*_cgffg = 8
+	case "\u0063\u0074\u0072\u0058":
+		*_cgffg = 9
+	case "\u0063t\u0072\u0058\u004f\u0066\u0066":
+		*_cgffg = 10
+	case "\u0063\u0074\u0072\u0059":
+		*_cgffg = 11
+	case "\u0063t\u0072\u0059\u004f\u0066\u0066":
+		*_cgffg = 12
+	case "\u0063\u006f\u006e\u006e\u0044\u0069\u0073\u0074":
+		*_cgffg = 13
+	case "\u0064\u0069\u0061\u006d":
+		*_cgffg = 14
+	case "\u0065n\u0064\u004d\u0061\u0072\u0067":
+		*_cgffg = 15
+	case "\u0065\u006e\u0064\u0050\u0061\u0064":
+		*_cgffg = 16
+	case "\u0068":
+		*_cgffg = 17
+	case "\u0068\u0041\u0072\u0048":
+		*_cgffg = 18
+	case "\u0068\u004f\u0066\u0066":
+		*_cgffg = 19
+	case "\u006c":
+		*_cgffg = 20
+	case "\u006c\u004d\u0061r\u0067":
+		*_cgffg = 21
+	case "\u006c\u004f\u0066\u0066":
+		*_cgffg = 22
+	case "\u0072":
+		*_cgffg = 23
+	case "\u0072\u004d\u0061r\u0067":
+		*_cgffg = 24
+	case "\u0072\u004f\u0066\u0066":
+		*_cgffg = 25
+	case "\u0070\u0072\u0069\u006d\u0046\u006f\u006e\u0074\u0053\u007a":
+		*_cgffg = 26
+	case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0052\u0061\u0074\u0069\u006f":
+		*_cgffg = 27
+	case "\u0073e\u0063\u0046\u006f\u006e\u0074\u0053z":
+		*_cgffg = 28
+	case "\u0073\u0069\u0062S\u0070":
+		*_cgffg = 29
+	case "\u0073\u0065\u0063\u0053\u0069\u0062\u0053\u0070":
+		*_cgffg = 30
+	case "\u0073\u0070":
+		*_cgffg = 31
+	case "\u0073t\u0065\u006d\u0054\u0068\u0069\u0063k":
+		*_cgffg = 32
+	case "\u0074":
+		*_cgffg = 33
+	case "\u0074\u004d\u0061r\u0067":
+		*_cgffg = 34
+	case "\u0074\u004f\u0066\u0066":
+		*_cgffg = 35
+	case "\u0075\u0073\u0065r\u0041":
+		*_cgffg = 36
+	case "\u0075\u0073\u0065r\u0042":
+		*_cgffg = 37
+	case "\u0075\u0073\u0065r\u0043":
+		*_cgffg = 38
+	case "\u0075\u0073\u0065r\u0044":
+		*_cgffg = 39
+	case "\u0075\u0073\u0065r\u0045":
+		*_cgffg = 40
+	case "\u0075\u0073\u0065r\u0046":
+		*_cgffg = 41
+	case "\u0075\u0073\u0065r\u0047":
+		*_cgffg = 42
+	case "\u0075\u0073\u0065r\u0048":
+		*_cgffg = 43
+	case "\u0075\u0073\u0065r\u0049":
+		*_cgffg = 44
+	case "\u0075\u0073\u0065r\u004a":
+		*_cgffg = 45
+	case "\u0075\u0073\u0065r\u004b":
+		*_cgffg = 46
+	case "\u0075\u0073\u0065r\u004c":
+		*_cgffg = 47
+	case "\u0075\u0073\u0065r\u004d":
+		*_cgffg = 48
+	case "\u0075\u0073\u0065r\u004e":
+		*_cgffg = 49
+	case "\u0075\u0073\u0065r\u004f":
+		*_cgffg = 50
+	case "\u0075\u0073\u0065r\u0050":
+		*_cgffg = 51
+	case "\u0075\u0073\u0065r\u0051":
+		*_cgffg = 52
+	case "\u0075\u0073\u0065r\u0052":
+		*_cgffg = 53
+	case "\u0075\u0073\u0065r\u0053":
+		*_cgffg = 54
+	case "\u0075\u0073\u0065r\u0054":
+		*_cgffg = 55
+	case "\u0075\u0073\u0065r\u0055":
+		*_cgffg = 56
+	case "\u0075\u0073\u0065r\u0056":
+		*_cgffg = 57
+	case "\u0075\u0073\u0065r\u0057":
+		*_cgffg = 58
+	case "\u0075\u0073\u0065r\u0058":
+		*_cgffg = 59
+	case "\u0075\u0073\u0065r\u0059":
+		*_cgffg = 60
+	case "\u0075\u0073\u0065r\u005a":
+		*_cgffg = 61
+	case "\u0077":
+		*_cgffg = 62
+	case "\u0077\u0041\u0072\u0048":
+		*_cgffg = 63
+	case "\u0077\u004f\u0066\u0066":
+		*_cgffg = 64
+	}
+	return nil
+}
+func (_begd ST_GrowDirection) String() string {
+	switch _begd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074\u004c"
+	case 2:
+		return "\u0074\u0052"
+	case 3:
+		return "\u0062\u004c"
+	case 4:
+		return "\u0062\u0052"
+	}
+	return ""
+}
+
+const (
+	ST_FlowDirectionUnset ST_FlowDirection = 0
+	ST_FlowDirectionRow   ST_FlowDirection = 1
+	ST_FlowDirectionCol   ST_FlowDirection = 2
+)
+const (
+	ST_ConnectorRoutingUnset     ST_ConnectorRouting = 0
+	ST_ConnectorRoutingStra      ST_ConnectorRouting = 1
+	ST_ConnectorRoutingBend      ST_ConnectorRouting = 2
+	ST_ConnectorRoutingCurve     ST_ConnectorRouting = 3
+	ST_ConnectorRoutingLongCurve ST_ConnectorRouting = 4
+)
+
+type CT_SDName struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+func (_gdaa *CT_LayoutVariablePropertySet) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _gdaa.OrgChart != nil {
+		_dgbb := _d.StartElement{Name: _d.Name{Local: "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074"}}
+		e.EncodeElement(_gdaa.OrgChart, _dgbb)
+	}
+	if _gdaa.ChMax != nil {
+		_abgbb := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u004da\u0078"}}
+		e.EncodeElement(_gdaa.ChMax, _abgbb)
+	}
+	if _gdaa.ChPref != nil {
+		_dedf := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u0050\u0072\u0065\u0066"}}
+		e.EncodeElement(_gdaa.ChPref, _dedf)
+	}
+	if _gdaa.BulletEnabled != nil {
+		_gabb := _d.StartElement{Name: _d.Name{Local: "\u0062\u0075\u006c\u006c\u0065\u0074\u0045\u006e\u0061\u0062\u006c\u0065\u0064"}}
+		e.EncodeElement(_gdaa.BulletEnabled, _gabb)
+	}
+	if _gdaa.Dir != nil {
+		_eadg := _d.StartElement{Name: _d.Name{Local: "\u0064\u0069\u0072"}}
+		e.EncodeElement(_gdaa.Dir, _eadg)
+	}
+	if _gdaa.HierBranch != nil {
+		_dgbg := _d.StartElement{Name: _d.Name{Local: "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068"}}
+		e.EncodeElement(_gdaa.HierBranch, _dgbg)
+	}
+	if _gdaa.AnimOne != nil {
+		_dbfc := _d.StartElement{Name: _d.Name{Local: "\u0061n\u0069\u006d\u004f\u006e\u0065"}}
+		e.EncodeElement(_gdaa.AnimOne, _dbfc)
+	}
+	if _gdaa.AnimLvl != nil {
+		_fbbc := _d.StartElement{Name: _d.Name{Local: "\u0061n\u0069\u006d\u004c\u0076\u006c"}}
+		e.EncodeElement(_gdaa.AnimLvl, _fbbc)
+	}
+	if _gdaa.ResizeHandles != nil {
+		_efgb := _d.StartElement{Name: _d.Name{Local: "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073"}}
+		e.EncodeElement(_gdaa.ResizeHandles, _efgb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_CTCategories struct{ Cat []*CT_CTCategory }
+
+func (_fcbc *ST_PyramidAccentPosition) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bgecg, _cegfe := d.Token()
+	if _cegfe != nil {
+		return _cegfe
+	}
+	if _eaaee, _abeda := _bgecg.(_d.EndElement); _abeda && _eaaee.Name == start.Name {
+		*_fcbc = 1
+		return nil
+	}
+	if _ddeb, _gefad := _bgecg.(_d.CharData); !_gefad {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bgecg)
+	} else {
+		switch string(_ddeb) {
+		case "":
+			*_fcbc = 0
+		case "\u0062\u0065\u0066":
+			*_fcbc = 1
+		case "\u0061\u0066\u0074":
+			*_fcbc = 2
+		}
+	}
+	_bgecg, _cegfe = d.Token()
+	if _cegfe != nil {
+		return _cegfe
+	}
+	if _fddbd, _dcafd := _bgecg.(_d.EndElement); _dcafd && _fddbd.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bgecg)
+}
+func NewCT_TextProps() *CT_TextProps { _gfcc := &CT_TextProps{}; return _gfcc }
+
+type ST_ConnectorPoint byte
+type ST_AxisType byte
+
+func (_becd *CT_StyleDefinitionHeader) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _becd.UniqueIdAttr)})
+	if _becd.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_becd.MinVerAttr)})
+	}
+	if _becd.ResIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0073I\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_becd.ResIdAttr)})
+	}
+	e.EncodeToken(start)
+	_cbde := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+	for _, _ggdff := range _becd.Title {
+		e.EncodeElement(_ggdff, _cbde)
+	}
+	_eaefa := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+	for _, _cead := range _becd.Desc {
+		e.EncodeElement(_cead, _eaefa)
+	}
+	if _becd.CatLst != nil {
+		_bgea := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_becd.CatLst, _bgea)
+	}
+	if _becd.ExtLst != nil {
+		_cffc := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_becd.ExtLst, _cffc)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_CTStyleLabel and its children, prefixing error messages with path
+func (_dfgd *CT_CTStyleLabel) ValidateWithPath(path string) error {
+	if _dfgd.FillClrLst != nil {
+		if _dgg := _dfgd.FillClrLst.ValidateWithPath(path + "/\u0046\u0069\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"); _dgg != nil {
+			return _dgg
+		}
+	}
+	if _dfgd.LinClrLst != nil {
+		if _fadb := _dfgd.LinClrLst.ValidateWithPath(path + "\u002f\u004c\u0069\u006e\u0043\u006c\u0072\u004c\u0073\u0074"); _fadb != nil {
+			return _fadb
+		}
+	}
+	if _dfgd.EffectClrLst != nil {
+		if _aca := _dfgd.EffectClrLst.ValidateWithPath(path + "\u002f\u0045\u0066\u0066\u0065\u0063\u0074\u0043\u006c\u0072\u004c\u0073\u0074"); _aca != nil {
+			return _aca
+		}
+	}
+	if _dfgd.TxLinClrLst != nil {
+		if _cac := _dfgd.TxLinClrLst.ValidateWithPath(path + "\u002f\u0054\u0078L\u0069\u006e\u0043\u006c\u0072\u004c\u0073\u0074"); _cac != nil {
+			return _cac
+		}
+	}
+	if _dfgd.TxFillClrLst != nil {
+		if _abc := _dfgd.TxFillClrLst.ValidateWithPath(path + "\u002f\u0054\u0078\u0046\u0069\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"); _abc != nil {
+			return _abc
+		}
+	}
+	if _dfgd.TxEffectClrLst != nil {
+		if _ggab := _dfgd.TxEffectClrLst.ValidateWithPath(path + "\u002fT\u0078E\u0066\u0066\u0065\u0063\u0074\u0043\u006c\u0072\u004c\u0073\u0074"); _ggab != nil {
+			return _ggab
+		}
+	}
+	if _dfgd.ExtLst != nil {
+		if _ebc := _dfgd.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _ebc != nil {
+			return _ebc
+		}
+	}
+	return nil
+}
+func (_cdbe *StyleDefHdrLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cdbe.CT_StyleDefinitionHeaderLst = *NewCT_StyleDefinitionHeaderLst()
+_dffb:
+	for {
+		_beaa, _bdccc := d.Token()
+		if _bdccc != nil {
+			return _bdccc
+		}
+		switch _efbee := _beaa.(type) {
+		case _d.StartElement:
+			switch _efbee.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "s\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_ffagc := NewCT_StyleDefinitionHeader()
+				if _geedf := d.DecodeElement(_ffagc, &_efbee); _geedf != nil {
+					return _geedf
+				}
+				_cdbe.StyleDefHdr = append(_cdbe.StyleDefHdr, _ffagc)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064r\u004cs\u0074\u0020\u0025\u0076", _efbee.Name)
+				if _cdbba := d.Skip(); _cdbba != nil {
+					return _cdbba
+				}
+			}
+		case _d.EndElement:
+			break _dffb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_SDDescription and its children, prefixing error messages with path
+func (_aefcd *CT_SDDescription) ValidateWithPath(path string) error { return nil }
+func (_bbbag ST_ConstraintRelationship) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dbfbg := _d.Attr{}
+	_dbfbg.Name = name
+	switch _bbbag {
+	case ST_ConstraintRelationshipUnset:
+		_dbfbg.Value = ""
+	case ST_ConstraintRelationshipSelf:
+		_dbfbg.Value = "\u0073\u0065\u006c\u0066"
+	case ST_ConstraintRelationshipCh:
+		_dbfbg.Value = "\u0063\u0068"
+	case ST_ConstraintRelationshipDes:
+		_dbfbg.Value = "\u0064\u0065\u0073"
+	}
+	return _dbfbg, nil
+}
+
+type ST_ConstraintRelationship byte
+
+func ParseUnionST_FunctionValue(s string) (ST_FunctionValue, error) { return ST_FunctionValue{}, nil }
+func (_bfbbd *ST_BoolOperator) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_aaeg, _caaef := d.Token()
+	if _caaef != nil {
+		return _caaef
+	}
+	if _bdcd, _cdga := _aaeg.(_d.EndElement); _cdga && _bdcd.Name == start.Name {
+		*_bfbbd = 1
+		return nil
+	}
+	if _deaa, _ebacd := _aaeg.(_d.CharData); !_ebacd {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _aaeg)
+	} else {
+		switch string(_deaa) {
+		case "":
+			*_bfbbd = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_bfbbd = 1
+		case "\u0065\u0071\u0075":
+			*_bfbbd = 2
+		case "\u0067\u0074\u0065":
+			*_bfbbd = 3
+		case "\u006c\u0074\u0065":
+			*_bfbbd = 4
+		}
+	}
+	_aaeg, _caaef = d.Token()
+	if _caaef != nil {
+		return _caaef
+	}
+	if _adfa, _acdc := _aaeg.(_d.EndElement); _acdc && _adfa.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _aaeg)
+}
+func (_abffc *ST_ConnectorPoint) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dabad, _dadad := d.Token()
+	if _dadad != nil {
+		return _dadad
+	}
+	if _dece, _fagaa := _dabad.(_d.EndElement); _fagaa && _dece.Name == start.Name {
+		*_abffc = 1
+		return nil
+	}
+	if _babc, _efac := _dabad.(_d.CharData); !_efac {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dabad)
+	} else {
+		switch string(_babc) {
+		case "":
+			*_abffc = 0
+		case "\u0061\u0075\u0074\u006f":
+			*_abffc = 1
+		case "\u0062\u0043\u0074\u0072":
+			*_abffc = 2
+		case "\u0063\u0074\u0072":
+			*_abffc = 3
+		case "\u006d\u0069\u0064\u004c":
+			*_abffc = 4
+		case "\u006d\u0069\u0064\u0052":
+			*_abffc = 5
+		case "\u0074\u0043\u0074\u0072":
+			*_abffc = 6
+		case "\u0062\u004c":
+			*_abffc = 7
+		case "\u0062\u0052":
+			*_abffc = 8
+		case "\u0074\u004c":
+			*_abffc = 9
+		case "\u0074\u0052":
+			*_abffc = 10
+		case "\u0072\u0061\u0064\u0069\u0061\u006c":
+			*_abffc = 11
+		}
+	}
+	_dabad, _dadad = d.Token()
+	if _dadad != nil {
+		return _dadad
+	}
+	if _fefcc, _abgggc := _dabad.(_d.EndElement); _abgggc && _fefcc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dabad)
+}
+func (_fecea ST_DiagramHorizontalAlignment) Validate() error { return _fecea.ValidateWithPath("") }
+
+type CT_PresentationOf struct {
+	ExtLst            *_c.CT_OfficeArtExtensionList
+	AxisAttr          *ST_AxisTypes
+	PtTypeAttr        *ST_ElementTypes
+	HideLastTransAttr *ST_Booleans
+	StAttr            *ST_Ints
+	CntAttr           *ST_UnsignedInts
+	StepAttr          *ST_Ints
+}
+
+func (_bbff *CT_Rules) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_cddg:
+	for {
+		_geda, _afec := d.Token()
+		if _afec != nil {
+			return _afec
+		}
+		switch _ffab := _geda.(type) {
+		case _d.StartElement:
+			switch _ffab.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072\u0075\u006c\u0065"}:
+				_fcee := NewCT_NumericRule()
+				if _fbgg := d.DecodeElement(_fcee, &_ffab); _fbgg != nil {
+					return _fbgg
+				}
+				_bbff.Rule = append(_bbff.Rule, _fcee)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0052\u0075\u006c\u0065\u0073\u0020\u0025\u0076", _ffab.Name)
+				if _gbfa := d.Skip(); _gbfa != nil {
+					return _gbfa
+				}
+			}
+		case _d.EndElement:
+			break _cddg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewStyleDefHdrLst() *StyleDefHdrLst {
+	_ccefa := &StyleDefHdrLst{}
+	_ccefa.CT_StyleDefinitionHeaderLst = *NewCT_StyleDefinitionHeaderLst()
+	return _ccefa
+}
+
+// ValidateWithPath validates the AG_IteratorAttributes and its children, prefixing error messages with path
+func (_cfa *AG_IteratorAttributes) ValidateWithPath(path string) error { return nil }
+func (_cddc ST_ParameterId) Validate() error                           { return _cddc.ValidateWithPath("") }
+func (_aaad ST_DiagramHorizontalAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gcgb := _d.Attr{}
+	_gcgb.Name = name
+	switch _aaad {
+	case ST_DiagramHorizontalAlignmentUnset:
+		_gcgb.Value = ""
+	case ST_DiagramHorizontalAlignmentL:
+		_gcgb.Value = "\u006c"
+	case ST_DiagramHorizontalAlignmentCtr:
+		_gcgb.Value = "\u0063\u0074\u0072"
+	case ST_DiagramHorizontalAlignmentR:
+		_gcgb.Value = "\u0072"
+	case ST_DiagramHorizontalAlignmentNone:
+		_gcgb.Value = "\u006e\u006f\u006e\u0065"
+	}
+	return _gcgb, nil
+}
+
+// ValidateWithPath validates the CT_AdjLst and its children, prefixing error messages with path
+func (_bff *CT_AdjLst) ValidateWithPath(path string) error {
+	for _bgd, _ed := range _bff.Adj {
+		if _faa := _ed.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u0064\u006a\u005b\u0025\u0064\u005d", path, _bgd)); _faa != nil {
+			return _faa
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_PtList and its children
+func (_ggad *CT_PtList) Validate() error {
+	return _ggad.ValidateWithPath("\u0043T\u005f\u0050\u0074\u004c\u0069\u0073t")
+}
+func (_cdedg ST_ParameterId) ValidateWithPath(path string) error {
+	switch _cdedg {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cdedg))
+	}
+	return nil
+}
+func (_cfeg *CT_Constraint) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfeg.OpAttr != ST_BoolOperatorUnset {
+		_aefcf, _ecfa := _cfeg.OpAttr.MarshalXMLAttr(_d.Name{Local: "\u006f\u0070"})
+		if _ecfa != nil {
+			return _ecfa
+		}
+		start.Attr = append(start.Attr, _aefcf)
+	}
+	if _cfeg.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_cfeg.ValAttr)})
+	}
+	if _cfeg.FactAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0061\u0063\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_cfeg.FactAttr)})
+	}
+	if _cfeg.TypeAttr != ST_ConstraintTypeUnset {
+		_gdeb, _gfbg := _cfeg.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _gfbg != nil {
+			return _gfbg
+		}
+		start.Attr = append(start.Attr, _gdeb)
+	}
+	if _cfeg.ForAttr != ST_ConstraintRelationshipUnset {
+		_aggd, _bab := _cfeg.ForAttr.MarshalXMLAttr(_d.Name{Local: "\u0066\u006f\u0072"})
+		if _bab != nil {
+			return _bab
+		}
+		start.Attr = append(start.Attr, _aggd)
+	}
+	if _cfeg.ForNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066o\u0072\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfeg.ForNameAttr)})
+	}
+	if _cfeg.PtTypeAttr != ST_ElementTypeUnset {
+		_fedb, _defb := _cfeg.PtTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"})
+		if _defb != nil {
+			return _defb
+		}
+		start.Attr = append(start.Attr, _fedb)
+	}
+	if _cfeg.RefTypeAttr != ST_ConstraintTypeUnset {
+		_cebe, _abggd := _cfeg.RefTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0072e\u0066\u0054\u0079\u0070\u0065"})
+		if _abggd != nil {
+			return _abggd
+		}
+		start.Attr = append(start.Attr, _cebe)
+	}
+	if _cfeg.RefForAttr != ST_ConstraintRelationshipUnset {
+		_aeb, _gafd := _cfeg.RefForAttr.MarshalXMLAttr(_d.Name{Local: "\u0072\u0065\u0066\u0046\u006f\u0072"})
+		if _gafd != nil {
+			return _gafd
+		}
+		start.Attr = append(start.Attr, _aeb)
+	}
+	if _cfeg.RefForNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0066\u0046\u006f\u0072\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfeg.RefForNameAttr)})
+	}
+	if _cfeg.RefPtTypeAttr != ST_ElementTypeUnset {
+		_ecdg, _gfa := _cfeg.RefPtTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0072e\u0066\u0050\u0074\u0054\u0079\u0070e"})
+		if _gfa != nil {
+			return _gfa
+		}
+		start.Attr = append(start.Attr, _ecdg)
+	}
+	e.EncodeToken(start)
+	if _cfeg.ExtLst != nil {
+		_cbfd := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_cfeg.ExtLst, _cbfd)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_CxnList and its children, prefixing error messages with path
+func (_dbee *CT_CxnList) ValidateWithPath(path string) error {
+	for _ffgd, _egfa := range _dbee.Cxn {
+		if _bec := _egfa.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0078\u006e\u005b\u0025\u0064\u005d", path, _ffgd)); _bec != nil {
+			return _bec
+		}
+	}
+	return nil
+}
+func NewCT_LayoutVariablePropertySet() *CT_LayoutVariablePropertySet {
+	_adgb := &CT_LayoutVariablePropertySet{}
+	return _adgb
+}
+func (_fbgcg ST_FunctionValue) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _fbgcg.Int32 != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", *_fbgcg.Int32)))
+	}
+	if _fbgcg.Bool != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", _bgec(*_fbgcg.Bool))))
+	}
+	if _fbgcg.ST_Direction != ST_DirectionUnset {
+		e.EncodeToken(_d.CharData(_fbgcg.ST_Direction.String()))
+	}
+	if _fbgcg.ST_HierBranchStyle != ST_HierBranchStyleUnset {
+		e.EncodeToken(_d.CharData(_fbgcg.ST_HierBranchStyle.String()))
+	}
+	if _fbgcg.ST_AnimOneStr != ST_AnimOneStrUnset {
+		e.EncodeToken(_d.CharData(_fbgcg.ST_AnimOneStr.String()))
+	}
+	if _fbgcg.ST_AnimLvlStr != ST_AnimLvlStrUnset {
+		e.EncodeToken(_d.CharData(_fbgcg.ST_AnimLvlStr.String()))
+	}
+	if _fbgcg.ST_ResizeHandlesStr != ST_ResizeHandlesStrUnset {
+		e.EncodeToken(_d.CharData(_fbgcg.ST_ResizeHandlesStr.String()))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+func (_fcfg *CT_ColorTransformHeaderLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_ccdf:
+	for {
+		_facb, _bebb := d.Token()
+		if _bebb != nil {
+			return _bebb
+		}
+		switch _bgdd := _facb.(type) {
+		case _d.StartElement:
+			switch _bgdd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_adbf := NewCT_ColorTransformHeader()
+				if _abef := d.DecodeElement(_adbf, &_bgdd); _abef != nil {
+					return _abef
+				}
+				_fcfg.ColorsDefHdr = append(_fcfg.ColorsDefHdr, _adbf)
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020o\u006e\u0020\u0043\u0054_\u0043\u006fl\u006f\u0072\u0054\u0072\u0061\u006e\u0073\u0066\u006f\u0072\u006d\u0048\u0065\u0061\u0064\u0065\u0072\u004c\u0073\u0074\u0020\u0025\u0076", _bgdd.Name)
+				if _abd := d.Skip(); _abd != nil {
+					return _abd
+				}
+			}
+		case _d.EndElement:
+			break _ccdf
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gbbf *ST_ChildAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_faabc, _bdbfd := d.Token()
+	if _bdbfd != nil {
+		return _bdbfd
+	}
+	if _badc, _ecafe := _faabc.(_d.EndElement); _ecafe && _badc.Name == start.Name {
+		*_gbbf = 1
+		return nil
+	}
+	if _bdfcb, _bdac := _faabc.(_d.CharData); !_bdac {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _faabc)
+	} else {
+		switch string(_bdfcb) {
+		case "":
+			*_gbbf = 0
+		case "\u0074":
+			*_gbbf = 1
+		case "\u0062":
+			*_gbbf = 2
+		case "\u006c":
+			*_gbbf = 3
+		case "\u0072":
+			*_gbbf = 4
+		}
+	}
+	_faabc, _bdbfd = d.Token()
+	if _bdbfd != nil {
+		return _bdbfd
+	}
+	if _cdbf, _gded := _faabc.(_d.EndElement); _gded && _cdbf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _faabc)
+}
+
+const (
+	ST_ParameterIdUnset            ST_ParameterId = 0
+	ST_ParameterIdHorzAlign        ST_ParameterId = 1
+	ST_ParameterIdVertAlign        ST_ParameterId = 2
+	ST_ParameterIdChDir            ST_ParameterId = 3
+	ST_ParameterIdChAlign          ST_ParameterId = 4
+	ST_ParameterIdSecChAlign       ST_ParameterId = 5
+	ST_ParameterIdLinDir           ST_ParameterId = 6
+	ST_ParameterIdSecLinDir        ST_ParameterId = 7
+	ST_ParameterIdStElem           ST_ParameterId = 8
+	ST_ParameterIdBendPt           ST_ParameterId = 9
+	ST_ParameterIdConnRout         ST_ParameterId = 10
+	ST_ParameterIdBegSty           ST_ParameterId = 11
+	ST_ParameterIdEndSty           ST_ParameterId = 12
+	ST_ParameterIdDim              ST_ParameterId = 13
+	ST_ParameterIdRotPath          ST_ParameterId = 14
+	ST_ParameterIdCtrShpMap        ST_ParameterId = 15
+	ST_ParameterIdNodeHorzAlign    ST_ParameterId = 16
+	ST_ParameterIdNodeVertAlign    ST_ParameterId = 17
+	ST_ParameterIdFallback         ST_ParameterId = 18
+	ST_ParameterIdTxDir            ST_ParameterId = 19
+	ST_ParameterIdPyraAcctPos      ST_ParameterId = 20
+	ST_ParameterIdPyraAcctTxMar    ST_ParameterId = 21
+	ST_ParameterIdTxBlDir          ST_ParameterId = 22
+	ST_ParameterIdTxAnchorHorz     ST_ParameterId = 23
+	ST_ParameterIdTxAnchorVert     ST_ParameterId = 24
+	ST_ParameterIdTxAnchorHorzCh   ST_ParameterId = 25
+	ST_ParameterIdTxAnchorVertCh   ST_ParameterId = 26
+	ST_ParameterIdParTxLTRAlign    ST_ParameterId = 27
+	ST_ParameterIdParTxRTLAlign    ST_ParameterId = 28
+	ST_ParameterIdShpTxLTRAlignCh  ST_ParameterId = 29
+	ST_ParameterIdShpTxRTLAlignCh  ST_ParameterId = 30
+	ST_ParameterIdAutoTxRot        ST_ParameterId = 31
+	ST_ParameterIdGrDir            ST_ParameterId = 32
+	ST_ParameterIdFlowDir          ST_ParameterId = 33
+	ST_ParameterIdContDir          ST_ParameterId = 34
+	ST_ParameterIdBkpt             ST_ParameterId = 35
+	ST_ParameterIdOff              ST_ParameterId = 36
+	ST_ParameterIdHierAlign        ST_ParameterId = 37
+	ST_ParameterIdBkPtFixedVal     ST_ParameterId = 38
+	ST_ParameterIdStBulletLvl      ST_ParameterId = 39
+	ST_ParameterIdStAng            ST_ParameterId = 40
+	ST_ParameterIdSpanAng          ST_ParameterId = 41
+	ST_ParameterIdAr               ST_ParameterId = 42
+	ST_ParameterIdLnSpPar          ST_ParameterId = 43
+	ST_ParameterIdLnSpAfParP       ST_ParameterId = 44
+	ST_ParameterIdLnSpCh           ST_ParameterId = 45
+	ST_ParameterIdLnSpAfChP        ST_ParameterId = 46
+	ST_ParameterIdRtShortDist      ST_ParameterId = 47
+	ST_ParameterIdAlignTx          ST_ParameterId = 48
+	ST_ParameterIdPyraLvlNode      ST_ParameterId = 49
+	ST_ParameterIdPyraAcctBkgdNode ST_ParameterId = 50
+	ST_ParameterIdPyraAcctTxNode   ST_ParameterId = 51
+	ST_ParameterIdSrcNode          ST_ParameterId = 52
+	ST_ParameterIdDstNode          ST_ParameterId = 53
+	ST_ParameterIdBegPts           ST_ParameterId = 54
+	ST_ParameterIdEndPts           ST_ParameterId = 55
+)
+
+func (_aefac *CT_SDName) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _eedg := range start.Attr {
+		if _eedg.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_bfcf, _cegda := _eedg.Value, error(nil)
+			if _cegda != nil {
+				return _cegda
+			}
+			_aefac.LangAttr = &_bfcf
+			continue
+		}
+		if _eedg.Name.Local == "\u0076\u0061\u006c" {
+			_ceeba, _fdcg := _eedg.Value, error(nil)
+			if _fdcg != nil {
+				return _fdcg
+			}
+			_aefac.ValAttr = _ceeba
+			continue
+		}
+	}
+	for {
+		_cdgd, _fedc := d.Token()
+		if _fedc != nil {
+			return _a.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0053\u0044\u004ea\u006d\u0065\u003a\u0020\u0025\u0073", _fedc)
+		}
+		if _afgda, _dbgg := _cdgd.(_d.EndElement); _dbgg && _afgda.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_addbc *ColorsDef) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_addbc.CT_ColorTransform = *NewCT_ColorTransform()
+	for _, _abade := range start.Attr {
+		if _abade.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_gccg, _ebgd := _abade.Value, error(nil)
+			if _ebgd != nil {
+				return _ebgd
+			}
+			_addbc.UniqueIdAttr = &_gccg
+			continue
+		}
+		if _abade.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_cadac, _daea := _abade.Value, error(nil)
+			if _daea != nil {
+				return _daea
+			}
+			_addbc.MinVerAttr = &_cadac
+			continue
+		}
+	}
+_ebga:
+	for {
+		_afgf, _dbgf := d.Token()
+		if _dbgf != nil {
+			return _dbgf
+		}
+		switch _abeg := _afgf.(type) {
+		case _d.StartElement:
+			switch _abeg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_geef := NewCT_CTName()
+				if _bgdb := d.DecodeElement(_geef, &_abeg); _bgdb != nil {
+					return _bgdb
+				}
+				_addbc.Title = append(_addbc.Title, _geef)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_babb := NewCT_CTDescription()
+				if _ffgc := d.DecodeElement(_babb, &_abeg); _ffgc != nil {
+					return _ffgc
+				}
+				_addbc.Desc = append(_addbc.Desc, _babb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_addbc.CatLst = NewCT_CTCategories()
+				if _babbg := d.DecodeElement(_addbc.CatLst, &_abeg); _babbg != nil {
+					return _babbg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}:
+				_gfgd := NewCT_CTStyleLabel()
+				if _gfgdd := d.DecodeElement(_gfgd, &_abeg); _gfgdd != nil {
+					return _gfgdd
+				}
+				_addbc.StyleLbl = append(_addbc.StyleLbl, _gfgd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_addbc.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _ebbba := d.DecodeElement(_addbc.ExtLst, &_abeg); _ebbba != nil {
+					return _ebbba
+				}
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u006f\u006c\u006f\u0072\u0073D\u0065\u0066 \u0025\u0076", _abeg.Name)
+				if _bbadb := d.Skip(); _bbadb != nil {
+					return _bbadb
+				}
+			}
+		case _d.EndElement:
+			break _ebga
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+const (
+	ST_DiagramHorizontalAlignmentUnset ST_DiagramHorizontalAlignment = 0
+	ST_DiagramHorizontalAlignmentL     ST_DiagramHorizontalAlignment = 1
+	ST_DiagramHorizontalAlignmentCtr   ST_DiagramHorizontalAlignment = 2
+	ST_DiagramHorizontalAlignmentR     ST_DiagramHorizontalAlignment = 3
+	ST_DiagramHorizontalAlignmentNone  ST_DiagramHorizontalAlignment = 4
+)
+
+// ValidateWithPath validates the CT_ColorTransformHeader and its children, prefixing error messages with path
+func (_ffef *CT_ColorTransformHeader) ValidateWithPath(path string) error {
+	for _cdgc, _cda := range _ffef.Title {
+		if _ffgf := _cda.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _cdgc)); _ffgf != nil {
+			return _ffgf
+		}
+	}
+	for _gfef, _cbcf := range _ffef.Desc {
+		if _acae := _cbcf.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _gfef)); _acae != nil {
+			return _acae
+		}
+	}
+	if _ffef.CatLst != nil {
+		if _eeb := _ffef.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _eeb != nil {
+			return _eeb
+		}
+	}
+	if _ffef.ExtLst != nil {
+		if _gggf := _ffef.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _gggf != nil {
+			return _gggf
+		}
+	}
+	return nil
+}
+func (_cfabc *ST_ContinueDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cfabc = 0
+	case "\u0072\u0065\u0076\u0044\u0069\u0072":
+		*_cfabc = 1
+	case "\u0073a\u006d\u0065\u0044\u0069\u0072":
+		*_cfabc = 2
+	}
+	return nil
+}
+func (_cfbd ST_AnimOneStr) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_acaf := _d.Attr{}
+	_acaf.Name = name
+	switch _cfbd {
+	case ST_AnimOneStrUnset:
+		_acaf.Value = ""
+	case ST_AnimOneStrNone:
+		_acaf.Value = "\u006e\u006f\u006e\u0065"
+	case ST_AnimOneStrOne:
+		_acaf.Value = "\u006f\u006e\u0065"
+	case ST_AnimOneStrBranch:
+		_acaf.Value = "\u0062\u0072\u0061\u006e\u0063\u0068"
+	}
+	return _acaf, nil
+}
+
+type CT_ChildMax struct{ ValAttr *int32 }
+
+func (_eabgd ST_AxisType) String() string {
+	switch _eabgd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0065\u006c\u0066"
+	case 2:
+		return "\u0063\u0068"
+	case 3:
+		return "\u0064\u0065\u0073"
+	case 4:
+		return "\u0064e\u0073\u004f\u0072\u0053\u0065\u006cf"
+	case 5:
+		return "\u0070\u0061\u0072"
+	case 6:
+		return "\u0061\u006e\u0063s\u0074"
+	case 7:
+		return "a\u006e\u0063\u0073\u0074\u004f\u0072\u0053\u0065\u006c\u0066"
+	case 8:
+		return "\u0066o\u006c\u006c\u006f\u0077\u0053\u0069b"
+	case 9:
+		return "\u0070r\u0065\u0063\u0065\u0064\u0053\u0069b"
+	case 10:
+		return "\u0066\u006f\u006c\u006c\u006f\u0077"
+	case 11:
+		return "\u0070\u0072\u0065\u0063\u0065\u0064"
+	case 12:
+		return "\u0072\u006f\u006f\u0074"
+	case 13:
+		return "\u006e\u006f\u006e\u0065"
+	}
+	return ""
+}
+func (_dgab *ST_VerticalAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dgab = 0
+	case "\u0074":
+		*_dgab = 1
+	case "\u006d\u0069\u0064":
+		*_dgab = 2
+	case "\u0062":
+		*_dgab = 3
+	case "\u006e\u006f\u006e\u0065":
+		*_dgab = 4
+	}
+	return nil
+}
+func (_fcbaf ST_SecondaryChildAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_ffced := _d.Attr{}
+	_ffced.Name = name
+	switch _fcbaf {
+	case ST_SecondaryChildAlignmentUnset:
+		_ffced.Value = ""
+	case ST_SecondaryChildAlignmentNone:
+		_ffced.Value = "\u006e\u006f\u006e\u0065"
+	case ST_SecondaryChildAlignmentT:
+		_ffced.Value = "\u0074"
+	case ST_SecondaryChildAlignmentB:
+		_ffced.Value = "\u0062"
+	case ST_SecondaryChildAlignmentL:
+		_ffced.Value = "\u006c"
+	case ST_SecondaryChildAlignmentR:
+		_ffced.Value = "\u0072"
+	}
+	return _ffced, nil
+}
+
+// Validate validates the CT_LayoutNode and its children
+func (_ggbgc *CT_LayoutNode) Validate() error {
+	return _ggbgc.ValidateWithPath("\u0043\u0054\u005f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065")
+}
+
+type ST_FlowDirection byte
+
+// ValidateWithPath validates the CT_CTName and its children, prefixing error messages with path
+func (_adcf *CT_CTName) ValidateWithPath(path string) error { return nil }
+func (_fdddc ST_ConstraintRelationship) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_fdddc.String(), start)
+}
+
+type CT_BulletEnabled struct{ ValAttr *bool }
+
+// Validate validates the CT_Name and its children
+func (_gaca *CT_Name) Validate() error {
+	return _gaca.ValidateWithPath("\u0043T\u005f\u004e\u0061\u006d\u0065")
+}
+func (_cggf ST_NodeHorizontalAlignment) String() string {
+	switch _cggf {
+	case 0:
+		return ""
+	case 1:
+		return "\u006c"
+	case 2:
+		return "\u0063\u0074\u0072"
+	case 3:
+		return "\u0072"
+	}
+	return ""
+}
+func (_gbddf ST_RotationPath) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gbddf.String(), start)
+}
+func NewCT_SDName() *CT_SDName { _gfdag := &CT_SDName{}; return _gfdag }
+
+const (
+	ST_BoolOperatorUnset ST_BoolOperator = 0
+	ST_BoolOperatorNone  ST_BoolOperator = 1
+	ST_BoolOperatorEqu   ST_BoolOperator = 2
+	ST_BoolOperatorGte   ST_BoolOperator = 3
+	ST_BoolOperatorLte   ST_BoolOperator = 4
+)
+
+func NewCT_Description() *CT_Description { _aea := &CT_Description{}; return _aea }
+func (_fbcc ST_FunctionValue) String() string {
+	if _fbcc.Int32 != nil {
+		return _a.Sprintf("\u0025\u0076", *_fbcc.Int32)
+	}
+	if _fbcc.Bool != nil {
+		return _a.Sprintf("\u0025\u0076", *_fbcc.Bool)
+	}
+	if _fbcc.ST_Direction != ST_DirectionUnset {
+		return _fbcc.ST_Direction.String()
+	}
+	if _fbcc.ST_HierBranchStyle != ST_HierBranchStyleUnset {
+		return _fbcc.ST_HierBranchStyle.String()
+	}
+	if _fbcc.ST_AnimOneStr != ST_AnimOneStrUnset {
+		return _fbcc.ST_AnimOneStr.String()
+	}
+	if _fbcc.ST_AnimLvlStr != ST_AnimLvlStrUnset {
+		return _fbcc.ST_AnimLvlStr.String()
+	}
+	if _fbcc.ST_ResizeHandlesStr != ST_ResizeHandlesStrUnset {
+		return _fbcc.ST_ResizeHandlesStr.String()
+	}
+	return ""
+}
+
+// Validate validates the CT_StyleDefinition and its children
+func (_bcdb *CT_StyleDefinition) Validate() error {
+	return _bcdb.ValidateWithPath("\u0043T\u005fS\u0074\u0079\u006c\u0065\u0044e\u0066\u0069n\u0069\u0074\u0069\u006f\u006e")
+}
+
+const (
+	ST_TextAnchorVerticalUnset ST_TextAnchorVertical = 0
+	ST_TextAnchorVerticalT     ST_TextAnchorVertical = 1
+	ST_TextAnchorVerticalMid   ST_TextAnchorVertical = 2
+	ST_TextAnchorVerticalB     ST_TextAnchorVertical = 3
+)
+
+func (_affdc *ST_FallbackDimension) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_faac, _fabe := d.Token()
+	if _fabe != nil {
+		return _fabe
+	}
+	if _fbdb, _cddbe := _faac.(_d.EndElement); _cddbe && _fbdb.Name == start.Name {
+		*_affdc = 1
+		return nil
+	}
+	if _gddeb, _edbg := _faac.(_d.CharData); !_edbg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _faac)
+	} else {
+		switch string(_gddeb) {
+		case "":
+			*_affdc = 0
+		case "\u0031\u0044":
+			*_affdc = 1
+		case "\u0032\u0044":
+			*_affdc = 2
+		}
+	}
+	_faac, _fabe = d.Token()
+	if _fabe != nil {
+		return _fabe
+	}
+	if _fadcf, _acbg := _faac.(_d.EndElement); _acbg && _fadcf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _faac)
+}
+func (_gbbb *ST_FunctionArgument) Validate() error { return _gbbb.ValidateWithPath("") }
+func (_gegc *ST_ContinueDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_eede, _ggeae := d.Token()
+	if _ggeae != nil {
+		return _ggeae
+	}
+	if _bcacb, _ccgd := _eede.(_d.EndElement); _ccgd && _bcacb.Name == start.Name {
+		*_gegc = 1
+		return nil
+	}
+	if _eeaac, _fabg := _eede.(_d.CharData); !_fabg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _eede)
+	} else {
+		switch string(_eeaac) {
+		case "":
+			*_gegc = 0
+		case "\u0072\u0065\u0076\u0044\u0069\u0072":
+			*_gegc = 1
+		case "\u0073a\u006d\u0065\u0044\u0069\u0072":
+			*_gegc = 2
+		}
+	}
+	_eede, _ggeae = d.Token()
+	if _ggeae != nil {
+		return _ggeae
+	}
+	if _bcfdf, _bgadc := _eede.(_d.EndElement); _bgadc && _bcfdf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _eede)
+}
+
+// ValidateWithPath validates the CT_ElemPropSet and its children, prefixing error messages with path
+func (_cdbac *CT_ElemPropSet) ValidateWithPath(path string) error {
+	if _cdbac.PresAssocIDAttr != nil {
+		if _eebg := _cdbac.PresAssocIDAttr.ValidateWithPath(path + "\u002f\u0050r\u0065\u0073\u0041s\u0073\u006f\u0063\u0049\u0044\u0041\u0074\u0074\u0072"); _eebg != nil {
+			return _eebg
+		}
+	}
+	if _cdbac.CustScaleXAttr != nil {
+		if _bdbd := _cdbac.CustScaleXAttr.ValidateWithPath(path + "\u002fC\u0075s\u0074\u0053\u0063\u0061\u006c\u0065\u0058\u0041\u0074\u0074\u0072"); _bdbd != nil {
+			return _bdbd
+		}
+	}
+	if _cdbac.CustScaleYAttr != nil {
+		if _fcfga := _cdbac.CustScaleYAttr.ValidateWithPath(path + "\u002fC\u0075s\u0074\u0053\u0063\u0061\u006c\u0065\u0059\u0041\u0074\u0074\u0072"); _fcfga != nil {
+			return _fcfga
+		}
+	}
+	if _cdbac.CustLinFactXAttr != nil {
+		if _feae := _cdbac.CustLinFactXAttr.ValidateWithPath(path + "\u002f\u0043\u0075\u0073\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074X\u0041\u0074\u0074\u0072"); _feae != nil {
+			return _feae
+		}
+	}
+	if _cdbac.CustLinFactYAttr != nil {
+		if _fbge := _cdbac.CustLinFactYAttr.ValidateWithPath(path + "\u002f\u0043\u0075\u0073\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074Y\u0041\u0074\u0074\u0072"); _fbge != nil {
+			return _fbge
+		}
+	}
+	if _cdbac.CustLinFactNeighborXAttr != nil {
+		if _eed := _cdbac.CustLinFactNeighborXAttr.ValidateWithPath(path + "\u002fC\u0075\u0073\u0074\u004ci\u006e\u0046\u0061\u0063\u0074N\u0065i\u0067h\u0062\u006f\u0072\u0058\u0041\u0074\u0074r"); _eed != nil {
+			return _eed
+		}
+	}
+	if _cdbac.CustLinFactNeighborYAttr != nil {
+		if _aadf := _cdbac.CustLinFactNeighborYAttr.ValidateWithPath(path + "\u002fC\u0075\u0073\u0074\u004ci\u006e\u0046\u0061\u0063\u0074N\u0065i\u0067h\u0062\u006f\u0072\u0059\u0041\u0074\u0074r"); _aadf != nil {
+			return _aadf
+		}
+	}
+	if _cdbac.CustRadScaleRadAttr != nil {
+		if _dabd := _cdbac.CustRadScaleRadAttr.ValidateWithPath(path + "/\u0043u\u0073\u0074\u0052\u0061\u0064\u0053\u0063\u0061l\u0065\u0052\u0061\u0064At\u0074\u0072"); _dabd != nil {
+			return _dabd
+		}
+	}
+	if _cdbac.CustRadScaleIncAttr != nil {
+		if _fdga := _cdbac.CustRadScaleIncAttr.ValidateWithPath(path + "/\u0043u\u0073\u0074\u0052\u0061\u0064\u0053\u0063\u0061l\u0065\u0049\u006e\u0063At\u0074\u0072"); _fdga != nil {
+			return _fdga
+		}
+	}
+	if _cdbac.PresLayoutVars != nil {
+		if _fegb := _cdbac.PresLayoutVars.ValidateWithPath(path + "\u002fP\u0072e\u0073\u004c\u0061\u0079\u006f\u0075\u0074\u0056\u0061\u0072\u0073"); _fegb != nil {
+			return _fegb
+		}
+	}
+	if _cdbac.Style != nil {
+		if _adbe := _cdbac.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _adbe != nil {
+			return _adbe
+		}
+	}
+	return nil
+}
+func (_cfede ST_VariableType) Validate() error { return _cfede.ValidateWithPath("") }
+
+type ST_OutputShapeType byte
+
+func NewCT_Shape() *CT_Shape { _gffg := &CT_Shape{}; return _gffg }
+func (_cfcd ST_ConnectorPoint) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cfcd.String(), start)
+}
+func NewCT_Algorithm() *CT_Algorithm {
+	_dfc := &CT_Algorithm{}
+	_dfc.TypeAttr = ST_AlgorithmType(1)
+	return _dfc
+}
+
+// ST_ModelId is a union type
+type ST_ModelId struct {
+	Int32   *int32
+	ST_Guid *string
+}
+
+func (_cgbe *ST_FunctionArgument) ValidateWithPath(path string) error {
+	_cegdc := []string{}
+	if _cgbe.ST_VariableType != ST_VariableTypeUnset {
+		_cegdc = append(_cegdc, "\u0053T\u005fV\u0061\u0072\u0069\u0061\u0062\u006c\u0065\u0054\u0079\u0070\u0065")
+	}
+	if len(_cegdc) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _cegdc)
+	}
+	return nil
+}
+func (_bade ST_PyramidAccentTextMargin) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bade.String(), start)
+}
+
+type ST_GrowDirection byte
+
+func (_becb *DataModel) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0064a\u0074\u0061\u004d\u006f\u0064\u0065l"
+	return _becb.CT_DataModel.MarshalXML(e, start)
+}
+
+// Validate validates the LayoutDefHdr and its children
+func (_bfgcd *LayoutDefHdr) Validate() error {
+	return _bfgcd.ValidateWithPath("\u004c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072")
+}
+func (_ffae ST_VerticalAlignment) ValidateWithPath(path string) error {
+	switch _ffae {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ffae))
+	}
+	return nil
+}
+
+// Validate validates the CT_CTDescription and its children
+func (_cdec *CT_CTDescription) Validate() error {
+	return _cdec.ValidateWithPath("\u0043\u0054_\u0043\u0054\u0044e\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e")
+}
+
+type ST_TextAnchorVertical byte
+
+func (_fegcg *CT_RelIds) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u0064\u006d"}, Value: _a.Sprintf("\u0025\u0076", _fegcg.DmAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u006c\u006f"}, Value: _a.Sprintf("\u0025\u0076", _fegcg.LoAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u0071\u0073"}, Value: _a.Sprintf("\u0025\u0076", _fegcg.QsAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u0063\u0073"}, Value: _a.Sprintf("\u0025\u0076", _fegcg.CsAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fdd *CT_ChildPref) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fca := range start.Attr {
+		if _fca.Name.Local == "\u0076\u0061\u006c" {
+			_aafa, _ead := _ge.ParseInt(_fca.Value, 10, 32)
+			if _ead != nil {
+				return _ead
+			}
+			_ebbg := int32(_aafa)
+			_fdd.ValAttr = &_ebbg
+			continue
+		}
+	}
+	for {
+		_afg, _agb := d.Token()
+		if _agb != nil {
+			return _a.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0043\u0054\u005f\u0043\u0068i\u006c\u0064\u0050\u0072\u0065\u0066\u003a\u0020\u0025\u0073", _agb)
+		}
+		if _aceg, _faga := _afg.(_d.EndElement); _faga && _aceg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_bfced *StyleDef) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0073\u0074\u0079\u006c\u0065\u0044\u0065\u0066"
+	return _bfced.CT_StyleDefinition.MarshalXML(e, start)
+}
+
+type CT_DataModel struct {
+	PtLst  *CT_PtList
+	CxnLst *CT_CxnList
+	Bg     *_c.CT_BackgroundFormatting
+	Whole  *_c.CT_WholeE2oFormatting
+	ExtLst *_c.CT_OfficeArtExtensionList
+}
+
+// Validate validates the CT_Otherwise and its children
+func (_eece *CT_Otherwise) Validate() error {
+	return _eece.ValidateWithPath("\u0043\u0054\u005fO\u0074\u0068\u0065\u0072\u0077\u0069\u0073\u0065")
+}
+func (_fbaa *DataModel) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fbaa.CT_DataModel = *NewCT_DataModel()
+_gfab:
+	for {
+		_ceabf, _gced := d.Token()
+		if _gced != nil {
+			return _gced
+		}
+		switch _dgcd := _ceabf.(type) {
+		case _d.StartElement:
+			switch _dgcd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0074\u004cs\u0074"}:
+				if _ggaea := d.DecodeElement(_fbaa.PtLst, &_dgcd); _ggaea != nil {
+					return _ggaea
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0078\u006e\u004c\u0073\u0074"}:
+				_fbaa.CxnLst = NewCT_CxnList()
+				if _ccde := d.DecodeElement(_fbaa.CxnLst, &_dgcd); _ccde != nil {
+					return _ccde
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0062\u0067"}:
+				_fbaa.Bg = _c.NewCT_BackgroundFormatting()
+				if _dfebf := d.DecodeElement(_fbaa.Bg, &_dgcd); _dfebf != nil {
+					return _dfebf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0077\u0068\u006fl\u0065"}:
+				_fbaa.Whole = _c.NewCT_WholeE2oFormatting()
+				if _dbde := d.DecodeElement(_fbaa.Whole, &_dgcd); _dbde != nil {
+					return _dbde
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_fbaa.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _abgbg := d.DecodeElement(_fbaa.ExtLst, &_dgcd); _abgbg != nil {
+					return _abgbg
+				}
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0044\u0061\u0074\u0061\u004d\u006fd\u0065\u006c \u0025\u0076", _dgcd.Name)
+				if _bafbcb := d.Skip(); _bafbcb != nil {
+					return _bafbcb
+				}
+			}
+		case _d.EndElement:
+			break _gfab
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_ForEach and its children, prefixing error messages with path
+func (_cdfb *CT_ForEach) ValidateWithPath(path string) error {
+	for _affg, _agba := range _cdfb.Alg {
+		if _eccc := _agba.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u006c\u0067\u005b\u0025\u0064\u005d", path, _affg)); _eccc != nil {
+			return _eccc
+		}
+	}
+	for _faaf, _gadb := range _cdfb.Shape {
+		if _fffc := _gadb.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fS\u0068\u0061\u0070\u0065\u005b\u0025\u0064\u005d", path, _faaf)); _fffc != nil {
+			return _fffc
+		}
+	}
+	for _dcgg, _eaeac := range _cdfb.PresOf {
+		if _eefa := _eaeac.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0050\u0072\u0065\u0073\u004f\u0066\u005b\u0025\u0064\u005d", path, _dcgg)); _eefa != nil {
+			return _eefa
+		}
+	}
+	for _ccfa, _acfg := range _cdfb.ConstrLst {
+		if _afac := _acfg.ValidateWithPath(_a.Sprintf("\u0025\u0073/\u0043\u006f\u006es\u0074\u0072\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _ccfa)); _afac != nil {
+			return _afac
+		}
+	}
+	for _bgagb, _deda := range _cdfb.RuleLst {
+		if _cfec := _deda.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0052\u0075\u006c\u0065\u004c\u0073t\u005b\u0025\u0064\u005d", path, _bgagb)); _cfec != nil {
+			return _cfec
+		}
+	}
+	for _dcac, _bfa := range _cdfb.ForEach {
+		if _fbaga := _bfa.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0046\u006f\u0072\u0045\u0061\u0063h\u005b\u0025\u0064\u005d", path, _dcac)); _fbaga != nil {
+			return _fbaga
+		}
+	}
+	for _ggfac, _eaacb := range _cdfb.LayoutNode {
+		if _beg := _eaacb.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064e\u005b\u0025\u0064\u005d", path, _ggfac)); _beg != nil {
+			return _beg
+		}
+	}
+	for _bbac, _aedcf := range _cdfb.Choose {
+		if _fccb := _aedcf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u006f\u0073\u0065\u005b\u0025\u0064\u005d", path, _bbac)); _fccb != nil {
+			return _fccb
+		}
+	}
+	for _bbbc, _cabe := range _cdfb.ExtLst {
+		if _dcda := _cabe.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0045\u0078\u0074\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _bbbc)); _dcda != nil {
+			return _dcda
+		}
+	}
+	return nil
+}
+func (_cdgb ST_CxnType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cdgb.String(), start)
+}
+
+type CT_StyleLabel struct {
+	NameAttr string
+	Scene3d  *_c.CT_Scene3D
+	Sp3d     *_c.CT_Shape3D
+	TxPr     *CT_TextProps
+	Style    *_c.CT_ShapeStyle
+	ExtLst   *_c.CT_OfficeArtExtensionList
+}
+
+func (_be *AG_IteratorAttributes) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fg := range start.Attr {
+		if _fg.Name.Local == "\u0061\u0078\u0069\u0073" {
+			_fdc, _dg := ParseSliceST_AxisTypes(_fg.Value)
+			if _dg != nil {
+				return _dg
+			}
+			_be.AxisAttr = &_fdc
+			continue
+		}
+		if _fg.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_bga, _aae := ParseSliceST_ElementTypes(_fg.Value)
+			if _aae != nil {
+				return _aae
+			}
+			_be.PtTypeAttr = &_bga
+			continue
+		}
+		if _fg.Name.Local == "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073" {
+			_fec, _ged := ParseSliceST_Booleans(_fg.Value)
+			if _ged != nil {
+				return _ged
+			}
+			_be.HideLastTransAttr = &_fec
+			continue
+		}
+		if _fg.Name.Local == "\u0073\u0074" {
+			_cfc, _ce := ParseSliceST_Ints(_fg.Value)
+			if _ce != nil {
+				return _ce
+			}
+			_be.StAttr = &_cfc
+			continue
+		}
+		if _fg.Name.Local == "\u0063\u006e\u0074" {
+			_bae, _dfa := ParseSliceST_UnsignedInts(_fg.Value)
+			if _dfa != nil {
+				return _dfa
+			}
+			_be.CntAttr = &_bae
+			continue
+		}
+		if _fg.Name.Local == "\u0073\u0074\u0065\u0070" {
+			_ga, _ecg := ParseSliceST_Ints(_fg.Value)
+			if _ecg != nil {
+				return _ecg
+			}
+			_be.StepAttr = &_ga
+			continue
+		}
+	}
+	for {
+		_bf, _fag := d.Token()
+		if _fag != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073\u0069\u006eg\u0020\u0041\u0047\u005f\u0049\u0074\u0065\u0072\u0061\u0074\u006f\u0072\u0041t\u0074\u0072\u0069\u0062\u0075\u0074\u0065s\u003a\u0020\u0025\u0073", _fag)
+		}
+		if _fb, _cef := _bf.(_d.EndElement); _cef && _fb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_gaade *ST_ParameterVal) ValidateWithPath(path string) error {
+	_bcc := []string{}
+	if _gaade.ST_DiagramHorizontalAlignment != ST_DiagramHorizontalAlignmentUnset {
+		_bcc = append(_bcc, "\u0053\u0054_\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0048\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u0041\u006c\u0069\u0067\u006eme\u006e\u0074")
+	}
+	if _gaade.ST_VerticalAlignment != ST_VerticalAlignmentUnset {
+		_bcc = append(_bcc, "S\u0054_\u0056\u0065\u0072\u0074\u0069\u0063\u0061\u006cA\u006c\u0069\u0067\u006eme\u006e\u0074")
+	}
+	if _gaade.ST_ChildDirection != ST_ChildDirectionUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0043\u0068\u0069\u006c\u0064\u0044\u0069\u0072\u0065c\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_ChildAlignment != ST_ChildAlignmentUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0043\u0068\u0069\u006c\u0064\u0041\u006c\u0069\u0067n\u006d\u0065\u006e\u0074")
+	}
+	if _gaade.ST_SecondaryChildAlignment != ST_SecondaryChildAlignmentUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0053\u0065\u0063\u006f\u006e\u0064\u0061\u0072y\u0043\u0068\u0069\u006c\u0064\u0041\u006c\u0069\u0067\u006em\u0065\u006e\u0074")
+	}
+	if _gaade.ST_LinearDirection != ST_LinearDirectionUnset {
+		_bcc = append(_bcc, "\u0053T\u005fL\u0069\u006e\u0065\u0061\u0072D\u0069\u0072e\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_SecondaryLinearDirection != ST_SecondaryLinearDirectionUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0053\u0065\u0063\u006fn\u0064\u0061\u0072\u0079\u004c\u0069\u006e\u0065\u0061r\u0044\u0069\u0072e\u0063t\u0069\u006f\u006e")
+	}
+	if _gaade.ST_StartingElement != ST_StartingElementUnset {
+		_bcc = append(_bcc, "\u0053T\u005fS\u0074\u0061\u0072\u0074\u0069n\u0067\u0045l\u0065\u006d\u0065\u006e\u0074")
+	}
+	if _gaade.ST_BendPoint != ST_BendPointUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005fB\u0065\u006e\u0064\u0050\u006f\u0069\u006e\u0074")
+	}
+	if _gaade.ST_ConnectorRouting != ST_ConnectorRoutingUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0043on\u006e\u0065\u0063\u0074\u006f\u0072\u0052\u006f\u0075\u0074\u0069\u006e\u0067")
+	}
+	if _gaade.ST_ArrowheadStyle != ST_ArrowheadStyleUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0041\u0072\u0072\u006f\u0077\u0068\u0065\u0061\u0064S\u0074\u0079\u006c\u0065")
+	}
+	if _gaade.ST_ConnectorDimension != ST_ConnectorDimensionUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0043\u006fnn\u0065c\u0074\u006f\u0072\u0044\u0069m\u0065\u006e\u0073\u0069\u006f\u006e")
+	}
+	if _gaade.ST_RotationPath != ST_RotationPathUnset {
+		_bcc = append(_bcc, "\u0053T\u005fR\u006f\u0074\u0061\u0074\u0069\u006f\u006e\u0050\u0061\u0074\u0068")
+	}
+	if _gaade.ST_CenterShapeMapping != ST_CenterShapeMappingUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0043\u0065nt\u0065r\u0053\u0068\u0061\u0070\u0065M\u0061\u0070\u0070\u0069\u006e\u0067")
+	}
+	if _gaade.ST_NodeHorizontalAlignment != ST_NodeHorizontalAlignmentUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u004e\u006f\u0064\u0065\u0048\u006f\u0072\u0069z\u006f\u006e\u0074\u0061\u006c\u0041\u006c\u0069\u0067\u006em\u0065\u006e\u0074")
+	}
+	if _gaade.ST_NodeVerticalAlignment != ST_NodeVerticalAlignmentUnset {
+		_bcc = append(_bcc, "\u0053T\u005f\u004e\u006f\u0064\u0065\u0056\u0065\u0072\u0074\u0069\u0063a\u006c\u0041\u006c\u0069\u0067\u006e\u006d\u0065\u006e\u0074")
+	}
+	if _gaade.ST_FallbackDimension != ST_FallbackDimensionUnset {
+		_bcc = append(_bcc, "S\u0054_\u0046\u0061\u006c\u006c\u0062\u0061\u0063\u006bD\u0069\u006d\u0065\u006esi\u006f\u006e")
+	}
+	if _gaade.ST_TextDirection != ST_TextDirectionUnset {
+		_bcc = append(_bcc, "\u0053\u0054_\u0054\u0065\u0078t\u0044\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_PyramidAccentPosition != ST_PyramidAccentPositionUnset {
+		_bcc = append(_bcc, "\u0053T\u005f\u0050\u0079\u0072\u0061\u006d\u0069\u0064\u0041\u0063\u0063e\u006e\u0074\u0050\u006f\u0073\u0069\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_PyramidAccentTextMargin != ST_PyramidAccentTextMarginUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0050\u0079\u0072\u0061\u006d\u0069\u0064\u0041c\u0063\u0065\u006e\u0074\u0054\u0065\u0078\u0074\u004d\u0061r\u0067\u0069\u006e")
+	}
+	if _gaade.ST_TextBlockDirection != ST_TextBlockDirectionUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0054\u0065xt\u0042l\u006f\u0063\u006b\u0044\u0069r\u0065\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_TextAnchorHorizontal != ST_TextAnchorHorizontalUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005fTe\u0078\u0074\u0041\u006e\u0063\u0068\u006f\u0072\u0048\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c")
+	}
+	if _gaade.ST_TextAnchorVertical != ST_TextAnchorVerticalUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0054\u0065xt\u0041n\u0063\u0068\u006f\u0072\u0056e\u0072\u0074\u0069\u0063\u0061\u006c")
+	}
+	if _gaade.ST_DiagramTextAlignment != ST_DiagramTextAlignmentUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005fDi\u0061\u0067\u0072\u0061\u006d\u0054\u0065\u0078\u0074\u0041\u006c\u0069\u0067\u006e\u006d\u0065\u006e\u0074")
+	}
+	if _gaade.ST_AutoTextRotation != ST_AutoTextRotationUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0041ut\u006f\u0054\u0065\u0078\u0074\u0052\u006f\u0074\u0061\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_GrowDirection != ST_GrowDirectionUnset {
+		_bcc = append(_bcc, "\u0053\u0054_\u0047\u0072\u006fw\u0044\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_FlowDirection != ST_FlowDirectionUnset {
+		_bcc = append(_bcc, "\u0053\u0054_\u0046\u006c\u006fw\u0044\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _gaade.ST_ContinueDirection != ST_ContinueDirectionUnset {
+		_bcc = append(_bcc, "S\u0054_\u0043\u006f\u006e\u0074\u0069\u006e\u0075\u0065D\u0069\u0072\u0065\u0063ti\u006f\u006e")
+	}
+	if _gaade.ST_Breakpoint != ST_BreakpointUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0042\u0072\u0065\u0061\u006b\u0070\u006f\u0069\u006e\u0074")
+	}
+	if _gaade.ST_Offset != ST_OffsetUnset {
+		_bcc = append(_bcc, "\u0053T\u005f\u004f\u0066\u0066\u0073\u0065t")
+	}
+	if _gaade.ST_HierarchyAlignment != ST_HierarchyAlignmentUnset {
+		_bcc = append(_bcc, "S\u0054\u005f\u0048\u0069er\u0061r\u0063\u0068\u0079\u0041\u006ci\u0067\u006e\u006d\u0065\u006e\u0074")
+	}
+	if _gaade.Int32 != nil {
+		_bcc = append(_bcc, "\u0049\u006e\u00743\u0032")
+	}
+	if _gaade.Float64 != nil {
+		_bcc = append(_bcc, "\u0046l\u006f\u0061\u0074\u0036\u0034")
+	}
+	if _gaade.Bool != nil {
+		_bcc = append(_bcc, "\u0042\u006f\u006f\u006c")
+	}
+	if _gaade.StringVal != nil {
+		_bcc = append(_bcc, "\u0053t\u0072\u0069\u006e\u0067\u0056\u0061l")
+	}
+	if _gaade.ST_ConnectorPoint != ST_ConnectorPointUnset {
+		_bcc = append(_bcc, "\u0053\u0054\u005f\u0043\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072P\u006f\u0069\u006e\u0074")
+	}
+	if len(_bcc) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _bcc)
+	}
+	return nil
+}
+func (_aggaa ST_ChildDirection) String() string {
+	switch _aggaa {
+	case 0:
+		return ""
+	case 1:
+		return "\u0068\u006f\u0072\u007a"
+	case 2:
+		return "\u0076\u0065\u0072\u0074"
+	}
+	return ""
+}
+func (_bcee *CT_NumericRule) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bcee.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_bcee.ValAttr)})
+	}
+	if _bcee.FactAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0061\u0063\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_bcee.FactAttr)})
+	}
+	if _bcee.MaxAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0061\u0078"}, Value: _a.Sprintf("\u0025\u0076", *_bcee.MaxAttr)})
+	}
+	if _bcee.TypeAttr != ST_ConstraintTypeUnset {
+		_gbaf, _fccfb := _bcee.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _fccfb != nil {
+			return _fccfb
+		}
+		start.Attr = append(start.Attr, _gbaf)
+	}
+	if _bcee.ForAttr != ST_ConstraintRelationshipUnset {
+		_gcbd, _dded := _bcee.ForAttr.MarshalXMLAttr(_d.Name{Local: "\u0066\u006f\u0072"})
+		if _dded != nil {
+			return _dded
+		}
+		start.Attr = append(start.Attr, _gcbd)
+	}
+	if _bcee.ForNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066o\u0072\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_bcee.ForNameAttr)})
+	}
+	if _bcee.PtTypeAttr != ST_ElementTypeUnset {
+		_fcccd, _dfab := _bcee.PtTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"})
+		if _dfab != nil {
+			return _dfab
+		}
+		start.Attr = append(start.Attr, _fcccd)
+	}
+	e.EncodeToken(start)
+	if _bcee.ExtLst != nil {
+		_fdfb := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_bcee.ExtLst, _fdfb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fccd ST_ResizeHandlesStr) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cggg := _d.Attr{}
+	_cggg.Name = name
+	switch _fccd {
+	case ST_ResizeHandlesStrUnset:
+		_cggg.Value = ""
+	case ST_ResizeHandlesStrExact:
+		_cggg.Value = "\u0065\u0078\u0061c\u0074"
+	case ST_ResizeHandlesStrRel:
+		_cggg.Value = "\u0072\u0065\u006c"
+	}
+	return _cggg, nil
+}
+
+// ValidateWithPath validates the CT_When and its children, prefixing error messages with path
+func (_cfbb *CT_When) ValidateWithPath(path string) error {
+	if _cfbb.FuncAttr == ST_FunctionTypeUnset {
+		return _a.Errorf("\u0025\u0073\u002f\u0046\u0075\u006e\u0063\u0041\u0074\u0074\u0072\u0020\u0069\u0073\u0020a\u0020m\u0061\u006e\u0064\u0061\u0074\u006f\u0072\u0079\u0020\u0066\u0069\u0065\u006c\u0064", path)
+	}
+	if _baedc := _cfbb.FuncAttr.ValidateWithPath(path + "\u002fF\u0075\u006e\u0063\u0041\u0074\u0074r"); _baedc != nil {
+		return _baedc
+	}
+	if _cfbb.ArgAttr != nil {
+		if _gbdda := _cfbb.ArgAttr.ValidateWithPath(path + "\u002f\u0041\u0072\u0067\u0041\u0074\u0074\u0072"); _gbdda != nil {
+			return _gbdda
+		}
+	}
+	if _cfbb.OpAttr == ST_FunctionOperatorUnset {
+		return _a.Errorf("\u0025\u0073\u002f\u004f\u0070\u0041\u0074\u0074\u0072\u0020i\u0073\u0020\u0061\u0020\u006d\u0061\u006ed\u0061\u0074\u006f\u0072\u0079\u0020\u0066\u0069\u0065\u006c\u0064", path)
+	}
+	if _dacb := _cfbb.OpAttr.ValidateWithPath(path + "\u002fO\u0070\u0041\u0074\u0074\u0072"); _dacb != nil {
+		return _dacb
+	}
+	if _cecc := _cfbb.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _cecc != nil {
+		return _cecc
+	}
+	for _efedb, _ggef := range _cfbb.Alg {
+		if _ebae := _ggef.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u006c\u0067\u005b\u0025\u0064\u005d", path, _efedb)); _ebae != nil {
+			return _ebae
+		}
+	}
+	for _acccc, _fedfc := range _cfbb.Shape {
+		if _cage := _fedfc.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fS\u0068\u0061\u0070\u0065\u005b\u0025\u0064\u005d", path, _acccc)); _cage != nil {
+			return _cage
+		}
+	}
+	for _gdbab, _ebec := range _cfbb.PresOf {
+		if _ccaa := _ebec.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0050\u0072\u0065\u0073\u004f\u0066\u005b\u0025\u0064\u005d", path, _gdbab)); _ccaa != nil {
+			return _ccaa
+		}
+	}
+	for _gfgfa, _ffecb := range _cfbb.ConstrLst {
+		if _edbca := _ffecb.ValidateWithPath(_a.Sprintf("\u0025\u0073/\u0043\u006f\u006es\u0074\u0072\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _gfgfa)); _edbca != nil {
+			return _edbca
+		}
+	}
+	for _gggc, _effg := range _cfbb.RuleLst {
+		if _fadd := _effg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0052\u0075\u006c\u0065\u004c\u0073t\u005b\u0025\u0064\u005d", path, _gggc)); _fadd != nil {
+			return _fadd
+		}
+	}
+	for _dbbfbd, _eadf := range _cfbb.ForEach {
+		if _eedd := _eadf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0046\u006f\u0072\u0045\u0061\u0063h\u005b\u0025\u0064\u005d", path, _dbbfbd)); _eedd != nil {
+			return _eedd
+		}
+	}
+	for _cgcce, _edg := range _cfbb.LayoutNode {
+		if _ffdc := _edg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064e\u005b\u0025\u0064\u005d", path, _cgcce)); _ffdc != nil {
+			return _ffdc
+		}
+	}
+	for _dcdd, _afffad := range _cfbb.Choose {
+		if _fefgb := _afffad.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u006f\u0073\u0065\u005b\u0025\u0064\u005d", path, _dcdd)); _fefgb != nil {
+			return _fefgb
+		}
+	}
+	for _fgca, _bgdf := range _cfbb.ExtLst {
+		if _cafd := _bgdf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0045\u0078\u0074\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _fgca)); _cafd != nil {
+			return _cafd
+		}
+	}
+	return nil
+}
+
+// Validate validates the ColorsDefHdr and its children
+func (_addbe *ColorsDefHdr) Validate() error {
+	return _addbe.ValidateWithPath("\u0043\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072")
+}
+func (_fbg *CT_Category) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0074\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", _fbg.TypeAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0069"}, Value: _a.Sprintf("\u0025\u0076", _fbg.PriAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_bcaafd *ST_TextBlockDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bcaafd = 0
+	case "\u0068\u006f\u0072\u007a":
+		*_bcaafd = 1
+	case "\u0076\u0065\u0072\u0074":
+		*_bcaafd = 2
+	}
+	return nil
+}
+func (_cbgb ST_HierBranchStyle) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cbgb.String(), start)
+}
+func ParseSliceST_AxisTypes(s string) (ST_AxisTypes, error) { return ST_AxisTypes{}, nil }
+
+// ST_FunctionArgument is a union type
+type ST_FunctionArgument struct{ ST_VariableType ST_VariableType }
+type ST_AutoTextRotation byte
+
+// Validate validates the CT_Choose and its children
+func (_ebfg *CT_Choose) Validate() error {
+	return _ebfg.ValidateWithPath("\u0043T\u005f\u0043\u0068\u006f\u006f\u0073e")
+}
+func (_ccec *ST_LinearDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ccec = 0
+	case "\u0066\u0072\u006fm\u004c":
+		*_ccec = 1
+	case "\u0066\u0072\u006fm\u0052":
+		*_ccec = 2
+	case "\u0066\u0072\u006fm\u0054":
+		*_ccec = 3
+	case "\u0066\u0072\u006fm\u0042":
+		*_ccec = 4
+	}
+	return nil
+}
+func (_agbccc ST_SecondaryLinearDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_agbccc.String(), start)
+}
+
+// Validate validates the DataModel and its children
+func (_bbeca *DataModel) Validate() error {
+	return _bbeca.ValidateWithPath("\u0044a\u0074\u0061\u004d\u006f\u0064\u0065l")
+}
+
+type ST_UnsignedInts []uint32
+
+// Validate validates the CT_Constraint and its children
+func (_ece *CT_Constraint) Validate() error {
+	return _ece.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074")
+}
+func (_effe *ST_BendPoint) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_aagec, _dabe := d.Token()
+	if _dabe != nil {
+		return _dabe
+	}
+	if _dfeee, _babf := _aagec.(_d.EndElement); _babf && _dfeee.Name == start.Name {
+		*_effe = 1
+		return nil
+	}
+	if _fafd, _gbeae := _aagec.(_d.CharData); !_gbeae {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _aagec)
+	} else {
+		switch string(_fafd) {
+		case "":
+			*_effe = 0
+		case "\u0062\u0065\u0067":
+			*_effe = 1
+		case "\u0064\u0065\u0066":
+			*_effe = 2
+		case "\u0065\u006e\u0064":
+			*_effe = 3
+		}
+	}
+	_aagec, _dabe = d.Token()
+	if _dabe != nil {
+		return _dabe
+	}
+	if _eeba, _eaca := _aagec.(_d.EndElement); _eaca && _eeba.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _aagec)
+}
+func (_fcb *CT_AdjLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_gfc:
+	for {
+		_cg, _cfaf := d.Token()
+		if _cfaf != nil {
+			return _cfaf
+		}
+		switch _ef := _cg.(type) {
+		case _d.StartElement:
+			switch _ef.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u0064\u006a"}:
+				_bad := NewCT_Adj()
+				if _efb := d.DecodeElement(_bad, &_ef); _efb != nil {
+					return _efb
+				}
+				_fcb.Adj = append(_fcb.Adj, _bad)
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u0041\u0064\u006aL\u0073\u0074 \u0025\u0076", _ef.Name)
+				if _daa := d.Skip(); _daa != nil {
+					return _daa
+				}
+			}
+		case _d.EndElement:
+			break _gfc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Pt and its children, prefixing error messages with path
+func (_fefg *CT_Pt) ValidateWithPath(path string) error {
+	if _adbaa := _fefg.ModelIdAttr.ValidateWithPath(path + "\u002f\u004d\u006fd\u0065\u006c\u0049\u0064\u0041\u0074\u0074\u0072"); _adbaa != nil {
+		return _adbaa
+	}
+	if _efdg := _fefg.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _efdg != nil {
+		return _efdg
+	}
+	if _fefg.CxnIdAttr != nil {
+		if _bfae := _fefg.CxnIdAttr.ValidateWithPath(path + "\u002f\u0043\u0078\u006e\u0049\u0064\u0041\u0074\u0074\u0072"); _bfae != nil {
+			return _bfae
+		}
+	}
+	if _fefg.PrSet != nil {
+		if _bdcg := _fefg.PrSet.ValidateWithPath(path + "\u002f\u0050\u0072\u0053\u0065\u0074"); _bdcg != nil {
+			return _bdcg
+		}
+	}
+	if _fefg.SpPr != nil {
+		if _cca := _fefg.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _cca != nil {
+			return _cca
+		}
+	}
+	if _fefg.T != nil {
+		if _bdcb := _fefg.T.ValidateWithPath(path + "\u002f\u0054"); _bdcb != nil {
+			return _bdcb
+		}
+	}
+	if _fefg.ExtLst != nil {
+		if _baef := _fefg.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _baef != nil {
+			return _baef
+		}
+	}
+	return nil
+}
+func (_aec *CT_ColorTransformHeader) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _aec.UniqueIdAttr)})
+	if _aec.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_aec.MinVerAttr)})
+	}
+	if _aec.ResIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0073I\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_aec.ResIdAttr)})
+	}
+	e.EncodeToken(start)
+	_eaee := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+	for _, _aac := range _aec.Title {
+		e.EncodeElement(_aac, _eaee)
+	}
+	_def := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+	for _, _bbg := range _aec.Desc {
+		e.EncodeElement(_bbg, _def)
+	}
+	if _aec.CatLst != nil {
+		_gagf := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_aec.CatLst, _gagf)
+	}
+	if _aec.ExtLst != nil {
+		_gfde := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_aec.ExtLst, _gfde)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dcfc *CT_BulletEnabled) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ebaf := range start.Attr {
+		if _ebaf.Name.Local == "\u0076\u0061\u006c" {
+			_gdb, _bbb := _ge.ParseBool(_ebaf.Value)
+			if _bbb != nil {
+				return _bbb
+			}
+			_dcfc.ValAttr = &_gdb
+			continue
+		}
+	}
+	for {
+		_fcf, _aba := d.Token()
+		if _aba != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0043\u0054\u005f\u0042\u0075\u006c\u006ce\u0074E\u006e\u0061\u0062\u006c\u0065\u0064\u003a \u0025\u0073", _aba)
+		}
+		if _dad, _fgb := _fcf.(_d.EndElement); _fgb && _dad.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_adfg ST_ParameterVal) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _adfg.ST_DiagramHorizontalAlignment != ST_DiagramHorizontalAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_DiagramHorizontalAlignment.String()))
+	}
+	if _adfg.ST_VerticalAlignment != ST_VerticalAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_VerticalAlignment.String()))
+	}
+	if _adfg.ST_ChildDirection != ST_ChildDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ChildDirection.String()))
+	}
+	if _adfg.ST_ChildAlignment != ST_ChildAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ChildAlignment.String()))
+	}
+	if _adfg.ST_SecondaryChildAlignment != ST_SecondaryChildAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_SecondaryChildAlignment.String()))
+	}
+	if _adfg.ST_LinearDirection != ST_LinearDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_LinearDirection.String()))
+	}
+	if _adfg.ST_SecondaryLinearDirection != ST_SecondaryLinearDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_SecondaryLinearDirection.String()))
+	}
+	if _adfg.ST_StartingElement != ST_StartingElementUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_StartingElement.String()))
+	}
+	if _adfg.ST_BendPoint != ST_BendPointUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_BendPoint.String()))
+	}
+	if _adfg.ST_ConnectorRouting != ST_ConnectorRoutingUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ConnectorRouting.String()))
+	}
+	if _adfg.ST_ArrowheadStyle != ST_ArrowheadStyleUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ArrowheadStyle.String()))
+	}
+	if _adfg.ST_ConnectorDimension != ST_ConnectorDimensionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ConnectorDimension.String()))
+	}
+	if _adfg.ST_RotationPath != ST_RotationPathUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_RotationPath.String()))
+	}
+	if _adfg.ST_CenterShapeMapping != ST_CenterShapeMappingUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_CenterShapeMapping.String()))
+	}
+	if _adfg.ST_NodeHorizontalAlignment != ST_NodeHorizontalAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_NodeHorizontalAlignment.String()))
+	}
+	if _adfg.ST_NodeVerticalAlignment != ST_NodeVerticalAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_NodeVerticalAlignment.String()))
+	}
+	if _adfg.ST_FallbackDimension != ST_FallbackDimensionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_FallbackDimension.String()))
+	}
+	if _adfg.ST_TextDirection != ST_TextDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_TextDirection.String()))
+	}
+	if _adfg.ST_PyramidAccentPosition != ST_PyramidAccentPositionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_PyramidAccentPosition.String()))
+	}
+	if _adfg.ST_PyramidAccentTextMargin != ST_PyramidAccentTextMarginUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_PyramidAccentTextMargin.String()))
+	}
+	if _adfg.ST_TextBlockDirection != ST_TextBlockDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_TextBlockDirection.String()))
+	}
+	if _adfg.ST_TextAnchorHorizontal != ST_TextAnchorHorizontalUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_TextAnchorHorizontal.String()))
+	}
+	if _adfg.ST_TextAnchorVertical != ST_TextAnchorVerticalUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_TextAnchorVertical.String()))
+	}
+	if _adfg.ST_DiagramTextAlignment != ST_DiagramTextAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_DiagramTextAlignment.String()))
+	}
+	if _adfg.ST_AutoTextRotation != ST_AutoTextRotationUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_AutoTextRotation.String()))
+	}
+	if _adfg.ST_GrowDirection != ST_GrowDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_GrowDirection.String()))
+	}
+	if _adfg.ST_FlowDirection != ST_FlowDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_FlowDirection.String()))
+	}
+	if _adfg.ST_ContinueDirection != ST_ContinueDirectionUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ContinueDirection.String()))
+	}
+	if _adfg.ST_Breakpoint != ST_BreakpointUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_Breakpoint.String()))
+	}
+	if _adfg.ST_Offset != ST_OffsetUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_Offset.String()))
+	}
+	if _adfg.ST_HierarchyAlignment != ST_HierarchyAlignmentUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_HierarchyAlignment.String()))
+	}
+	if _adfg.Int32 != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", *_adfg.Int32)))
+	}
+	if _adfg.Float64 != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0066", *_adfg.Float64)))
+	}
+	if _adfg.Bool != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", _bgec(*_adfg.Bool))))
+	}
+	if _adfg.StringVal != nil {
+		e.EncodeToken(_d.CharData(*_adfg.StringVal))
+	}
+	if _adfg.ST_ConnectorPoint != ST_ConnectorPointUnset {
+		e.EncodeToken(_d.CharData(_adfg.ST_ConnectorPoint.String()))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+
+const (
+	ST_AnimLvlStrUnset ST_AnimLvlStr = 0
+	ST_AnimLvlStrNone  ST_AnimLvlStr = 1
+	ST_AnimLvlStrLvl   ST_AnimLvlStr = 2
+	ST_AnimLvlStrCtr   ST_AnimLvlStr = 3
+)
+
+func (_beag *ST_PtType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_eeedg, _bdee := d.Token()
+	if _bdee != nil {
+		return _bdee
+	}
+	if _cdfaa, _bfgg := _eeedg.(_d.EndElement); _bfgg && _cdfaa.Name == start.Name {
+		*_beag = 1
+		return nil
+	}
+	if _acba, _bbgg := _eeedg.(_d.CharData); !_bbgg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _eeedg)
+	} else {
+		switch string(_acba) {
+		case "":
+			*_beag = 0
+		case "\u006e\u006f\u0064\u0065":
+			*_beag = 1
+		case "\u0061\u0073\u0073\u0074":
+			*_beag = 2
+		case "\u0064\u006f\u0063":
+			*_beag = 3
+		case "\u0070\u0072\u0065\u0073":
+			*_beag = 4
+		case "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073":
+			*_beag = 5
+		case "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073":
+			*_beag = 6
+		}
+	}
+	_eeedg, _bdee = d.Token()
+	if _bdee != nil {
+		return _bdee
+	}
+	if _ggba, _befb := _eeedg.(_d.EndElement); _befb && _ggba.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _eeedg)
+}
+func (_decgg ST_Offset) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_decgg.String(), start)
+}
+func (_dec *CT_CTCategories) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_dgb:
+	for {
+		_feb, _cbfg := d.Token()
+		if _cbfg != nil {
+			return _cbfg
+		}
+		switch _edd := _feb.(type) {
+		case _d.StartElement:
+			switch _edd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074"}:
+				_bea := NewCT_CTCategory()
+				if _cega := d.DecodeElement(_bea, &_edd); _cega != nil {
+					return _cega
+				}
+				_dec.Cat = append(_dec.Cat, _bea)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u0054\u0043a\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073\u0020\u0025\u0076", _edd.Name)
+				if _gbae := d.Skip(); _gbae != nil {
+					return _gbae
+				}
+			}
+		case _d.EndElement:
+			break _dgb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_aafgfe ST_HierarchyAlignment) String() string {
+	switch _aafgfe {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074\u004c"
+	case 2:
+		return "\u0074\u0052"
+	case 3:
+		return "\u0074\u0043\u0074\u0072\u0043\u0068"
+	case 4:
+		return "\u0074C\u0074\u0072\u0044\u0065\u0073"
+	case 5:
+		return "\u0062\u004c"
+	case 6:
+		return "\u0062\u0052"
+	case 7:
+		return "\u0062\u0043\u0074\u0072\u0043\u0068"
+	case 8:
+		return "\u0062C\u0074\u0072\u0044\u0065\u0073"
+	case 9:
+		return "\u006c\u0054"
+	case 10:
+		return "\u006c\u0042"
+	case 11:
+		return "\u006c\u0043\u0074\u0072\u0043\u0068"
+	case 12:
+		return "\u006cC\u0074\u0072\u0044\u0065\u0073"
+	case 13:
+		return "\u0072\u0054"
+	case 14:
+		return "\u0072\u0042"
+	case 15:
+		return "\u0072\u0043\u0074\u0072\u0043\u0068"
+	case 16:
+		return "\u0072C\u0074\u0072\u0044\u0065\u0073"
+	}
+	return ""
+}
+func (_ccdbf ST_Direction) ValidateWithPath(path string) error {
+	switch _ccdbf {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ccdbf))
+	}
+	return nil
+}
+func (_bgaaba ST_OutputShapeType) Validate() error { return _bgaaba.ValidateWithPath("") }
+
+// Validate validates the AG_ConstraintRefAttributes and its children
+func (_ba *AG_ConstraintRefAttributes) Validate() error {
+	return _ba.ValidateWithPath("\u0041\u0047\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061\u0069n\u0074\u0052\u0065\u0066\u0041\u0074\u0074\u0072\u0069\u0062u\u0074\u0065\u0073")
+}
+func (_caeg ST_PtType) String() string {
+	switch _caeg {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u0064\u0065"
+	case 2:
+		return "\u0061\u0073\u0073\u0074"
+	case 3:
+		return "\u0064\u006f\u0063"
+	case 4:
+		return "\u0070\u0072\u0065\u0073"
+	case 5:
+		return "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073"
+	case 6:
+		return "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073"
+	}
+	return ""
+}
+func NewCT_Adj() *CT_Adj               { _ebf := &CT_Adj{}; _ebf.IdxAttr = 1; return _ebf }
+func NewCT_Constraint() *CT_Constraint { _gcca := &CT_Constraint{}; return _gcca }
+func (_ffee *CT_TextProps) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_aagbb:
+	for {
+		_cbee, _ecca := d.Token()
+		if _ecca != nil {
+			return _ecca
+		}
+		switch _addbg := _cbee.(type) {
+		case _d.StartElement:
+			switch _addbg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0070\u0033\u0064"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072g\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0070\u0033\u0064"}:
+				_ffee.Sp3d = _c.NewCT_Shape3D()
+				if _cgeb := d.DecodeElement(_ffee.Sp3d, &_addbg); _cgeb != nil {
+					return _cgeb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0066\u006c\u0061\u0074\u0054\u0078"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072g\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u006d\u0061\u0069\u006e", Local: "\u0066\u006c\u0061\u0074\u0054\u0078"}:
+				_ffee.FlatTx = _c.NewCT_FlatText()
+				if _fbbe := d.DecodeElement(_ffee.FlatTx, &_addbg); _fbbe != nil {
+					return _fbbe
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_T\u0065\u0078t\u0050\u0072\u006f\u0070\u0073\u0020\u0025\u0076", _addbg.Name)
+				if _bbca := d.Skip(); _bbca != nil {
+					return _bbca
+				}
+			}
+		case _d.EndElement:
+			break _aagbb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type ST_CxnType byte
+
+// ValidateWithPath validates the CT_CTCategories and its children, prefixing error messages with path
+func (_gfec *CT_CTCategories) ValidateWithPath(path string) error {
+	for _dfcg, _eae := range _gfec.Cat {
+		if _abbg := _eae.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0061\u0074\u005b\u0025\u0064\u005d", path, _dfcg)); _abbg != nil {
+			return _abbg
+		}
+	}
+	return nil
+}
+func (_ebfc *CT_SDName) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _ebfc.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_ebfc.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _ebfc.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_Pt struct {
+	ModelIdAttr ST_ModelId
+	TypeAttr    ST_PtType
+	CxnIdAttr   *ST_ModelId
+	PrSet       *CT_ElemPropSet
+	SpPr        *_c.CT_ShapeProperties
+	T           *_c.CT_TextBody
+	ExtLst      *_c.CT_OfficeArtExtensionList
+}
+
+func (_fdaa *ST_VariableType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dcfee, _abgag := d.Token()
+	if _abgag != nil {
+		return _abgag
+	}
+	if _ecgab, _gace := _dcfee.(_d.EndElement); _gace && _ecgab.Name == start.Name {
+		*_fdaa = 1
+		return nil
+	}
+	if _bagde, _fagc := _dcfee.(_d.CharData); !_fagc {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dcfee)
+	} else {
+		switch string(_bagde) {
+		case "":
+			*_fdaa = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_fdaa = 1
+		case "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074":
+			*_fdaa = 2
+		case "\u0063\u0068\u004da\u0078":
+			*_fdaa = 3
+		case "\u0063\u0068\u0050\u0072\u0065\u0066":
+			*_fdaa = 4
+		case "\u0062\u0075\u006c\u0045\u006e\u0061\u0062\u006c\u0065\u0064":
+			*_fdaa = 5
+		case "\u0064\u0069\u0072":
+			*_fdaa = 6
+		case "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068":
+			*_fdaa = 7
+		case "\u0061n\u0069\u006d\u004f\u006e\u0065":
+			*_fdaa = 8
+		case "\u0061n\u0069\u006d\u004c\u0076\u006c":
+			*_fdaa = 9
+		case "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073":
+			*_fdaa = 10
+		}
+	}
+	_dcfee, _abgag = d.Token()
+	if _abgag != nil {
+		return _abgag
+	}
+	if _dcee, _ddae := _dcfee.(_d.EndElement); _ddae && _dcee.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dcfee)
+}
+func (_bdg *CT_CTName) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dfd := range start.Attr {
+		if _dfd.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_ddb, _bgaf := _dfd.Value, error(nil)
+			if _bgaf != nil {
+				return _bgaf
+			}
+			_bdg.LangAttr = &_ddb
+			continue
+		}
+		if _dfd.Name.Local == "\u0076\u0061\u006c" {
+			_bgf, _dfe := _dfd.Value, error(nil)
+			if _dfe != nil {
+				return _dfe
+			}
+			_bdg.ValAttr = _bgf
+			continue
+		}
+	}
+	for {
+		_cdf, _gebd := d.Token()
+		if _gebd != nil {
+			return _a.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0043\u0054\u004ea\u006d\u0065\u003a\u0020\u0025\u0073", _gebd)
+		}
+		if _fcc, _cfd := _cdf.(_d.EndElement); _cfd && _fcc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_feba ST_PtType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fefc := _d.Attr{}
+	_fefc.Name = name
+	switch _feba {
+	case ST_PtTypeUnset:
+		_fefc.Value = ""
+	case ST_PtTypeNode:
+		_fefc.Value = "\u006e\u006f\u0064\u0065"
+	case ST_PtTypeAsst:
+		_fefc.Value = "\u0061\u0073\u0073\u0074"
+	case ST_PtTypeDoc:
+		_fefc.Value = "\u0064\u006f\u0063"
+	case ST_PtTypePres:
+		_fefc.Value = "\u0070\u0072\u0065\u0073"
+	case ST_PtTypeParTrans:
+		_fefc.Value = "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073"
+	case ST_PtTypeSibTrans:
+		_fefc.Value = "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073"
+	}
+	return _fefc, nil
+}
+func (_ggcfc *ST_FunctionType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ggcfc = 0
+	case "\u0063\u006e\u0074":
+		*_ggcfc = 1
+	case "\u0070\u006f\u0073":
+		*_ggcfc = 2
+	case "\u0072\u0065\u0076\u0050\u006f\u0073":
+		*_ggcfc = 3
+	case "\u0070o\u0073\u0045\u0076\u0065\u006e":
+		*_ggcfc = 4
+	case "\u0070\u006f\u0073\u004f\u0064\u0064":
+		*_ggcfc = 5
+	case "\u0076\u0061\u0072":
+		*_ggcfc = 6
+	case "\u0064\u0065\u0070t\u0068":
+		*_ggcfc = 7
+	case "\u006d\u0061\u0078\u0044\u0065\u0070\u0074\u0068":
+		*_ggcfc = 8
+	}
+	return nil
+}
+
+const (
+	ST_ChildDirectionUnset ST_ChildDirection = 0
+	ST_ChildDirectionHorz  ST_ChildDirection = 1
+	ST_ChildDirectionVert  ST_ChildDirection = 2
+)
+
+func (_geefa ST_ResizeHandlesStr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_geefa.String(), start)
+}
+
+const (
+	ST_HierBranchStyleUnset ST_HierBranchStyle = 0
+	ST_HierBranchStyleL     ST_HierBranchStyle = 1
+	ST_HierBranchStyleR     ST_HierBranchStyle = 2
+	ST_HierBranchStyleHang  ST_HierBranchStyle = 3
+	ST_HierBranchStyleStd   ST_HierBranchStyle = 4
+	ST_HierBranchStyleInit  ST_HierBranchStyle = 5
+)
+
+func (_gfaaf ST_FunctionType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gfaaf.String(), start)
+}
+
+type AG_ConstraintAttributes struct {
+	TypeAttr    ST_ConstraintType
+	ForAttr     ST_ConstraintRelationship
+	ForNameAttr *string
+	PtTypeAttr  ST_ElementType
+}
+
+// Validate validates the CT_BulletEnabled and its children
+func (_gac *CT_BulletEnabled) Validate() error {
+	return _gac.ValidateWithPath("\u0043\u0054_\u0042\u0075\u006cl\u0065\u0074\u0045\u006e\u0061\u0062\u006c\u0065\u0064")
+}
+
+// Validate validates the CT_Description and its children
+func (_dfed *CT_Description) Validate() error {
+	return _dfed.ValidateWithPath("\u0043\u0054\u005f\u0044\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e")
+}
+
+const (
+	ST_SecondaryLinearDirectionUnset ST_SecondaryLinearDirection = 0
+	ST_SecondaryLinearDirectionNone  ST_SecondaryLinearDirection = 1
+	ST_SecondaryLinearDirectionFromL ST_SecondaryLinearDirection = 2
+	ST_SecondaryLinearDirectionFromR ST_SecondaryLinearDirection = 3
+	ST_SecondaryLinearDirectionFromT ST_SecondaryLinearDirection = 4
+	ST_SecondaryLinearDirectionFromB ST_SecondaryLinearDirection = 5
+)
+
+func NewCT_SampleData() *CT_SampleData { _fbbaf := &CT_SampleData{}; return _fbbaf }
+func (_cacf *LayoutDefHdrLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u006ca\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074"
+	return _cacf.CT_DiagramDefinitionHeaderLst.MarshalXML(e, start)
+}
+func (_cffcf *ST_AnimLvlStr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_afgc, _agbfe := d.Token()
+	if _agbfe != nil {
+		return _agbfe
+	}
+	if _baged, _dadb := _afgc.(_d.EndElement); _dadb && _baged.Name == start.Name {
+		*_cffcf = 1
+		return nil
+	}
+	if _acbc, _gcdfd := _afgc.(_d.CharData); !_gcdfd {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _afgc)
+	} else {
+		switch string(_acbc) {
+		case "":
+			*_cffcf = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_cffcf = 1
+		case "\u006c\u0076\u006c":
+			*_cffcf = 2
+		case "\u0063\u0074\u0072":
+			*_cffcf = 3
+		}
+	}
+	_afgc, _agbfe = d.Token()
+	if _agbfe != nil {
+		return _agbfe
+	}
+	if _fdbdc, _babe := _afgc.(_d.EndElement); _babe && _fdbdc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _afgc)
+}
+func (_fdec ST_VariableType) ValidateWithPath(path string) error {
+	switch _fdec {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fdec))
+	}
+	return nil
+}
+
+// Validate validates the CT_SDDescription and its children
+func (_egbg *CT_SDDescription) Validate() error {
+	return _egbg.ValidateWithPath("\u0043\u0054_\u0053\u0044\u0044e\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e")
+}
+
+// Validate validates the CT_Colors and its children
+func (_bded *CT_Colors) Validate() error {
+	return _bded.ValidateWithPath("\u0043T\u005f\u0043\u006f\u006c\u006f\u0072s")
+}
+func (_fga *CT_AnimLvl) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _aee := range start.Attr {
+		if _aee.Name.Local == "\u0076\u0061\u006c" {
+			_fga.ValAttr.UnmarshalXMLAttr(_aee)
+			continue
+		}
+	}
+	for {
+		_gaa, _fee := d.Token()
+		if _fee != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004c\u0076\u006c\u003a\u0020%\u0073", _fee)
+		}
+		if _adc, _cce := _gaa.(_d.EndElement); _cce && _adc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewCT_CTStyleLabel() *CT_CTStyleLabel                        { _bac := &CT_CTStyleLabel{}; return _bac }
+func (_aacf ST_ChildOrderType) Validate() error                   { return _aacf.ValidateWithPath("") }
+func ParseSliceST_ElementTypes(s string) (ST_ElementTypes, error) { return ST_ElementTypes{}, nil }
+
+const (
+	ST_ChildOrderTypeUnset ST_ChildOrderType = 0
+	ST_ChildOrderTypeB     ST_ChildOrderType = 1
+	ST_ChildOrderTypeT     ST_ChildOrderType = 2
+)
+
+func (_aaadb ST_Offset) ValidateWithPath(path string) error {
+	switch _aaadb {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_aaadb))
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_BulletEnabled and its children, prefixing error messages with path
+func (_cdgg *CT_BulletEnabled) ValidateWithPath(path string) error { return nil }
+func NewCT_ChildPref() *CT_ChildPref                               { _acab := &CT_ChildPref{}; return _acab }
+
+// Validate validates the ColorsDef and its children
+func (_febe *ColorsDef) Validate() error {
+	return _febe.ValidateWithPath("\u0043o\u006c\u006f\u0072\u0073\u0044\u0065f")
+}
+
+type CT_AnimLvl struct{ ValAttr ST_AnimLvlStr }
+type ST_ChildOrderType byte
+
+// ValidateWithPath validates the ColorsDef and its children, prefixing error messages with path
+func (_bfcd *ColorsDef) ValidateWithPath(path string) error {
+	if _fegfd := _bfcd.CT_ColorTransform.ValidateWithPath(path); _fegfd != nil {
+		return _fegfd
+	}
+	return nil
+}
+func (_cdg *CT_Adj) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cdg.IdxAttr = 1
+	for _, _dgd := range start.Attr {
+		if _dgd.Name.Local == "\u0069\u0064\u0078" {
+			_bc, _fc := _ge.ParseUint(_dgd.Value, 10, 32)
+			if _fc != nil {
+				return _fc
+			}
+			_cdg.IdxAttr = uint32(_bc)
+			continue
+		}
+		if _dgd.Name.Local == "\u0076\u0061\u006c" {
+			_aaf, _fae := _ge.ParseFloat(_dgd.Value, 64)
+			if _fae != nil {
+				return _fae
+			}
+			_cdg.ValAttr = _aaf
+			continue
+		}
+	}
+	for {
+		_cc, _eec := d.Token()
+		if _eec != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0043T\u005f\u0041d\u006a\u003a\u0020\u0025\u0073", _eec)
+		}
+		if _ada, _gecb := _cc.(_d.EndElement); _gecb && _ada.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_cbaae *ST_TextDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ffggb, _abcc := d.Token()
+	if _abcc != nil {
+		return _abcc
+	}
+	if _dcccd, _febd := _ffggb.(_d.EndElement); _febd && _dcccd.Name == start.Name {
+		*_cbaae = 1
+		return nil
+	}
+	if _ffgdd, _eaec := _ffggb.(_d.CharData); !_eaec {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ffggb)
+	} else {
+		switch string(_ffgdd) {
+		case "":
+			*_cbaae = 0
+		case "\u0066\u0072\u006fm\u0054":
+			*_cbaae = 1
+		case "\u0066\u0072\u006fm\u0042":
+			*_cbaae = 2
+		}
+	}
+	_ffggb, _abcc = d.Token()
+	if _abcc != nil {
+		return _abcc
+	}
+	if _afeda, _ebfca := _ffggb.(_d.EndElement); _ebfca && _afeda.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ffggb)
+}
+func (_geab *ST_Direction) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_geab = 0
+	case "\u006e\u006f\u0072\u006d":
+		*_geab = 1
+	case "\u0072\u0065\u0076":
+		*_geab = 2
+	}
+	return nil
+}
+func (_dggaf ST_LinearDirection) String() string {
+	switch _dggaf {
+	case 0:
+		return ""
+	case 1:
+		return "\u0066\u0072\u006fm\u004c"
+	case 2:
+		return "\u0066\u0072\u006fm\u0052"
+	case 3:
+		return "\u0066\u0072\u006fm\u0054"
+	case 4:
+		return "\u0066\u0072\u006fm\u0042"
+	}
+	return ""
+}
+func (_edce *CT_Parameter) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_edce.TypeAttr = ST_ParameterId(1)
+	for _, _eeff := range start.Attr {
+		if _eeff.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_edce.TypeAttr.UnmarshalXMLAttr(_eeff)
+			continue
+		}
+		if _eeff.Name.Local == "\u0076\u0061\u006c" {
+			_bcaaf, _eefad := ParseUnionST_ParameterVal(_eeff.Value)
+			if _eefad != nil {
+				return _eefad
+			}
+			_edce.ValAttr = _bcaaf
+			continue
+		}
+	}
+	for {
+		_daca, _efed := d.Token()
+		if _efed != nil {
+			return _a.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0043\u0054\u005f\u0050\u0061r\u0061\u006d\u0065\u0074\u0065\u0072\u003a\u0020\u0025\u0073", _efed)
+		}
+		if _gbef, _eeed := _daca.(_d.EndElement); _eeed && _gbef.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dabda ST_BendPoint) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dabda.String(), start)
+}
+func NewCT_StyleDefinitionHeader() *CT_StyleDefinitionHeader {
+	_fedcf := &CT_StyleDefinitionHeader{}
+	return _fedcf
+}
+
+const (
+	ST_NodeHorizontalAlignmentUnset ST_NodeHorizontalAlignment = 0
+	ST_NodeHorizontalAlignmentL     ST_NodeHorizontalAlignment = 1
+	ST_NodeHorizontalAlignmentCtr   ST_NodeHorizontalAlignment = 2
+	ST_NodeHorizontalAlignmentR     ST_NodeHorizontalAlignment = 3
+)
+
+func NewLayoutDefHdrLst() *LayoutDefHdrLst {
+	_cebeaf := &LayoutDefHdrLst{}
+	_cebeaf.CT_DiagramDefinitionHeaderLst = *NewCT_DiagramDefinitionHeaderLst()
+	return _cebeaf
+}
+func (_acdee *ST_ChildOrderType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_acdee = 0
+	case "\u0062":
+		*_acdee = 1
+	case "\u0074":
+		*_acdee = 2
+	}
+	return nil
+}
+
+type CT_PtList struct{ Pt []*CT_Pt }
+
+// ValidateWithPath validates the AG_ConstraintRefAttributes and its children, prefixing error messages with path
+func (_gec *AG_ConstraintRefAttributes) ValidateWithPath(path string) error {
+	if _fe := _gec.RefTypeAttr.ValidateWithPath(path + "\u002f\u0052\u0065f\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _fe != nil {
+		return _fe
+	}
+	if _dbc := _gec.RefForAttr.ValidateWithPath(path + "/\u0052\u0065\u0066\u0046\u006f\u0072\u0041\u0074\u0074\u0072"); _dbc != nil {
+		return _dbc
+	}
+	if _ad := _gec.RefPtTypeAttr.ValidateWithPath(path + "\u002f\u0052\u0065\u0066\u0050\u0074\u0054\u0079\u0070e\u0041\u0074\u0074\u0072"); _ad != nil {
+		return _ad
+	}
+	return nil
+}
+func (_cccfd *ST_StartingElement) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cccfd = 0
+	case "\u006e\u006f\u0064\u0065":
+		*_cccfd = 1
+	case "\u0074\u0072\u0061n\u0073":
+		*_cccfd = 2
+	}
+	return nil
+}
+func NewCT_CTCategory() *CT_CTCategory { _cgf := &CT_CTCategory{}; return _cgf }
+func (_bcfee *CT_SDCategories) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _bcfee.Cat != nil {
+		_cace := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074"}}
+		for _, _adgd := range _bcfee.Cat {
+			e.EncodeElement(_adgd, _cace)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fafeb ST_HierarchyAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_ddfef := _d.Attr{}
+	_ddfef.Name = name
+	switch _fafeb {
+	case ST_HierarchyAlignmentUnset:
+		_ddfef.Value = ""
+	case ST_HierarchyAlignmentTL:
+		_ddfef.Value = "\u0074\u004c"
+	case ST_HierarchyAlignmentTR:
+		_ddfef.Value = "\u0074\u0052"
+	case ST_HierarchyAlignmentTCtrCh:
+		_ddfef.Value = "\u0074\u0043\u0074\u0072\u0043\u0068"
+	case ST_HierarchyAlignmentTCtrDes:
+		_ddfef.Value = "\u0074C\u0074\u0072\u0044\u0065\u0073"
+	case ST_HierarchyAlignmentBL:
+		_ddfef.Value = "\u0062\u004c"
+	case ST_HierarchyAlignmentBR:
+		_ddfef.Value = "\u0062\u0052"
+	case ST_HierarchyAlignmentBCtrCh:
+		_ddfef.Value = "\u0062\u0043\u0074\u0072\u0043\u0068"
+	case ST_HierarchyAlignmentBCtrDes:
+		_ddfef.Value = "\u0062C\u0074\u0072\u0044\u0065\u0073"
+	case ST_HierarchyAlignmentLT:
+		_ddfef.Value = "\u006c\u0054"
+	case ST_HierarchyAlignmentLB:
+		_ddfef.Value = "\u006c\u0042"
+	case ST_HierarchyAlignmentLCtrCh:
+		_ddfef.Value = "\u006c\u0043\u0074\u0072\u0043\u0068"
+	case ST_HierarchyAlignmentLCtrDes:
+		_ddfef.Value = "\u006cC\u0074\u0072\u0044\u0065\u0073"
+	case ST_HierarchyAlignmentRT:
+		_ddfef.Value = "\u0072\u0054"
+	case ST_HierarchyAlignmentRB:
+		_ddfef.Value = "\u0072\u0042"
+	case ST_HierarchyAlignmentRCtrCh:
+		_ddfef.Value = "\u0072\u0043\u0074\u0072\u0043\u0068"
+	case ST_HierarchyAlignmentRCtrDes:
+		_ddfef.Value = "\u0072C\u0074\u0072\u0044\u0065\u0073"
+	}
+	return _ddfef, nil
+}
+func (_ggbea ST_AlgorithmType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ggbea.String(), start)
+}
+
+const (
+	ST_AxisTypeUnset       ST_AxisType = 0
+	ST_AxisTypeSelf        ST_AxisType = 1
+	ST_AxisTypeCh          ST_AxisType = 2
+	ST_AxisTypeDes         ST_AxisType = 3
+	ST_AxisTypeDesOrSelf   ST_AxisType = 4
+	ST_AxisTypePar         ST_AxisType = 5
+	ST_AxisTypeAncst       ST_AxisType = 6
+	ST_AxisTypeAncstOrSelf ST_AxisType = 7
+	ST_AxisTypeFollowSib   ST_AxisType = 8
+	ST_AxisTypePrecedSib   ST_AxisType = 9
+	ST_AxisTypeFollow      ST_AxisType = 10
+	ST_AxisTypePreced      ST_AxisType = 11
+	ST_AxisTypeRoot        ST_AxisType = 12
+	ST_AxisTypeNone        ST_AxisType = 13
+)
+
+func (_gecaf *ST_ChildDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gbbbd, _ffea := d.Token()
+	if _ffea != nil {
+		return _ffea
+	}
+	if _daafe, _gffff := _gbbbd.(_d.EndElement); _gffff && _daafe.Name == start.Name {
+		*_gecaf = 1
+		return nil
+	}
+	if _fcba, _caegg := _gbbbd.(_d.CharData); !_caegg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gbbbd)
+	} else {
+		switch string(_fcba) {
+		case "":
+			*_gecaf = 0
+		case "\u0068\u006f\u0072\u007a":
+			*_gecaf = 1
+		case "\u0076\u0065\u0072\u0074":
+			*_gecaf = 2
+		}
+	}
+	_gbbbd, _ffea = d.Token()
+	if _ffea != nil {
+		return _ffea
+	}
+	if _caec, _afee := _gbbbd.(_d.EndElement); _afee && _caec.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gbbbd)
+}
+func (_ccae *RelIds) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ccae.CT_RelIds = *NewCT_RelIds()
+	for _, _cfefc := range start.Attr {
+		if _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0064\u006d" || _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0064\u006d" {
+			_fedd, _bgge := _cfefc.Value, error(nil)
+			if _bgge != nil {
+				return _bgge
+			}
+			_ccae.DmAttr = _fedd
+			continue
+		}
+		if _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cfefc.Name.Local == "\u006c\u006f" || _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cfefc.Name.Local == "\u006c\u006f" {
+			_gcfb, _eggc := _cfefc.Value, error(nil)
+			if _eggc != nil {
+				return _eggc
+			}
+			_ccae.LoAttr = _gcfb
+			continue
+		}
+		if _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0071\u0073" || _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0071\u0073" {
+			_dgceg, _cgbbe := _cfefc.Value, error(nil)
+			if _cgbbe != nil {
+				return _cgbbe
+			}
+			_ccae.QsAttr = _dgceg
+			continue
+		}
+		if _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0063\u0073" || _cfefc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cfefc.Name.Local == "\u0063\u0073" {
+			_face, _fcbeg := _cfefc.Value, error(nil)
+			if _fcbeg != nil {
+				return _fcbeg
+			}
+			_ccae.CsAttr = _face
+			continue
+		}
+	}
+	for {
+		_fafg, _dgde := d.Token()
+		if _dgde != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0052e\u006c\u0049d\u0073\u003a\u0020\u0025\u0073", _dgde)
+		}
+		if _ddcdc, _dabb := _fafg.(_d.EndElement); _dabb && _ddcdc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_gcgef *ST_ChildOrderType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bcae, _dgcbd := d.Token()
+	if _dgcbd != nil {
+		return _dgcbd
+	}
+	if _dcaa, _fgfcg := _bcae.(_d.EndElement); _fgfcg && _dcaa.Name == start.Name {
+		*_gcgef = 1
+		return nil
+	}
+	if _gcaeg, _ecgcf := _bcae.(_d.CharData); !_ecgcf {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bcae)
+	} else {
+		switch string(_gcaeg) {
+		case "":
+			*_gcgef = 0
+		case "\u0062":
+			*_gcgef = 1
+		case "\u0074":
+			*_gcgef = 2
+		}
+	}
+	_bcae, _dgcbd = d.Token()
+	if _dgcbd != nil {
+		return _dgcbd
+	}
+	if _bacbb, _agbb := _bcae.(_d.EndElement); _agbb && _bacbb.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bcae)
+}
+func (_cegc ST_FunctionOperator) String() string {
+	switch _cegc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0065\u0071\u0075"
+	case 2:
+		return "\u006e\u0065\u0071"
+	case 3:
+		return "\u0067\u0074"
+	case 4:
+		return "\u006c\u0074"
+	case 5:
+		return "\u0067\u0074\u0065"
+	case 6:
+		return "\u006c\u0074\u0065"
+	}
+	return ""
+}
+
+// ValidateWithPath validates the CT_SampleData and its children, prefixing error messages with path
+func (_abdag *CT_SampleData) ValidateWithPath(path string) error {
+	if _abdag.DataModel != nil {
+		if _ffbgb := _abdag.DataModel.ValidateWithPath(path + "\u002f\u0044\u0061\u0074\u0061\u004d\u006f\u0064\u0065\u006c"); _ffbgb != nil {
+			return _ffbgb
+		}
+	}
+	return nil
+}
+func (_eeabg ST_GrowDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_acaea := _d.Attr{}
+	_acaea.Name = name
+	switch _eeabg {
+	case ST_GrowDirectionUnset:
+		_acaea.Value = ""
+	case ST_GrowDirectionTL:
+		_acaea.Value = "\u0074\u004c"
+	case ST_GrowDirectionTR:
+		_acaea.Value = "\u0074\u0052"
+	case ST_GrowDirectionBL:
+		_acaea.Value = "\u0062\u004c"
+	case ST_GrowDirectionBR:
+		_acaea.Value = "\u0062\u0052"
+	}
+	return _acaea, nil
+}
+
+// Validate validates the CT_Parameter and its children
+func (_aadeb *CT_Parameter) Validate() error {
+	return _aadeb.ValidateWithPath("\u0043\u0054\u005fP\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072")
+}
+func (_adg *CT_ColorTransformHeader) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ecbf := range start.Attr {
+		if _ecbf.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_gbf, _fbgc := _ecbf.Value, error(nil)
+			if _fbgc != nil {
+				return _fbgc
+			}
+			_adg.UniqueIdAttr = _gbf
+			continue
+		}
+		if _ecbf.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_affa, _abe := _ecbf.Value, error(nil)
+			if _abe != nil {
+				return _abe
+			}
+			_adg.MinVerAttr = &_affa
+			continue
+		}
+		if _ecbf.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_gbb, _fffb := _ge.ParseInt(_ecbf.Value, 10, 32)
+			if _fffb != nil {
+				return _fffb
+			}
+			_aege := int32(_gbb)
+			_adg.ResIdAttr = &_aege
+			continue
+		}
+	}
+_dgfce:
+	for {
+		_bfbb, _dfbd := d.Token()
+		if _dfbd != nil {
+			return _dfbd
+		}
+		switch _ecgc := _bfbb.(type) {
+		case _d.StartElement:
+			switch _ecgc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_fbea := NewCT_CTName()
+				if _bfgfd := d.DecodeElement(_fbea, &_ecgc); _bfgfd != nil {
+					return _bfgfd
+				}
+				_adg.Title = append(_adg.Title, _fbea)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_fffgd := NewCT_CTDescription()
+				if _acfbf := d.DecodeElement(_fffgd, &_ecgc); _acfbf != nil {
+					return _acfbf
+				}
+				_adg.Desc = append(_adg.Desc, _fffgd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_adg.CatLst = NewCT_CTCategories()
+				if _ccgb := d.DecodeElement(_adg.CatLst, &_ecgc); _ccgb != nil {
+					return _ccgb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_adg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _aacc := d.DecodeElement(_adg.ExtLst, &_ecgc); _aacc != nil {
+					return _aacc
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006fn\u0020\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061\u006es\u0066\u006f\u0072\u006d\u0048\u0065a\u0064\u0065\u0072 \u0025\u0076", _ecgc.Name)
+				if _eac := d.Skip(); _eac != nil {
+					return _eac
+				}
+			}
+		case _d.EndElement:
+			break _dgfce
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ccfdg ST_RotationPath) String() string {
+	switch _ccfdg {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0061l\u006f\u006e\u0067\u0050\u0061\u0074h"
+	}
+	return ""
+}
+
+type ST_ChildAlignment byte
+type CT_CTStyleLabel struct {
+	NameAttr       string
+	FillClrLst     *CT_Colors
+	LinClrLst      *CT_Colors
+	EffectClrLst   *CT_Colors
+	TxLinClrLst    *CT_Colors
+	TxFillClrLst   *CT_Colors
+	TxEffectClrLst *CT_Colors
+	ExtLst         *_c.CT_OfficeArtExtensionList
+}
+
+const (
+	ST_ChildAlignmentUnset ST_ChildAlignment = 0
+	ST_ChildAlignmentT     ST_ChildAlignment = 1
+	ST_ChildAlignmentB     ST_ChildAlignment = 2
+	ST_ChildAlignmentL     ST_ChildAlignment = 3
+	ST_ChildAlignmentR     ST_ChildAlignment = 4
+)
+
+func (_beceg ST_HueDir) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gcedg := _d.Attr{}
+	_gcedg.Name = name
+	switch _beceg {
+	case ST_HueDirUnset:
+		_gcedg.Value = ""
+	case ST_HueDirCw:
+		_gcedg.Value = "\u0063\u0077"
+	case ST_HueDirCcw:
+		_gcedg.Value = "\u0063\u0063\u0077"
+	}
+	return _gcedg, nil
+}
+func (_gacag ST_StartingElement) String() string {
+	switch _gacag {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u0064\u0065"
+	case 2:
+		return "\u0074\u0072\u0061n\u0073"
+	}
+	return ""
+}
+func (_dacag ST_OutputShapeType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cdcb := _d.Attr{}
+	_cdcb.Name = name
+	switch _dacag {
+	case ST_OutputShapeTypeUnset:
+		_cdcb.Value = ""
+	case ST_OutputShapeTypeNone:
+		_cdcb.Value = "\u006e\u006f\u006e\u0065"
+	case ST_OutputShapeTypeConn:
+		_cdcb.Value = "\u0063\u006f\u006e\u006e"
+	}
+	return _cdcb, nil
+}
+
+// Validate validates the LayoutDef and its children
+func (_dbecb *LayoutDef) Validate() error {
+	return _dbecb.ValidateWithPath("\u004ca\u0079\u006f\u0075\u0074\u0044\u0065f")
+}
+
+// ValidateWithPath validates the CT_CTCategory and its children, prefixing error messages with path
+func (_gad *CT_CTCategory) ValidateWithPath(path string) error { return nil }
+func (_fggcd *ST_AxisType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bgcc, _gcefc := d.Token()
+	if _gcefc != nil {
+		return _gcefc
+	}
+	if _dgbbc, _aeae := _bgcc.(_d.EndElement); _aeae && _dgbbc.Name == start.Name {
+		*_fggcd = 1
+		return nil
+	}
+	if _cdebf, _gdgd := _bgcc.(_d.CharData); !_gdgd {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bgcc)
+	} else {
+		switch string(_cdebf) {
+		case "":
+			*_fggcd = 0
+		case "\u0073\u0065\u006c\u0066":
+			*_fggcd = 1
+		case "\u0063\u0068":
+			*_fggcd = 2
+		case "\u0064\u0065\u0073":
+			*_fggcd = 3
+		case "\u0064e\u0073\u004f\u0072\u0053\u0065\u006cf":
+			*_fggcd = 4
+		case "\u0070\u0061\u0072":
+			*_fggcd = 5
+		case "\u0061\u006e\u0063s\u0074":
+			*_fggcd = 6
+		case "a\u006e\u0063\u0073\u0074\u004f\u0072\u0053\u0065\u006c\u0066":
+			*_fggcd = 7
+		case "\u0066o\u006c\u006c\u006f\u0077\u0053\u0069b":
+			*_fggcd = 8
+		case "\u0070r\u0065\u0063\u0065\u0064\u0053\u0069b":
+			*_fggcd = 9
+		case "\u0066\u006f\u006c\u006c\u006f\u0077":
+			*_fggcd = 10
+		case "\u0070\u0072\u0065\u0063\u0065\u0064":
+			*_fggcd = 11
+		case "\u0072\u006f\u006f\u0074":
+			*_fggcd = 12
+		case "\u006e\u006f\u006e\u0065":
+			*_fggcd = 13
+		}
+	}
+	_bgcc, _gcefc = d.Token()
+	if _gcefc != nil {
+		return _gcefc
+	}
+	if _edde, _efad := _bgcc.(_d.EndElement); _efad && _edde.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bgcc)
+}
+func (_eaaa ST_AnimLvlStr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_eaaa.String(), start)
+}
+func (_adcgg *CT_Otherwise) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dedde := range start.Attr {
+		if _dedde.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_degg, _cacb := _dedde.Value, error(nil)
+			if _cacb != nil {
+				return _cacb
+			}
+			_adcgg.NameAttr = &_degg
+			continue
+		}
+	}
+_cfca:
+	for {
+		_addbb, _badf := d.Token()
+		if _badf != nil {
+			return _badf
+		}
+		switch _efdf := _addbb.(type) {
+		case _d.StartElement:
+			switch _efdf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u006c\u0067"}:
+				_dccb := NewCT_Algorithm()
+				if _ccgg := d.DecodeElement(_dccb, &_efdf); _ccgg != nil {
+					return _ccgg
+				}
+				_adcgg.Alg = append(_adcgg.Alg, _dccb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0068\u0061p\u0065"}:
+				_edea := NewCT_Shape()
+				if _cbca := d.DecodeElement(_edea, &_efdf); _cbca != nil {
+					return _cbca
+				}
+				_adcgg.Shape = append(_adcgg.Shape, _edea)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}:
+				_ffec := NewCT_PresentationOf()
+				if _cdcce := d.DecodeElement(_ffec, &_efdf); _cdcce != nil {
+					return _cdcce
+				}
+				_adcgg.PresOf = append(_adcgg.PresOf, _ffec)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}:
+				_eecfd := NewCT_Constraints()
+				if _fbaca := d.DecodeElement(_eecfd, &_efdf); _fbaca != nil {
+					return _fbaca
+				}
+				_adcgg.ConstrLst = append(_adcgg.ConstrLst, _eecfd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}:
+				_dage := NewCT_Rules()
+				if _fgeag := d.DecodeElement(_dage, &_efdf); _fgeag != nil {
+					return _fgeag
+				}
+				_adcgg.RuleLst = append(_adcgg.RuleLst, _dage)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}:
+				_afffa := NewCT_ForEach()
+				if _fce := d.DecodeElement(_afffa, &_efdf); _fce != nil {
+					return _fce
+				}
+				_adcgg.ForEach = append(_adcgg.ForEach, _afffa)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				_gbed := NewCT_LayoutNode()
+				if _ddfa := d.DecodeElement(_gbed, &_efdf); _ddfa != nil {
+					return _ddfa
+				}
+				_adcgg.LayoutNode = append(_adcgg.LayoutNode, _gbed)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}:
+				_bebba := NewCT_Choose()
+				if _faggg := d.DecodeElement(_bebba, &_efdf); _faggg != nil {
+					return _faggg
+				}
+				_adcgg.Choose = append(_adcgg.Choose, _bebba)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_dcdc := _c.NewCT_OfficeArtExtensionList()
+				if _adcdf := d.DecodeElement(_dcdc, &_efdf); _adcdf != nil {
+					return _adcdf
+				}
+				_adcgg.ExtLst = append(_adcgg.ExtLst, _dcdc)
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_O\u0074\u0068e\u0072\u0077\u0069\u0073\u0065\u0020\u0025\u0076", _efdf.Name)
+				if _afbg := d.Skip(); _afbg != nil {
+					return _afbg
+				}
+			}
+		case _d.EndElement:
+			break _cfca
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gbffc *CT_ResizeHandles) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _gbffc.ValAttr != ST_ResizeHandlesStrUnset {
+		_edfg, _fged := _gbffc.ValAttr.MarshalXMLAttr(_d.Name{Local: "\u0076\u0061\u006c"})
+		if _fged != nil {
+			return _fged
+		}
+		start.Attr = append(start.Attr, _edfg)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_egdb ST_ConstraintType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_adcdg := _d.Attr{}
+	_adcdg.Name = name
+	switch _egdb {
+	case ST_ConstraintTypeUnset:
+		_adcdg.Value = ""
+	case ST_ConstraintTypeNone:
+		_adcdg.Value = "\u006e\u006f\u006e\u0065"
+	case ST_ConstraintTypeAlignOff:
+		_adcdg.Value = "\u0061\u006c\u0069\u0067\u006e\u004f\u0066\u0066"
+	case ST_ConstraintTypeBegMarg:
+		_adcdg.Value = "\u0062e\u0067\u004d\u0061\u0072\u0067"
+	case ST_ConstraintTypeBendDist:
+		_adcdg.Value = "\u0062\u0065\u006e\u0064\u0044\u0069\u0073\u0074"
+	case ST_ConstraintTypeBegPad:
+		_adcdg.Value = "\u0062\u0065\u0067\u0050\u0061\u0064"
+	case ST_ConstraintTypeB:
+		_adcdg.Value = "\u0062"
+	case ST_ConstraintTypeBMarg:
+		_adcdg.Value = "\u0062\u004d\u0061r\u0067"
+	case ST_ConstraintTypeBOff:
+		_adcdg.Value = "\u0062\u004f\u0066\u0066"
+	case ST_ConstraintTypeCtrX:
+		_adcdg.Value = "\u0063\u0074\u0072\u0058"
+	case ST_ConstraintTypeCtrXOff:
+		_adcdg.Value = "\u0063t\u0072\u0058\u004f\u0066\u0066"
+	case ST_ConstraintTypeCtrY:
+		_adcdg.Value = "\u0063\u0074\u0072\u0059"
+	case ST_ConstraintTypeCtrYOff:
+		_adcdg.Value = "\u0063t\u0072\u0059\u004f\u0066\u0066"
+	case ST_ConstraintTypeConnDist:
+		_adcdg.Value = "\u0063\u006f\u006e\u006e\u0044\u0069\u0073\u0074"
+	case ST_ConstraintTypeDiam:
+		_adcdg.Value = "\u0064\u0069\u0061\u006d"
+	case ST_ConstraintTypeEndMarg:
+		_adcdg.Value = "\u0065n\u0064\u004d\u0061\u0072\u0067"
+	case ST_ConstraintTypeEndPad:
+		_adcdg.Value = "\u0065\u006e\u0064\u0050\u0061\u0064"
+	case ST_ConstraintTypeH:
+		_adcdg.Value = "\u0068"
+	case ST_ConstraintTypeHArH:
+		_adcdg.Value = "\u0068\u0041\u0072\u0048"
+	case ST_ConstraintTypeHOff:
+		_adcdg.Value = "\u0068\u004f\u0066\u0066"
+	case ST_ConstraintTypeL:
+		_adcdg.Value = "\u006c"
+	case ST_ConstraintTypeLMarg:
+		_adcdg.Value = "\u006c\u004d\u0061r\u0067"
+	case ST_ConstraintTypeLOff:
+		_adcdg.Value = "\u006c\u004f\u0066\u0066"
+	case ST_ConstraintTypeR:
+		_adcdg.Value = "\u0072"
+	case ST_ConstraintTypeRMarg:
+		_adcdg.Value = "\u0072\u004d\u0061r\u0067"
+	case ST_ConstraintTypeROff:
+		_adcdg.Value = "\u0072\u004f\u0066\u0066"
+	case ST_ConstraintTypePrimFontSz:
+		_adcdg.Value = "\u0070\u0072\u0069\u006d\u0046\u006f\u006e\u0074\u0053\u007a"
+	case ST_ConstraintTypePyraAcctRatio:
+		_adcdg.Value = "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0052\u0061\u0074\u0069\u006f"
+	case ST_ConstraintTypeSecFontSz:
+		_adcdg.Value = "\u0073e\u0063\u0046\u006f\u006e\u0074\u0053z"
+	case ST_ConstraintTypeSibSp:
+		_adcdg.Value = "\u0073\u0069\u0062S\u0070"
+	case ST_ConstraintTypeSecSibSp:
+		_adcdg.Value = "\u0073\u0065\u0063\u0053\u0069\u0062\u0053\u0070"
+	case ST_ConstraintTypeSp:
+		_adcdg.Value = "\u0073\u0070"
+	case ST_ConstraintTypeStemThick:
+		_adcdg.Value = "\u0073t\u0065\u006d\u0054\u0068\u0069\u0063k"
+	case ST_ConstraintTypeT:
+		_adcdg.Value = "\u0074"
+	case ST_ConstraintTypeTMarg:
+		_adcdg.Value = "\u0074\u004d\u0061r\u0067"
+	case ST_ConstraintTypeTOff:
+		_adcdg.Value = "\u0074\u004f\u0066\u0066"
+	case ST_ConstraintTypeUserA:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0041"
+	case ST_ConstraintTypeUserB:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0042"
+	case ST_ConstraintTypeUserC:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0043"
+	case ST_ConstraintTypeUserD:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0044"
+	case ST_ConstraintTypeUserE:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0045"
+	case ST_ConstraintTypeUserF:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0046"
+	case ST_ConstraintTypeUserG:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0047"
+	case ST_ConstraintTypeUserH:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0048"
+	case ST_ConstraintTypeUserI:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0049"
+	case ST_ConstraintTypeUserJ:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004a"
+	case ST_ConstraintTypeUserK:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004b"
+	case ST_ConstraintTypeUserL:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004c"
+	case ST_ConstraintTypeUserM:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004d"
+	case ST_ConstraintTypeUserN:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004e"
+	case ST_ConstraintTypeUserO:
+		_adcdg.Value = "\u0075\u0073\u0065r\u004f"
+	case ST_ConstraintTypeUserP:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0050"
+	case ST_ConstraintTypeUserQ:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0051"
+	case ST_ConstraintTypeUserR:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0052"
+	case ST_ConstraintTypeUserS:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0053"
+	case ST_ConstraintTypeUserT:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0054"
+	case ST_ConstraintTypeUserU:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0055"
+	case ST_ConstraintTypeUserV:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0056"
+	case ST_ConstraintTypeUserW:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0057"
+	case ST_ConstraintTypeUserX:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0058"
+	case ST_ConstraintTypeUserY:
+		_adcdg.Value = "\u0075\u0073\u0065r\u0059"
+	case ST_ConstraintTypeUserZ:
+		_adcdg.Value = "\u0075\u0073\u0065r\u005a"
+	case ST_ConstraintTypeW:
+		_adcdg.Value = "\u0077"
+	case ST_ConstraintTypeWArH:
+		_adcdg.Value = "\u0077\u0041\u0072\u0048"
+	case ST_ConstraintTypeWOff:
+		_adcdg.Value = "\u0077\u004f\u0066\u0066"
+	}
+	return _adcdg, nil
+}
+
+type ST_Ints []int32
+
+func (_cgggc ST_TextBlockDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cfac := _d.Attr{}
+	_cfac.Name = name
+	switch _cgggc {
+	case ST_TextBlockDirectionUnset:
+		_cfac.Value = ""
+	case ST_TextBlockDirectionHorz:
+		_cfac.Value = "\u0068\u006f\u0072\u007a"
+	case ST_TextBlockDirectionVert:
+		_cfac.Value = "\u0076\u0065\u0072\u0074"
+	}
+	return _cfac, nil
+}
+
+const (
+	ST_GrowDirectionUnset ST_GrowDirection = 0
+	ST_GrowDirectionTL    ST_GrowDirection = 1
+	ST_GrowDirectionTR    ST_GrowDirection = 2
+	ST_GrowDirectionBL    ST_GrowDirection = 3
+	ST_GrowDirectionBR    ST_GrowDirection = 4
+)
+
+func (_cabd ST_ArrowheadStyle) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cabd.String(), start)
+}
+
+type ST_BoolOperator byte
+
+func (_gfbc ST_TextDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_eggad := _d.Attr{}
+	_eggad.Name = name
+	switch _gfbc {
+	case ST_TextDirectionUnset:
+		_eggad.Value = ""
+	case ST_TextDirectionFromT:
+		_eggad.Value = "\u0066\u0072\u006fm\u0054"
+	case ST_TextDirectionFromB:
+		_eggad.Value = "\u0066\u0072\u006fm\u0042"
+	}
+	return _eggad, nil
+}
+func (_degfd ST_DiagramHorizontalAlignment) String() string {
+	switch _degfd {
+	case 0:
+		return ""
+	case 1:
+		return "\u006c"
+	case 2:
+		return "\u0063\u0074\u0072"
+	case 3:
+		return "\u0072"
+	case 4:
+		return "\u006e\u006f\u006e\u0065"
+	}
+	return ""
+}
+func (_cfaa *CT_AnimLvl) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfaa.ValAttr != ST_AnimLvlStrUnset {
+		_geeg, _daaf := _cfaa.ValAttr.MarshalXMLAttr(_d.Name{Local: "\u0076\u0061\u006c"})
+		if _daaf != nil {
+			return _daaf
+		}
+		start.Attr = append(start.Attr, _geeg)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_aegaf ST_AxisType) Validate() error { return _aegaf.ValidateWithPath("") }
+
+type CT_StyleDefinitionHeaderLst struct{ StyleDefHdr []*CT_StyleDefinitionHeader }
+
+func ParseUnionST_PrSetCustVal(s string) (ST_PrSetCustVal, error) { return ST_PrSetCustVal{}, nil }
+func (_bbbe *ST_PyramidAccentTextMargin) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_aaae, _abcgb := d.Token()
+	if _abcgb != nil {
+		return _abcgb
+	}
+	if _befd, _caga := _aaae.(_d.EndElement); _caga && _befd.Name == start.Name {
+		*_bbbe = 1
+		return nil
+	}
+	if _daef, _adgeb := _aaae.(_d.CharData); !_adgeb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _aaae)
+	} else {
+		switch string(_daef) {
+		case "":
+			*_bbbe = 0
+		case "\u0073\u0074\u0065\u0070":
+			*_bbbe = 1
+		case "\u0073\u0074\u0061c\u006b":
+			*_bbbe = 2
+		}
+	}
+	_aaae, _abcgb = d.Token()
+	if _abcgb != nil {
+		return _abcgb
+	}
+	if _cbbeab, _cegca := _aaae.(_d.EndElement); _cegca && _cbbeab.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _aaae)
+}
+
+// ValidateWithPath validates the CT_Colors and its children, prefixing error messages with path
+func (_adae *CT_Colors) ValidateWithPath(path string) error {
+	if _bbdd := _adae.MethAttr.ValidateWithPath(path + "\u002fM\u0065\u0074\u0068\u0041\u0074\u0074r"); _bbdd != nil {
+		return _bbdd
+	}
+	if _faf := _adae.HueDirAttr.ValidateWithPath(path + "/\u0048\u0075\u0065\u0044\u0069\u0072\u0041\u0074\u0074\u0072"); _faf != nil {
+		return _faf
+	}
+	for _gagfd, _efe := range _adae.EG_ColorChoice {
+		if _dgee := _efe.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0045\u0047_C\u006fl\u006f\u0072\u0043\u0068\u006fi\u0063\u0065\u005b\u0025\u0064\u005d", path, _gagfd)); _dgee != nil {
+			return _dgee
+		}
+	}
+	return nil
+}
+func (_dede ST_ClrAppMethod) String() string {
+	switch _dede {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0070\u0061\u006e"
+	case 2:
+		return "\u0063\u0079\u0063l\u0065"
+	case 3:
+		return "\u0072\u0065\u0070\u0065\u0061\u0074"
+	}
+	return ""
+}
+func (_geag *ST_PyramidAccentTextMargin) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_geag = 0
+	case "\u0073\u0074\u0065\u0070":
+		*_geag = 1
+	case "\u0073\u0074\u0061c\u006b":
+		*_geag = 2
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_PtList and its children, prefixing error messages with path
+func (_efaa *CT_PtList) ValidateWithPath(path string) error {
+	for _fcgfg, _bbfd := range _efaa.Pt {
+		if _bfeg := _bbfd.ValidateWithPath(_a.Sprintf("\u0025s\u002f\u0050\u0074\u005b\u0025\u0064]", path, _fcgfg)); _bfeg != nil {
+			return _bfeg
+		}
+	}
+	return nil
+}
+func (_beee ST_AnimOneStr) String() string {
+	switch _beee {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u006f\u006e\u0065"
+	case 3:
+		return "\u0062\u0072\u0061\u006e\u0063\u0068"
+	}
+	return ""
+}
+func NewCT_BulletEnabled() *CT_BulletEnabled { _ceg := &CT_BulletEnabled{}; return _ceg }
+
+// Validate validates the StyleDefHdr and its children
+func (_eaggg *StyleDefHdr) Validate() error {
+	return _eaggg.ValidateWithPath("S\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072")
+}
+func (_ebcbb *ST_DiagramTextAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ebcbb = 0
+	case "\u006c":
+		*_ebcbb = 1
+	case "\u0063\u0074\u0072":
+		*_ebcbb = 2
+	case "\u0072":
+		*_ebcbb = 3
+	}
+	return nil
+}
+func (_faee *CT_Direction) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fega := range start.Attr {
+		if _fega.Name.Local == "\u0076\u0061\u006c" {
+			_faee.ValAttr.UnmarshalXMLAttr(_fega)
+			continue
+		}
+	}
+	for {
+		_dde, _agbef := d.Token()
+		if _agbef != nil {
+			return _a.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0043\u0054\u005f\u0044\u0069r\u0065\u0063\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0073", _agbef)
+		}
+		if _fcdb, _bgad := _dde.(_d.EndElement); _bgad && _fcdb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_efcd ST_TextAnchorVertical) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_efcd.String(), start)
+}
+func (_dfaab ST_StartingElement) ValidateWithPath(path string) error {
+	switch _dfaab {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_dfaab))
+	}
+	return nil
+}
+func (_bfecc ST_ConnectorPoint) Validate() error { return _bfecc.ValidateWithPath("") }
+func (_bcfdg *CT_Pt) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006do\u0064\u0065\u006c\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _bcfdg.ModelIdAttr)})
+	if _bcfdg.TypeAttr != ST_PtTypeUnset {
+		_ggbf, _fdac := _bcfdg.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _fdac != nil {
+			return _fdac
+		}
+		start.Attr = append(start.Attr, _ggbf)
+	}
+	if _bcfdg.CxnIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0078\u006eI\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_bcfdg.CxnIdAttr)})
+	}
+	e.EncodeToken(start)
+	if _bcfdg.PrSet != nil {
+		_ddfeg := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0053e\u0074"}}
+		e.EncodeElement(_bcfdg.PrSet, _ddfeg)
+	}
+	if _bcfdg.SpPr != nil {
+		_bbccc := _d.StartElement{Name: _d.Name{Local: "\u0073\u0070\u0050\u0072"}}
+		e.EncodeElement(_bcfdg.SpPr, _bbccc)
+	}
+	if _bcfdg.T != nil {
+		_ecfg := _d.StartElement{Name: _d.Name{Local: "\u0074"}}
+		e.EncodeElement(_bcfdg.T, _ecfg)
+	}
+	if _bcfdg.ExtLst != nil {
+		_dgcb := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_bcfdg.ExtLst, _dgcb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_AdjLst() *CT_AdjLst { _aed := &CT_AdjLst{}; return _aed }
+func (_gcea *ST_HueDir) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gcea = 0
+	case "\u0063\u0077":
+		*_gcea = 1
+	case "\u0063\u0063\u0077":
+		*_gcea = 2
+	}
+	return nil
+}
+func (_fefdb ST_ResizeHandlesStr) ValidateWithPath(path string) error {
+	switch _fefdb {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fefdb))
+	}
+	return nil
+}
+func (_egfg ST_HueDir) Validate() error { return _egfg.ValidateWithPath("") }
+func (_cdbgec *ST_OutputShapeType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cdbgec = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_cdbgec = 1
+	case "\u0063\u006f\u006e\u006e":
+		*_cdbgec = 2
+	}
+	return nil
+}
+func (_bdfc *ST_ConstraintRelationship) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bdfc = 0
+	case "\u0073\u0065\u006c\u0066":
+		*_bdfc = 1
+	case "\u0063\u0068":
+		*_bdfc = 2
+	case "\u0064\u0065\u0073":
+		*_bdfc = 3
+	}
+	return nil
+}
+func (_cfea *CT_LayoutNode) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfea.NameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfea.NameAttr)})
+	}
+	if _cfea.StyleLblAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_cfea.StyleLblAttr)})
+	}
+	if _cfea.ChOrderAttr != ST_ChildOrderTypeUnset {
+		_fde, _aacb := _cfea.ChOrderAttr.MarshalXMLAttr(_d.Name{Local: "\u0063h\u004f\u0072\u0064\u0065\u0072"})
+		if _aacb != nil {
+			return _aacb
+		}
+		start.Attr = append(start.Attr, _fde)
+	}
+	if _cfea.MoveWithAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u006f\u0076\u0065\u0057\u0069\u0074\u0068"}, Value: _a.Sprintf("\u0025\u0076", *_cfea.MoveWithAttr)})
+	}
+	e.EncodeToken(start)
+	if _cfea.Alg != nil {
+		_babd := _d.StartElement{Name: _d.Name{Local: "\u0061\u006c\u0067"}}
+		for _, _dcga := range _cfea.Alg {
+			e.EncodeElement(_dcga, _babd)
+		}
+	}
+	if _cfea.Shape != nil {
+		_agge := _d.StartElement{Name: _d.Name{Local: "\u0073\u0068\u0061p\u0065"}}
+		for _, _dgfg := range _cfea.Shape {
+			e.EncodeElement(_dgfg, _agge)
+		}
+	}
+	if _cfea.PresOf != nil {
+		_dfgfga := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}}
+		for _, _dbad := range _cfea.PresOf {
+			e.EncodeElement(_dbad, _dfgfga)
+		}
+	}
+	if _cfea.ConstrLst != nil {
+		_acaa := _d.StartElement{Name: _d.Name{Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}}
+		for _, _dgeb := range _cfea.ConstrLst {
+			e.EncodeElement(_dgeb, _acaa)
+		}
+	}
+	if _cfea.RuleLst != nil {
+		_beeg := _d.StartElement{Name: _d.Name{Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}}
+		for _, _gcefe := range _cfea.RuleLst {
+			e.EncodeElement(_gcefe, _beeg)
+		}
+	}
+	if _cfea.VarLst != nil {
+		_aabd := _d.StartElement{Name: _d.Name{Local: "\u0076\u0061\u0072\u004c\u0073\u0074"}}
+		for _, _dcfgc := range _cfea.VarLst {
+			e.EncodeElement(_dcfgc, _aabd)
+		}
+	}
+	if _cfea.ForEach != nil {
+		_acgg := _d.StartElement{Name: _d.Name{Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}}
+		for _, _bcfb := range _cfea.ForEach {
+			e.EncodeElement(_bcfb, _acgg)
+		}
+	}
+	if _cfea.LayoutNode != nil {
+		_ggdf := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}}
+		for _, _fadc := range _cfea.LayoutNode {
+			e.EncodeElement(_fadc, _ggdf)
+		}
+	}
+	if _cfea.Choose != nil {
+		_ddbd := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}}
+		for _, _beegf := range _cfea.Choose {
+			e.EncodeElement(_beegf, _ddbd)
+		}
+	}
+	if _cfea.ExtLst != nil {
+		_aaff := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		for _, _agcac := range _cfea.ExtLst {
+			e.EncodeElement(_agcac, _aaff)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_Direction() *CT_Direction { _eag := &CT_Direction{}; return _eag }
+func (_bdcda *ST_SecondaryChildAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bdcda = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_bdcda = 1
+	case "\u0074":
+		*_bdcda = 2
+	case "\u0062":
+		*_bdcda = 3
+	case "\u006c":
+		*_bdcda = 4
+	case "\u0072":
+		*_bdcda = 5
+	}
+	return nil
+}
+func (_bcddcf ST_RotationPath) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gadba := _d.Attr{}
+	_gadba.Name = name
+	switch _bcddcf {
+	case ST_RotationPathUnset:
+		_gadba.Value = ""
+	case ST_RotationPathNone:
+		_gadba.Value = "\u006e\u006f\u006e\u0065"
+	case ST_RotationPathAlongPath:
+		_gadba.Value = "\u0061l\u006f\u006e\u0067\u0050\u0061\u0074h"
+	}
+	return _gadba, nil
+}
+func (_egfadb ST_Breakpoint) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_eegg := _d.Attr{}
+	_eegg.Name = name
+	switch _egfadb {
+	case ST_BreakpointUnset:
+		_eegg.Value = ""
+	case ST_BreakpointEndCnv:
+		_eegg.Value = "\u0065\u006e\u0064\u0043\u006e\u0076"
+	case ST_BreakpointBal:
+		_eegg.Value = "\u0062\u0061\u006c"
+	case ST_BreakpointFixed:
+		_eegg.Value = "\u0066\u0069\u0078e\u0064"
+	}
+	return _eegg, nil
+}
+func NewCT_DiagramDefinitionHeader() *CT_DiagramDefinitionHeader {
+	_abaf := &CT_DiagramDefinitionHeader{}
+	return _abaf
+}
+func (_affaf *CT_Rules) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _affaf.Rule != nil {
+		_eebb := _d.StartElement{Name: _d.Name{Local: "\u0072\u0075\u006c\u0065"}}
+		for _, _cdbd := range _affaf.Rule {
+			e.EncodeElement(_cdbd, _eebb)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_gecda ST_ChildDirection) ValidateWithPath(path string) error {
+	switch _gecda {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gecda))
+	}
+	return nil
+}
+
+// Validate validates the CT_Category and its children
+func (_bda *CT_Category) Validate() error {
+	return _bda.ValidateWithPath("C\u0054\u005f\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079")
+}
+func (_beafd ST_AnimLvlStr) Validate() error { return _beafd.ValidateWithPath("") }
+func (_bgagc *CT_ResizeHandles) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ddcd := range start.Attr {
+		if _ddcd.Name.Local == "\u0076\u0061\u006c" {
+			_bgagc.ValAttr.UnmarshalXMLAttr(_ddcd)
+			continue
+		}
+	}
+	for {
+		_gdga, _gabc := d.Token()
+		if _gabc != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0043\u0054\u005f\u0052\u0065\u0073\u0069z\u0065H\u0061\u006e\u0064\u006c\u0065\u0073\u003a \u0025\u0073", _gabc)
+		}
+		if _bbebc, _cgfc := _gdga.(_d.EndElement); _cgfc && _bbebc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+type ST_ParameterId byte
+
+func (_dbfce ST_ClrAppMethod) Validate() error { return _dbfce.ValidateWithPath("") }
+func (_bfdd ST_FunctionArgument) String() string {
+	if _bfdd.ST_VariableType != ST_VariableTypeUnset {
+		return _bfdd.ST_VariableType.String()
+	}
+	return ""
+}
+func (_cabfd ST_AnimOneStr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cabfd.String(), start)
+}
+func NewAG_IteratorAttributes() *AG_IteratorAttributes { _dcf := &AG_IteratorAttributes{}; return _dcf }
+func (_ggbef ST_ChildAlignment) ValidateWithPath(path string) error {
+	switch _ggbef {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ggbef))
+	}
+	return nil
+}
+
+type CT_Constraints struct{ Constr []*CT_Constraint }
+
+const (
+	ST_CxnTypeUnset               ST_CxnType = 0
+	ST_CxnTypeParOf               ST_CxnType = 1
+	ST_CxnTypePresOf              ST_CxnType = 2
+	ST_CxnTypePresParOf           ST_CxnType = 3
+	ST_CxnTypeUnknownRelationship ST_CxnType = 4
+)
+
+func (_bgcadd ST_RotationPath) Validate() error { return _bgcadd.ValidateWithPath("") }
+
+const (
+	ST_RotationPathUnset     ST_RotationPath = 0
+	ST_RotationPathNone      ST_RotationPath = 1
+	ST_RotationPathAlongPath ST_RotationPath = 2
+)
+
+// ValidateWithPath validates the CT_ChildMax and its children, prefixing error messages with path
+func (_bged *CT_ChildMax) ValidateWithPath(path string) error {
+	if _bged.ValAttr != nil {
+		if *_bged.ValAttr < -1 {
+			return _a.Errorf("\u0025\u0073/m\u002e\u0056\u0061l\u0041\u0074\u0074\u0072 mu\u0073t \u0062\u0065\u0020\u003e\u003d\u0020\u002d1 \u0028\u0068\u0061\u0076\u0065\u0020\u0025v\u0029", path, *_bged.ValAttr)
+		}
+	}
+	return nil
+}
+func NewCT_DataModel() *CT_DataModel {
+	_edb := &CT_DataModel{}
+	_edb.PtLst = NewCT_PtList()
+	return _edb
+}
+func (_dbcb *CT_TextProps) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _dbcb.Sp3d != nil {
+		_ageca := _d.StartElement{Name: _d.Name{Local: "\u0073\u0070\u0033\u0064"}}
+		e.EncodeElement(_dbcb.Sp3d, _ageca)
+	}
+	if _dbcb.FlatTx != nil {
+		_agcd := _d.StartElement{Name: _d.Name{Local: "\u0066\u006c\u0061\u0074\u0054\u0078"}}
+		e.EncodeElement(_dbcb.FlatTx, _agcd)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_cafdc ST_PyramidAccentPosition) String() string {
+	switch _cafdc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0062\u0065\u0066"
+	case 2:
+		return "\u0061\u0066\u0074"
+	}
+	return ""
+}
+func (_fccg ST_ConnectorPoint) ValidateWithPath(path string) error {
+	switch _fccg {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fccg))
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_StyleDefinition and its children, prefixing error messages with path
+func (_dgaa *CT_StyleDefinition) ValidateWithPath(path string) error {
+	for _dgcca, _bcbg := range _dgaa.Title {
+		if _ceef := _bcbg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _dgcca)); _ceef != nil {
+			return _ceef
+		}
+	}
+	for _befa, _dged := range _dgaa.Desc {
+		if _bbebd := _dged.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _befa)); _bbebd != nil {
+			return _bbebd
+		}
+	}
+	if _dgaa.CatLst != nil {
+		if _dadfa := _dgaa.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _dadfa != nil {
+			return _dadfa
+		}
+	}
+	if _dgaa.Scene3d != nil {
+		if _cbcae := _dgaa.Scene3d.ValidateWithPath(path + "\u002f\u0053\u0063\u0065\u006e\u0065\u0033\u0064"); _cbcae != nil {
+			return _cbcae
+		}
+	}
+	for _fbbde, _cacee := range _dgaa.StyleLbl {
+		if _cedd := _cacee.ValidateWithPath(_a.Sprintf("\u0025s\u002fS\u0074\u0079\u006c\u0065\u004c\u0062\u006c\u005b\u0025\u0064\u005d", path, _fbbde)); _cedd != nil {
+			return _cedd
+		}
+	}
+	if _dgaa.ExtLst != nil {
+		if _ddce := _dgaa.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _ddce != nil {
+			return _ddce
+		}
+	}
+	return nil
+}
+func (_bdeg *CT_Name) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bdeg.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_bdeg.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _bdeg.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fcbbb ST_VerticalAlignment) String() string {
+	switch _fcbbb {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074"
+	case 2:
+		return "\u006d\u0069\u0064"
+	case 3:
+		return "\u0062"
+	case 4:
+		return "\u006e\u006f\u006e\u0065"
+	}
+	return ""
+}
+func (_cccga ST_TextDirection) Validate() error { return _cccga.ValidateWithPath("") }
+func (_fggd ST_Direction) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fgef := _d.Attr{}
+	_fgef.Name = name
+	switch _fggd {
+	case ST_DirectionUnset:
+		_fgef.Value = ""
+	case ST_DirectionNorm:
+		_fgef.Value = "\u006e\u006f\u0072\u006d"
+	case ST_DirectionRev:
+		_fgef.Value = "\u0072\u0065\u0076"
+	}
+	return _fgef, nil
+}
+func (_gead *CT_Cxn) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _cgce := range start.Attr {
+		if _cgce.Name.Local == "\u006do\u0064\u0065\u006c\u0049\u0064" {
+			_daf, _ggbg := ParseUnionST_ModelId(_cgce.Value)
+			if _ggbg != nil {
+				return _ggbg
+			}
+			_gead.ModelIdAttr = _daf
+			continue
+		}
+		if _cgce.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_gead.TypeAttr.UnmarshalXMLAttr(_cgce)
+			continue
+		}
+		if _cgce.Name.Local == "\u0073\u0072\u0063I\u0064" {
+			_dga, _fcd := ParseUnionST_ModelId(_cgce.Value)
+			if _fcd != nil {
+				return _fcd
+			}
+			_gead.SrcIdAttr = _dga
+			continue
+		}
+		if _cgce.Name.Local == "\u0064\u0065\u0073\u0074\u0049\u0064" {
+			_efc, _badg := ParseUnionST_ModelId(_cgce.Value)
+			if _badg != nil {
+				return _badg
+			}
+			_gead.DestIdAttr = _efc
+			continue
+		}
+		if _cgce.Name.Local == "\u0073\u0072\u0063\u004f\u0072\u0064" {
+			_ageg, _ffaf := _ge.ParseUint(_cgce.Value, 10, 32)
+			if _ffaf != nil {
+				return _ffaf
+			}
+			_gead.SrcOrdAttr = uint32(_ageg)
+			continue
+		}
+		if _cgce.Name.Local == "\u0064e\u0073\u0074\u004f\u0072\u0064" {
+			_aged, _gcdd := _ge.ParseUint(_cgce.Value, 10, 32)
+			if _gcdd != nil {
+				return _gcdd
+			}
+			_gead.DestOrdAttr = uint32(_aged)
+			continue
+		}
+		if _cgce.Name.Local == "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073\u0049\u0064" {
+			_cffaeg, _ffbg := ParseUnionST_ModelId(_cgce.Value)
+			if _ffbg != nil {
+				return _ffbg
+			}
+			_gead.ParTransIdAttr = &_cffaeg
+			continue
+		}
+		if _cgce.Name.Local == "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073\u0049\u0064" {
+			_bebe, _gfda := ParseUnionST_ModelId(_cgce.Value)
+			if _gfda != nil {
+				return _gfda
+			}
+			_gead.SibTransIdAttr = &_bebe
+			continue
+		}
+		if _cgce.Name.Local == "\u0070\u0072\u0065\u0073\u0049\u0064" {
+			_bfcg, _adff := _cgce.Value, error(nil)
+			if _adff != nil {
+				return _adff
+			}
+			_gead.PresIdAttr = &_bfcg
+			continue
+		}
+	}
+_bbeb:
+	for {
+		_fccf, _deab := d.Token()
+		if _deab != nil {
+			return _deab
+		}
+		switch _efcg := _fccf.(type) {
+		case _d.StartElement:
+			switch _efcg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_gead.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _cfcf := d.DecodeElement(_gead.ExtLst, &_efcg); _cfcf != nil {
+					return _cfcf
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u0078\u006e\u0020\u0025\u0076", _efcg.Name)
+				if _egcba := d.Skip(); _egcba != nil {
+					return _egcba
+				}
+			}
+		case _d.EndElement:
+			break _bbeb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the ColorsDefHdrLst and its children
+func (_bfcfc *ColorsDefHdrLst) Validate() error {
+	return _bfcfc.ValidateWithPath("\u0043o\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074")
+}
+func (_fced ST_PrSetCustVal) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _fced.ST_Percentage != nil {
+		e.EncodeToken(_d.CharData(*_fced.ST_Percentage))
+	}
+	if _fced.Int32 != nil {
+		e.EncodeToken(_d.CharData(_a.Sprintf("\u0025\u0064", *_fced.Int32)))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+func (_bgfbd ST_DiagramTextAlignment) Validate() error { return _bgfbd.ValidateWithPath("") }
+
+type ST_Booleans []bool
+
+const (
+	ST_DiagramTextAlignmentUnset ST_DiagramTextAlignment = 0
+	ST_DiagramTextAlignmentL     ST_DiagramTextAlignment = 1
+	ST_DiagramTextAlignmentCtr   ST_DiagramTextAlignment = 2
+	ST_DiagramTextAlignmentR     ST_DiagramTextAlignment = 3
+)
+
+func (_egcf *ST_Offset) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_agbg, _eecd := d.Token()
+	if _eecd != nil {
+		return _eecd
+	}
+	if _ceadg, _gfbdb := _agbg.(_d.EndElement); _gfbdb && _ceadg.Name == start.Name {
+		*_egcf = 1
+		return nil
+	}
+	if _eccda, _abdcf := _agbg.(_d.CharData); !_abdcf {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _agbg)
+	} else {
+		switch string(_eccda) {
+		case "":
+			*_egcf = 0
+		case "\u0063\u0074\u0072":
+			*_egcf = 1
+		case "\u006f\u0066\u0066":
+			*_egcf = 2
+		}
+	}
+	_agbg, _eecd = d.Token()
+	if _eecd != nil {
+		return _eecd
+	}
+	if _bdedc, _fgedd := _agbg.(_d.EndElement); _fgedd && _bdedc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _agbg)
+}
+func (_feeec *ST_LinearDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gcab, _fefda := d.Token()
+	if _fefda != nil {
+		return _fefda
+	}
+	if _dacba, _gfbde := _gcab.(_d.EndElement); _gfbde && _dacba.Name == start.Name {
+		*_feeec = 1
+		return nil
+	}
+	if _fcea, _gaeb := _gcab.(_d.CharData); !_gaeb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gcab)
+	} else {
+		switch string(_fcea) {
+		case "":
+			*_feeec = 0
+		case "\u0066\u0072\u006fm\u004c":
+			*_feeec = 1
+		case "\u0066\u0072\u006fm\u0052":
+			*_feeec = 2
+		case "\u0066\u0072\u006fm\u0054":
+			*_feeec = 3
+		case "\u0066\u0072\u006fm\u0042":
+			*_feeec = 4
+		}
+	}
+	_gcab, _fefda = d.Token()
+	if _fefda != nil {
+		return _fefda
+	}
+	if _fdbe, _debad := _gcab.(_d.EndElement); _debad && _fdbe.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gcab)
+}
+func (_efdfg ST_DiagramTextAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cagbg := _d.Attr{}
+	_cagbg.Name = name
+	switch _efdfg {
+	case ST_DiagramTextAlignmentUnset:
+		_cagbg.Value = ""
+	case ST_DiagramTextAlignmentL:
+		_cagbg.Value = "\u006c"
+	case ST_DiagramTextAlignmentCtr:
+		_cagbg.Value = "\u0063\u0074\u0072"
+	case ST_DiagramTextAlignmentR:
+		_cagbg.Value = "\u0072"
+	}
+	return _cagbg, nil
+}
+func (_dgda *CT_StyleDefinitionHeaderLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _dgda.StyleDefHdr != nil {
+		_fafa := _d.StartElement{Name: _d.Name{Local: "s\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072"}}
+		for _, _dbadc := range _dgda.StyleDefHdr {
+			e.EncodeElement(_dbadc, _fafa)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_ffbf ST_HueDir) ValidateWithPath(path string) error {
+	switch _ffbf {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ffbf))
+	}
+	return nil
+}
+func (_cfcb ST_PyramidAccentPosition) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cfcb.String(), start)
+}
+func (_beba ST_FunctionOperator) ValidateWithPath(path string) error {
+	switch _beba {
+	case 0, 1, 2, 3, 4, 5, 6:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_beba))
+	}
+	return nil
+}
+func (_ggae *CT_DataModel) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_dcad := _d.StartElement{Name: _d.Name{Local: "\u0070\u0074\u004cs\u0074"}}
+	e.EncodeElement(_ggae.PtLst, _dcad)
+	if _ggae.CxnLst != nil {
+		_dgbe := _d.StartElement{Name: _d.Name{Local: "\u0063\u0078\u006e\u004c\u0073\u0074"}}
+		e.EncodeElement(_ggae.CxnLst, _dgbe)
+	}
+	if _ggae.Bg != nil {
+		_cabb := _d.StartElement{Name: _d.Name{Local: "\u0062\u0067"}}
+		e.EncodeElement(_ggae.Bg, _cabb)
+	}
+	if _ggae.Whole != nil {
+		_cdaa := _d.StartElement{Name: _d.Name{Local: "\u0077\u0068\u006fl\u0065"}}
+		e.EncodeElement(_ggae.Whole, _cdaa)
+	}
+	if _ggae.ExtLst != nil {
+		_bee := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_ggae.ExtLst, _bee)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the CT_ForEach and its children
+func (_gefge *CT_ForEach) Validate() error {
+	return _gefge.ValidateWithPath("\u0043\u0054\u005f\u0046\u006f\u0072\u0045\u0061\u0063\u0068")
+}
+func (_deebe ST_SecondaryChildAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_deebe.String(), start)
+}
+func (_gdafc ST_ParameterVal) String() string {
+	if _gdafc.ST_DiagramHorizontalAlignment != ST_DiagramHorizontalAlignmentUnset {
+		return _gdafc.ST_DiagramHorizontalAlignment.String()
+	}
+	if _gdafc.ST_VerticalAlignment != ST_VerticalAlignmentUnset {
+		return _gdafc.ST_VerticalAlignment.String()
+	}
+	if _gdafc.ST_ChildDirection != ST_ChildDirectionUnset {
+		return _gdafc.ST_ChildDirection.String()
+	}
+	if _gdafc.ST_ChildAlignment != ST_ChildAlignmentUnset {
+		return _gdafc.ST_ChildAlignment.String()
+	}
+	if _gdafc.ST_SecondaryChildAlignment != ST_SecondaryChildAlignmentUnset {
+		return _gdafc.ST_SecondaryChildAlignment.String()
+	}
+	if _gdafc.ST_LinearDirection != ST_LinearDirectionUnset {
+		return _gdafc.ST_LinearDirection.String()
+	}
+	if _gdafc.ST_SecondaryLinearDirection != ST_SecondaryLinearDirectionUnset {
+		return _gdafc.ST_SecondaryLinearDirection.String()
+	}
+	if _gdafc.ST_StartingElement != ST_StartingElementUnset {
+		return _gdafc.ST_StartingElement.String()
+	}
+	if _gdafc.ST_BendPoint != ST_BendPointUnset {
+		return _gdafc.ST_BendPoint.String()
+	}
+	if _gdafc.ST_ConnectorRouting != ST_ConnectorRoutingUnset {
+		return _gdafc.ST_ConnectorRouting.String()
+	}
+	if _gdafc.ST_ArrowheadStyle != ST_ArrowheadStyleUnset {
+		return _gdafc.ST_ArrowheadStyle.String()
+	}
+	if _gdafc.ST_ConnectorDimension != ST_ConnectorDimensionUnset {
+		return _gdafc.ST_ConnectorDimension.String()
+	}
+	if _gdafc.ST_RotationPath != ST_RotationPathUnset {
+		return _gdafc.ST_RotationPath.String()
+	}
+	if _gdafc.ST_CenterShapeMapping != ST_CenterShapeMappingUnset {
+		return _gdafc.ST_CenterShapeMapping.String()
+	}
+	if _gdafc.ST_NodeHorizontalAlignment != ST_NodeHorizontalAlignmentUnset {
+		return _gdafc.ST_NodeHorizontalAlignment.String()
+	}
+	if _gdafc.ST_NodeVerticalAlignment != ST_NodeVerticalAlignmentUnset {
+		return _gdafc.ST_NodeVerticalAlignment.String()
+	}
+	if _gdafc.ST_FallbackDimension != ST_FallbackDimensionUnset {
+		return _gdafc.ST_FallbackDimension.String()
+	}
+	if _gdafc.ST_TextDirection != ST_TextDirectionUnset {
+		return _gdafc.ST_TextDirection.String()
+	}
+	if _gdafc.ST_PyramidAccentPosition != ST_PyramidAccentPositionUnset {
+		return _gdafc.ST_PyramidAccentPosition.String()
+	}
+	if _gdafc.ST_PyramidAccentTextMargin != ST_PyramidAccentTextMarginUnset {
+		return _gdafc.ST_PyramidAccentTextMargin.String()
+	}
+	if _gdafc.ST_TextBlockDirection != ST_TextBlockDirectionUnset {
+		return _gdafc.ST_TextBlockDirection.String()
+	}
+	if _gdafc.ST_TextAnchorHorizontal != ST_TextAnchorHorizontalUnset {
+		return _gdafc.ST_TextAnchorHorizontal.String()
+	}
+	if _gdafc.ST_TextAnchorVertical != ST_TextAnchorVerticalUnset {
+		return _gdafc.ST_TextAnchorVertical.String()
+	}
+	if _gdafc.ST_DiagramTextAlignment != ST_DiagramTextAlignmentUnset {
+		return _gdafc.ST_DiagramTextAlignment.String()
+	}
+	if _gdafc.ST_AutoTextRotation != ST_AutoTextRotationUnset {
+		return _gdafc.ST_AutoTextRotation.String()
+	}
+	if _gdafc.ST_GrowDirection != ST_GrowDirectionUnset {
+		return _gdafc.ST_GrowDirection.String()
+	}
+	if _gdafc.ST_FlowDirection != ST_FlowDirectionUnset {
+		return _gdafc.ST_FlowDirection.String()
+	}
+	if _gdafc.ST_ContinueDirection != ST_ContinueDirectionUnset {
+		return _gdafc.ST_ContinueDirection.String()
+	}
+	if _gdafc.ST_Breakpoint != ST_BreakpointUnset {
+		return _gdafc.ST_Breakpoint.String()
+	}
+	if _gdafc.ST_Offset != ST_OffsetUnset {
+		return _gdafc.ST_Offset.String()
+	}
+	if _gdafc.ST_HierarchyAlignment != ST_HierarchyAlignmentUnset {
+		return _gdafc.ST_HierarchyAlignment.String()
+	}
+	if _gdafc.Int32 != nil {
+		return _a.Sprintf("\u0025\u0076", *_gdafc.Int32)
+	}
+	if _gdafc.Float64 != nil {
+		return _a.Sprintf("\u0025\u0076", *_gdafc.Float64)
+	}
+	if _gdafc.Bool != nil {
+		return _a.Sprintf("\u0025\u0076", *_gdafc.Bool)
+	}
+	if _gdafc.StringVal != nil {
+		return _a.Sprintf("\u0025\u0076", *_gdafc.StringVal)
+	}
+	if _gdafc.ST_ConnectorPoint != ST_ConnectorPointUnset {
+		return _gdafc.ST_ConnectorPoint.String()
+	}
+	return ""
+}
+
+type CT_SampleData struct {
+	UseDefAttr *bool
+	DataModel  *CT_DataModel
+}
+
+// Validate validates the CT_DiagramDefinitionHeader and its children
+func (_dcgbg *CT_DiagramDefinitionHeader) Validate() error {
+	return _dcgbg.ValidateWithPath("\u0043\u0054\u005f\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044e\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065a\u0064\u0065\u0072")
+}
+func (_egdf ST_TextDirection) ValidateWithPath(path string) error {
+	switch _egdf {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_egdf))
+	}
+	return nil
+}
+func (_acgf *CT_Cxn) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006do\u0064\u0065\u006c\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _acgf.ModelIdAttr)})
+	if _acgf.TypeAttr != ST_CxnTypeUnset {
+		_addb, _agc := _acgf.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _agc != nil {
+			return _agc
+		}
+		start.Attr = append(start.Attr, _addb)
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0072\u0063I\u0064"}, Value: _a.Sprintf("\u0025\u0076", _acgf.SrcIdAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0064\u0065\u0073\u0074\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", _acgf.DestIdAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0072\u0063\u004f\u0072\u0064"}, Value: _a.Sprintf("\u0025\u0076", _acgf.SrcOrdAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0064e\u0073\u0074\u004f\u0072\u0064"}, Value: _a.Sprintf("\u0025\u0076", _acgf.DestOrdAttr)})
+	if _acgf.ParTransIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_acgf.ParTransIdAttr)})
+	}
+	if _acgf.SibTransIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_acgf.SibTransIdAttr)})
+	}
+	if _acgf.PresIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_acgf.PresIdAttr)})
+	}
+	e.EncodeToken(start)
+	if _acgf.ExtLst != nil {
+		_cgc := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_acgf.ExtLst, _cgc)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type ST_ClrAppMethod byte
+
+func NewCT_OrgChart() *CT_OrgChart { _adfee := &CT_OrgChart{}; return _adfee }
+
+// ValidateWithPath validates the AG_ConstraintAttributes and its children, prefixing error messages with path
+func (_gb *AG_ConstraintAttributes) ValidateWithPath(path string) error {
+	if _bg := _gb.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _bg != nil {
+		return _bg
+	}
+	if _degb := _gb.ForAttr.ValidateWithPath(path + "\u002f\u0046\u006f\u0072\u0041\u0074\u0074\u0072"); _degb != nil {
+		return _degb
+	}
+	if _egb := _gb.PtTypeAttr.ValidateWithPath(path + "/\u0050\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _egb != nil {
+		return _egb
+	}
+	return nil
+}
+func (_dadce ST_BoolOperator) Validate() error { return _dadce.ValidateWithPath("") }
+func (_gaae ST_ChildOrderType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gdgde := _d.Attr{}
+	_gdgde.Name = name
+	switch _gaae {
+	case ST_ChildOrderTypeUnset:
+		_gdgde.Value = ""
+	case ST_ChildOrderTypeB:
+		_gdgde.Value = "\u0062"
+	case ST_ChildOrderTypeT:
+		_gdgde.Value = "\u0074"
+	}
+	return _gdgde, nil
+}
+func (_efcfa ST_SecondaryLinearDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gdcf := _d.Attr{}
+	_gdcf.Name = name
+	switch _efcfa {
+	case ST_SecondaryLinearDirectionUnset:
+		_gdcf.Value = ""
+	case ST_SecondaryLinearDirectionNone:
+		_gdcf.Value = "\u006e\u006f\u006e\u0065"
+	case ST_SecondaryLinearDirectionFromL:
+		_gdcf.Value = "\u0066\u0072\u006fm\u004c"
+	case ST_SecondaryLinearDirectionFromR:
+		_gdcf.Value = "\u0066\u0072\u006fm\u0052"
+	case ST_SecondaryLinearDirectionFromT:
+		_gdcf.Value = "\u0066\u0072\u006fm\u0054"
+	case ST_SecondaryLinearDirectionFromB:
+		_gdcf.Value = "\u0066\u0072\u006fm\u0042"
+	}
+	return _gdcf, nil
+}
+func (_gafa ST_FallbackDimension) Validate() error { return _gafa.ValidateWithPath("") }
+func NewCT_Otherwise() *CT_Otherwise               { _cedb := &CT_Otherwise{}; return _cedb }
+func (_baae ST_PtType) ValidateWithPath(path string) error {
+	switch _baae {
+	case 0, 1, 2, 3, 4, 5, 6:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_baae))
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_TextProps and its children, prefixing error messages with path
+func (_bbaef *CT_TextProps) ValidateWithPath(path string) error {
+	if _bbaef.Sp3d != nil {
+		if _aaee := _bbaef.Sp3d.ValidateWithPath(path + "\u002f\u0053\u00703\u0064"); _aaee != nil {
+			return _aaee
+		}
+	}
+	if _bbaef.FlatTx != nil {
+		if _cgea := _bbaef.FlatTx.ValidateWithPath(path + "\u002fF\u006c\u0061\u0074\u0054\u0078"); _cgea != nil {
+			return _cgea
+		}
+	}
+	return nil
+}
+func (_ecea *CT_Name) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _eefg := range start.Attr {
+		if _eefg.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_ffeg, _cae := _eefg.Value, error(nil)
+			if _cae != nil {
+				return _cae
+			}
+			_ecea.LangAttr = &_ffeg
+			continue
+		}
+		if _eefg.Name.Local == "\u0076\u0061\u006c" {
+			_bedc, _fdeg := _eefg.Value, error(nil)
+			if _fdeg != nil {
+				return _fdeg
+			}
+			_ecea.ValAttr = _bedc
+			continue
+		}
+	}
+	for {
+		_efde, _afga := d.Token()
+		if _afga != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u004e\u0061\u006d\u0065\u003a\u0020\u0025\u0073", _afga)
+		}
+		if _bebga, _dcb := _efde.(_d.EndElement); _dcb && _bebga.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_edbe *ST_NodeVerticalAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fceg, _cfggd := d.Token()
+	if _cfggd != nil {
+		return _cfggd
+	}
+	if _ffca, _acac := _fceg.(_d.EndElement); _acac && _ffca.Name == start.Name {
+		*_edbe = 1
+		return nil
+	}
+	if _gdaec, _cebec := _fceg.(_d.CharData); !_cebec {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fceg)
+	} else {
+		switch string(_gdaec) {
+		case "":
+			*_edbe = 0
+		case "\u0074":
+			*_edbe = 1
+		case "\u006d\u0069\u0064":
+			*_edbe = 2
+		case "\u0062":
+			*_edbe = 3
+		}
+	}
+	_fceg, _cfggd = d.Token()
+	if _cfggd != nil {
+		return _cfggd
+	}
+	if _fgdg, _deccg := _fceg.(_d.EndElement); _deccg && _fgdg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fceg)
+}
+
+// Validate validates the CT_AdjLst and its children
+func (_gd *CT_AdjLst) Validate() error {
+	return _gd.ValidateWithPath("\u0043T\u005f\u0041\u0064\u006a\u004c\u0073t")
+}
+func (_fdgea *ST_TextDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fdgea = 0
+	case "\u0066\u0072\u006fm\u0054":
+		*_fdgea = 1
+	case "\u0066\u0072\u006fm\u0042":
+		*_fdgea = 2
+	}
+	return nil
+}
+func (_bggc *ST_ConstraintRelationship) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bagea, _abgga := d.Token()
+	if _abgga != nil {
+		return _abgga
+	}
+	if _ffbc, _fcga := _bagea.(_d.EndElement); _fcga && _ffbc.Name == start.Name {
+		*_bggc = 1
+		return nil
+	}
+	if _ecgd, _dbfec := _bagea.(_d.CharData); !_dbfec {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bagea)
+	} else {
+		switch string(_ecgd) {
+		case "":
+			*_bggc = 0
+		case "\u0073\u0065\u006c\u0066":
+			*_bggc = 1
+		case "\u0063\u0068":
+			*_bggc = 2
+		case "\u0064\u0065\u0073":
+			*_bggc = 3
+		}
+	}
+	_bagea, _abgga = d.Token()
+	if _abgga != nil {
+		return _abgga
+	}
+	if _adeb, _bffd := _bagea.(_d.EndElement); _bffd && _adeb.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bagea)
+}
+func (_agbbb ST_PyramidAccentTextMargin) ValidateWithPath(path string) error {
+	switch _agbbb {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_agbbb))
+	}
+	return nil
+}
+func (_afde *CT_Choose) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fcca := range start.Attr {
+		if _fcca.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_gaac, _bbe := _fcca.Value, error(nil)
+			if _bbe != nil {
+				return _bbe
+			}
+			_afde.NameAttr = &_gaac
+			continue
+		}
+	}
+_bbdc:
+	for {
+		_dcgb, _ffb := d.Token()
+		if _ffb != nil {
+			return _ffb
+		}
+		switch _eada := _dcgb.(type) {
+		case _d.StartElement:
+			switch _eada.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0069\u0066"}:
+				_gab := NewCT_When()
+				if _bcbe := d.DecodeElement(_gab, &_eada); _bcbe != nil {
+					return _bcbe
+				}
+				_afde.If = append(_afde.If, _gab)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u006c\u0073\u0065"}:
+				_afde.Else = NewCT_Otherwise()
+				if _afc := d.DecodeElement(_afde.Else, &_eada); _afc != nil {
+					return _afc
+				}
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u0043\u0068\u006fo\u0073\u0065 \u0025\u0076", _eada.Name)
+				if _debb := d.Skip(); _debb != nil {
+					return _debb
+				}
+			}
+		case _d.EndElement:
+			break _bbdc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type CT_SDCategories struct{ Cat []*CT_SDCategory }
+
+// ValidateWithPath validates the CT_PresentationOf and its children, prefixing error messages with path
+func (_fgdaa *CT_PresentationOf) ValidateWithPath(path string) error {
+	if _fgdaa.ExtLst != nil {
+		if _cbfe := _fgdaa.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _cbfe != nil {
+			return _cbfe
+		}
+	}
+	return nil
+}
+func (_abdbc ST_TextAnchorVertical) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bbge := _d.Attr{}
+	_bbge.Name = name
+	switch _abdbc {
+	case ST_TextAnchorVerticalUnset:
+		_bbge.Value = ""
+	case ST_TextAnchorVerticalT:
+		_bbge.Value = "\u0074"
+	case ST_TextAnchorVerticalMid:
+		_bbge.Value = "\u006d\u0069\u0064"
+	case ST_TextAnchorVerticalB:
+		_bbge.Value = "\u0062"
+	}
+	return _bbge, nil
+}
+func (_fbee *ColorsDefHdr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fbee.CT_ColorTransformHeader = *NewCT_ColorTransformHeader()
+	for _, _adfc := range start.Attr {
+		if _adfc.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_gcgfd, _ecdgc := _adfc.Value, error(nil)
+			if _ecdgc != nil {
+				return _ecdgc
+			}
+			_fbee.UniqueIdAttr = _gcgfd
+			continue
+		}
+		if _adfc.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_cfgd, _bcac := _adfc.Value, error(nil)
+			if _bcac != nil {
+				return _bcac
+			}
+			_fbee.MinVerAttr = &_cfgd
+			continue
+		}
+		if _adfc.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_gceg, _bgadf := _ge.ParseInt(_adfc.Value, 10, 32)
+			if _bgadf != nil {
+				return _bgadf
+			}
+			_ceegd := int32(_gceg)
+			_fbee.ResIdAttr = &_ceegd
+			continue
+		}
+	}
+_caed:
+	for {
+		_abfae, _abdf := d.Token()
+		if _abdf != nil {
+			return _abdf
+		}
+		switch _gacfb := _abfae.(type) {
+		case _d.StartElement:
+			switch _gacfb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_adda := NewCT_CTName()
+				if _eaeba := d.DecodeElement(_adda, &_gacfb); _eaeba != nil {
+					return _eaeba
+				}
+				_fbee.Title = append(_fbee.Title, _adda)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_gfee := NewCT_CTDescription()
+				if _eaaeb := d.DecodeElement(_gfee, &_gacfb); _eaaeb != nil {
+					return _eaaeb
+				}
+				_fbee.Desc = append(_fbee.Desc, _gfee)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_fbee.CatLst = NewCT_CTCategories()
+				if _ebba := d.DecodeElement(_fbee.CatLst, &_gacfb); _ebba != nil {
+					return _ebba
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_fbee.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _caab := d.DecodeElement(_fbee.ExtLst, &_gacfb); _caab != nil {
+					return _caab
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u006flo\u0072\u0073D\u0065\u0066\u0048\u0064\u0072\u0020\u0025\u0076", _gacfb.Name)
+				if _dfaa := d.Skip(); _dfaa != nil {
+					return _dfaa
+				}
+			}
+		case _d.EndElement:
+			break _caed
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_edeb ST_ConstraintRelationship) ValidateWithPath(path string) error {
+	switch _edeb {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_edeb))
+	}
+	return nil
+}
+func (_fgbe ST_SecondaryLinearDirection) String() string {
+	switch _fgbe {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0066\u0072\u006fm\u004c"
+	case 3:
+		return "\u0066\u0072\u006fm\u0052"
+	case 4:
+		return "\u0066\u0072\u006fm\u0054"
+	case 5:
+		return "\u0066\u0072\u006fm\u0042"
+	}
+	return ""
+}
+
+// ValidateWithPath validates the CT_ResizeHandles and its children, prefixing error messages with path
+func (_fcac *CT_ResizeHandles) ValidateWithPath(path string) error {
+	if _dfgcd := _fcac.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _dfgcd != nil {
+		return _dfgcd
+	}
+	return nil
+}
+func (_eba *CT_BulletEnabled) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _eba.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_eba.ValAttr))})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_afffe ST_TextAnchorHorizontal) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_afffe.String(), start)
+}
+func (_fbbfde *ST_ModelId) Validate() error { return _fbbfde.ValidateWithPath("") }
+func (_aagbf *CT_SDCategory) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0074\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", _aagbf.TypeAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0069"}, Value: _a.Sprintf("\u0025\u0076", _aagbf.PriAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_abffe ST_FunctionOperator) Validate() error { return _abffe.ValidateWithPath("") }
+func (_bgac ST_ElementType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_ffggf := _d.Attr{}
+	_ffggf.Name = name
+	switch _bgac {
+	case ST_ElementTypeUnset:
+		_ffggf.Value = ""
+	case ST_ElementTypeAll:
+		_ffggf.Value = "\u0061\u006c\u006c"
+	case ST_ElementTypeDoc:
+		_ffggf.Value = "\u0064\u006f\u0063"
+	case ST_ElementTypeNode:
+		_ffggf.Value = "\u006e\u006f\u0064\u0065"
+	case ST_ElementTypeNorm:
+		_ffggf.Value = "\u006e\u006f\u0072\u006d"
+	case ST_ElementTypeNonNorm:
+		_ffggf.Value = "\u006eo\u006e\u004e\u006f\u0072\u006d"
+	case ST_ElementTypeAsst:
+		_ffggf.Value = "\u0061\u0073\u0073\u0074"
+	case ST_ElementTypeNonAsst:
+		_ffggf.Value = "\u006eo\u006e\u0041\u0073\u0073\u0074"
+	case ST_ElementTypeParTrans:
+		_ffggf.Value = "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073"
+	case ST_ElementTypePres:
+		_ffggf.Value = "\u0070\u0072\u0065\u0073"
+	case ST_ElementTypeSibTrans:
+		_ffggf.Value = "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073"
+	}
+	return _ffggf, nil
+}
+
+const (
+	ST_VariableTypeUnset         ST_VariableType = 0
+	ST_VariableTypeNone          ST_VariableType = 1
+	ST_VariableTypeOrgChart      ST_VariableType = 2
+	ST_VariableTypeChMax         ST_VariableType = 3
+	ST_VariableTypeChPref        ST_VariableType = 4
+	ST_VariableTypeBulEnabled    ST_VariableType = 5
+	ST_VariableTypeDir           ST_VariableType = 6
+	ST_VariableTypeHierBranch    ST_VariableType = 7
+	ST_VariableTypeAnimOne       ST_VariableType = 8
+	ST_VariableTypeAnimLvl       ST_VariableType = 9
+	ST_VariableTypeResizeHandles ST_VariableType = 10
+)
+
+func (_ccbc ST_AnimLvlStr) ValidateWithPath(path string) error {
+	switch _ccbc {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ccbc))
+	}
+	return nil
+}
+
+const (
+	ST_VerticalAlignmentUnset ST_VerticalAlignment = 0
+	ST_VerticalAlignmentT     ST_VerticalAlignment = 1
+	ST_VerticalAlignmentMid   ST_VerticalAlignment = 2
+	ST_VerticalAlignmentB     ST_VerticalAlignment = 3
+	ST_VerticalAlignmentNone  ST_VerticalAlignment = 4
+)
+
+func (_cafc *CT_ChildMax) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cafc.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_cafc.ValAttr)})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_bbabe *ST_FunctionValue) ValidateWithPath(path string) error {
+	_dcafe := []string{}
+	if _bbabe.Int32 != nil {
+		_dcafe = append(_dcafe, "\u0049\u006e\u00743\u0032")
+	}
+	if _bbabe.Bool != nil {
+		_dcafe = append(_dcafe, "\u0042\u006f\u006f\u006c")
+	}
+	if _bbabe.ST_Direction != ST_DirectionUnset {
+		_dcafe = append(_dcafe, "\u0053\u0054\u005fD\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e")
+	}
+	if _bbabe.ST_HierBranchStyle != ST_HierBranchStyleUnset {
+		_dcafe = append(_dcafe, "\u0053T\u005fH\u0069\u0065\u0072\u0042\u0072a\u006e\u0063h\u0053\u0074\u0079\u006c\u0065")
+	}
+	if _bbabe.ST_AnimOneStr != ST_AnimOneStrUnset {
+		_dcafe = append(_dcafe, "\u0053\u0054\u005f\u0041\u006e\u0069\u006d\u004f\u006e\u0065\u0053\u0074\u0072")
+	}
+	if _bbabe.ST_AnimLvlStr != ST_AnimLvlStrUnset {
+		_dcafe = append(_dcafe, "\u0053\u0054\u005f\u0041\u006e\u0069\u006d\u004c\u0076\u006c\u0053\u0074\u0072")
+	}
+	if _bbabe.ST_ResizeHandlesStr != ST_ResizeHandlesStrUnset {
+		_dcafe = append(_dcafe, "\u0053\u0054\u005f\u0052es\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073\u0053\u0074\u0072")
+	}
+	if len(_dcafe) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _dcafe)
+	}
+	return nil
+}
+func (_bcfge ST_AxisType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bcfge.String(), start)
+}
+func (_dgege *ST_ArrowheadStyle) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dgege = 0
+	case "\u0061\u0075\u0074\u006f":
+		*_dgege = 1
+	case "\u0061\u0072\u0072":
+		*_dgege = 2
+	case "\u006e\u006f\u0041r\u0072":
+		*_dgege = 3
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_DiagramDefinition and its children, prefixing error messages with path
+func (_faeb *CT_DiagramDefinition) ValidateWithPath(path string) error {
+	for _bfbc, _abdc := range _faeb.Title {
+		if _dda := _abdc.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _bfbc)); _dda != nil {
+			return _dda
+		}
+	}
+	for _caae, _efca := range _faeb.Desc {
+		if _fegc := _efca.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _caae)); _fegc != nil {
+			return _fegc
+		}
+	}
+	if _faeb.CatLst != nil {
+		if _dbbef := _faeb.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _dbbef != nil {
+			return _dbbef
+		}
+	}
+	if _faeb.SampData != nil {
+		if _agga := _faeb.SampData.ValidateWithPath(path + "\u002fS\u0061\u006d\u0070\u0044\u0061\u0074a"); _agga != nil {
+			return _agga
+		}
+	}
+	if _faeb.StyleData != nil {
+		if _efbf := _faeb.StyleData.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0074\u0061"); _efbf != nil {
+			return _efbf
+		}
+	}
+	if _faeb.ClrData != nil {
+		if _gdeg := _faeb.ClrData.ValidateWithPath(path + "\u002f\u0043\u006c\u0072\u0044\u0061\u0074\u0061"); _gdeg != nil {
+			return _gdeg
+		}
+	}
+	if _aaa := _faeb.LayoutNode.ValidateWithPath(path + "/\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"); _aaa != nil {
+		return _aaa
+	}
+	if _faeb.ExtLst != nil {
+		if _dfadb := _faeb.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _dfadb != nil {
+			return _dfadb
+		}
+	}
+	return nil
+}
+func (_ebegg ST_Offset) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bddf := _d.Attr{}
+	_bddf.Name = name
+	switch _ebegg {
+	case ST_OffsetUnset:
+		_bddf.Value = ""
+	case ST_OffsetCtr:
+		_bddf.Value = "\u0063\u0074\u0072"
+	case ST_OffsetOff:
+		_bddf.Value = "\u006f\u0066\u0066"
+	}
+	return _bddf, nil
+}
+func (_beae ST_ClrAppMethod) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cbdb := _d.Attr{}
+	_cbdb.Name = name
+	switch _beae {
+	case ST_ClrAppMethodUnset:
+		_cbdb.Value = ""
+	case ST_ClrAppMethodSpan:
+		_cbdb.Value = "\u0073\u0070\u0061\u006e"
+	case ST_ClrAppMethodCycle:
+		_cbdb.Value = "\u0063\u0079\u0063l\u0065"
+	case ST_ClrAppMethodRepeat:
+		_cbdb.Value = "\u0072\u0065\u0070\u0065\u0061\u0074"
+	}
+	return _cbdb, nil
+}
+func (_ffgda *ST_DiagramHorizontalAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ebgag, _cbcg := d.Token()
+	if _cbcg != nil {
+		return _cbcg
+	}
+	if _efcgaf, _dfgb := _ebgag.(_d.EndElement); _dfgb && _efcgaf.Name == start.Name {
+		*_ffgda = 1
+		return nil
+	}
+	if _dafd, _efgf := _ebgag.(_d.CharData); !_efgf {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ebgag)
+	} else {
+		switch string(_dafd) {
+		case "":
+			*_ffgda = 0
+		case "\u006c":
+			*_ffgda = 1
+		case "\u0063\u0074\u0072":
+			*_ffgda = 2
+		case "\u0072":
+			*_ffgda = 3
+		case "\u006e\u006f\u006e\u0065":
+			*_ffgda = 4
+		}
+	}
+	_ebgag, _cbcg = d.Token()
+	if _cbcg != nil {
+		return _cbcg
+	}
+	if _ecfc, _abag := _ebgag.(_d.EndElement); _abag && _ecfc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ebgag)
+}
+
+const (
+	ST_ClrAppMethodUnset  ST_ClrAppMethod = 0
+	ST_ClrAppMethodSpan   ST_ClrAppMethod = 1
+	ST_ClrAppMethodCycle  ST_ClrAppMethod = 2
+	ST_ClrAppMethodRepeat ST_ClrAppMethod = 3
+)
+
+func NewCT_Pt() *CT_Pt { _dbfg := &CT_Pt{}; return _dbfg }
+func NewCT_ColorTransformHeader() *CT_ColorTransformHeader {
+	_bcf := &CT_ColorTransformHeader{}
+	return _bcf
+}
+func (_egda ST_DiagramHorizontalAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_egda.String(), start)
+}
+func (_cadcg ST_Breakpoint) ValidateWithPath(path string) error {
+	switch _cadcg {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cadcg))
+	}
+	return nil
+}
+func (_aagc ST_TextAnchorHorizontal) ValidateWithPath(path string) error {
+	switch _aagc {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_aagc))
+	}
+	return nil
+}
+
+type ST_FunctionType byte
+
+// ValidateWithPath validates the CT_RelIds and its children, prefixing error messages with path
+func (_aebf *CT_RelIds) ValidateWithPath(path string) error { return nil }
+
+type CT_StyleDefinition struct {
+	UniqueIdAttr *string
+	MinVerAttr   *string
+	Title        []*CT_SDName
+	Desc         []*CT_SDDescription
+	CatLst       *CT_SDCategories
+	Scene3d      *_c.CT_Scene3D
+	StyleLbl     []*CT_StyleLabel
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+func NewCT_CTDescription() *CT_CTDescription { _cdd := &CT_CTDescription{}; return _cdd }
+
+// ValidateWithPath validates the LayoutDefHdrLst and its children, prefixing error messages with path
+func (_ccfc *LayoutDefHdrLst) ValidateWithPath(path string) error {
+	if _gbgcf := _ccfc.CT_DiagramDefinitionHeaderLst.ValidateWithPath(path); _gbgcf != nil {
+		return _gbgcf
+	}
+	return nil
+}
+
+type ST_Direction byte
+
+func (_afbdc *ST_FunctionOperator) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gacff, _cccdg := d.Token()
+	if _cccdg != nil {
+		return _cccdg
+	}
+	if _cadd, _fgcaf := _gacff.(_d.EndElement); _fgcaf && _cadd.Name == start.Name {
+		*_afbdc = 1
+		return nil
+	}
+	if _dbfad, _gdeeg := _gacff.(_d.CharData); !_gdeeg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gacff)
+	} else {
+		switch string(_dbfad) {
+		case "":
+			*_afbdc = 0
+		case "\u0065\u0071\u0075":
+			*_afbdc = 1
+		case "\u006e\u0065\u0071":
+			*_afbdc = 2
+		case "\u0067\u0074":
+			*_afbdc = 3
+		case "\u006c\u0074":
+			*_afbdc = 4
+		case "\u0067\u0074\u0065":
+			*_afbdc = 5
+		case "\u006c\u0074\u0065":
+			*_afbdc = 6
+		}
+	}
+	_gacff, _cccdg = d.Token()
+	if _cccdg != nil {
+		return _cccdg
+	}
+	if _bega, _ggebc := _gacff.(_d.EndElement); _ggebc && _bega.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gacff)
+}
+func NewCT_Cxn() *CT_Cxn                   { _bgag := &CT_Cxn{}; return _bgag }
+func NewCT_CTCategories() *CT_CTCategories { _fdb := &CT_CTCategories{}; return _fdb }
+func (_ccdfc *ST_ConnectorDimension) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ccdfc = 0
+	case "\u0031\u0044":
+		*_ccdfc = 1
+	case "\u0032\u0044":
+		*_ccdfc = 2
+	case "\u0063\u0075\u0073\u0074":
+		*_ccdfc = 3
+	}
+	return nil
+}
+func (_afd *CT_Category) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _aede := range start.Attr {
+		if _aede.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_ede, _dgfc := _aede.Value, error(nil)
+			if _dgfc != nil {
+				return _dgfc
+			}
+			_afd.TypeAttr = _ede
+			continue
+		}
+		if _aede.Name.Local == "\u0070\u0072\u0069" {
+			_bca, _ddfd := _ge.ParseUint(_aede.Value, 10, 32)
+			if _ddfd != nil {
+				return _ddfd
+			}
+			_afd.PriAttr = uint32(_bca)
+			continue
+		}
+	}
+	for {
+		_cga, _geed := d.Token()
+		if _geed != nil {
+			return _a.Errorf("\u0070\u0061\u0072si\u006e\u0067\u0020\u0043\u0054\u005f\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079\u003a\u0020\u0025\u0073", _geed)
+		}
+		if _fffg, _ced := _cga.(_d.EndElement); _ced && _fffg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dgfe *ST_TextAnchorVertical) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dgfe = 0
+	case "\u0074":
+		*_dgfe = 1
+	case "\u006d\u0069\u0064":
+		*_dgfe = 2
+	case "\u0062":
+		*_dgfe = 3
+	}
+	return nil
+}
+func (_bcdg ST_ElementType) Validate() error { return _bcdg.ValidateWithPath("") }
+func (_cdbfd ST_TextDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cdbfd.String(), start)
+}
+
+// Validate validates the StyleDef and its children
+func (_cbbga *StyleDef) Validate() error {
+	return _cbbga.ValidateWithPath("\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066")
+}
+func NewCT_SDCategory() *CT_SDCategory { _bgbd := &CT_SDCategory{}; return _bgbd }
+
+// Validate validates the CT_Pt and its children
+func (_ddfdd *CT_Pt) Validate() error { return _ddfdd.ValidateWithPath("\u0043\u0054\u005fP\u0074") }
+
+const (
+	ST_CenterShapeMappingUnset ST_CenterShapeMapping = 0
+	ST_CenterShapeMappingNone  ST_CenterShapeMapping = 1
+	ST_CenterShapeMappingFNode ST_CenterShapeMapping = 2
+)
+
+func (_bdccb *ST_ArrowheadStyle) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fgfgc, _cbga := d.Token()
+	if _cbga != nil {
+		return _cbga
+	}
+	if _fccab, _efae := _fgfgc.(_d.EndElement); _efae && _fccab.Name == start.Name {
+		*_bdccb = 1
+		return nil
+	}
+	if _fffa, _bdca := _fgfgc.(_d.CharData); !_bdca {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fgfgc)
+	} else {
+		switch string(_fffa) {
+		case "":
+			*_bdccb = 0
+		case "\u0061\u0075\u0074\u006f":
+			*_bdccb = 1
+		case "\u0061\u0072\u0072":
+			*_bdccb = 2
+		case "\u006e\u006f\u0041r\u0072":
+			*_bdccb = 3
+		}
+	}
+	_fgfgc, _cbga = d.Token()
+	if _cbga != nil {
+		return _cbga
+	}
+	if _efcc, _gccgd := _fgfgc.(_d.EndElement); _gccgd && _efcc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fgfgc)
+}
+
+type ST_ElementType byte
+type ST_ResizeHandlesStr byte
+
+const (
+	ST_FunctionOperatorUnset ST_FunctionOperator = 0
+	ST_FunctionOperatorEqu   ST_FunctionOperator = 1
+	ST_FunctionOperatorNeq   ST_FunctionOperator = 2
+	ST_FunctionOperatorGt    ST_FunctionOperator = 3
+	ST_FunctionOperatorLt    ST_FunctionOperator = 4
+	ST_FunctionOperatorGte   ST_FunctionOperator = 5
+	ST_FunctionOperatorLte   ST_FunctionOperator = 6
+)
+
+func (_fdbdcf ST_ResizeHandlesStr) Validate() error { return _fdbdcf.ValidateWithPath("") }
+func (_gbeef ST_HueDir) String() string {
+	switch _gbeef {
+	case 0:
+		return ""
+	case 1:
+		return "\u0063\u0077"
+	case 2:
+		return "\u0063\u0063\u0077"
+	}
+	return ""
+}
+func (_aaagf ST_VariableType) String() string {
+	switch _aaagf {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074"
+	case 3:
+		return "\u0063\u0068\u004da\u0078"
+	case 4:
+		return "\u0063\u0068\u0050\u0072\u0065\u0066"
+	case 5:
+		return "\u0062\u0075\u006c\u0045\u006e\u0061\u0062\u006c\u0065\u0064"
+	case 6:
+		return "\u0064\u0069\u0072"
+	case 7:
+		return "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068"
+	case 8:
+		return "\u0061n\u0069\u006d\u004f\u006e\u0065"
+	case 9:
+		return "\u0061n\u0069\u006d\u004c\u0076\u006c"
+	case 10:
+		return "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073"
+	}
+	return ""
+}
+func (_fgafd *CT_SDDescription) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _bage := range start.Attr {
+		if _bage.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_agag, _ageb := _bage.Value, error(nil)
+			if _ageb != nil {
+				return _ageb
+			}
+			_fgafd.LangAttr = &_agag
+			continue
+		}
+		if _bage.Name.Local == "\u0076\u0061\u006c" {
+			_cfef, _fbba := _bage.Value, error(nil)
+			if _fbba != nil {
+				return _fbba
+			}
+			_fgafd.ValAttr = _cfef
+			continue
+		}
+	}
+	for {
+		_bede, _egd := d.Token()
+		if _egd != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0043\u0054\u005f\u0053\u0044\u0044\u0065s\u0063r\u0069\u0070\u0074\u0069\u006f\u006e\u003a \u0025\u0073", _egd)
+		}
+		if _eadec, _eggea := _bede.(_d.EndElement); _eggea && _eadec.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_eccd *CT_DiagramDefinitionHeaderLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _eccd.LayoutDefHdr != nil {
+		_fdgf := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072"}}
+		for _, _fbbd := range _eccd.LayoutDefHdr {
+			e.EncodeElement(_fbbd, _fdgf)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_cbfga *CT_Shape) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ebdf := range start.Attr {
+		if _ebdf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _ebdf.Name.Local == "\u0062\u006c\u0069\u0070" || _ebdf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _ebdf.Name.Local == "\u0062\u006c\u0069\u0070" {
+			_aeeab, _edbbc := _ebdf.Value, error(nil)
+			if _edbbc != nil {
+				return _edbbc
+			}
+			_cbfga.BlipAttr = &_aeeab
+			continue
+		}
+		if _ebdf.Name.Local == "\u0072\u006f\u0074" {
+			_ddfc, _bead := _ge.ParseFloat(_ebdf.Value, 64)
+			if _bead != nil {
+				return _bead
+			}
+			_cbfga.RotAttr = &_ddfc
+			continue
+		}
+		if _ebdf.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_cddgc, _fbgea := ParseUnionST_LayoutShapeType(_ebdf.Value)
+			if _fbgea != nil {
+				return _fbgea
+			}
+			_cbfga.TypeAttr = &_cddgc
+			continue
+		}
+		if _ebdf.Name.Local == "\u007aO\u0072\u0064\u0065\u0072\u004f\u0066f" {
+			_dcfba, _gbfg := _ge.ParseInt(_ebdf.Value, 10, 32)
+			if _gbfg != nil {
+				return _gbfg
+			}
+			_fece := int32(_dcfba)
+			_cbfga.ZOrderOffAttr = &_fece
+			continue
+		}
+		if _ebdf.Name.Local == "\u0068\u0069\u0064\u0065\u0047\u0065\u006f\u006d" {
+			_acbb, _eagg := _ge.ParseBool(_ebdf.Value)
+			if _eagg != nil {
+				return _eagg
+			}
+			_cbfga.HideGeomAttr = &_acbb
+			continue
+		}
+		if _ebdf.Name.Local == "\u006ck\u0054\u0078\u0045\u006e\u0074\u0072y" {
+			_adca, _gefa := _ge.ParseBool(_ebdf.Value)
+			if _gefa != nil {
+				return _gefa
+			}
+			_cbfga.LkTxEntryAttr = &_adca
+			continue
+		}
+		if _ebdf.Name.Local == "\u0062l\u0069\u0070\u0050\u0068\u006c\u0064r" {
+			_gae, _cec := _ge.ParseBool(_ebdf.Value)
+			if _cec != nil {
+				return _cec
+			}
+			_cbfga.BlipPhldrAttr = &_gae
+			continue
+		}
+	}
+_fefd:
+	for {
+		_egbfa, _gdgad := d.Token()
+		if _gdgad != nil {
+			return _gdgad
+		}
+		switch _fege := _egbfa.(type) {
+		case _d.StartElement:
+			switch _fege.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u0064\u006a\u004c\u0073\u0074"}:
+				_cbfga.AdjLst = NewCT_AdjLst()
+				if _cedbg := d.DecodeElement(_cbfga.AdjLst, &_fege); _cedbg != nil {
+					return _cedbg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_cbfga.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _dbbb := d.DecodeElement(_cbfga.ExtLst, &_fege); _dbbb != nil {
+					return _dbbb
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u0020\u0025\u0076", _fege.Name)
+				if _acag := d.Skip(); _acag != nil {
+					return _acag
+				}
+			}
+		case _d.EndElement:
+			break _fefd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gabgf *ST_AutoTextRotation) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gabgf = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_gabgf = 1
+	case "\u0075\u0070\u0072":
+		*_gabgf = 2
+	case "\u0067\u0072\u0061\u0076":
+		*_gabgf = 3
+	}
+	return nil
+}
+func (_agbae *ST_FunctionValue) Validate() error { return _agbae.ValidateWithPath("") }
+
+type CT_DiagramDefinitionHeader struct {
+	UniqueIdAttr string
+	MinVerAttr   *string
+	DefStyleAttr *string
+	ResIdAttr    *int32
+	Title        []*CT_Name
+	Desc         []*CT_Description
+	CatLst       *CT_Categories
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+func (_bdcca ST_PtType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bdcca.String(), start)
+}
+func (_ebcc ST_NodeHorizontalAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_aebd := _d.Attr{}
+	_aebd.Name = name
+	switch _ebcc {
+	case ST_NodeHorizontalAlignmentUnset:
+		_aebd.Value = ""
+	case ST_NodeHorizontalAlignmentL:
+		_aebd.Value = "\u006c"
+	case ST_NodeHorizontalAlignmentCtr:
+		_aebd.Value = "\u0063\u0074\u0072"
+	case ST_NodeHorizontalAlignmentR:
+		_aebd.Value = "\u0072"
+	}
+	return _aebd, nil
+}
+
+type CT_Colors struct {
+	MethAttr       ST_ClrAppMethod
+	HueDirAttr     ST_HueDir
+	EG_ColorChoice []*_c.EG_ColorChoice
+}
+type CT_ForEach struct {
+	NameAttr          *string
+	RefAttr           *string
+	Alg               []*CT_Algorithm
+	Shape             []*CT_Shape
+	PresOf            []*CT_PresentationOf
+	ConstrLst         []*CT_Constraints
+	RuleLst           []*CT_Rules
+	ForEach           []*CT_ForEach
+	LayoutNode        []*CT_LayoutNode
+	Choose            []*CT_Choose
+	ExtLst            []*_c.CT_OfficeArtExtensionList
+	AxisAttr          *ST_AxisTypes
+	PtTypeAttr        *ST_ElementTypes
+	HideLastTransAttr *ST_Booleans
+	StAttr            *ST_Ints
+	CntAttr           *ST_UnsignedInts
+	StepAttr          *ST_Ints
+}
+
+func (_fbcb ST_StartingElement) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_cgbbb := _d.Attr{}
+	_cgbbb.Name = name
+	switch _fbcb {
+	case ST_StartingElementUnset:
+		_cgbbb.Value = ""
+	case ST_StartingElementNode:
+		_cgbbb.Value = "\u006e\u006f\u0064\u0065"
+	case ST_StartingElementTrans:
+		_cgbbb.Value = "\u0074\u0072\u0061n\u0073"
+	}
+	return _cgbbb, nil
+}
+func (_cfbba *ST_SecondaryLinearDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cedbda, _accb := d.Token()
+	if _accb != nil {
+		return _accb
+	}
+	if _fdde, _gcee := _cedbda.(_d.EndElement); _gcee && _fdde.Name == start.Name {
+		*_cfbba = 1
+		return nil
+	}
+	if _aedce, _ccbcg := _cedbda.(_d.CharData); !_ccbcg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cedbda)
+	} else {
+		switch string(_aedce) {
+		case "":
+			*_cfbba = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_cfbba = 1
+		case "\u0066\u0072\u006fm\u004c":
+			*_cfbba = 2
+		case "\u0066\u0072\u006fm\u0052":
+			*_cfbba = 3
+		case "\u0066\u0072\u006fm\u0054":
+			*_cfbba = 4
+		case "\u0066\u0072\u006fm\u0042":
+			*_cfbba = 5
+		}
+	}
+	_cedbda, _accb = d.Token()
+	if _accb != nil {
+		return _accb
+	}
+	if _affea, _cegbb := _cedbda.(_d.EndElement); _cegbb && _affea.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cedbda)
+}
+
+// ST_FunctionValue is a union type
+type ST_FunctionValue struct {
+	Int32               *int32
+	Bool                *bool
+	ST_Direction        ST_Direction
+	ST_HierBranchStyle  ST_HierBranchStyle
+	ST_AnimOneStr       ST_AnimOneStr
+	ST_AnimLvlStr       ST_AnimLvlStr
+	ST_ResizeHandlesStr ST_ResizeHandlesStr
+}
+
+// ValidateWithPath validates the ColorsDefHdr and its children, prefixing error messages with path
+func (_ggcf *ColorsDefHdr) ValidateWithPath(path string) error {
+	if _gggdf := _ggcf.CT_ColorTransformHeader.ValidateWithPath(path); _gggdf != nil {
+		return _gggdf
+	}
+	return nil
+}
+func (_eccdc ST_ConnectorRouting) String() string {
+	switch _eccdc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0074\u0072\u0061"
+	case 2:
+		return "\u0062\u0065\u006e\u0064"
+	case 3:
+		return "\u0063\u0075\u0072v\u0065"
+	case 4:
+		return "\u006co\u006e\u0067\u0043\u0075\u0072\u0076e"
+	}
+	return ""
+}
+
+// Validate validates the CT_Rules and its children
+func (_gafb *CT_Rules) Validate() error {
+	return _gafb.ValidateWithPath("\u0043\u0054\u005f\u0052\u0075\u006c\u0065\u0073")
+}
+func (_ceeca *ST_PrSetCustVal) ValidateWithPath(path string) error {
+	_dagcb := []string{}
+	if _ceeca.ST_Percentage != nil {
+		_dagcb = append(_dagcb, "\u0053\u0054\u005f\u0050\u0065\u0072\u0063\u0065\u006e\u0074\u0061\u0067\u0065")
+	}
+	if _ceeca.Int32 != nil {
+		_dagcb = append(_dagcb, "\u0049\u006e\u00743\u0032")
+	}
+	if len(_dagcb) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _dagcb)
+	}
+	return nil
+}
+func (_fbacc ST_SecondaryLinearDirection) Validate() error { return _fbacc.ValidateWithPath("") }
+func (_aebe ST_ContinueDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dfacg := _d.Attr{}
+	_dfacg.Name = name
+	switch _aebe {
+	case ST_ContinueDirectionUnset:
+		_dfacg.Value = ""
+	case ST_ContinueDirectionRevDir:
+		_dfacg.Value = "\u0072\u0065\u0076\u0044\u0069\u0072"
+	case ST_ContinueDirectionSameDir:
+		_dfacg.Value = "\u0073a\u006d\u0065\u0044\u0069\u0072"
+	}
+	return _dfacg, nil
+}
+func (_aebg *ST_AnimLvlStr) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_aebg = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_aebg = 1
+	case "\u006c\u0076\u006c":
+		*_aebg = 2
+	case "\u0063\u0074\u0072":
+		*_aebg = 3
+	}
+	return nil
+}
+
+// Validate validates the AG_IteratorAttributes and its children
+func (_gee *AG_IteratorAttributes) Validate() error {
+	return _gee.ValidateWithPath("A\u0047\u005f\u0049\u0074er\u0061t\u006f\u0072\u0041\u0074\u0074r\u0069\u0062\u0075\u0074\u0065\u0073")
+}
+func NewDataModel() *DataModel {
+	_cccf := &DataModel{}
+	_cccf.CT_DataModel = *NewCT_DataModel()
+	return _cccf
+}
+
+// ValidateWithPath validates the CT_Choose and its children, prefixing error messages with path
+func (_adaa *CT_Choose) ValidateWithPath(path string) error {
+	for _cea, _aeff := range _adaa.If {
+		if _cbb := _aeff.ValidateWithPath(_a.Sprintf("\u0025s\u002f\u0049\u0066\u005b\u0025\u0064]", path, _cea)); _cbb != nil {
+			return _cbb
+		}
+	}
+	if _adaa.Else != nil {
+		if _bfb := _adaa.Else.ValidateWithPath(path + "\u002f\u0045\u006cs\u0065"); _bfb != nil {
+			return _bfb
+		}
+	}
+	return nil
+}
+func (_cadc *CT_SDDescription) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cadc.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_cadc.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _cadc.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_efaad *CT_When) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_efaad.FuncAttr = ST_FunctionType(1)
+	_efaad.OpAttr = ST_FunctionOperator(1)
+	for _, _dfde := range start.Attr {
+		if _dfde.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_caea, _cabbd := _dfde.Value, error(nil)
+			if _cabbd != nil {
+				return _cabbd
+			}
+			_efaad.NameAttr = &_caea
+			continue
+		}
+		if _dfde.Name.Local == "\u0061\u0072\u0067" {
+			_dcfgcc, _aadd := ParseUnionST_FunctionArgument(_dfde.Value)
+			if _aadd != nil {
+				return _aadd
+			}
+			_efaad.ArgAttr = &_dcfgcc
+			continue
+		}
+		if _dfde.Name.Local == "\u0076\u0061\u006c" {
+			_ddfb, _ceebac := ParseUnionST_FunctionValue(_dfde.Value)
+			if _ceebac != nil {
+				return _ceebac
+			}
+			_efaad.ValAttr = _ddfb
+			continue
+		}
+		if _dfde.Name.Local == "\u0066\u0075\u006e\u0063" {
+			_efaad.FuncAttr.UnmarshalXMLAttr(_dfde)
+			continue
+		}
+		if _dfde.Name.Local == "\u006f\u0070" {
+			_efaad.OpAttr.UnmarshalXMLAttr(_dfde)
+			continue
+		}
+		if _dfde.Name.Local == "\u0061\u0078\u0069\u0073" {
+			_ebbc, _bedcb := ParseSliceST_AxisTypes(_dfde.Value)
+			if _bedcb != nil {
+				return _bedcb
+			}
+			_efaad.AxisAttr = &_ebbc
+			continue
+		}
+		if _dfde.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_dffa, _gfff := ParseSliceST_ElementTypes(_dfde.Value)
+			if _gfff != nil {
+				return _gfff
+			}
+			_efaad.PtTypeAttr = &_dffa
+			continue
+		}
+		if _dfde.Name.Local == "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073" {
+			_eccec, _dbfb := ParseSliceST_Booleans(_dfde.Value)
+			if _dbfb != nil {
+				return _dbfb
+			}
+			_efaad.HideLastTransAttr = &_eccec
+			continue
+		}
+		if _dfde.Name.Local == "\u0073\u0074" {
+			_efged, _ccce := ParseSliceST_Ints(_dfde.Value)
+			if _ccce != nil {
+				return _ccce
+			}
+			_efaad.StAttr = &_efged
+			continue
+		}
+		if _dfde.Name.Local == "\u0063\u006e\u0074" {
+			_dbcbe, _cfda := ParseSliceST_UnsignedInts(_dfde.Value)
+			if _cfda != nil {
+				return _cfda
+			}
+			_efaad.CntAttr = &_dbcbe
+			continue
+		}
+		if _dfde.Name.Local == "\u0073\u0074\u0065\u0070" {
+			_cgbb, _bbgfg := ParseSliceST_Ints(_dfde.Value)
+			if _bbgfg != nil {
+				return _bbgfg
+			}
+			_efaad.StepAttr = &_cgbb
+			continue
+		}
+	}
+_aeded:
+	for {
+		_aadda, _bbdg := d.Token()
+		if _bbdg != nil {
+			return _bbdg
+		}
+		switch _cfgfg := _aadda.(type) {
+		case _d.StartElement:
+			switch _cfgfg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u006c\u0067"}:
+				_dbbfd := NewCT_Algorithm()
+				if _agd := d.DecodeElement(_dbbfd, &_cfgfg); _agd != nil {
+					return _agd
+				}
+				_efaad.Alg = append(_efaad.Alg, _dbbfd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0068\u0061p\u0065"}:
+				_ggbe := NewCT_Shape()
+				if _gacb := d.DecodeElement(_ggbe, &_cfgfg); _gacb != nil {
+					return _gacb
+				}
+				_efaad.Shape = append(_efaad.Shape, _ggbe)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}:
+				_cdce := NewCT_PresentationOf()
+				if _gfaab := d.DecodeElement(_cdce, &_cfgfg); _gfaab != nil {
+					return _gfaab
+				}
+				_efaad.PresOf = append(_efaad.PresOf, _cdce)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}:
+				_bgba := NewCT_Constraints()
+				if _bgfa := d.DecodeElement(_bgba, &_cfgfg); _bgfa != nil {
+					return _bgfa
+				}
+				_efaad.ConstrLst = append(_efaad.ConstrLst, _bgba)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}:
+				_cbdcg := NewCT_Rules()
+				if _aecb := d.DecodeElement(_cbdcg, &_cfgfg); _aecb != nil {
+					return _aecb
+				}
+				_efaad.RuleLst = append(_efaad.RuleLst, _cbdcg)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}:
+				_cddde := NewCT_ForEach()
+				if _fdbc := d.DecodeElement(_cddde, &_cfgfg); _fdbc != nil {
+					return _fdbc
+				}
+				_efaad.ForEach = append(_efaad.ForEach, _cddde)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				_egeg := NewCT_LayoutNode()
+				if _edeg := d.DecodeElement(_egeg, &_cfgfg); _edeg != nil {
+					return _edeg
+				}
+				_efaad.LayoutNode = append(_efaad.LayoutNode, _egeg)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}:
+				_bgaa := NewCT_Choose()
+				if _ddcdd := d.DecodeElement(_bgaa, &_cfgfg); _ddcdd != nil {
+					return _ddcdd
+				}
+				_efaad.Choose = append(_efaad.Choose, _bgaa)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_baefb := _c.NewCT_OfficeArtExtensionList()
+				if _ccfe := d.DecodeElement(_baefb, &_cfgfg); _ccfe != nil {
+					return _ccfe
+				}
+				_efaad.ExtLst = append(_efaad.ExtLst, _baefb)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069p\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043T\u005f\u0057\u0068\u0065\u006e\u0020\u0025\u0076", _cfgfg.Name)
+				if _gbgfd := d.Skip(); _gbgfd != nil {
+					return _gbgfd
+				}
+			}
+		case _d.EndElement:
+			break _aeded
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the LayoutDefHdrLst and its children
+func (_fdbcd *LayoutDefHdrLst) Validate() error {
+	return _fdbcd.ValidateWithPath("\u004ca\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074")
+}
+func (_bcbaf ST_AnimLvlStr) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fgdag := _d.Attr{}
+	_fgdag.Name = name
+	switch _bcbaf {
+	case ST_AnimLvlStrUnset:
+		_fgdag.Value = ""
+	case ST_AnimLvlStrNone:
+		_fgdag.Value = "\u006e\u006f\u006e\u0065"
+	case ST_AnimLvlStrLvl:
+		_fgdag.Value = "\u006c\u0076\u006c"
+	case ST_AnimLvlStrCtr:
+		_fgdag.Value = "\u0063\u0074\u0072"
+	}
+	return _fgdag, nil
+}
+func (_cgcee *ST_SecondaryLinearDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cgcee = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_cgcee = 1
+	case "\u0066\u0072\u006fm\u004c":
+		*_cgcee = 2
+	case "\u0066\u0072\u006fm\u0052":
+		*_cgcee = 3
+	case "\u0066\u0072\u006fm\u0054":
+		*_cgcee = 4
+	case "\u0066\u0072\u006fm\u0042":
+		*_cgcee = 5
+	}
+	return nil
+}
+func (_bced *StyleDefHdrLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0073\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048d\u0072\u004c\u0073\u0074"
+	return _bced.CT_StyleDefinitionHeaderLst.MarshalXML(e, start)
+}
+func (_dccf ST_FunctionType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_adbd := _d.Attr{}
+	_adbd.Name = name
+	switch _dccf {
+	case ST_FunctionTypeUnset:
+		_adbd.Value = ""
+	case ST_FunctionTypeCnt:
+		_adbd.Value = "\u0063\u006e\u0074"
+	case ST_FunctionTypePos:
+		_adbd.Value = "\u0070\u006f\u0073"
+	case ST_FunctionTypeRevPos:
+		_adbd.Value = "\u0072\u0065\u0076\u0050\u006f\u0073"
+	case ST_FunctionTypePosEven:
+		_adbd.Value = "\u0070o\u0073\u0045\u0076\u0065\u006e"
+	case ST_FunctionTypePosOdd:
+		_adbd.Value = "\u0070\u006f\u0073\u004f\u0064\u0064"
+	case ST_FunctionTypeVar:
+		_adbd.Value = "\u0076\u0061\u0072"
+	case ST_FunctionTypeDepth:
+		_adbd.Value = "\u0064\u0065\u0070t\u0068"
+	case ST_FunctionTypeMaxDepth:
+		_adbd.Value = "\u006d\u0061\u0078\u0044\u0065\u0070\u0074\u0068"
+	}
+	return _adbd, nil
+}
+func (_eabg *CT_Colors) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _eabg.MethAttr != ST_ClrAppMethodUnset {
+		_agf, _fdgdf := _eabg.MethAttr.MarshalXMLAttr(_d.Name{Local: "\u006d\u0065\u0074\u0068"})
+		if _fdgdf != nil {
+			return _fdgdf
+		}
+		start.Attr = append(start.Attr, _agf)
+	}
+	if _eabg.HueDirAttr != ST_HueDirUnset {
+		_aafg, _fcbe := _eabg.HueDirAttr.MarshalXMLAttr(_d.Name{Local: "\u0068\u0075\u0065\u0044\u0069\u0072"})
+		if _fcbe != nil {
+			return _fcbe
+		}
+		start.Attr = append(start.Attr, _aafg)
+	}
+	e.EncodeToken(start)
+	if _eabg.EG_ColorChoice != nil {
+		for _, _cdad := range _eabg.EG_ColorChoice {
+			_cdad.MarshalXML(e, _d.StartElement{})
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_ebd *CT_Categories) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_acgd:
+	for {
+		_gde, _aeg := d.Token()
+		if _aeg != nil {
+			return _aeg
+		}
+		switch _aegd := _gde.(type) {
+		case _d.StartElement:
+			switch _aegd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074"}:
+				_abg := NewCT_Category()
+				if _bebd := d.DecodeElement(_abg, &_aegd); _bebd != nil {
+					return _bebd
+				}
+				_ebd.Cat = append(_ebd.Cat, _abg)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043a\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073 \u0025\u0076", _aegd.Name)
+				if _dba := d.Skip(); _dba != nil {
+					return _dba
+				}
+			}
+		case _d.EndElement:
+			break _acgd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gadcc ST_BoolOperator) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gadcc.String(), start)
+}
+
+// Validate validates the CT_Direction and its children
+func (_ccdb *CT_Direction) Validate() error {
+	return _ccdb.ValidateWithPath("\u0043\u0054\u005fD\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e")
+}
+func (_cdggd ST_ArrowheadStyle) Validate() error { return _cdggd.ValidateWithPath("") }
+
+type CT_OrgChart struct{ ValAttr *bool }
+
+// ValidateWithPath validates the CT_Direction and its children, prefixing error messages with path
+func (_ceebf *CT_Direction) ValidateWithPath(path string) error {
+	if _gaab := _ceebf.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _gaab != nil {
+		return _gaab
+	}
+	return nil
+}
+func (_faegf *CT_StyleLabel) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", _faegf.NameAttr)})
+	e.EncodeToken(start)
+	if _faegf.Scene3d != nil {
+		_bffad := _d.StartElement{Name: _d.Name{Local: "\u0073c\u0065\u006e\u0065\u0033\u0064"}}
+		e.EncodeElement(_faegf.Scene3d, _bffad)
+	}
+	if _faegf.Sp3d != nil {
+		_gdegg := _d.StartElement{Name: _d.Name{Local: "\u0073\u0070\u0033\u0064"}}
+		e.EncodeElement(_faegf.Sp3d, _gdegg)
+	}
+	if _faegf.TxPr != nil {
+		_dagbb := _d.StartElement{Name: _d.Name{Local: "\u0074\u0078\u0050\u0072"}}
+		e.EncodeElement(_faegf.TxPr, _dagbb)
+	}
+	if _faegf.Style != nil {
+		_edcf := _d.StartElement{Name: _d.Name{Local: "\u0073\u0074\u0079l\u0065"}}
+		e.EncodeElement(_faegf.Style, _edcf)
+	}
+	if _faegf.ExtLst != nil {
+		_cfab := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_faegf.ExtLst, _cfab)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_RelIds() *CT_RelIds { _cfee := &CT_RelIds{}; return _cfee }
+func (_aeafb *ST_FunctionOperator) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_aeafb = 0
+	case "\u0065\u0071\u0075":
+		*_aeafb = 1
+	case "\u006e\u0065\u0071":
+		*_aeafb = 2
+	case "\u0067\u0074":
+		*_aeafb = 3
+	case "\u006c\u0074":
+		*_aeafb = 4
+	case "\u0067\u0074\u0065":
+		*_aeafb = 5
+	case "\u006c\u0074\u0065":
+		*_aeafb = 6
+	}
+	return nil
+}
+
+const (
+	ST_ConstraintTypeUnset         ST_ConstraintType = 0
+	ST_ConstraintTypeNone          ST_ConstraintType = 1
+	ST_ConstraintTypeAlignOff      ST_ConstraintType = 2
+	ST_ConstraintTypeBegMarg       ST_ConstraintType = 3
+	ST_ConstraintTypeBendDist      ST_ConstraintType = 4
+	ST_ConstraintTypeBegPad        ST_ConstraintType = 5
+	ST_ConstraintTypeB             ST_ConstraintType = 6
+	ST_ConstraintTypeBMarg         ST_ConstraintType = 7
+	ST_ConstraintTypeBOff          ST_ConstraintType = 8
+	ST_ConstraintTypeCtrX          ST_ConstraintType = 9
+	ST_ConstraintTypeCtrXOff       ST_ConstraintType = 10
+	ST_ConstraintTypeCtrY          ST_ConstraintType = 11
+	ST_ConstraintTypeCtrYOff       ST_ConstraintType = 12
+	ST_ConstraintTypeConnDist      ST_ConstraintType = 13
+	ST_ConstraintTypeDiam          ST_ConstraintType = 14
+	ST_ConstraintTypeEndMarg       ST_ConstraintType = 15
+	ST_ConstraintTypeEndPad        ST_ConstraintType = 16
+	ST_ConstraintTypeH             ST_ConstraintType = 17
+	ST_ConstraintTypeHArH          ST_ConstraintType = 18
+	ST_ConstraintTypeHOff          ST_ConstraintType = 19
+	ST_ConstraintTypeL             ST_ConstraintType = 20
+	ST_ConstraintTypeLMarg         ST_ConstraintType = 21
+	ST_ConstraintTypeLOff          ST_ConstraintType = 22
+	ST_ConstraintTypeR             ST_ConstraintType = 23
+	ST_ConstraintTypeRMarg         ST_ConstraintType = 24
+	ST_ConstraintTypeROff          ST_ConstraintType = 25
+	ST_ConstraintTypePrimFontSz    ST_ConstraintType = 26
+	ST_ConstraintTypePyraAcctRatio ST_ConstraintType = 27
+	ST_ConstraintTypeSecFontSz     ST_ConstraintType = 28
+	ST_ConstraintTypeSibSp         ST_ConstraintType = 29
+	ST_ConstraintTypeSecSibSp      ST_ConstraintType = 30
+	ST_ConstraintTypeSp            ST_ConstraintType = 31
+	ST_ConstraintTypeStemThick     ST_ConstraintType = 32
+	ST_ConstraintTypeT             ST_ConstraintType = 33
+	ST_ConstraintTypeTMarg         ST_ConstraintType = 34
+	ST_ConstraintTypeTOff          ST_ConstraintType = 35
+	ST_ConstraintTypeUserA         ST_ConstraintType = 36
+	ST_ConstraintTypeUserB         ST_ConstraintType = 37
+	ST_ConstraintTypeUserC         ST_ConstraintType = 38
+	ST_ConstraintTypeUserD         ST_ConstraintType = 39
+	ST_ConstraintTypeUserE         ST_ConstraintType = 40
+	ST_ConstraintTypeUserF         ST_ConstraintType = 41
+	ST_ConstraintTypeUserG         ST_ConstraintType = 42
+	ST_ConstraintTypeUserH         ST_ConstraintType = 43
+	ST_ConstraintTypeUserI         ST_ConstraintType = 44
+	ST_ConstraintTypeUserJ         ST_ConstraintType = 45
+	ST_ConstraintTypeUserK         ST_ConstraintType = 46
+	ST_ConstraintTypeUserL         ST_ConstraintType = 47
+	ST_ConstraintTypeUserM         ST_ConstraintType = 48
+	ST_ConstraintTypeUserN         ST_ConstraintType = 49
+	ST_ConstraintTypeUserO         ST_ConstraintType = 50
+	ST_ConstraintTypeUserP         ST_ConstraintType = 51
+	ST_ConstraintTypeUserQ         ST_ConstraintType = 52
+	ST_ConstraintTypeUserR         ST_ConstraintType = 53
+	ST_ConstraintTypeUserS         ST_ConstraintType = 54
+	ST_ConstraintTypeUserT         ST_ConstraintType = 55
+	ST_ConstraintTypeUserU         ST_ConstraintType = 56
+	ST_ConstraintTypeUserV         ST_ConstraintType = 57
+	ST_ConstraintTypeUserW         ST_ConstraintType = 58
+	ST_ConstraintTypeUserX         ST_ConstraintType = 59
+	ST_ConstraintTypeUserY         ST_ConstraintType = 60
+	ST_ConstraintTypeUserZ         ST_ConstraintType = 61
+	ST_ConstraintTypeW             ST_ConstraintType = 62
+	ST_ConstraintTypeWArH          ST_ConstraintType = 63
+	ST_ConstraintTypeWOff          ST_ConstraintType = 64
+)
+
+// ValidateWithPath validates the CT_Adj and its children, prefixing error messages with path
+func (_aff *CT_Adj) ValidateWithPath(path string) error {
+	if _aff.IdxAttr < 1 {
+		return _a.Errorf("%\u0073\u002f\u006d\u002e\u0049\u0064x\u0041\u0074\u0074\u0072\u0020\u006du\u0073\u0074\u0020\u0062\u0065\u0020\u003e=\u0020\u0031\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025v\u0029", path, _aff.IdxAttr)
+	}
+	return nil
+}
+func (_gfcdb *ST_HierBranchStyle) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bfbcc, _dedc := d.Token()
+	if _dedc != nil {
+		return _dedc
+	}
+	if _dgbf, _cgac := _bfbcc.(_d.EndElement); _cgac && _dgbf.Name == start.Name {
+		*_gfcdb = 1
+		return nil
+	}
+	if _cgab, _fcde := _bfbcc.(_d.CharData); !_fcde {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bfbcc)
+	} else {
+		switch string(_cgab) {
+		case "":
+			*_gfcdb = 0
+		case "\u006c":
+			*_gfcdb = 1
+		case "\u0072":
+			*_gfcdb = 2
+		case "\u0068\u0061\u006e\u0067":
+			*_gfcdb = 3
+		case "\u0073\u0074\u0064":
+			*_gfcdb = 4
+		case "\u0069\u006e\u0069\u0074":
+			*_gfcdb = 5
+		}
+	}
+	_bfbcc, _dedc = d.Token()
+	if _dedc != nil {
+		return _dedc
+	}
+	if _cebbf, _cdedb := _bfbcc.(_d.EndElement); _cdedb && _cebbf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bfbcc)
+}
+func (_cee *CT_CTCategory) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ecc := range start.Attr {
+		if _ecc.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_dfgf, _cba := _ecc.Value, error(nil)
+			if _cba != nil {
+				return _cba
+			}
+			_cee.TypeAttr = _dfgf
+			continue
+		}
+		if _ecc.Name.Local == "\u0070\u0072\u0069" {
+			_gag, _ggfb := _ge.ParseUint(_ecc.Value, 10, 32)
+			if _ggfb != nil {
+				return _ggfb
+			}
+			_cee.PriAttr = uint32(_gag)
+			continue
+		}
+	}
+	for {
+		_aaea, _ecf := d.Token()
+		if _ecf != nil {
+			return _a.Errorf("\u0070a\u0072\u0073\u0069\u006eg\u0020\u0043\u0054\u005f\u0043T\u0043a\u0074e\u0067\u006f\u0072\u0079\u003a\u0020\u0025s", _ecf)
+		}
+		if _dgc, _edda := _aaea.(_d.EndElement); _edda && _dgc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dcegf ST_RotationPath) ValidateWithPath(path string) error {
+	switch _dcegf {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_dcegf))
+	}
+	return nil
+}
+func (_beadc ST_FallbackDimension) ValidateWithPath(path string) error {
+	switch _beadc {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_beadc))
+	}
+	return nil
+}
+func (_gggb ST_ConnectorDimension) String() string {
+	switch _gggb {
+	case 0:
+		return ""
+	case 1:
+		return "\u0031\u0044"
+	case 2:
+		return "\u0032\u0044"
+	case 3:
+		return "\u0063\u0075\u0073\u0074"
+	}
+	return ""
+}
+
+type CT_Otherwise struct {
+	NameAttr   *string
+	Alg        []*CT_Algorithm
+	Shape      []*CT_Shape
+	PresOf     []*CT_PresentationOf
+	ConstrLst  []*CT_Constraints
+	RuleLst    []*CT_Rules
+	ForEach    []*CT_ForEach
+	LayoutNode []*CT_LayoutNode
+	Choose     []*CT_Choose
+	ExtLst     []*_c.CT_OfficeArtExtensionList
+}
+
+func (_ebddce ST_TextAnchorVertical) Validate() error { return _ebddce.ValidateWithPath("") }
+
+// Validate validates the CT_StyleLabel and its children
+func (_dgff *CT_StyleLabel) Validate() error {
+	return _dgff.ValidateWithPath("\u0043\u0054\u005f\u0053\u0074\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c")
+}
+func NewCT_DiagramDefinition() *CT_DiagramDefinition {
+	_eee := &CT_DiagramDefinition{}
+	_eee.LayoutNode = NewCT_LayoutNode()
+	return _eee
+}
+
+// Validate validates the CT_When and its children
+func (_fagd *CT_When) Validate() error {
+	return _fagd.ValidateWithPath("\u0043T\u005f\u0057\u0068\u0065\u006e")
+}
+func (_edcb ST_AutoTextRotation) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fffcg := _d.Attr{}
+	_fffcg.Name = name
+	switch _edcb {
+	case ST_AutoTextRotationUnset:
+		_fffcg.Value = ""
+	case ST_AutoTextRotationNone:
+		_fffcg.Value = "\u006e\u006f\u006e\u0065"
+	case ST_AutoTextRotationUpr:
+		_fffcg.Value = "\u0075\u0070\u0072"
+	case ST_AutoTextRotationGrav:
+		_fffcg.Value = "\u0067\u0072\u0061\u0076"
+	}
+	return _fffcg, nil
+}
+
+type ST_AlgorithmType byte
+
+func (_feaeg ST_GrowDirection) ValidateWithPath(path string) error {
+	switch _feaeg {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_feaeg))
+	}
+	return nil
+}
+func (_fedeb ST_AlgorithmType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_edfa := _d.Attr{}
+	_edfa.Name = name
+	switch _fedeb {
+	case ST_AlgorithmTypeUnset:
+		_edfa.Value = ""
+	case ST_AlgorithmTypeComposite:
+		_edfa.Value = "\u0063o\u006d\u0070\u006f\u0073\u0069\u0074e"
+	case ST_AlgorithmTypeConn:
+		_edfa.Value = "\u0063\u006f\u006e\u006e"
+	case ST_AlgorithmTypeCycle:
+		_edfa.Value = "\u0063\u0079\u0063l\u0065"
+	case ST_AlgorithmTypeHierChild:
+		_edfa.Value = "\u0068i\u0065\u0072\u0043\u0068\u0069\u006cd"
+	case ST_AlgorithmTypeHierRoot:
+		_edfa.Value = "\u0068\u0069\u0065\u0072\u0052\u006f\u006f\u0074"
+	case ST_AlgorithmTypePyra:
+		_edfa.Value = "\u0070\u0079\u0072\u0061"
+	case ST_AlgorithmTypeLin:
+		_edfa.Value = "\u006c\u0069\u006e"
+	case ST_AlgorithmTypeSp:
+		_edfa.Value = "\u0073\u0070"
+	case ST_AlgorithmTypeTx:
+		_edfa.Value = "\u0074\u0078"
+	case ST_AlgorithmTypeSnake:
+		_edfa.Value = "\u0073\u006e\u0061k\u0065"
+	}
+	return _edfa, nil
+}
+func (_adfd *CT_Direction) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _adfd.ValAttr != ST_DirectionUnset {
+		_gcaf, _ddbe := _adfd.ValAttr.MarshalXMLAttr(_d.Name{Local: "\u0076\u0061\u006c"})
+		if _ddbe != nil {
+			return _ddbe
+		}
+		start.Attr = append(start.Attr, _gcaf)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_degfe ST_ParameterId) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fddg := _d.Attr{}
+	_fddg.Name = name
+	switch _degfe {
+	case ST_ParameterIdUnset:
+		_fddg.Value = ""
+	case ST_ParameterIdHorzAlign:
+		_fddg.Value = "\u0068o\u0072\u007a\u0041\u006c\u0069\u0067n"
+	case ST_ParameterIdVertAlign:
+		_fddg.Value = "\u0076e\u0072\u0074\u0041\u006c\u0069\u0067n"
+	case ST_ParameterIdChDir:
+		_fddg.Value = "\u0063\u0068\u0044i\u0072"
+	case ST_ParameterIdChAlign:
+		_fddg.Value = "\u0063h\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdSecChAlign:
+		_fddg.Value = "\u0073\u0065\u0063\u0043\u0068\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdLinDir:
+		_fddg.Value = "\u006c\u0069\u006e\u0044\u0069\u0072"
+	case ST_ParameterIdSecLinDir:
+		_fddg.Value = "\u0073e\u0063\u004c\u0069\u006e\u0044\u0069r"
+	case ST_ParameterIdStElem:
+		_fddg.Value = "\u0073\u0074\u0045\u006c\u0065\u006d"
+	case ST_ParameterIdBendPt:
+		_fddg.Value = "\u0062\u0065\u006e\u0064\u0050\u0074"
+	case ST_ParameterIdConnRout:
+		_fddg.Value = "\u0063\u006f\u006e\u006e\u0052\u006f\u0075\u0074"
+	case ST_ParameterIdBegSty:
+		_fddg.Value = "\u0062\u0065\u0067\u0053\u0074\u0079"
+	case ST_ParameterIdEndSty:
+		_fddg.Value = "\u0065\u006e\u0064\u0053\u0074\u0079"
+	case ST_ParameterIdDim:
+		_fddg.Value = "\u0064\u0069\u006d"
+	case ST_ParameterIdRotPath:
+		_fddg.Value = "\u0072o\u0074\u0050\u0061\u0074\u0068"
+	case ST_ParameterIdCtrShpMap:
+		_fddg.Value = "\u0063t\u0072\u0053\u0068\u0070\u004d\u0061p"
+	case ST_ParameterIdNodeHorzAlign:
+		_fddg.Value = "\u006e\u006f\u0064\u0065\u0048\u006f\u0072\u007a\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdNodeVertAlign:
+		_fddg.Value = "\u006e\u006f\u0064\u0065\u0056\u0065\u0072\u0074\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdFallback:
+		_fddg.Value = "\u0066\u0061\u006c\u006c\u0062\u0061\u0063\u006b"
+	case ST_ParameterIdTxDir:
+		_fddg.Value = "\u0074\u0078\u0044i\u0072"
+	case ST_ParameterIdPyraAcctPos:
+		_fddg.Value = "p\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0050\u006f\u0073"
+	case ST_ParameterIdPyraAcctTxMar:
+		_fddg.Value = "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054\u0078\u004d\u0061\u0072"
+	case ST_ParameterIdTxBlDir:
+		_fddg.Value = "\u0074x\u0042\u006c\u0044\u0069\u0072"
+	case ST_ParameterIdTxAnchorHorz:
+		_fddg.Value = "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0048\u006f\u0072\u007a"
+	case ST_ParameterIdTxAnchorVert:
+		_fddg.Value = "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0056\u0065\u0072\u0074"
+	case ST_ParameterIdTxAnchorHorzCh:
+		_fddg.Value = "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0048o\u0072\u007a\u0043\u0068"
+	case ST_ParameterIdTxAnchorVertCh:
+		_fddg.Value = "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0056e\u0072\u0074\u0043\u0068"
+	case ST_ParameterIdParTxLTRAlign:
+		_fddg.Value = "\u0070\u0061\u0072\u0054\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdParTxRTLAlign:
+		_fddg.Value = "\u0070\u0061\u0072\u0054\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e"
+	case ST_ParameterIdShpTxLTRAlignCh:
+		_fddg.Value = "\u0073h\u0070T\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e\u0043\u0068"
+	case ST_ParameterIdShpTxRTLAlignCh:
+		_fddg.Value = "\u0073h\u0070T\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e\u0043\u0068"
+	case ST_ParameterIdAutoTxRot:
+		_fddg.Value = "\u0061u\u0074\u006f\u0054\u0078\u0052\u006ft"
+	case ST_ParameterIdGrDir:
+		_fddg.Value = "\u0067\u0072\u0044i\u0072"
+	case ST_ParameterIdFlowDir:
+		_fddg.Value = "\u0066l\u006f\u0077\u0044\u0069\u0072"
+	case ST_ParameterIdContDir:
+		_fddg.Value = "\u0063o\u006e\u0074\u0044\u0069\u0072"
+	case ST_ParameterIdBkpt:
+		_fddg.Value = "\u0062\u006b\u0070\u0074"
+	case ST_ParameterIdOff:
+		_fddg.Value = "\u006f\u0066\u0066"
+	case ST_ParameterIdHierAlign:
+		_fddg.Value = "\u0068i\u0065\u0072\u0041\u006c\u0069\u0067n"
+	case ST_ParameterIdBkPtFixedVal:
+		_fddg.Value = "\u0062\u006b\u0050t\u0046\u0069\u0078\u0065\u0064\u0056\u0061\u006c"
+	case ST_ParameterIdStBulletLvl:
+		_fddg.Value = "s\u0074\u0042\u0075\u006c\u006c\u0065\u0074\u004c\u0076\u006c"
+	case ST_ParameterIdStAng:
+		_fddg.Value = "\u0073\u0074\u0041n\u0067"
+	case ST_ParameterIdSpanAng:
+		_fddg.Value = "\u0073p\u0061\u006e\u0041\u006e\u0067"
+	case ST_ParameterIdAr:
+		_fddg.Value = "\u0061\u0072"
+	case ST_ParameterIdLnSpPar:
+		_fddg.Value = "\u006cn\u0053\u0070\u0050\u0061\u0072"
+	case ST_ParameterIdLnSpAfParP:
+		_fddg.Value = "\u006c\u006e\u0053\u0070\u0041\u0066\u0050\u0061\u0072\u0050"
+	case ST_ParameterIdLnSpCh:
+		_fddg.Value = "\u006c\u006e\u0053\u0070\u0043\u0068"
+	case ST_ParameterIdLnSpAfChP:
+		_fddg.Value = "\u006cn\u0053\u0070\u0041\u0066\u0043\u0068P"
+	case ST_ParameterIdRtShortDist:
+		_fddg.Value = "r\u0074\u0053\u0068\u006f\u0072\u0074\u0044\u0069\u0073\u0074"
+	case ST_ParameterIdAlignTx:
+		_fddg.Value = "\u0061l\u0069\u0067\u006e\u0054\u0078"
+	case ST_ParameterIdPyraLvlNode:
+		_fddg.Value = "p\u0079\u0072\u0061\u004c\u0076\u006c\u004e\u006f\u0064\u0065"
+	case ST_ParameterIdPyraAcctBkgdNode:
+		_fddg.Value = "\u0070\u0079r\u0061\u0041\u0063c\u0074\u0042\u006b\u0067\u0064\u004e\u006f\u0064\u0065"
+	case ST_ParameterIdPyraAcctTxNode:
+		_fddg.Value = "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054x\u004e\u006f\u0064\u0065"
+	case ST_ParameterIdSrcNode:
+		_fddg.Value = "\u0073r\u0063\u004e\u006f\u0064\u0065"
+	case ST_ParameterIdDstNode:
+		_fddg.Value = "\u0064s\u0074\u004e\u006f\u0064\u0065"
+	case ST_ParameterIdBegPts:
+		_fddg.Value = "\u0062\u0065\u0067\u0050\u0074\u0073"
+	case ST_ParameterIdEndPts:
+		_fddg.Value = "\u0065\u006e\u0064\u0050\u0074\u0073"
+	}
+	return _fddg, nil
+}
+func (_ddcee ST_LinearDirection) ValidateWithPath(path string) error {
+	switch _ddcee {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ddcee))
+	}
+	return nil
+}
+func (_adcce *ST_NodeHorizontalAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_adcce = 0
+	case "\u006c":
+		*_adcce = 1
+	case "\u0063\u0074\u0072":
+		*_adcce = 2
+	case "\u0072":
+		*_adcce = 3
+	}
+	return nil
+}
+func (_dbbc *ColorsDefHdrLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0063o\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074"
+	return _dbbc.CT_ColorTransformHeaderLst.MarshalXML(e, start)
+}
+func (_gc *AG_ConstraintAttributes) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _gc.TypeAttr != ST_ConstraintTypeUnset {
+		_ag, _de := _gc.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+		if _de != nil {
+			return _de
+		}
+		start.Attr = append(start.Attr, _ag)
+	}
+	if _gc.ForAttr != ST_ConstraintRelationshipUnset {
+		_ae, _e := _gc.ForAttr.MarshalXMLAttr(_d.Name{Local: "\u0066\u006f\u0072"})
+		if _e != nil {
+			return _e
+		}
+		start.Attr = append(start.Attr, _ae)
+	}
+	if _gc.ForNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066o\u0072\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_gc.ForNameAttr)})
+	}
+	if _gc.PtTypeAttr != ST_ElementTypeUnset {
+		_ac, _aa := _gc.PtTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"})
+		if _aa != nil {
+			return _aa
+		}
+		start.Attr = append(start.Attr, _ac)
+	}
+	return nil
+}
+func (_ecbb ST_AlgorithmType) ValidateWithPath(path string) error {
+	switch _ecbb {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ecbb))
+	}
+	return nil
+}
+func (_dbcd ST_VerticalAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dbcd.String(), start)
+}
+func (_cfgeg ST_Breakpoint) Validate() error { return _cfgeg.ValidateWithPath("") }
+func (_gbea *CT_PtList) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_ggebe:
+	for {
+		_aafgf, _bdde := d.Token()
+		if _bdde != nil {
+			return _bdde
+		}
+		switch _cffbg := _aafgf.(type) {
+		case _d.StartElement:
+			switch _cffbg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0074"}:
+				_gfdb := NewCT_Pt()
+				if _ggebg := d.DecodeElement(_gfdb, &_cffbg); _ggebg != nil {
+					return _ggebg
+				}
+				_gbea.Pt = append(_gbea.Pt, _gfdb)
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u0050\u0074\u004ci\u0073\u0074 \u0025\u0076", _cffbg.Name)
+				if _fgfa := d.Skip(); _fgfa != nil {
+					return _fgfa
+				}
+			}
+		case _d.EndElement:
+			break _ggebe
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ggcea ST_HierBranchStyle) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_aafd := _d.Attr{}
+	_aafd.Name = name
+	switch _ggcea {
+	case ST_HierBranchStyleUnset:
+		_aafd.Value = ""
+	case ST_HierBranchStyleL:
+		_aafd.Value = "\u006c"
+	case ST_HierBranchStyleR:
+		_aafd.Value = "\u0072"
+	case ST_HierBranchStyleHang:
+		_aafd.Value = "\u0068\u0061\u006e\u0067"
+	case ST_HierBranchStyleStd:
+		_aafd.Value = "\u0073\u0074\u0064"
+	case ST_HierBranchStyleInit:
+		_aafd.Value = "\u0069\u006e\u0069\u0074"
+	}
+	return _aafd, nil
+}
+func NewColorsDefHdr() *ColorsDefHdr {
+	_cdea := &ColorsDefHdr{}
+	_cdea.CT_ColorTransformHeader = *NewCT_ColorTransformHeader()
+	return _cdea
+}
+func (_fdf *CT_Adj) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0069\u0064\u0078"}, Value: _a.Sprintf("\u0025\u0076", _fdf.IdxAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _fdf.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dddfb ST_NodeVerticalAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dddfb.String(), start)
+}
+func (_fegf *CT_ElemPropSet) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _fegf.PresAssocIDAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "p\u0072\u0065\u0073\u0041\u0073\u0073\u006f\u0063\u0049\u0044"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PresAssocIDAttr)})
+	}
+	if _fegf.PresNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PresNameAttr)})
+	}
+	if _fegf.PresStyleLblAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PresStyleLblAttr)})
+	}
+	if _fegf.PresStyleIdxAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u0049\u0064\u0078"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PresStyleIdxAttr)})
+	}
+	if _fegf.PresStyleCntAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u0043\u006e\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PresStyleCntAttr)})
+	}
+	if _fegf.LoTypeIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u006f\u0054\u0079\u0070\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.LoTypeIdAttr)})
+	}
+	if _fegf.LoCatIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006co\u0043\u0061\u0074\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.LoCatIdAttr)})
+	}
+	if _fegf.QsTypeIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0071\u0073\u0054\u0079\u0070\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.QsTypeIdAttr)})
+	}
+	if _fegf.QsCatIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0071s\u0043\u0061\u0074\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.QsCatIdAttr)})
+	}
+	if _fegf.CsTypeIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0073\u0054\u0079\u0070\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CsTypeIdAttr)})
+	}
+	if _fegf.CsCatIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063s\u0043\u0061\u0074\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CsCatIdAttr)})
+	}
+	if _fegf.Coherent3DOffAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u006f\u0068\u0065\u0072\u0065\u006e\u0074\u0033\u0044\u004f\u0066\u0066"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_fegf.Coherent3DOffAttr))})
+	}
+	if _fegf.PhldrTAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0068\u006c\u0064\u0072\u0054"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.PhldrTAttr)})
+	}
+	if _fegf.PhldrAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0068\u006cd\u0072"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_fegf.PhldrAttr))})
+	}
+	if _fegf.CustAngAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063u\u0073\u0074\u0041\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustAngAttr)})
+	}
+	if _fegf.CustFlipVertAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073t\u0046\u006c\u0069\u0070\u0056\u0065\u0072\u0074"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_fegf.CustFlipVertAttr))})
+	}
+	if _fegf.CustFlipHorAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "c\u0075\u0073\u0074\u0046\u006c\u0069\u0070\u0048\u006f\u0072"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_fegf.CustFlipHorAttr))})
+	}
+	if _fegf.CustSzXAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063u\u0073\u0074\u0053\u007a\u0058"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustSzXAttr)})
+	}
+	if _fegf.CustSzYAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063u\u0073\u0074\u0053\u007a\u0059"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustSzYAttr)})
+	}
+	if _fegf.CustScaleXAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073\u0074\u0053\u0063\u0061\u006c\u0065\u0058"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustScaleXAttr)})
+	}
+	if _fegf.CustScaleYAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073\u0074\u0053\u0063\u0061\u006c\u0065\u0059"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustScaleYAttr)})
+	}
+	if _fegf.CustTAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073t\u0054"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_fegf.CustTAttr))})
+	}
+	if _fegf.CustLinFactXAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073t\u004c\u0069\u006e\u0046\u0061\u0063\u0074\u0058"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustLinFactXAttr)})
+	}
+	if _fegf.CustLinFactYAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u0075\u0073t\u004c\u0069\u006e\u0046\u0061\u0063\u0074\u0059"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustLinFactYAttr)})
+	}
+	if _fegf.CustLinFactNeighborXAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "c\u0075s\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074N\u0065\u0069\u0067\u0068bo\u0072\u0058"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustLinFactNeighborXAttr)})
+	}
+	if _fegf.CustLinFactNeighborYAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "c\u0075s\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074N\u0065\u0069\u0067\u0068bo\u0072\u0059"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustLinFactNeighborYAttr)})
+	}
+	if _fegf.CustRadScaleRadAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063u\u0073t\u0052\u0061\u0064\u0053\u0063\u0061\u006c\u0065\u0052\u0061\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustRadScaleRadAttr)})
+	}
+	if _fegf.CustRadScaleIncAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063u\u0073t\u0052\u0061\u0064\u0053\u0063\u0061\u006c\u0065\u0049\u006e\u0063"}, Value: _a.Sprintf("\u0025\u0076", *_fegf.CustRadScaleIncAttr)})
+	}
+	e.EncodeToken(start)
+	if _fegf.PresLayoutVars != nil {
+		_egef := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004c\u0061\u0079\u006f\u0075t\u0056\u0061\u0072\u0073"}}
+		e.EncodeElement(_fegf.PresLayoutVars, _egef)
+	}
+	if _fegf.Style != nil {
+		_ggfg := _d.StartElement{Name: _d.Name{Local: "\u0073\u0074\u0079l\u0065"}}
+		e.EncodeElement(_fegf.Style, _ggfg)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fbfa ST_TextBlockDirection) ValidateWithPath(path string) error {
+	switch _fbfa {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fbfa))
+	}
+	return nil
+}
+func (_aeeb ST_ResizeHandlesStr) String() string {
+	switch _aeeb {
+	case 0:
+		return ""
+	case 1:
+		return "\u0065\u0078\u0061c\u0074"
+	case 2:
+		return "\u0072\u0065\u006c"
+	}
+	return ""
+}
+func (_ffece ST_DiagramTextAlignment) ValidateWithPath(path string) error {
+	switch _ffece {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ffece))
+	}
+	return nil
+}
+
+type CT_AnimOne struct{ ValAttr ST_AnimOneStr }
+type ST_DiagramHorizontalAlignment byte
+
+func (_dbfe ST_AxisType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fdgcf := _d.Attr{}
+	_fdgcf.Name = name
+	switch _dbfe {
+	case ST_AxisTypeUnset:
+		_fdgcf.Value = ""
+	case ST_AxisTypeSelf:
+		_fdgcf.Value = "\u0073\u0065\u006c\u0066"
+	case ST_AxisTypeCh:
+		_fdgcf.Value = "\u0063\u0068"
+	case ST_AxisTypeDes:
+		_fdgcf.Value = "\u0064\u0065\u0073"
+	case ST_AxisTypeDesOrSelf:
+		_fdgcf.Value = "\u0064e\u0073\u004f\u0072\u0053\u0065\u006cf"
+	case ST_AxisTypePar:
+		_fdgcf.Value = "\u0070\u0061\u0072"
+	case ST_AxisTypeAncst:
+		_fdgcf.Value = "\u0061\u006e\u0063s\u0074"
+	case ST_AxisTypeAncstOrSelf:
+		_fdgcf.Value = "a\u006e\u0063\u0073\u0074\u004f\u0072\u0053\u0065\u006c\u0066"
+	case ST_AxisTypeFollowSib:
+		_fdgcf.Value = "\u0066o\u006c\u006c\u006f\u0077\u0053\u0069b"
+	case ST_AxisTypePrecedSib:
+		_fdgcf.Value = "\u0070r\u0065\u0063\u0065\u0064\u0053\u0069b"
+	case ST_AxisTypeFollow:
+		_fdgcf.Value = "\u0066\u006f\u006c\u006c\u006f\u0077"
+	case ST_AxisTypePreced:
+		_fdgcf.Value = "\u0070\u0072\u0065\u0063\u0065\u0064"
+	case ST_AxisTypeRoot:
+		_fdgcf.Value = "\u0072\u006f\u006f\u0074"
+	case ST_AxisTypeNone:
+		_fdgcf.Value = "\u006e\u006f\u006e\u0065"
+	}
+	return _fdgcf, nil
+}
+
+// Validate validates the CT_Adj and its children
+func (_cb *CT_Adj) Validate() error {
+	return _cb.ValidateWithPath("\u0043\u0054\u005f\u0041\u0064\u006a")
+}
+
+// ValidateWithPath validates the CT_Description and its children, prefixing error messages with path
+func (_cdfe *CT_Description) ValidateWithPath(path string) error { return nil }
+func (_adfce ST_ConnectorPoint) String() string {
+	switch _adfce {
+	case 0:
+		return ""
+	case 1:
+		return "\u0061\u0075\u0074\u006f"
+	case 2:
+		return "\u0062\u0043\u0074\u0072"
+	case 3:
+		return "\u0063\u0074\u0072"
+	case 4:
+		return "\u006d\u0069\u0064\u004c"
+	case 5:
+		return "\u006d\u0069\u0064\u0052"
+	case 6:
+		return "\u0074\u0043\u0074\u0072"
+	case 7:
+		return "\u0062\u004c"
+	case 8:
+		return "\u0062\u0052"
+	case 9:
+		return "\u0074\u004c"
+	case 10:
+		return "\u0074\u0052"
+	case 11:
+		return "\u0072\u0061\u0064\u0069\u0061\u006c"
+	}
+	return ""
+}
+func (_ecgcg ST_ContinueDirection) String() string {
+	switch _ecgcg {
+	case 0:
+		return ""
+	case 1:
+		return "\u0072\u0065\u0076\u0044\u0069\u0072"
+	case 2:
+		return "\u0073a\u006d\u0065\u0044\u0069\u0072"
+	}
+	return ""
+}
+func (_abadee ST_PtType) Validate() error { return _abadee.ValidateWithPath("") }
+
+type CT_ElemPropSet struct {
+	PresAssocIDAttr          *ST_ModelId
+	PresNameAttr             *string
+	PresStyleLblAttr         *string
+	PresStyleIdxAttr         *int32
+	PresStyleCntAttr         *int32
+	LoTypeIdAttr             *string
+	LoCatIdAttr              *string
+	QsTypeIdAttr             *string
+	QsCatIdAttr              *string
+	CsTypeIdAttr             *string
+	CsCatIdAttr              *string
+	Coherent3DOffAttr        *bool
+	PhldrTAttr               *string
+	PhldrAttr                *bool
+	CustAngAttr              *int32
+	CustFlipVertAttr         *bool
+	CustFlipHorAttr          *bool
+	CustSzXAttr              *int32
+	CustSzYAttr              *int32
+	CustScaleXAttr           *ST_PrSetCustVal
+	CustScaleYAttr           *ST_PrSetCustVal
+	CustTAttr                *bool
+	CustLinFactXAttr         *ST_PrSetCustVal
+	CustLinFactYAttr         *ST_PrSetCustVal
+	CustLinFactNeighborXAttr *ST_PrSetCustVal
+	CustLinFactNeighborYAttr *ST_PrSetCustVal
+	CustRadScaleRadAttr      *ST_PrSetCustVal
+	CustRadScaleIncAttr      *ST_PrSetCustVal
+	PresLayoutVars           *CT_LayoutVariablePropertySet
+	Style                    *_c.CT_ShapeStyle
+}
+
+// ValidateWithPath validates the CT_CTDescription and its children, prefixing error messages with path
+func (_dca *CT_CTDescription) ValidateWithPath(path string) error { return nil }
+func (_edad ST_OutputShapeType) String() string {
+	switch _edad {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0063\u006f\u006e\u006e"
+	}
+	return ""
+}
+func NewCT_Name() *CT_Name { _bcdd := &CT_Name{}; return _bcdd }
+func (_bfge ST_CenterShapeMapping) String() string {
+	switch _bfge {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0066\u004e\u006fd\u0065"
+	}
+	return ""
+}
+func (_fbb *CT_ColorTransformHeaderLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _fbb.ColorsDefHdr != nil {
+		_ceb := _d.StartElement{Name: _d.Name{Local: "\u0063\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072"}}
+		for _, _dbca := range _fbb.ColorsDefHdr {
+			e.EncodeElement(_dbca, _ceb)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_feec ST_ContinueDirection) ValidateWithPath(path string) error {
+	switch _feec {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_feec))
+	}
+	return nil
+}
+
+type ST_TextAnchorHorizontal byte
+
+func (_bbgde ST_ParameterId) String() string {
+	switch _bbgde {
+	case 0:
+		return ""
+	case 1:
+		return "\u0068o\u0072\u007a\u0041\u006c\u0069\u0067n"
+	case 2:
+		return "\u0076e\u0072\u0074\u0041\u006c\u0069\u0067n"
+	case 3:
+		return "\u0063\u0068\u0044i\u0072"
+	case 4:
+		return "\u0063h\u0041\u006c\u0069\u0067\u006e"
+	case 5:
+		return "\u0073\u0065\u0063\u0043\u0068\u0041\u006c\u0069\u0067\u006e"
+	case 6:
+		return "\u006c\u0069\u006e\u0044\u0069\u0072"
+	case 7:
+		return "\u0073e\u0063\u004c\u0069\u006e\u0044\u0069r"
+	case 8:
+		return "\u0073\u0074\u0045\u006c\u0065\u006d"
+	case 9:
+		return "\u0062\u0065\u006e\u0064\u0050\u0074"
+	case 10:
+		return "\u0063\u006f\u006e\u006e\u0052\u006f\u0075\u0074"
+	case 11:
+		return "\u0062\u0065\u0067\u0053\u0074\u0079"
+	case 12:
+		return "\u0065\u006e\u0064\u0053\u0074\u0079"
+	case 13:
+		return "\u0064\u0069\u006d"
+	case 14:
+		return "\u0072o\u0074\u0050\u0061\u0074\u0068"
+	case 15:
+		return "\u0063t\u0072\u0053\u0068\u0070\u004d\u0061p"
+	case 16:
+		return "\u006e\u006f\u0064\u0065\u0048\u006f\u0072\u007a\u0041\u006c\u0069\u0067\u006e"
+	case 17:
+		return "\u006e\u006f\u0064\u0065\u0056\u0065\u0072\u0074\u0041\u006c\u0069\u0067\u006e"
+	case 18:
+		return "\u0066\u0061\u006c\u006c\u0062\u0061\u0063\u006b"
+	case 19:
+		return "\u0074\u0078\u0044i\u0072"
+	case 20:
+		return "p\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0050\u006f\u0073"
+	case 21:
+		return "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054\u0078\u004d\u0061\u0072"
+	case 22:
+		return "\u0074x\u0042\u006c\u0044\u0069\u0072"
+	case 23:
+		return "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0048\u006f\u0072\u007a"
+	case 24:
+		return "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0056\u0065\u0072\u0074"
+	case 25:
+		return "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0048o\u0072\u007a\u0043\u0068"
+	case 26:
+		return "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0056e\u0072\u0074\u0043\u0068"
+	case 27:
+		return "\u0070\u0061\u0072\u0054\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e"
+	case 28:
+		return "\u0070\u0061\u0072\u0054\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e"
+	case 29:
+		return "\u0073h\u0070T\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e\u0043\u0068"
+	case 30:
+		return "\u0073h\u0070T\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e\u0043\u0068"
+	case 31:
+		return "\u0061u\u0074\u006f\u0054\u0078\u0052\u006ft"
+	case 32:
+		return "\u0067\u0072\u0044i\u0072"
+	case 33:
+		return "\u0066l\u006f\u0077\u0044\u0069\u0072"
+	case 34:
+		return "\u0063o\u006e\u0074\u0044\u0069\u0072"
+	case 35:
+		return "\u0062\u006b\u0070\u0074"
+	case 36:
+		return "\u006f\u0066\u0066"
+	case 37:
+		return "\u0068i\u0065\u0072\u0041\u006c\u0069\u0067n"
+	case 38:
+		return "\u0062\u006b\u0050t\u0046\u0069\u0078\u0065\u0064\u0056\u0061\u006c"
+	case 39:
+		return "s\u0074\u0042\u0075\u006c\u006c\u0065\u0074\u004c\u0076\u006c"
+	case 40:
+		return "\u0073\u0074\u0041n\u0067"
+	case 41:
+		return "\u0073p\u0061\u006e\u0041\u006e\u0067"
+	case 42:
+		return "\u0061\u0072"
+	case 43:
+		return "\u006cn\u0053\u0070\u0050\u0061\u0072"
+	case 44:
+		return "\u006c\u006e\u0053\u0070\u0041\u0066\u0050\u0061\u0072\u0050"
+	case 45:
+		return "\u006c\u006e\u0053\u0070\u0043\u0068"
+	case 46:
+		return "\u006cn\u0053\u0070\u0041\u0066\u0043\u0068P"
+	case 47:
+		return "r\u0074\u0053\u0068\u006f\u0072\u0074\u0044\u0069\u0073\u0074"
+	case 48:
+		return "\u0061l\u0069\u0067\u006e\u0054\u0078"
+	case 49:
+		return "p\u0079\u0072\u0061\u004c\u0076\u006c\u004e\u006f\u0064\u0065"
+	case 50:
+		return "\u0070\u0079r\u0061\u0041\u0063c\u0074\u0042\u006b\u0067\u0064\u004e\u006f\u0064\u0065"
+	case 51:
+		return "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054x\u004e\u006f\u0064\u0065"
+	case 52:
+		return "\u0073r\u0063\u004e\u006f\u0064\u0065"
+	case 53:
+		return "\u0064s\u0074\u004e\u006f\u0064\u0065"
+	case 54:
+		return "\u0062\u0065\u0067\u0050\u0074\u0073"
+	case 55:
+		return "\u0065\u006e\u0064\u0050\u0074\u0073"
+	}
+	return ""
+}
+func (_bbgc *CT_Colors) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _bce := range start.Attr {
+		if _bce.Name.Local == "\u006d\u0065\u0074\u0068" {
+			_bbgc.MethAttr.UnmarshalXMLAttr(_bce)
+			continue
+		}
+		if _bce.Name.Local == "\u0068\u0075\u0065\u0044\u0069\u0072" {
+			_bbgc.HueDirAttr.UnmarshalXMLAttr(_bce)
+			continue
+		}
+	}
+_gcef:
+	for {
+		_efbc, _dfbg := d.Token()
+		if _dfbg != nil {
+			return _dfbg
+		}
+		switch _ebab := _efbc.(type) {
+		case _d.StartElement:
+			switch _ebab.Name {
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u0043\u006f\u006co\u0072\u0073 \u0025\u0076", _ebab.Name)
+				if _dff := d.Skip(); _dff != nil {
+					return _dff
+				}
+			}
+		case _d.EndElement:
+			break _gcef
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Name and its children, prefixing error messages with path
+func (_dddb *CT_Name) ValidateWithPath(path string) error { return nil }
+
+type ST_NodeVerticalAlignment byte
+
+func (_cdeb *ColorsDefHdr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0063\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072"
+	return _cdeb.CT_ColorTransformHeader.MarshalXML(e, start)
+}
+func (_fafb ST_ChildAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_geega := _d.Attr{}
+	_geega.Name = name
+	switch _fafb {
+	case ST_ChildAlignmentUnset:
+		_geega.Value = ""
+	case ST_ChildAlignmentT:
+		_geega.Value = "\u0074"
+	case ST_ChildAlignmentB:
+		_geega.Value = "\u0062"
+	case ST_ChildAlignmentL:
+		_geega.Value = "\u006c"
+	case ST_ChildAlignmentR:
+		_geega.Value = "\u0072"
+	}
+	return _geega, nil
+}
+
+const (
+	ST_NodeVerticalAlignmentUnset ST_NodeVerticalAlignment = 0
+	ST_NodeVerticalAlignmentT     ST_NodeVerticalAlignment = 1
+	ST_NodeVerticalAlignmentMid   ST_NodeVerticalAlignment = 2
+	ST_NodeVerticalAlignmentB     ST_NodeVerticalAlignment = 3
+)
+
+func (_ddf *CT_CTDescription) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _gaf := range start.Attr {
+		if _gaf.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_gafe, _acf := _gaf.Value, error(nil)
+			if _acf != nil {
+				return _acf
+			}
+			_ddf.LangAttr = &_gafe
+			continue
+		}
+		if _gaf.Name.Local == "\u0076\u0061\u006c" {
+			_ggb, _bba := _gaf.Value, error(nil)
+			if _bba != nil {
+				return _bba
+			}
+			_ddf.ValAttr = _ggb
+			continue
+		}
+	}
+	for {
+		_fff, _fdgc := d.Token()
+		if _fdgc != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0043\u0054\u005f\u0043\u0054\u0044\u0065s\u0063r\u0069\u0070\u0074\u0069\u006f\u006e\u003a \u0025\u0073", _fdgc)
+		}
+		if _fef, _cdgf := _fff.(_d.EndElement); _cdgf && _fef.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_bdgeeg *CT_ElemPropSet) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _gcf := range start.Attr {
+		if _gcf.Name.Local == "\u0063\u0075\u0073t\u0046\u006c\u0069\u0070\u0056\u0065\u0072\u0074" {
+			_aedc, _eddaa := _ge.ParseBool(_gcf.Value)
+			if _eddaa != nil {
+				return _eddaa
+			}
+			_bdgeeg.CustFlipVertAttr = &_aedc
+			continue
+		}
+		if _gcf.Name.Local == "p\u0072\u0065\u0073\u0041\u0073\u0073\u006f\u0063\u0049\u0044" {
+			_aag, _bbde := ParseUnionST_ModelId(_gcf.Value)
+			if _bbde != nil {
+				return _bbde
+			}
+			_bdgeeg.PresAssocIDAttr = &_aag
+			continue
+		}
+		if _gcf.Name.Local == "c\u0075\u0073\u0074\u0046\u006c\u0069\u0070\u0048\u006f\u0072" {
+			_cfdg, _bed := _ge.ParseBool(_gcf.Value)
+			if _bed != nil {
+				return _bed
+			}
+			_bdgeeg.CustFlipHorAttr = &_cfdg
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u004c\u0062\u006c" {
+			_eeef, _bfec := _gcf.Value, error(nil)
+			if _bfec != nil {
+				return _bfec
+			}
+			_bdgeeg.PresStyleLblAttr = &_eeef
+			continue
+		}
+		if _gcf.Name.Local == "\u0063u\u0073\u0074\u0053\u007a\u0058" {
+			_deaec, _cgdb := _ge.ParseInt(_gcf.Value, 10, 32)
+			if _cgdb != nil {
+				return _cgdb
+			}
+			_abbc := int32(_deaec)
+			_bdgeeg.CustSzXAttr = &_abbc
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u0043\u006e\u0074" {
+			_cceb, _debe := _ge.ParseInt(_gcf.Value, 10, 32)
+			if _debe != nil {
+				return _debe
+			}
+			_affe := int32(_cceb)
+			_bdgeeg.PresStyleCntAttr = &_affe
+			continue
+		}
+		if _gcf.Name.Local == "\u0063u\u0073\u0074\u0053\u007a\u0059" {
+			_gfca, _aegfd := _ge.ParseInt(_gcf.Value, 10, 32)
+			if _aegfd != nil {
+				return _aegfd
+			}
+			_gbg := int32(_gfca)
+			_bdgeeg.CustSzYAttr = &_gbg
+			continue
+		}
+		if _gcf.Name.Local == "\u006co\u0043\u0061\u0074\u0049\u0064" {
+			_dfeb, _gda := _gcf.Value, error(nil)
+			if _gda != nil {
+				return _gda
+			}
+			_bdgeeg.LoCatIdAttr = &_dfeb
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0075\u0073\u0074\u0053\u0063\u0061\u006c\u0065\u0058" {
+			_fecb, _afgd := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _afgd != nil {
+				return _afgd
+			}
+			_bdgeeg.CustScaleXAttr = &_fecb
+			continue
+		}
+		if _gcf.Name.Local == "\u0071s\u0043\u0061\u0074\u0049\u0064" {
+			_cfbaf, _cdca := _gcf.Value, error(nil)
+			if _cdca != nil {
+				return _cdca
+			}
+			_bdgeeg.QsCatIdAttr = &_cfbaf
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0075\u0073\u0074\u0053\u0063\u0061\u006c\u0065\u0059" {
+			_agfg, _gbga := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _gbga != nil {
+				return _gbga
+			}
+			_bdgeeg.CustScaleYAttr = &_agfg
+			continue
+		}
+		if _gcf.Name.Local == "\u0063u\u0073\u0074\u0041\u006e\u0067" {
+			_aecg, _bcef := _ge.ParseInt(_gcf.Value, 10, 32)
+			if _bcef != nil {
+				return _bcef
+			}
+			_dgac := int32(_aecg)
+			_bdgeeg.CustAngAttr = &_dgac
+			continue
+		}
+		if _gcf.Name.Local == "\u0063u\u0073t\u0052\u0061\u0064\u0053\u0063\u0061\u006c\u0065\u0052\u0061\u0064" {
+			_eebc, _gbdgb := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _gbdgb != nil {
+				return _gbdgb
+			}
+			_bdgeeg.CustRadScaleRadAttr = &_eebc
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0075\u0073t\u004c\u0069\u006e\u0046\u0061\u0063\u0074\u0058" {
+			_gbdd, _deee := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _deee != nil {
+				return _deee
+			}
+			_bdgeeg.CustLinFactXAttr = &_gbdd
+			continue
+		}
+		if _gcf.Name.Local == "\u0071\u0073\u0054\u0079\u0070\u0065\u0049\u0064" {
+			_gcg, _gfac := _gcf.Value, error(nil)
+			if _gfac != nil {
+				return _gfac
+			}
+			_bdgeeg.QsTypeIdAttr = &_gcg
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u006f\u0068\u0065\u0072\u0065\u006e\u0074\u0033\u0044\u004f\u0066\u0066" {
+			_bfdc, _ceae := _ge.ParseBool(_gcf.Value)
+			if _ceae != nil {
+				return _ceae
+			}
+			_bdgeeg.Coherent3DOffAttr = &_bfdc
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0075\u0073t\u0054" {
+			_dedd, _afbf := _ge.ParseBool(_gcf.Value)
+			if _afbf != nil {
+				return _afbf
+			}
+			_bdgeeg.CustTAttr = &_dedd
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0072\u0065\u0073\u004e\u0061\u006d\u0065" {
+			_aedf, _dbec := _gcf.Value, error(nil)
+			if _dbec != nil {
+				return _dbec
+			}
+			_bdgeeg.PresNameAttr = &_aedf
+			continue
+		}
+		if _gcf.Name.Local == "c\u0075s\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074N\u0065\u0069\u0067\u0068bo\u0072\u0059" {
+			_cfbc, _eade := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _eade != nil {
+				return _eade
+			}
+			_bdgeeg.CustLinFactNeighborYAttr = &_cfbc
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0075\u0073t\u004c\u0069\u006e\u0046\u0061\u0063\u0074\u0059" {
+			_gccf, _fffbf := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _fffbf != nil {
+				return _fffbf
+			}
+			_bdgeeg.CustLinFactYAttr = &_gccf
+			continue
+		}
+		if _gcf.Name.Local == "\u006c\u006f\u0054\u0079\u0070\u0065\u0049\u0064" {
+			_fafc, _aafgd := _gcf.Value, error(nil)
+			if _aafgd != nil {
+				return _aafgd
+			}
+			_bdgeeg.LoTypeIdAttr = &_fafc
+			continue
+		}
+		if _gcf.Name.Local == "\u0063u\u0073t\u0052\u0061\u0064\u0053\u0063\u0061\u006c\u0065\u0049\u006e\u0063" {
+			_bdfb, _cbbeb := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _cbbeb != nil {
+				return _cbbeb
+			}
+			_bdgeeg.CustRadScaleIncAttr = &_bdfb
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0068\u006cd\u0072" {
+			_dcgbgd, _aab := _ge.ParseBool(_gcf.Value)
+			if _aab != nil {
+				return _aab
+			}
+			_bdgeeg.PhldrAttr = &_dcgbgd
+			continue
+		}
+		if _gcf.Name.Local == "\u0063\u0073\u0054\u0079\u0070\u0065\u0049\u0064" {
+			_deaee, _ffd := _gcf.Value, error(nil)
+			if _ffd != nil {
+				return _ffd
+			}
+			_bdgeeg.CsTypeIdAttr = &_deaee
+			continue
+		}
+		if _gcf.Name.Local == "\u0063s\u0043\u0061\u0074\u0049\u0064" {
+			_gcgg, _cdcd := _gcf.Value, error(nil)
+			if _cdcd != nil {
+				return _cdcd
+			}
+			_bdgeeg.CsCatIdAttr = &_gcgg
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0068\u006c\u0064\u0072\u0054" {
+			_ccb, _aeef := _gcf.Value, error(nil)
+			if _aeef != nil {
+				return _aeef
+			}
+			_bdgeeg.PhldrTAttr = &_ccb
+			continue
+		}
+		if _gcf.Name.Local == "\u0070\u0072\u0065s\u0053\u0074\u0079\u006c\u0065\u0049\u0064\u0078" {
+			_gbff, _abbbc := _ge.ParseInt(_gcf.Value, 10, 32)
+			if _abbbc != nil {
+				return _abbbc
+			}
+			_fbdf := int32(_gbff)
+			_bdgeeg.PresStyleIdxAttr = &_fbdf
+			continue
+		}
+		if _gcf.Name.Local == "c\u0075s\u0074\u004c\u0069\u006e\u0046\u0061\u0063\u0074N\u0065\u0069\u0067\u0068bo\u0072\u0058" {
+			_cdeg, _dgdf := ParseUnionST_PrSetCustVal(_gcf.Value)
+			if _dgdf != nil {
+				return _dgdf
+			}
+			_bdgeeg.CustLinFactNeighborXAttr = &_cdeg
+			continue
+		}
+	}
+_dada:
+	for {
+		_decf, _bcaa := d.Token()
+		if _bcaa != nil {
+			return _bcaa
+		}
+		switch _ebg := _decf.(type) {
+		case _d.StartElement:
+			switch _ebg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0065\u0073\u004c\u0061\u0079\u006f\u0075t\u0056\u0061\u0072\u0073"}:
+				_bdgeeg.PresLayoutVars = NewCT_LayoutVariablePropertySet()
+				if _ddaa := d.DecodeElement(_bdgeeg.PresLayoutVars, &_ebg); _ddaa != nil {
+					return _ddaa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079l\u0065"}:
+				_bdgeeg.Style = _c.NewCT_ShapeStyle()
+				if _degd := d.DecodeElement(_bdgeeg.Style, &_ebg); _degd != nil {
+					return _degd
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0045\u006c\u0065\u006d\u0050\u0072\u006fp\u0053e\u0074\u0020\u0025\u0076", _ebg.Name)
+				if _ecad := d.Skip(); _ecad != nil {
+					return _ecad
+				}
+			}
+		case _d.EndElement:
+			break _dada
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewStyleDef() *StyleDef {
+	_cebg := &StyleDef{}
+	_cebg.CT_StyleDefinition = *NewCT_StyleDefinition()
+	return _cebg
+}
+func (_fbda ST_ChildOrderType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_fbda.String(), start)
+}
+func NewCT_ChildMax() *CT_ChildMax { _bbd := &CT_ChildMax{}; return _bbd }
+
+type StyleDef struct{ CT_StyleDefinition }
+
+// ST_LayoutShapeType is a union type
+type ST_LayoutShapeType struct {
+	ST_ShapeType       _c.ST_ShapeType
+	ST_OutputShapeType ST_OutputShapeType
+}
+
+func (_bcfec ST_Direction) Validate() error { return _bcfec.ValidateWithPath("") }
+
+// ST_PrSetCustVal is a union type
+type ST_PrSetCustVal struct {
+	ST_Percentage *string
+	Int32         *int32
+}
+
+func (_ccgag ST_FunctionType) ValidateWithPath(path string) error {
+	switch _ccgag {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ccgag))
+	}
+	return nil
+}
+func (_eaaf *ST_LayoutShapeType) Validate() error { return _eaaf.ValidateWithPath("") }
+
+// ValidateWithPath validates the CT_AnimOne and its children, prefixing error messages with path
+func (_ggg *CT_AnimOne) ValidateWithPath(path string) error {
+	if _cbf := _ggg.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _cbf != nil {
+		return _cbf
+	}
+	return nil
+}
+func (_ccac *ST_Breakpoint) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cbedd, _acgde := d.Token()
+	if _acgde != nil {
+		return _acgde
+	}
+	if _aeeg, _dgca := _cbedd.(_d.EndElement); _dgca && _aeeg.Name == start.Name {
+		*_ccac = 1
+		return nil
+	}
+	if _cbbdc, _fgac := _cbedd.(_d.CharData); !_fgac {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cbedd)
+	} else {
+		switch string(_cbbdc) {
+		case "":
+			*_ccac = 0
+		case "\u0065\u006e\u0064\u0043\u006e\u0076":
+			*_ccac = 1
+		case "\u0062\u0061\u006c":
+			*_ccac = 2
+		case "\u0066\u0069\u0078e\u0064":
+			*_ccac = 3
+		}
+	}
+	_cbedd, _acgde = d.Token()
+	if _acgde != nil {
+		return _acgde
+	}
+	if _fageg, _cccc := _cbedd.(_d.EndElement); _cccc && _fageg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cbedd)
+}
+func (_befe *CT_LayoutVariablePropertySet) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_gdgc:
+	for {
+		_cegfa, _eebge := d.Token()
+		if _eebge != nil {
+			return _eebge
+		}
+		switch _affd := _cegfa.(type) {
+		case _d.StartElement:
+			switch _affd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074"}:
+				_befe.OrgChart = NewCT_OrgChart()
+				if _egcbb := d.DecodeElement(_befe.OrgChart, &_affd); _egcbb != nil {
+					return _egcbb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u004da\u0078"}:
+				_befe.ChMax = NewCT_ChildMax()
+				if _eacc := d.DecodeElement(_befe.ChMax, &_affd); _eacc != nil {
+					return _eacc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u0050\u0072\u0065\u0066"}:
+				_befe.ChPref = NewCT_ChildPref()
+				if _eceg := d.DecodeElement(_befe.ChPref, &_affd); _eceg != nil {
+					return _eceg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0062\u0075\u006c\u006c\u0065\u0074\u0045\u006e\u0061\u0062\u006c\u0065\u0064"}:
+				_befe.BulletEnabled = NewCT_BulletEnabled()
+				if _ccfd := d.DecodeElement(_befe.BulletEnabled, &_affd); _ccfd != nil {
+					return _ccfd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0069\u0072"}:
+				_befe.Dir = NewCT_Direction()
+				if _abff := d.DecodeElement(_befe.Dir, &_affd); _abff != nil {
+					return _abff
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068"}:
+				_befe.HierBranch = NewCT_HierBranchStyle()
+				if _eabc := d.DecodeElement(_befe.HierBranch, &_affd); _eabc != nil {
+					return _eabc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061n\u0069\u006d\u004f\u006e\u0065"}:
+				_befe.AnimOne = NewCT_AnimOne()
+				if _bdfg := d.DecodeElement(_befe.AnimOne, &_affd); _bdfg != nil {
+					return _bdfg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061n\u0069\u006d\u004c\u0076\u006c"}:
+				_befe.AnimLvl = NewCT_AnimLvl()
+				if _fbgcd := d.DecodeElement(_befe.AnimLvl, &_affd); _fbgcd != nil {
+					return _fbgcd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073"}:
+				_befe.ResizeHandles = NewCT_ResizeHandles()
+				if _ddfe := d.DecodeElement(_befe.ResizeHandles, &_affd); _ddfe != nil {
+					return _ddfe
+				}
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070\u0070\u0069\u006e\u0067\u0020un\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006de\u006e\u0074 \u006f\u006e\u0020C\u0054\u005f\u004c\u0061\u0079\u006f\u0075\u0074\u0056\u0061\u0072\u0069\u0061\u0062\u006c\u0065P\u0072\u006fpe\u0072\u0074\u0079S\u0065\u0074\u0020\u0025\u0076", _affd.Name)
+				if _dgfcg := d.Skip(); _dgfcg != nil {
+					return _dgfcg
+				}
+			}
+		case _d.EndElement:
+			break _gdgc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cbaa ST_CenterShapeMapping) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cbaa.String(), start)
+}
+func (_bfgca ST_NodeHorizontalAlignment) Validate() error { return _bfgca.ValidateWithPath("") }
+
+type ST_StartingElement byte
+
+func (_bfac ST_ChildOrderType) ValidateWithPath(path string) error {
+	switch _bfac {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bfac))
+	}
+	return nil
+}
+func (_abfag *ST_TextAnchorHorizontal) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_abfag = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_abfag = 1
+	case "\u0063\u0074\u0072":
+		*_abfag = 2
+	}
+	return nil
+}
+func (_adga ST_PyramidAccentPosition) ValidateWithPath(path string) error {
+	switch _adga {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_adga))
+	}
+	return nil
+}
+func (_gdbd *ST_SecondaryChildAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fcdd, _bccf := d.Token()
+	if _bccf != nil {
+		return _bccf
+	}
+	if _ddgfa, _cfdgg := _fcdd.(_d.EndElement); _cfdgg && _ddgfa.Name == start.Name {
+		*_gdbd = 1
+		return nil
+	}
+	if _aeafe, _edbce := _fcdd.(_d.CharData); !_edbce {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fcdd)
+	} else {
+		switch string(_aeafe) {
+		case "":
+			*_gdbd = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_gdbd = 1
+		case "\u0074":
+			*_gdbd = 2
+		case "\u0062":
+			*_gdbd = 3
+		case "\u006c":
+			*_gdbd = 4
+		case "\u0072":
+			*_gdbd = 5
+		}
+	}
+	_fcdd, _bccf = d.Token()
+	if _bccf != nil {
+		return _bccf
+	}
+	if _ffgca, _agbbg := _fcdd.(_d.EndElement); _agbbg && _ffgca.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fcdd)
+}
+func (_gegfb *ColorsDefHdrLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gegfb.CT_ColorTransformHeaderLst = *NewCT_ColorTransformHeaderLst()
+_cdbdc:
+	for {
+		_bgfb, _fcag := d.Token()
+		if _fcag != nil {
+			return _fcag
+		}
+		switch _bgdbf := _bgfb.(type) {
+		case _d.StartElement:
+			switch _bgdbf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_cfed := NewCT_ColorTransformHeader()
+				if _eagd := d.DecodeElement(_cfed, &_bgdbf); _eagd != nil {
+					return _eagd
+				}
+				_gegfb.ColorsDefHdr = append(_gegfb.ColorsDefHdr, _cfed)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006f\u006e\u0020\u0043\u006f\u006c\u006f\u0072\u0073D\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074\u0020\u0025\u0076", _bgdbf.Name)
+				if _cffd := d.Skip(); _cffd != nil {
+					return _cffd
+				}
+			}
+		case _d.EndElement:
+			break _cdbdc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ffbbd ST_CxnType) Validate() error { return _ffbbd.ValidateWithPath("") }
+func (_adgbc *ST_CxnType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dagg, _fgbf := d.Token()
+	if _fgbf != nil {
+		return _fgbf
+	}
+	if _geefc, _defbe := _dagg.(_d.EndElement); _defbe && _geefc.Name == start.Name {
+		*_adgbc = 1
+		return nil
+	}
+	if _cdaad, _gbaa := _dagg.(_d.CharData); !_gbaa {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dagg)
+	} else {
+		switch string(_cdaad) {
+		case "":
+			*_adgbc = 0
+		case "\u0070\u0061\u0072O\u0066":
+			*_adgbc = 1
+		case "\u0070\u0072\u0065\u0073\u004f\u0066":
+			*_adgbc = 2
+		case "\u0070r\u0065\u0073\u0050\u0061\u0072\u004ff":
+			*_adgbc = 3
+		case "\u0075\u006e\u006b\u006eow\u006e\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070":
+			*_adgbc = 4
+		}
+	}
+	_dagg, _fgbf = d.Token()
+	if _fgbf != nil {
+		return _fgbf
+	}
+	if _gbafc, _eefcg := _dagg.(_d.EndElement); _eefcg && _gbafc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dagg)
+}
+func (_gdbb *LayoutDefHdr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u006c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072"
+	return _gdbb.CT_DiagramDefinitionHeader.MarshalXML(e, start)
+}
+
+// ValidateWithPath validates the StyleDefHdr and its children, prefixing error messages with path
+func (_egfag *StyleDefHdr) ValidateWithPath(path string) error {
+	if _cfbeec := _egfag.CT_StyleDefinitionHeader.ValidateWithPath(path); _cfbeec != nil {
+		return _cfbeec
+	}
+	return nil
+}
+func (_fefa *ST_TextAnchorVertical) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_eggg, _egfb := d.Token()
+	if _egfb != nil {
+		return _egfb
+	}
+	if _gbgcac, _fada := _eggg.(_d.EndElement); _fada && _gbgcac.Name == start.Name {
+		*_fefa = 1
+		return nil
+	}
+	if _egedd, _ceefb := _eggg.(_d.CharData); !_ceefb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _eggg)
+	} else {
+		switch string(_egedd) {
+		case "":
+			*_fefa = 0
+		case "\u0074":
+			*_fefa = 1
+		case "\u006d\u0069\u0064":
+			*_fefa = 2
+		case "\u0062":
+			*_fefa = 3
+		}
+	}
+	_eggg, _egfb = d.Token()
+	if _egfb != nil {
+		return _egfb
+	}
+	if _aced, _fegbc := _eggg.(_d.EndElement); _fegbc && _aced.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _eggg)
+}
+
+const (
+	ST_ConstraintRelationshipUnset ST_ConstraintRelationship = 0
+	ST_ConstraintRelationshipSelf  ST_ConstraintRelationship = 1
+	ST_ConstraintRelationshipCh    ST_ConstraintRelationship = 2
+	ST_ConstraintRelationshipDes   ST_ConstraintRelationship = 3
+)
+
+func (_dggf *ST_FlowDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dggf = 0
+	case "\u0072\u006f\u0077":
+		*_dggf = 1
+	case "\u0063\u006f\u006c":
+		*_dggf = 2
+	}
+	return nil
+}
+func (_gfbgc *ST_ConstraintType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dgfd, _abggdc := d.Token()
+	if _abggdc != nil {
+		return _abggdc
+	}
+	if _ffcb, _ddef := _dgfd.(_d.EndElement); _ddef && _ffcb.Name == start.Name {
+		*_gfbgc = 1
+		return nil
+	}
+	if _bbdec, _cabec := _dgfd.(_d.CharData); !_cabec {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dgfd)
+	} else {
+		switch string(_bbdec) {
+		case "":
+			*_gfbgc = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_gfbgc = 1
+		case "\u0061\u006c\u0069\u0067\u006e\u004f\u0066\u0066":
+			*_gfbgc = 2
+		case "\u0062e\u0067\u004d\u0061\u0072\u0067":
+			*_gfbgc = 3
+		case "\u0062\u0065\u006e\u0064\u0044\u0069\u0073\u0074":
+			*_gfbgc = 4
+		case "\u0062\u0065\u0067\u0050\u0061\u0064":
+			*_gfbgc = 5
+		case "\u0062":
+			*_gfbgc = 6
+		case "\u0062\u004d\u0061r\u0067":
+			*_gfbgc = 7
+		case "\u0062\u004f\u0066\u0066":
+			*_gfbgc = 8
+		case "\u0063\u0074\u0072\u0058":
+			*_gfbgc = 9
+		case "\u0063t\u0072\u0058\u004f\u0066\u0066":
+			*_gfbgc = 10
+		case "\u0063\u0074\u0072\u0059":
+			*_gfbgc = 11
+		case "\u0063t\u0072\u0059\u004f\u0066\u0066":
+			*_gfbgc = 12
+		case "\u0063\u006f\u006e\u006e\u0044\u0069\u0073\u0074":
+			*_gfbgc = 13
+		case "\u0064\u0069\u0061\u006d":
+			*_gfbgc = 14
+		case "\u0065n\u0064\u004d\u0061\u0072\u0067":
+			*_gfbgc = 15
+		case "\u0065\u006e\u0064\u0050\u0061\u0064":
+			*_gfbgc = 16
+		case "\u0068":
+			*_gfbgc = 17
+		case "\u0068\u0041\u0072\u0048":
+			*_gfbgc = 18
+		case "\u0068\u004f\u0066\u0066":
+			*_gfbgc = 19
+		case "\u006c":
+			*_gfbgc = 20
+		case "\u006c\u004d\u0061r\u0067":
+			*_gfbgc = 21
+		case "\u006c\u004f\u0066\u0066":
+			*_gfbgc = 22
+		case "\u0072":
+			*_gfbgc = 23
+		case "\u0072\u004d\u0061r\u0067":
+			*_gfbgc = 24
+		case "\u0072\u004f\u0066\u0066":
+			*_gfbgc = 25
+		case "\u0070\u0072\u0069\u006d\u0046\u006f\u006e\u0074\u0053\u007a":
+			*_gfbgc = 26
+		case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0052\u0061\u0074\u0069\u006f":
+			*_gfbgc = 27
+		case "\u0073e\u0063\u0046\u006f\u006e\u0074\u0053z":
+			*_gfbgc = 28
+		case "\u0073\u0069\u0062S\u0070":
+			*_gfbgc = 29
+		case "\u0073\u0065\u0063\u0053\u0069\u0062\u0053\u0070":
+			*_gfbgc = 30
+		case "\u0073\u0070":
+			*_gfbgc = 31
+		case "\u0073t\u0065\u006d\u0054\u0068\u0069\u0063k":
+			*_gfbgc = 32
+		case "\u0074":
+			*_gfbgc = 33
+		case "\u0074\u004d\u0061r\u0067":
+			*_gfbgc = 34
+		case "\u0074\u004f\u0066\u0066":
+			*_gfbgc = 35
+		case "\u0075\u0073\u0065r\u0041":
+			*_gfbgc = 36
+		case "\u0075\u0073\u0065r\u0042":
+			*_gfbgc = 37
+		case "\u0075\u0073\u0065r\u0043":
+			*_gfbgc = 38
+		case "\u0075\u0073\u0065r\u0044":
+			*_gfbgc = 39
+		case "\u0075\u0073\u0065r\u0045":
+			*_gfbgc = 40
+		case "\u0075\u0073\u0065r\u0046":
+			*_gfbgc = 41
+		case "\u0075\u0073\u0065r\u0047":
+			*_gfbgc = 42
+		case "\u0075\u0073\u0065r\u0048":
+			*_gfbgc = 43
+		case "\u0075\u0073\u0065r\u0049":
+			*_gfbgc = 44
+		case "\u0075\u0073\u0065r\u004a":
+			*_gfbgc = 45
+		case "\u0075\u0073\u0065r\u004b":
+			*_gfbgc = 46
+		case "\u0075\u0073\u0065r\u004c":
+			*_gfbgc = 47
+		case "\u0075\u0073\u0065r\u004d":
+			*_gfbgc = 48
+		case "\u0075\u0073\u0065r\u004e":
+			*_gfbgc = 49
+		case "\u0075\u0073\u0065r\u004f":
+			*_gfbgc = 50
+		case "\u0075\u0073\u0065r\u0050":
+			*_gfbgc = 51
+		case "\u0075\u0073\u0065r\u0051":
+			*_gfbgc = 52
+		case "\u0075\u0073\u0065r\u0052":
+			*_gfbgc = 53
+		case "\u0075\u0073\u0065r\u0053":
+			*_gfbgc = 54
+		case "\u0075\u0073\u0065r\u0054":
+			*_gfbgc = 55
+		case "\u0075\u0073\u0065r\u0055":
+			*_gfbgc = 56
+		case "\u0075\u0073\u0065r\u0056":
+			*_gfbgc = 57
+		case "\u0075\u0073\u0065r\u0057":
+			*_gfbgc = 58
+		case "\u0075\u0073\u0065r\u0058":
+			*_gfbgc = 59
+		case "\u0075\u0073\u0065r\u0059":
+			*_gfbgc = 60
+		case "\u0075\u0073\u0065r\u005a":
+			*_gfbgc = 61
+		case "\u0077":
+			*_gfbgc = 62
+		case "\u0077\u0041\u0072\u0048":
+			*_gfbgc = 63
+		case "\u0077\u004f\u0066\u0066":
+			*_gfbgc = 64
+		}
+	}
+	_dgfd, _abggdc = d.Token()
+	if _abggdc != nil {
+		return _abggdc
+	}
+	if _cfgc, _aaagb := _dgfd.(_d.EndElement); _aaagb && _cfgc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dgfd)
+}
+func (_ggdda *ST_GrowDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ggdda = 0
+	case "\u0074\u004c":
+		*_ggdda = 1
+	case "\u0074\u0052":
+		*_ggdda = 2
+	case "\u0062\u004c":
+		*_ggdda = 3
+	case "\u0062\u0052":
+		*_ggdda = 4
+	}
+	return nil
+}
+func (_dddg ST_NodeVerticalAlignment) ValidateWithPath(path string) error {
+	switch _dddg {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_dddg))
+	}
+	return nil
+}
+
+type ST_Offset byte
+
+const (
+	ST_StartingElementUnset ST_StartingElement = 0
+	ST_StartingElementNode  ST_StartingElement = 1
+	ST_StartingElementTrans ST_StartingElement = 2
+)
+
+func (_bgaab *ST_DiagramHorizontalAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bgaab = 0
+	case "\u006c":
+		*_bgaab = 1
+	case "\u0063\u0074\u0072":
+		*_bgaab = 2
+	case "\u0072":
+		*_bgaab = 3
+	case "\u006e\u006f\u006e\u0065":
+		*_bgaab = 4
+	}
+	return nil
+}
+func (_decc *RelIds) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0072\u0065\u006c\u0049\u0064\u0073"
+	return _decc.CT_RelIds.MarshalXML(e, start)
+}
+func (_cdgca *ST_StartingElement) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fcacb, _beaaf := d.Token()
+	if _beaaf != nil {
+		return _beaaf
+	}
+	if _fdgfc, _eebf := _fcacb.(_d.EndElement); _eebf && _fdgfc.Name == start.Name {
+		*_cdgca = 1
+		return nil
+	}
+	if _feceff, _gabga := _fcacb.(_d.CharData); !_gabga {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fcacb)
+	} else {
+		switch string(_feceff) {
+		case "":
+			*_cdgca = 0
+		case "\u006e\u006f\u0064\u0065":
+			*_cdgca = 1
+		case "\u0074\u0072\u0061n\u0073":
+			*_cdgca = 2
+		}
+	}
+	_fcacb, _beaaf = d.Token()
+	if _beaaf != nil {
+		return _beaaf
+	}
+	if _abba, _defbg := _fcacb.(_d.EndElement); _defbg && _abba.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fcacb)
+}
+
+const (
+	ST_PtTypeUnset    ST_PtType = 0
+	ST_PtTypeNode     ST_PtType = 1
+	ST_PtTypeAsst     ST_PtType = 2
+	ST_PtTypeDoc      ST_PtType = 3
+	ST_PtTypePres     ST_PtType = 4
+	ST_PtTypeParTrans ST_PtType = 5
+	ST_PtTypeSibTrans ST_PtType = 6
+)
+const (
+	ST_OutputShapeTypeUnset ST_OutputShapeType = 0
+	ST_OutputShapeTypeNone  ST_OutputShapeType = 1
+	ST_OutputShapeTypeConn  ST_OutputShapeType = 2
+)
+
+func (_dfdba *ST_PyramidAccentPosition) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dfdba = 0
+	case "\u0062\u0065\u0066":
+		*_dfdba = 1
+	case "\u0061\u0066\u0074":
+		*_dfdba = 2
+	}
+	return nil
+}
+
+// Validate validates the CT_AnimOne and its children
+func (_bcb *CT_AnimOne) Validate() error {
+	return _bcb.ValidateWithPath("\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004f\u006e\u0065")
+}
+func (_dedg *ST_VerticalAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fdgec, _ffega := d.Token()
+	if _ffega != nil {
+		return _ffega
+	}
+	if _deac, _aefb := _fdgec.(_d.EndElement); _aefb && _deac.Name == start.Name {
+		*_dedg = 1
+		return nil
+	}
+	if _cbbd, _bfee := _fdgec.(_d.CharData); !_bfee {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fdgec)
+	} else {
+		switch string(_cbbd) {
+		case "":
+			*_dedg = 0
+		case "\u0074":
+			*_dedg = 1
+		case "\u006d\u0069\u0064":
+			*_dedg = 2
+		case "\u0062":
+			*_dedg = 3
+		case "\u006e\u006f\u006e\u0065":
+			*_dedg = 4
+		}
+	}
+	_fdgec, _ffega = d.Token()
+	if _ffega != nil {
+		return _ffega
+	}
+	if _dgacf, _feddg := _fdgec.(_d.EndElement); _feddg && _dgacf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fdgec)
+}
+
+type ST_LinearDirection byte
+type CT_CxnList struct{ Cxn []*CT_Cxn }
+
+// ValidateWithPath validates the CT_NumericRule and its children, prefixing error messages with path
+func (_bcfd *CT_NumericRule) ValidateWithPath(path string) error {
+	if _bcfd.ExtLst != nil {
+		if _gdba := _bcfd.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _gdba != nil {
+			return _gdba
+		}
+	}
+	if _dbfa := _bcfd.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _dbfa != nil {
+		return _dbfa
+	}
+	if _eacf := _bcfd.ForAttr.ValidateWithPath(path + "\u002f\u0046\u006f\u0072\u0041\u0074\u0074\u0072"); _eacf != nil {
+		return _eacf
+	}
+	if _bbgdc := _bcfd.PtTypeAttr.ValidateWithPath(path + "/\u0050\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _bbgdc != nil {
+		return _bbgdc
+	}
+	return nil
+}
+func (_cfg *AG_ConstraintRefAttributes) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfg.RefTypeAttr != ST_ConstraintTypeUnset {
+		_ee, _deb := _cfg.RefTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0072e\u0066\u0054\u0079\u0070\u0065"})
+		if _deb != nil {
+			return _deb
+		}
+		start.Attr = append(start.Attr, _ee)
+	}
+	if _cfg.RefForAttr != ST_ConstraintRelationshipUnset {
+		_dc, _fa := _cfg.RefForAttr.MarshalXMLAttr(_d.Name{Local: "\u0072\u0065\u0066\u0046\u006f\u0072"})
+		if _fa != nil {
+			return _fa
+		}
+		start.Attr = append(start.Attr, _dc)
+	}
+	if _cfg.RefForNameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0066\u0046\u006f\u0072\u004e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_cfg.RefForNameAttr)})
+	}
+	if _cfg.RefPtTypeAttr != ST_ElementTypeUnset {
+		_fd, _cd := _cfg.RefPtTypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0072e\u0066\u0050\u0074\u0054\u0079\u0070e"})
+		if _cd != nil {
+			return _cd
+		}
+		start.Attr = append(start.Attr, _fd)
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_AnimLvl and its children, prefixing error messages with path
+func (_baaa *CT_AnimLvl) ValidateWithPath(path string) error {
+	if _ccg := _baaa.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _ccg != nil {
+		return _ccg
+	}
+	return nil
+}
+func (_edcee *ST_FallbackDimension) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_edcee = 0
+	case "\u0031\u0044":
+		*_edcee = 1
+	case "\u0032\u0044":
+		*_edcee = 2
+	}
+	return nil
+}
+func (_edgd ST_ConstraintRelationship) String() string {
+	switch _edgd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0065\u006c\u0066"
+	case 2:
+		return "\u0063\u0068"
+	case 3:
+		return "\u0064\u0065\u0073"
+	}
+	return ""
+}
+func (_bbed ST_LinearDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bbed.String(), start)
+}
+func (_ebgg ST_HueDir) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ebgg.String(), start)
+}
+func (_cfafd ST_ElementType) String() string {
+	switch _cfafd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0061\u006c\u006c"
+	case 2:
+		return "\u0064\u006f\u0063"
+	case 3:
+		return "\u006e\u006f\u0064\u0065"
+	case 4:
+		return "\u006e\u006f\u0072\u006d"
+	case 5:
+		return "\u006eo\u006e\u004e\u006f\u0072\u006d"
+	case 6:
+		return "\u0061\u0073\u0073\u0074"
+	case 7:
+		return "\u006eo\u006e\u0041\u0073\u0073\u0074"
+	case 8:
+		return "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073"
+	case 9:
+		return "\u0070\u0072\u0065\u0073"
+	case 10:
+		return "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073"
+	}
+	return ""
+}
+
+const (
+	ST_AlgorithmTypeUnset     ST_AlgorithmType = 0
+	ST_AlgorithmTypeComposite ST_AlgorithmType = 1
+	ST_AlgorithmTypeConn      ST_AlgorithmType = 2
+	ST_AlgorithmTypeCycle     ST_AlgorithmType = 3
+	ST_AlgorithmTypeHierChild ST_AlgorithmType = 4
+	ST_AlgorithmTypeHierRoot  ST_AlgorithmType = 5
+	ST_AlgorithmTypePyra      ST_AlgorithmType = 6
+	ST_AlgorithmTypeLin       ST_AlgorithmType = 7
+	ST_AlgorithmTypeSp        ST_AlgorithmType = 8
+	ST_AlgorithmTypeTx        ST_AlgorithmType = 9
+	ST_AlgorithmTypeSnake     ST_AlgorithmType = 10
+)
+
+func (_egbe *CT_LayoutNode) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dgbeg := range start.Attr {
+		if _dgbeg.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_gcb, _aadc := _dgbeg.Value, error(nil)
+			if _aadc != nil {
+				return _aadc
+			}
+			_egbe.NameAttr = &_gcb
+			continue
+		}
+		if _dgbeg.Name.Local == "\u0063h\u004f\u0072\u0064\u0065\u0072" {
+			_egbe.ChOrderAttr.UnmarshalXMLAttr(_dgbeg)
+			continue
+		}
+		if _dgbeg.Name.Local == "\u006d\u006f\u0076\u0065\u0057\u0069\u0074\u0068" {
+			_egcbc, _agbce := _dgbeg.Value, error(nil)
+			if _agbce != nil {
+				return _agbce
+			}
+			_egbe.MoveWithAttr = &_egcbc
+			continue
+		}
+		if _dgbeg.Name.Local == "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c" {
+			_efbbg, _bffe := _dgbeg.Value, error(nil)
+			if _bffe != nil {
+				return _bffe
+			}
+			_egbe.StyleLblAttr = &_efbbg
+			continue
+		}
+	}
+_bdccd:
+	for {
+		_ddeg, _aade := d.Token()
+		if _aade != nil {
+			return _aade
+		}
+		switch _becc := _ddeg.(type) {
+		case _d.StartElement:
+			switch _becc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u006c\u0067"}:
+				_cdbaf := NewCT_Algorithm()
+				if _bafb := d.DecodeElement(_cdbaf, &_becc); _bafb != nil {
+					return _bafb
+				}
+				_egbe.Alg = append(_egbe.Alg, _cdbaf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0068\u0061p\u0065"}:
+				_daba := NewCT_Shape()
+				if _bbae := d.DecodeElement(_daba, &_becc); _bbae != nil {
+					return _bbae
+				}
+				_egbe.Shape = append(_egbe.Shape, _daba)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}:
+				_acdb := NewCT_PresentationOf()
+				if _ccbbb := d.DecodeElement(_acdb, &_becc); _ccbbb != nil {
+					return _ccbbb
+				}
+				_egbe.PresOf = append(_egbe.PresOf, _acdb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}:
+				_bdgc := NewCT_Constraints()
+				if _ccgbf := d.DecodeElement(_bdgc, &_becc); _ccgbf != nil {
+					return _ccgbf
+				}
+				_egbe.ConstrLst = append(_egbe.ConstrLst, _bdgc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}:
+				_gecdb := NewCT_Rules()
+				if _bbcd := d.DecodeElement(_gecdb, &_becc); _bbcd != nil {
+					return _bbcd
+				}
+				_egbe.RuleLst = append(_egbe.RuleLst, _gecdb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0076\u0061\u0072\u004c\u0073\u0074"}:
+				_ddcc := NewCT_LayoutVariablePropertySet()
+				if _aefg := d.DecodeElement(_ddcc, &_becc); _aefg != nil {
+					return _aefg
+				}
+				_egbe.VarLst = append(_egbe.VarLst, _ddcc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}:
+				_dafe := NewCT_ForEach()
+				if _fbbfd := d.DecodeElement(_dafe, &_becc); _fbbfd != nil {
+					return _fbbfd
+				}
+				_egbe.ForEach = append(_egbe.ForEach, _dafe)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				_egea := NewCT_LayoutNode()
+				if _acad := d.DecodeElement(_egea, &_becc); _acad != nil {
+					return _acad
+				}
+				_egbe.LayoutNode = append(_egbe.LayoutNode, _egea)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}:
+				_fdfdf := NewCT_Choose()
+				if _bdce := d.DecodeElement(_fdfdf, &_becc); _bdce != nil {
+					return _bdce
+				}
+				_egbe.Choose = append(_egbe.Choose, _fdfdf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_aaag := _c.NewCT_OfficeArtExtensionList()
+				if _ggfgf := d.DecodeElement(_aaag, &_becc); _ggfgf != nil {
+					return _ggfgf
+				}
+				_egbe.ExtLst = append(_egbe.ExtLst, _aaag)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004ca\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065 \u0025\u0076", _becc.Name)
+				if _ecfaa := d.Skip(); _ecfaa != nil {
+					return _ecfaa
+				}
+			}
+		case _d.EndElement:
+			break _bdccd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_efff *CT_PresentationOf) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _efff.AxisAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0061\u0078\u0069\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_efff.AxisAttr)})
+	}
+	if _efff.PtTypeAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_efff.PtTypeAttr)})
+	}
+	if _efff.HideLastTransAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_efff.HideLastTransAttr)})
+	}
+	if _efff.StAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_efff.StAttr)})
+	}
+	if _efff.CntAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u006e\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_efff.CntAttr)})
+	}
+	if _efff.StepAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074\u0065\u0070"}, Value: _a.Sprintf("\u0025\u0076", *_efff.StepAttr)})
+	}
+	e.EncodeToken(start)
+	if _efff.ExtLst != nil {
+		_gbeff := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_efff.ExtLst, _gbeff)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_bcge ST_ConstraintType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bcge.String(), start)
+}
+
+type CT_Category struct {
+	TypeAttr string
+	PriAttr  uint32
+}
+
+func (_gedf ST_StartingElement) Validate() error { return _gedf.ValidateWithPath("") }
+func (_ccca ST_CenterShapeMapping) ValidateWithPath(path string) error {
+	switch _ccca {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ccca))
+	}
+	return nil
+}
+func (_aeag *ST_ClrAppMethod) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dcgbb, _fcedc := d.Token()
+	if _fcedc != nil {
+		return _fcedc
+	}
+	if _eaafc, _egeda := _dcgbb.(_d.EndElement); _egeda && _eaafc.Name == start.Name {
+		*_aeag = 1
+		return nil
+	}
+	if _aecbg, _gfdg := _dcgbb.(_d.CharData); !_gfdg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dcgbb)
+	} else {
+		switch string(_aecbg) {
+		case "":
+			*_aeag = 0
+		case "\u0073\u0070\u0061\u006e":
+			*_aeag = 1
+		case "\u0063\u0079\u0063l\u0065":
+			*_aeag = 2
+		case "\u0072\u0065\u0070\u0065\u0061\u0074":
+			*_aeag = 3
+		}
+	}
+	_dcgbb, _fcedc = d.Token()
+	if _fcedc != nil {
+		return _fcedc
+	}
+	if _eecg, _cfege := _dcgbb.(_d.EndElement); _cfege && _eecg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dcgbb)
+}
+
+// ValidateWithPath validates the CT_StyleDefinitionHeaderLst and its children, prefixing error messages with path
+func (_cbed *CT_StyleDefinitionHeaderLst) ValidateWithPath(path string) error {
+	for _fdcgf, _bebdg := range _cbed.StyleDefHdr {
+		if _bacb := _bebdg.ValidateWithPath(_a.Sprintf("\u0025s\u002fS\u0074\u0079\u006c\u0065\u0044e\u0066\u0048d\u0072\u005b\u0025\u0064\u005d", path, _fdcgf)); _bacb != nil {
+			return _bacb
+		}
+	}
+	return nil
+}
+
+type ST_ConnectorRouting byte
+
+func (_gcege *StyleDefHdr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "s\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072"
+	return _gcege.CT_StyleDefinitionHeader.MarshalXML(e, start)
+}
+func (_bdgfd ST_FallbackDimension) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bdgfd.String(), start)
+}
+
+const (
+	ST_ArrowheadStyleUnset ST_ArrowheadStyle = 0
+	ST_ArrowheadStyleAuto  ST_ArrowheadStyle = 1
+	ST_ArrowheadStyleArr   ST_ArrowheadStyle = 2
+	ST_ArrowheadStyleNoArr ST_ArrowheadStyle = 3
+)
+
+func (_eaeef ST_ArrowheadStyle) String() string {
+	switch _eaeef {
+	case 0:
+		return ""
+	case 1:
+		return "\u0061\u0075\u0074\u006f"
+	case 2:
+		return "\u0061\u0072\u0072"
+	case 3:
+		return "\u006e\u006f\u0041r\u0072"
+	}
+	return ""
+}
+func (_aegb ST_FlowDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_aegb.String(), start)
+}
+func (_agcef *StyleDefHdr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_agcef.CT_StyleDefinitionHeader = *NewCT_StyleDefinitionHeader()
+	for _, _fccae := range start.Attr {
+		if _fccae.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_fgfcd, _dbbeg := _fccae.Value, error(nil)
+			if _dbbeg != nil {
+				return _dbbeg
+			}
+			_agcef.UniqueIdAttr = _fgfcd
+			continue
+		}
+		if _fccae.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_ebcdb, _cfff := _fccae.Value, error(nil)
+			if _cfff != nil {
+				return _cfff
+			}
+			_agcef.MinVerAttr = &_ebcdb
+			continue
+		}
+		if _fccae.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_fceef, _gdfbf := _ge.ParseInt(_fccae.Value, 10, 32)
+			if _gdfbf != nil {
+				return _gdfbf
+			}
+			_gcedf := int32(_fceef)
+			_agcef.ResIdAttr = &_gcedf
+			continue
+		}
+	}
+_eefgb:
+	for {
+		_ceda, _ggcfg := d.Token()
+		if _ggcfg != nil {
+			return _ggcfg
+		}
+		switch _bfegf := _ceda.(type) {
+		case _d.StartElement:
+			switch _bfegf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_fbaag := NewCT_SDName()
+				if _bfeb := d.DecodeElement(_fbaag, &_bfegf); _bfeb != nil {
+					return _bfeb
+				}
+				_agcef.Title = append(_agcef.Title, _fbaag)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_ffag := NewCT_SDDescription()
+				if _edaeb := d.DecodeElement(_ffag, &_bfegf); _edaeb != nil {
+					return _edaeb
+				}
+				_agcef.Desc = append(_agcef.Desc, _ffag)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_agcef.CatLst = NewCT_SDCategories()
+				if _fcfc := d.DecodeElement(_agcef.CatLst, &_bfegf); _fcfc != nil {
+					return _fcfc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_agcef.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _bfad := d.DecodeElement(_agcef.ExtLst, &_bfegf); _bfad != nil {
+					return _bfad
+				}
+			default:
+				_af.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072\u0020\u0025\u0076", _bfegf.Name)
+				if _bbce := d.Skip(); _bbce != nil {
+					return _bbce
+				}
+			}
+		case _d.EndElement:
+			break _eefgb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gaec ST_CxnType) ValidateWithPath(path string) error {
+	switch _gaec {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gaec))
+	}
+	return nil
+}
+func (_ccebc ST_AnimLvlStr) String() string {
+	switch _ccebc {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u006c\u0076\u006c"
+	case 3:
+		return "\u0063\u0074\u0072"
+	}
+	return ""
+}
+func (_dbac ST_OutputShapeType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dbac.String(), start)
+}
+
+type DataModel struct{ CT_DataModel }
+
+func (_gcfgg ST_LinearDirection) Validate() error { return _gcfgg.ValidateWithPath("") }
+func (_ccef *CT_AnimOne) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _ccef.ValAttr != ST_AnimOneStrUnset {
+		_cde, _adcg := _ccef.ValAttr.MarshalXMLAttr(_d.Name{Local: "\u0076\u0061\u006c"})
+		if _adcg != nil {
+			return _adcg
+		}
+		start.Attr = append(start.Attr, _cde)
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_deg *AG_ConstraintAttributes) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ec := range start.Attr {
+		if _ec.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_deg.TypeAttr.UnmarshalXMLAttr(_ec)
+			continue
+		}
+		if _ec.Name.Local == "\u0066\u006f\u0072" {
+			_deg.ForAttr.UnmarshalXMLAttr(_ec)
+			continue
+		}
+		if _ec.Name.Local == "\u0066o\u0072\u004e\u0061\u006d\u0065" {
+			_ace, _gf := _ec.Value, error(nil)
+			if _gf != nil {
+				return _gf
+			}
+			_deg.ForNameAttr = &_ace
+			continue
+		}
+		if _ec.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_deg.PtTypeAttr.UnmarshalXMLAttr(_ec)
+			continue
+		}
+	}
+	for {
+		_eg, _cf := d.Token()
+		if _cf != nil {
+			return _a.Errorf("p\u0061\u0072\u0073\u0069\u006e\u0067 \u0041\u0047\u005f\u0043\u006f\u006es\u0074\u0072\u0061\u0069\u006e\u0074\u0041t\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u0073\u003a\u0020%\u0073", _cf)
+		}
+		if _df, _da := _eg.(_d.EndElement); _da && _df.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+type ST_TextBlockDirection byte
+
+const (
+	ST_PyramidAccentTextMarginUnset ST_PyramidAccentTextMargin = 0
+	ST_PyramidAccentTextMarginStep  ST_PyramidAccentTextMargin = 1
+	ST_PyramidAccentTextMarginStack ST_PyramidAccentTextMargin = 2
+)
+
+func (_fbab ST_VerticalAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_ggebeg := _d.Attr{}
+	_ggebeg.Name = name
+	switch _fbab {
+	case ST_VerticalAlignmentUnset:
+		_ggebeg.Value = ""
+	case ST_VerticalAlignmentT:
+		_ggebeg.Value = "\u0074"
+	case ST_VerticalAlignmentMid:
+		_ggebeg.Value = "\u006d\u0069\u0064"
+	case ST_VerticalAlignmentB:
+		_ggebeg.Value = "\u0062"
+	case ST_VerticalAlignmentNone:
+		_ggebeg.Value = "\u006e\u006f\u006e\u0065"
+	}
+	return _ggebeg, nil
+}
+func (_fgdb *CT_ForEach) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _fgdb.NameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.NameAttr)})
+	}
+	if _fgdb.RefAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u0065\u0066"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.RefAttr)})
+	}
+	if _fgdb.AxisAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0061\u0078\u0069\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.AxisAttr)})
+	}
+	if _fgdb.PtTypeAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.PtTypeAttr)})
+	}
+	if _fgdb.HideLastTransAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.HideLastTransAttr)})
+	}
+	if _fgdb.StAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.StAttr)})
+	}
+	if _fgdb.CntAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u006e\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.CntAttr)})
+	}
+	if _fgdb.StepAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074\u0065\u0070"}, Value: _a.Sprintf("\u0025\u0076", *_fgdb.StepAttr)})
+	}
+	e.EncodeToken(start)
+	if _fgdb.Alg != nil {
+		_efge := _d.StartElement{Name: _d.Name{Local: "\u0061\u006c\u0067"}}
+		for _, _eabe := range _fgdb.Alg {
+			e.EncodeElement(_eabe, _efge)
+		}
+	}
+	if _fgdb.Shape != nil {
+		_bdga := _d.StartElement{Name: _d.Name{Local: "\u0073\u0068\u0061p\u0065"}}
+		for _, _edab := range _fgdb.Shape {
+			e.EncodeElement(_edab, _bdga)
+		}
+	}
+	if _fgdb.PresOf != nil {
+		_baf := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}}
+		for _, _bcfe := range _fgdb.PresOf {
+			e.EncodeElement(_bcfe, _baf)
+		}
+	}
+	if _fgdb.ConstrLst != nil {
+		_gdac := _d.StartElement{Name: _d.Name{Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}}
+		for _, _adcc := range _fgdb.ConstrLst {
+			e.EncodeElement(_adcc, _gdac)
+		}
+	}
+	if _fgdb.RuleLst != nil {
+		_dcfe := _d.StartElement{Name: _d.Name{Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}}
+		for _, _ccdd := range _fgdb.RuleLst {
+			e.EncodeElement(_ccdd, _dcfe)
+		}
+	}
+	if _fgdb.ForEach != nil {
+		_bbfg := _d.StartElement{Name: _d.Name{Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}}
+		for _, _bbdf := range _fgdb.ForEach {
+			e.EncodeElement(_bbdf, _bbfg)
+		}
+	}
+	if _fgdb.LayoutNode != nil {
+		_cbbea := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}}
+		for _, _fbgd := range _fgdb.LayoutNode {
+			e.EncodeElement(_fbgd, _cbbea)
+		}
+	}
+	if _fgdb.Choose != nil {
+		_gcgf := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}}
+		for _, _cggb := range _fgdb.Choose {
+			e.EncodeElement(_cggb, _gcgf)
+		}
+	}
+	if _fgdb.ExtLst != nil {
+		_gbgf := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		for _, _adcd := range _fgdb.ExtLst {
+			e.EncodeElement(_adcd, _gbgf)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_ColorTransform and its children, prefixing error messages with path
+func (_eda *CT_ColorTransform) ValidateWithPath(path string) error {
+	for _fddb, _acff := range _eda.Title {
+		if _bcbee := _acff.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _fddb)); _bcbee != nil {
+			return _bcbee
+		}
+	}
+	for _abgg, _cbbc := range _eda.Desc {
+		if _ega := _cbbc.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _abgg)); _ega != nil {
+			return _ega
+		}
+	}
+	if _eda.CatLst != nil {
+		if _fade := _eda.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _fade != nil {
+			return _fade
+		}
+	}
+	for _feff, _cge := range _eda.StyleLbl {
+		if _cfbf := _cge.ValidateWithPath(_a.Sprintf("\u0025s\u002fS\u0074\u0079\u006c\u0065\u004c\u0062\u006c\u005b\u0025\u0064\u005d", path, _feff)); _cfbf != nil {
+			return _cfbf
+		}
+	}
+	if _eda.ExtLst != nil {
+		if _adba := _eda.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _adba != nil {
+			return _adba
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_HierBranchStyle and its children, prefixing error messages with path
+func (_fbef *CT_HierBranchStyle) ValidateWithPath(path string) error {
+	if _bbcg := _fbef.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _bbcg != nil {
+		return _bbcg
+	}
+	return nil
+}
+
+type ST_VariableType byte
+
+func (_dggaa ST_ConnectorDimension) Validate() error { return _dggaa.ValidateWithPath("") }
+
+// Validate validates the CT_SampleData and its children
+func (_dbffb *CT_SampleData) Validate() error {
+	return _dbffb.ValidateWithPath("\u0043\u0054\u005f\u0053\u0061\u006d\u0070\u006c\u0065\u0044\u0061\u0074\u0061")
+}
+func (_ecdff ST_BoolOperator) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dgeda := _d.Attr{}
+	_dgeda.Name = name
+	switch _ecdff {
+	case ST_BoolOperatorUnset:
+		_dgeda.Value = ""
+	case ST_BoolOperatorNone:
+		_dgeda.Value = "\u006e\u006f\u006e\u0065"
+	case ST_BoolOperatorEqu:
+		_dgeda.Value = "\u0065\u0071\u0075"
+	case ST_BoolOperatorGte:
+		_dgeda.Value = "\u0067\u0074\u0065"
+	case ST_BoolOperatorLte:
+		_dgeda.Value = "\u006c\u0074\u0065"
+	}
+	return _dgeda, nil
+}
+func (_gfaac *ST_VariableType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gfaac = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_gfaac = 1
+	case "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074":
+		*_gfaac = 2
+	case "\u0063\u0068\u004da\u0078":
+		*_gfaac = 3
+	case "\u0063\u0068\u0050\u0072\u0065\u0066":
+		*_gfaac = 4
+	case "\u0062\u0075\u006c\u0045\u006e\u0061\u0062\u006c\u0065\u0064":
+		*_gfaac = 5
+	case "\u0064\u0069\u0072":
+		*_gfaac = 6
+	case "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068":
+		*_gfaac = 7
+	case "\u0061n\u0069\u006d\u004f\u006e\u0065":
+		*_gfaac = 8
+	case "\u0061n\u0069\u006d\u004c\u0076\u006c":
+		*_gfaac = 9
+	case "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073":
+		*_gfaac = 10
+	}
+	return nil
+}
+func (_edec ST_FunctionArgument) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _edec.ST_VariableType != ST_VariableTypeUnset {
+		e.EncodeToken(_d.CharData(_edec.ST_VariableType.String()))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+func (_geabg ST_AutoTextRotation) String() string {
+	switch _geabg {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0075\u0070\u0072"
+	case 3:
+		return "\u0067\u0072\u0061\u0076"
+	}
+	return ""
+}
+
+// Validate validates the CT_NumericRule and its children
+func (_fbga *CT_NumericRule) Validate() error {
+	return _fbga.ValidateWithPath("\u0043\u0054\u005f\u004e\u0075\u006d\u0065\u0072\u0069c\u0052\u0075\u006c\u0065")
+}
+func (_abfc ST_SecondaryChildAlignment) ValidateWithPath(path string) error {
+	switch _abfc {
+	case 0, 1, 2, 3, 4, 5:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_abfc))
+	}
+	return nil
+}
+
+// Validate validates the CT_DiagramDefinition and its children
+func (_ccc *CT_DiagramDefinition) Validate() error {
+	return _ccc.ValidateWithPath("C\u0054_\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044e\u0066\u0069\u006e\u0069ti\u006f\u006e")
+}
+func (_bbeag *ST_HierarchyAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bbeag = 0
+	case "\u0074\u004c":
+		*_bbeag = 1
+	case "\u0074\u0052":
+		*_bbeag = 2
+	case "\u0074\u0043\u0074\u0072\u0043\u0068":
+		*_bbeag = 3
+	case "\u0074C\u0074\u0072\u0044\u0065\u0073":
+		*_bbeag = 4
+	case "\u0062\u004c":
+		*_bbeag = 5
+	case "\u0062\u0052":
+		*_bbeag = 6
+	case "\u0062\u0043\u0074\u0072\u0043\u0068":
+		*_bbeag = 7
+	case "\u0062C\u0074\u0072\u0044\u0065\u0073":
+		*_bbeag = 8
+	case "\u006c\u0054":
+		*_bbeag = 9
+	case "\u006c\u0042":
+		*_bbeag = 10
+	case "\u006c\u0043\u0074\u0072\u0043\u0068":
+		*_bbeag = 11
+	case "\u006cC\u0074\u0072\u0044\u0065\u0073":
+		*_bbeag = 12
+	case "\u0072\u0054":
+		*_bbeag = 13
+	case "\u0072\u0042":
+		*_bbeag = 14
+	case "\u0072\u0043\u0074\u0072\u0043\u0068":
+		*_bbeag = 15
+	case "\u0072C\u0074\u0072\u0044\u0065\u0073":
+		*_bbeag = 16
+	}
+	return nil
+}
+func (_eeee ST_ContinueDirection) Validate() error { return _eeee.ValidateWithPath("") }
+
+// ValidateWithPath validates the RelIds and its children, prefixing error messages with path
+func (_gcbdd *RelIds) ValidateWithPath(path string) error {
+	if _gdde := _gcbdd.CT_RelIds.ValidateWithPath(path); _gdde != nil {
+		return _gdde
+	}
+	return nil
+}
+func (_aeee *CT_PresentationOf) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _cddd := range start.Attr {
+		if _cddd.Name.Local == "\u0061\u0078\u0069\u0073" {
+			_eaae, _gceb := ParseSliceST_AxisTypes(_cddd.Value)
+			if _gceb != nil {
+				return _gceb
+			}
+			_aeee.AxisAttr = &_eaae
+			continue
+		}
+		if _cddd.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_fgegf, _afeb := ParseSliceST_ElementTypes(_cddd.Value)
+			if _afeb != nil {
+				return _afeb
+			}
+			_aeee.PtTypeAttr = &_fgegf
+			continue
+		}
+		if _cddd.Name.Local == "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073" {
+			_egga, _bdead := ParseSliceST_Booleans(_cddd.Value)
+			if _bdead != nil {
+				return _bdead
+			}
+			_aeee.HideLastTransAttr = &_egga
+			continue
+		}
+		if _cddd.Name.Local == "\u0073\u0074" {
+			_dgebb, _cbcfb := ParseSliceST_Ints(_cddd.Value)
+			if _cbcfb != nil {
+				return _cbcfb
+			}
+			_aeee.StAttr = &_dgebb
+			continue
+		}
+		if _cddd.Name.Local == "\u0063\u006e\u0074" {
+			_cbfdf, _gbdf := ParseSliceST_UnsignedInts(_cddd.Value)
+			if _gbdf != nil {
+				return _gbdf
+			}
+			_aeee.CntAttr = &_cbfdf
+			continue
+		}
+		if _cddd.Name.Local == "\u0073\u0074\u0065\u0070" {
+			_fdff, _bdfa := ParseSliceST_Ints(_cddd.Value)
+			if _bdfa != nil {
+				return _bdfa
+			}
+			_aeee.StepAttr = &_fdff
+			continue
+		}
+	}
+_fadcc:
+	for {
+		_gfcf, _ggdcb := d.Token()
+		if _ggdcb != nil {
+			return _ggdcb
+		}
+		switch _gffb := _gfcf.(type) {
+		case _d.StartElement:
+			switch _gffb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_aeee.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _bfgc := d.DecodeElement(_aeee.ExtLst, &_gffb); _bfgc != nil {
+					return _bfgc
+				}
+			default:
+				_af.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u004f\u0066\u0020\u0025\u0076", _gffb.Name)
+				if _ecaf := d.Skip(); _ecaf != nil {
+					return _ecaf
+				}
+			}
+		case _d.EndElement:
+			break _fadcc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_daad *ST_AnimOneStr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_edgc, _deggd := d.Token()
+	if _deggd != nil {
+		return _deggd
+	}
+	if _dggg, _ccaf := _edgc.(_d.EndElement); _ccaf && _dggg.Name == start.Name {
+		*_daad = 1
+		return nil
+	}
+	if _acdga, _dfaeb := _edgc.(_d.CharData); !_dfaeb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _edgc)
+	} else {
+		switch string(_acdga) {
+		case "":
+			*_daad = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_daad = 1
+		case "\u006f\u006e\u0065":
+			*_daad = 2
+		case "\u0062\u0072\u0061\u006e\u0063\u0068":
+			*_daad = 3
+		}
+	}
+	_edgc, _deggd = d.Token()
+	if _deggd != nil {
+		return _deggd
+	}
+	if _fbed, _bfcga := _edgc.(_d.EndElement); _bfcga && _fbed.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _edgc)
+}
+func (_fgcc ST_AlgorithmType) String() string {
+	switch _fgcc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0063o\u006d\u0070\u006f\u0073\u0069\u0074e"
+	case 2:
+		return "\u0063\u006f\u006e\u006e"
+	case 3:
+		return "\u0063\u0079\u0063l\u0065"
+	case 4:
+		return "\u0068i\u0065\u0072\u0043\u0068\u0069\u006cd"
+	case 5:
+		return "\u0068\u0069\u0065\u0072\u0052\u006f\u006f\u0074"
+	case 6:
+		return "\u0070\u0079\u0072\u0061"
+	case 7:
+		return "\u006c\u0069\u006e"
+	case 8:
+		return "\u0073\u0070"
+	case 9:
+		return "\u0074\u0078"
+	case 10:
+		return "\u0073\u006e\u0061k\u0065"
+	}
+	return ""
+}
+
+const (
+	ST_TextDirectionUnset ST_TextDirection = 0
+	ST_TextDirectionFromT ST_TextDirection = 1
+	ST_TextDirectionFromB ST_TextDirection = 2
+)
+
+// Validate validates the CT_ElemPropSet and its children
+func (_ccbb *CT_ElemPropSet) Validate() error {
+	return _ccbb.ValidateWithPath("\u0043\u0054\u005f\u0045\u006c\u0065\u006d\u0050\u0072o\u0070\u0053\u0065\u0074")
+}
+func (_afbbdb *ST_ParameterId) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cffce, _bdbb := d.Token()
+	if _bdbb != nil {
+		return _bdbb
+	}
+	if _dgfa, _cfcg := _cffce.(_d.EndElement); _cfcg && _dgfa.Name == start.Name {
+		*_afbbdb = 1
+		return nil
+	}
+	if _gggdb, _efgbg := _cffce.(_d.CharData); !_efgbg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cffce)
+	} else {
+		switch string(_gggdb) {
+		case "":
+			*_afbbdb = 0
+		case "\u0068o\u0072\u007a\u0041\u006c\u0069\u0067n":
+			*_afbbdb = 1
+		case "\u0076e\u0072\u0074\u0041\u006c\u0069\u0067n":
+			*_afbbdb = 2
+		case "\u0063\u0068\u0044i\u0072":
+			*_afbbdb = 3
+		case "\u0063h\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 4
+		case "\u0073\u0065\u0063\u0043\u0068\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 5
+		case "\u006c\u0069\u006e\u0044\u0069\u0072":
+			*_afbbdb = 6
+		case "\u0073e\u0063\u004c\u0069\u006e\u0044\u0069r":
+			*_afbbdb = 7
+		case "\u0073\u0074\u0045\u006c\u0065\u006d":
+			*_afbbdb = 8
+		case "\u0062\u0065\u006e\u0064\u0050\u0074":
+			*_afbbdb = 9
+		case "\u0063\u006f\u006e\u006e\u0052\u006f\u0075\u0074":
+			*_afbbdb = 10
+		case "\u0062\u0065\u0067\u0053\u0074\u0079":
+			*_afbbdb = 11
+		case "\u0065\u006e\u0064\u0053\u0074\u0079":
+			*_afbbdb = 12
+		case "\u0064\u0069\u006d":
+			*_afbbdb = 13
+		case "\u0072o\u0074\u0050\u0061\u0074\u0068":
+			*_afbbdb = 14
+		case "\u0063t\u0072\u0053\u0068\u0070\u004d\u0061p":
+			*_afbbdb = 15
+		case "\u006e\u006f\u0064\u0065\u0048\u006f\u0072\u007a\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 16
+		case "\u006e\u006f\u0064\u0065\u0056\u0065\u0072\u0074\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 17
+		case "\u0066\u0061\u006c\u006c\u0062\u0061\u0063\u006b":
+			*_afbbdb = 18
+		case "\u0074\u0078\u0044i\u0072":
+			*_afbbdb = 19
+		case "p\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0050\u006f\u0073":
+			*_afbbdb = 20
+		case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054\u0078\u004d\u0061\u0072":
+			*_afbbdb = 21
+		case "\u0074x\u0042\u006c\u0044\u0069\u0072":
+			*_afbbdb = 22
+		case "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0048\u006f\u0072\u007a":
+			*_afbbdb = 23
+		case "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0056\u0065\u0072\u0074":
+			*_afbbdb = 24
+		case "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0048o\u0072\u007a\u0043\u0068":
+			*_afbbdb = 25
+		case "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0056e\u0072\u0074\u0043\u0068":
+			*_afbbdb = 26
+		case "\u0070\u0061\u0072\u0054\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 27
+		case "\u0070\u0061\u0072\u0054\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e":
+			*_afbbdb = 28
+		case "\u0073h\u0070T\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e\u0043\u0068":
+			*_afbbdb = 29
+		case "\u0073h\u0070T\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e\u0043\u0068":
+			*_afbbdb = 30
+		case "\u0061u\u0074\u006f\u0054\u0078\u0052\u006ft":
+			*_afbbdb = 31
+		case "\u0067\u0072\u0044i\u0072":
+			*_afbbdb = 32
+		case "\u0066l\u006f\u0077\u0044\u0069\u0072":
+			*_afbbdb = 33
+		case "\u0063o\u006e\u0074\u0044\u0069\u0072":
+			*_afbbdb = 34
+		case "\u0062\u006b\u0070\u0074":
+			*_afbbdb = 35
+		case "\u006f\u0066\u0066":
+			*_afbbdb = 36
+		case "\u0068i\u0065\u0072\u0041\u006c\u0069\u0067n":
+			*_afbbdb = 37
+		case "\u0062\u006b\u0050t\u0046\u0069\u0078\u0065\u0064\u0056\u0061\u006c":
+			*_afbbdb = 38
+		case "s\u0074\u0042\u0075\u006c\u006c\u0065\u0074\u004c\u0076\u006c":
+			*_afbbdb = 39
+		case "\u0073\u0074\u0041n\u0067":
+			*_afbbdb = 40
+		case "\u0073p\u0061\u006e\u0041\u006e\u0067":
+			*_afbbdb = 41
+		case "\u0061\u0072":
+			*_afbbdb = 42
+		case "\u006cn\u0053\u0070\u0050\u0061\u0072":
+			*_afbbdb = 43
+		case "\u006c\u006e\u0053\u0070\u0041\u0066\u0050\u0061\u0072\u0050":
+			*_afbbdb = 44
+		case "\u006c\u006e\u0053\u0070\u0043\u0068":
+			*_afbbdb = 45
+		case "\u006cn\u0053\u0070\u0041\u0066\u0043\u0068P":
+			*_afbbdb = 46
+		case "r\u0074\u0053\u0068\u006f\u0072\u0074\u0044\u0069\u0073\u0074":
+			*_afbbdb = 47
+		case "\u0061l\u0069\u0067\u006e\u0054\u0078":
+			*_afbbdb = 48
+		case "p\u0079\u0072\u0061\u004c\u0076\u006c\u004e\u006f\u0064\u0065":
+			*_afbbdb = 49
+		case "\u0070\u0079r\u0061\u0041\u0063c\u0074\u0042\u006b\u0067\u0064\u004e\u006f\u0064\u0065":
+			*_afbbdb = 50
+		case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054x\u004e\u006f\u0064\u0065":
+			*_afbbdb = 51
+		case "\u0073r\u0063\u004e\u006f\u0064\u0065":
+			*_afbbdb = 52
+		case "\u0064s\u0074\u004e\u006f\u0064\u0065":
+			*_afbbdb = 53
+		case "\u0062\u0065\u0067\u0050\u0074\u0073":
+			*_afbbdb = 54
+		case "\u0065\u006e\u0064\u0050\u0074\u0073":
+			*_afbbdb = 55
+		}
+	}
+	_cffce, _bdbb = d.Token()
+	if _bdbb != nil {
+		return _bdbb
+	}
+	if _cdebe, _gffga := _cffce.(_d.EndElement); _gffga && _cdebe.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cffce)
+}
+func (_fded ST_CenterShapeMapping) Validate() error { return _fded.ValidateWithPath("") }
+
+// ValidateWithPath validates the CT_ChildPref and its children, prefixing error messages with path
+func (_egcb *CT_ChildPref) ValidateWithPath(path string) error {
+	if _egcb.ValAttr != nil {
+		if *_egcb.ValAttr < -1 {
+			return _a.Errorf("\u0025\u0073/m\u002e\u0056\u0061l\u0041\u0074\u0074\u0072 mu\u0073t \u0062\u0065\u0020\u003e\u003d\u0020\u002d1 \u0028\u0068\u0061\u0076\u0065\u0020\u0025v\u0029", path, *_egcb.ValAttr)
+		}
+	}
+	return nil
+}
+func (_cbbg *CT_DataModel) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cbbg.PtLst = NewCT_PtList()
+_dfeea:
+	for {
+		_ceab, _acd := d.Token()
+		if _acd != nil {
+			return _acd
+		}
+		switch _cfba := _ceab.(type) {
+		case _d.StartElement:
+			switch _cfba.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0074\u004cs\u0074"}:
+				if _dbd := d.DecodeElement(_cbbg.PtLst, &_cfba); _dbd != nil {
+					return _dbd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0078\u006e\u004c\u0073\u0074"}:
+				_cbbg.CxnLst = NewCT_CxnList()
+				if _bfdec := d.DecodeElement(_cbbg.CxnLst, &_cfba); _bfdec != nil {
+					return _bfdec
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0062\u0067"}:
+				_cbbg.Bg = _c.NewCT_BackgroundFormatting()
+				if _bbf := d.DecodeElement(_cbbg.Bg, &_cfba); _bbf != nil {
+					return _bbf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0077\u0068\u006fl\u0065"}:
+				_cbbg.Whole = _c.NewCT_WholeE2oFormatting()
+				if _cdge := d.DecodeElement(_cbbg.Whole, &_cfba); _cdge != nil {
+					return _cdge
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_cbbg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _dced := d.DecodeElement(_cbbg.ExtLst, &_cfba); _dced != nil {
+					return _dced
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_D\u0061\u0074a\u004d\u006f\u0064\u0065\u006c\u0020\u0025\u0076", _cfba.Name)
+				if _cegfb := d.Skip(); _cegfb != nil {
+					return _cegfb
+				}
+			}
+		case _d.EndElement:
+			break _dfeea
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ST_ParameterVal is a union type
+type ST_ParameterVal struct {
+	ST_DiagramHorizontalAlignment ST_DiagramHorizontalAlignment
+	ST_VerticalAlignment          ST_VerticalAlignment
+	ST_ChildDirection             ST_ChildDirection
+	ST_ChildAlignment             ST_ChildAlignment
+	ST_SecondaryChildAlignment    ST_SecondaryChildAlignment
+	ST_LinearDirection            ST_LinearDirection
+	ST_SecondaryLinearDirection   ST_SecondaryLinearDirection
+	ST_StartingElement            ST_StartingElement
+	ST_BendPoint                  ST_BendPoint
+	ST_ConnectorRouting           ST_ConnectorRouting
+	ST_ArrowheadStyle             ST_ArrowheadStyle
+	ST_ConnectorDimension         ST_ConnectorDimension
+	ST_RotationPath               ST_RotationPath
+	ST_CenterShapeMapping         ST_CenterShapeMapping
+	ST_NodeHorizontalAlignment    ST_NodeHorizontalAlignment
+	ST_NodeVerticalAlignment      ST_NodeVerticalAlignment
+	ST_FallbackDimension          ST_FallbackDimension
+	ST_TextDirection              ST_TextDirection
+	ST_PyramidAccentPosition      ST_PyramidAccentPosition
+	ST_PyramidAccentTextMargin    ST_PyramidAccentTextMargin
+	ST_TextBlockDirection         ST_TextBlockDirection
+	ST_TextAnchorHorizontal       ST_TextAnchorHorizontal
+	ST_TextAnchorVertical         ST_TextAnchorVertical
+	ST_DiagramTextAlignment       ST_DiagramTextAlignment
+	ST_AutoTextRotation           ST_AutoTextRotation
+	ST_GrowDirection              ST_GrowDirection
+	ST_FlowDirection              ST_FlowDirection
+	ST_ContinueDirection          ST_ContinueDirection
+	ST_Breakpoint                 ST_Breakpoint
+	ST_Offset                     ST_Offset
+	ST_HierarchyAlignment         ST_HierarchyAlignment
+	Int32                         *int32
+	Float64                       *float64
+	Bool                          *bool
+	StringVal                     *string
+	ST_ConnectorPoint             ST_ConnectorPoint
+}
+
+func NewLayoutDefHdr() *LayoutDefHdr {
+	_aecge := &LayoutDefHdr{}
+	_aecge.CT_DiagramDefinitionHeader = *NewCT_DiagramDefinitionHeader()
+	return _aecge
+}
+func (_abbfe *ST_ConnectorRouting) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_abbfe = 0
+	case "\u0073\u0074\u0072\u0061":
+		*_abbfe = 1
+	case "\u0062\u0065\u006e\u0064":
+		*_abbfe = 2
+	case "\u0063\u0075\u0072v\u0065":
+		*_abbfe = 3
+	case "\u006co\u006e\u0067\u0043\u0075\u0072\u0076e":
+		*_abbfe = 4
+	}
+	return nil
+}
+func (_dbafe ST_AnimOneStr) Validate() error { return _dbafe.ValidateWithPath("") }
+func (_gbgfg ST_HierarchyAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gbgfg.String(), start)
+}
+
+// Validate validates the CT_ColorTransformHeader and its children
+func (_ggbb *CT_ColorTransformHeader) Validate() error {
+	return _ggbb.ValidateWithPath("\u0043\u0054\u005fCo\u006c\u006f\u0072\u0054\u0072\u0061\u006e\u0073\u0066\u006f\u0072\u006d\u0048\u0065\u0061\u0064\u0065\u0072")
+}
+
+type ST_NodeHorizontalAlignment byte
+
+func (_abbfc *ColorsDef) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0063o\u006c\u006f\u0072\u0073\u0044\u0065f"
+	return _abbfc.CT_ColorTransform.MarshalXML(e, start)
+}
+
+// Validate validates the CT_ResizeHandles and its children
+func (_abca *CT_ResizeHandles) Validate() error {
+	return _abca.ValidateWithPath("\u0043\u0054_\u0052\u0065\u0073i\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073")
+}
+
+// ValidateWithPath validates the CT_SDCategories and its children, prefixing error messages with path
+func (_abbd *CT_SDCategories) ValidateWithPath(path string) error {
+	for _ebbb, _edbb := range _abbd.Cat {
+		if _aafe := _edbb.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0061\u0074\u005b\u0025\u0064\u005d", path, _ebbb)); _aafe != nil {
+			return _aafe
+		}
+	}
+	return nil
+}
+func (_dbfgb ST_ClrAppMethod) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dbfgb.String(), start)
+}
+
+type CT_Name struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+func (_afefd ST_TextDirection) String() string {
+	switch _afefd {
+	case 0:
+		return ""
+	case 1:
+		return "\u0066\u0072\u006fm\u0054"
+	case 2:
+		return "\u0066\u0072\u006fm\u0042"
+	}
+	return ""
+}
+
+// Validate validates the CT_ColorTransform and its children
+func (_dea *CT_ColorTransform) Validate() error {
+	return _dea.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061\u006es\u0066\u006f\u0072\u006d")
+}
+func (_bdbfe ST_ChildAlignment) Validate() error { return _bdbfe.ValidateWithPath("") }
+func (_gbad *ST_FlowDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_gede, _acgb := d.Token()
+	if _acgb != nil {
+		return _acgb
+	}
+	if _cagf, _faagc := _gede.(_d.EndElement); _faagc && _cagf.Name == start.Name {
+		*_gbad = 1
+		return nil
+	}
+	if _aecba, _gafg := _gede.(_d.CharData); !_gafg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gede)
+	} else {
+		switch string(_aecba) {
+		case "":
+			*_gbad = 0
+		case "\u0072\u006f\u0077":
+			*_gbad = 1
+		case "\u0063\u006f\u006c":
+			*_gbad = 2
+		}
+	}
+	_gede, _acgb = d.Token()
+	if _acgb != nil {
+		return _acgb
+	}
+	if _begaf, _cfbcb := _gede.(_d.EndElement); _cfbcb && _begaf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gede)
+}
+func (_dgegc ST_PyramidAccentTextMargin) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dbaaa := _d.Attr{}
+	_dbaaa.Name = name
+	switch _dgegc {
+	case ST_PyramidAccentTextMarginUnset:
+		_dbaaa.Value = ""
+	case ST_PyramidAccentTextMarginStep:
+		_dbaaa.Value = "\u0073\u0074\u0065\u0070"
+	case ST_PyramidAccentTextMarginStack:
+		_dbaaa.Value = "\u0073\u0074\u0061c\u006b"
+	}
+	return _dbaaa, nil
+}
+func (_dfaf ST_HierBranchStyle) String() string {
+	switch _dfaf {
+	case 0:
+		return ""
+	case 1:
+		return "\u006c"
+	case 2:
+		return "\u0072"
+	case 3:
+		return "\u0068\u0061\u006e\u0067"
+	case 4:
+		return "\u0073\u0074\u0064"
+	case 5:
+		return "\u0069\u006e\u0069\u0074"
+	}
+	return ""
+}
+
+type ST_HierarchyAlignment byte
+
+func (_dacf *ST_ResizeHandlesStr) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dacf = 0
+	case "\u0065\u0078\u0061c\u0074":
+		*_dacf = 1
+	case "\u0072\u0065\u006c":
+		*_dacf = 2
+	}
+	return nil
+}
+func (_egff ST_Breakpoint) String() string {
+	switch _egff {
+	case 0:
+		return ""
+	case 1:
+		return "\u0065\u006e\u0064\u0043\u006e\u0076"
+	case 2:
+		return "\u0062\u0061\u006c"
+	case 3:
+		return "\u0066\u0069\u0078e\u0064"
+	}
+	return ""
+}
+func (_fgde *CT_StyleDefinition) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _feea := range start.Attr {
+		if _feea.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_aada, _beged := _feea.Value, error(nil)
+			if _beged != nil {
+				return _beged
+			}
+			_fgde.UniqueIdAttr = &_aada
+			continue
+		}
+		if _feea.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_bffag, _egcd := _feea.Value, error(nil)
+			if _egcd != nil {
+				return _egcd
+			}
+			_fgde.MinVerAttr = &_bffag
+			continue
+		}
+	}
+_gaffb:
+	for {
+		_ddab, _dfae := d.Token()
+		if _dfae != nil {
+			return _dfae
+		}
+		switch _deaecg := _ddab.(type) {
+		case _d.StartElement:
+			switch _deaecg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_dfca := NewCT_SDName()
+				if _fgfg := d.DecodeElement(_dfca, &_deaecg); _fgfg != nil {
+					return _fgfg
+				}
+				_fgde.Title = append(_fgde.Title, _dfca)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_beced := NewCT_SDDescription()
+				if _dfedf := d.DecodeElement(_beced, &_deaecg); _dfedf != nil {
+					return _dfedf
+				}
+				_fgde.Desc = append(_fgde.Desc, _beced)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_fgde.CatLst = NewCT_SDCategories()
+				if _bdeb := d.DecodeElement(_fgde.CatLst, &_deaecg); _bdeb != nil {
+					return _bdeb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073c\u0065\u006e\u0065\u0033\u0064"}:
+				_fgde.Scene3d = _c.NewCT_Scene3D()
+				if _acfe := d.DecodeElement(_fgde.Scene3d, &_deaecg); _acfe != nil {
+					return _acfe
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}:
+				_dfgcg := NewCT_StyleLabel()
+				if _adbeb := d.DecodeElement(_dfgcg, &_deaecg); _adbeb != nil {
+					return _adbeb
+				}
+				_fgde.StyleLbl = append(_fgde.StyleLbl, _dfgcg)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_fgde.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _abdb := d.DecodeElement(_fgde.ExtLst, &_deaecg); _abdb != nil {
+					return _abdb
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065l\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0074\u0079\u006c\u0065\u0044e\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0020\u0025\u0076", _deaecg.Name)
+				if _ffgdb := d.Skip(); _ffgdb != nil {
+					return _ffgdb
+				}
+			}
+		case _d.EndElement:
+			break _gaffb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewCT_AnimOne() *CT_AnimOne                        { _cbc := &CT_AnimOne{}; return _cbc }
+func (_efbd ST_ConstraintRelationship) Validate() error { return _efbd.ValidateWithPath("") }
+
+type ST_ChildDirection byte
+
+func (_egg *CT_Choose) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _egg.NameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_egg.NameAttr)})
+	}
+	e.EncodeToken(start)
+	_dfce := _d.StartElement{Name: _d.Name{Local: "\u0069\u0066"}}
+	for _, _dee := range _egg.If {
+		e.EncodeElement(_dee, _dfce)
+	}
+	if _egg.Else != nil {
+		_bbbb := _d.StartElement{Name: _d.Name{Local: "\u0065\u006c\u0073\u0065"}}
+		e.EncodeElement(_egg.Else, _bbbb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type LayoutDefHdr struct{ CT_DiagramDefinitionHeader }
+
+// ValidateWithPath validates the LayoutDef and its children, prefixing error messages with path
+func (_bbadd *LayoutDef) ValidateWithPath(path string) error {
+	if _bbgfd := _bbadd.CT_DiagramDefinition.ValidateWithPath(path); _bbgfd != nil {
+		return _bbgfd
+	}
+	return nil
+}
+func NewCT_StyleDefinitionHeaderLst() *CT_StyleDefinitionHeaderLst {
+	_ffgg := &CT_StyleDefinitionHeaderLst{}
+	return _ffgg
+}
+
+const (
+	ST_DirectionUnset ST_Direction = 0
+	ST_DirectionNorm  ST_Direction = 1
+	ST_DirectionRev   ST_Direction = 2
+)
+
+func (_dcfcge ST_BoolOperator) String() string {
+	switch _dcfcge {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0065\u0071\u0075"
+	case 3:
+		return "\u0067\u0074\u0065"
+	case 4:
+		return "\u006c\u0074\u0065"
+	}
+	return ""
+}
+func (_cgcf ST_BendPoint) String() string {
+	switch _cgcf {
+	case 0:
+		return ""
+	case 1:
+		return "\u0062\u0065\u0067"
+	case 2:
+		return "\u0064\u0065\u0066"
+	case 3:
+		return "\u0065\u006e\u0064"
+	}
+	return ""
+}
+func (_bbbef ST_HierarchyAlignment) Validate() error     { return _bbbef.ValidateWithPath("") }
+func (_eeec ST_PyramidAccentTextMargin) Validate() error { return _eeec.ValidateWithPath("") }
+func (_daabb ST_ConstraintType) ValidateWithPath(path string) error {
+	switch _daabb {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_daabb))
+	}
+	return nil
+}
+func (_bafag ST_VariableType) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_eccg := _d.Attr{}
+	_eccg.Name = name
+	switch _bafag {
+	case ST_VariableTypeUnset:
+		_eccg.Value = ""
+	case ST_VariableTypeNone:
+		_eccg.Value = "\u006e\u006f\u006e\u0065"
+	case ST_VariableTypeOrgChart:
+		_eccg.Value = "\u006f\u0072\u0067\u0043\u0068\u0061\u0072\u0074"
+	case ST_VariableTypeChMax:
+		_eccg.Value = "\u0063\u0068\u004da\u0078"
+	case ST_VariableTypeChPref:
+		_eccg.Value = "\u0063\u0068\u0050\u0072\u0065\u0066"
+	case ST_VariableTypeBulEnabled:
+		_eccg.Value = "\u0062\u0075\u006c\u0045\u006e\u0061\u0062\u006c\u0065\u0064"
+	case ST_VariableTypeDir:
+		_eccg.Value = "\u0064\u0069\u0072"
+	case ST_VariableTypeHierBranch:
+		_eccg.Value = "\u0068\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068"
+	case ST_VariableTypeAnimOne:
+		_eccg.Value = "\u0061n\u0069\u006d\u004f\u006e\u0065"
+	case ST_VariableTypeAnimLvl:
+		_eccg.Value = "\u0061n\u0069\u006d\u004c\u0076\u006c"
+	case ST_VariableTypeResizeHandles:
+		_eccg.Value = "\u0072\u0065\u0073\u0069\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073"
+	}
+	return _eccg, nil
+}
+func (_aedfa ST_AxisType) ValidateWithPath(path string) error {
+	switch _aedfa {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_aedfa))
+	}
+	return nil
+}
+
+// Validate validates the CT_RelIds and its children
+func (_ceeag *CT_RelIds) Validate() error {
+	return _ceeag.ValidateWithPath("\u0043T\u005f\u0052\u0065\u006c\u0049\u0064s")
+}
+
+type ST_DiagramTextAlignment byte
+
+func (_cffg *ST_CenterShapeMapping) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_defa, _cdeag := d.Token()
+	if _cdeag != nil {
+		return _cdeag
+	}
+	if _fgdd, _adaag := _defa.(_d.EndElement); _adaag && _fgdd.Name == start.Name {
+		*_cffg = 1
+		return nil
+	}
+	if _dfdbe, _gfbef := _defa.(_d.CharData); !_gfbef {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _defa)
+	} else {
+		switch string(_dfdbe) {
+		case "":
+			*_cffg = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_cffg = 1
+		case "\u0066\u004e\u006fd\u0065":
+			*_cffg = 2
+		}
+	}
+	_defa, _cdeag = d.Token()
+	if _cdeag != nil {
+		return _cdeag
+	}
+	if _bfba, _eecfg := _defa.(_d.EndElement); _eecfg && _bfba.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _defa)
+}
+func NewCT_Category() *CT_Category { _ceea := &CT_Category{}; return _ceea }
+func (_dfdg *ST_RotationPath) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fdfe, _dbeee := d.Token()
+	if _dbeee != nil {
+		return _dbeee
+	}
+	if _gfge, _cdcad := _fdfe.(_d.EndElement); _cdcad && _gfge.Name == start.Name {
+		*_dfdg = 1
+		return nil
+	}
+	if _gbcb, _gaebc := _fdfe.(_d.CharData); !_gaebc {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fdfe)
+	} else {
+		switch string(_gbcb) {
+		case "":
+			*_dfdg = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_dfdg = 1
+		case "\u0061l\u006f\u006e\u0067\u0050\u0061\u0074h":
+			*_dfdg = 2
+		}
+	}
+	_fdfe, _dbeee = d.Token()
+	if _dbeee != nil {
+		return _dbeee
+	}
+	if _abefd, _afffc := _fdfe.(_d.EndElement); _afffc && _abefd.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fdfe)
+}
+func ParseUnionST_ParameterVal(s string) (ST_ParameterVal, error) { return ST_ParameterVal{}, nil }
+
+// ValidateWithPath validates the CT_DataModel and its children, prefixing error messages with path
+func (_bbdaf *CT_DataModel) ValidateWithPath(path string) error {
+	if _bece := _bbdaf.PtLst.ValidateWithPath(path + "\u002f\u0050\u0074\u004c\u0073\u0074"); _bece != nil {
+		return _bece
+	}
+	if _bbdaf.CxnLst != nil {
+		if _fba := _bbdaf.CxnLst.ValidateWithPath(path + "\u002fC\u0078\u006e\u004c\u0073\u0074"); _fba != nil {
+			return _fba
+		}
+	}
+	if _bbdaf.Bg != nil {
+		if _cgeg := _bbdaf.Bg.ValidateWithPath(path + "\u002f\u0042\u0067"); _cgeg != nil {
+			return _cgeg
+		}
+	}
+	if _bbdaf.Whole != nil {
+		if _cfcc := _bbdaf.Whole.ValidateWithPath(path + "\u002f\u0057\u0068\u006f\u006c\u0065"); _cfcc != nil {
+			return _cfcc
+		}
+	}
+	if _bbdaf.ExtLst != nil {
+		if _ffce := _bbdaf.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _ffce != nil {
+			return _ffce
+		}
+	}
+	return nil
+}
+func _bgec(_dgaae bool) uint8 {
+	if _dgaae {
+		return 1
+	}
+	return 0
+}
+
+// Validate validates the CT_SDCategories and its children
+func (_geee *CT_SDCategories) Validate() error {
+	return _geee.ValidateWithPath("\u0043T\u005fS\u0044\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073")
+}
+func ParseSliceST_UnsignedInts(s string) (ST_UnsignedInts, error) { return ST_UnsignedInts{}, nil }
+func (_edfcc *ST_CenterShapeMapping) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_edfcc = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_edfcc = 1
+	case "\u0066\u004e\u006fd\u0065":
+		*_edfcc = 2
+	}
+	return nil
+}
+func NewCT_When() *CT_When {
+	_adcb := &CT_When{}
+	_adcb.FuncAttr = ST_FunctionType(1)
+	_adcb.OpAttr = ST_FunctionOperator(1)
+	return _adcb
+}
+func (_afdge ST_ConnectorRouting) ValidateWithPath(path string) error {
+	switch _afdge {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_afdge))
+	}
+	return nil
+}
+
+type CT_Rules struct{ Rule []*CT_NumericRule }
+type ST_BendPoint byte
+
+func (_bbag *CT_RelIds) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _cdac := range start.Attr {
+		if _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cdac.Name.Local == "\u0064\u006d" || _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cdac.Name.Local == "\u0064\u006d" {
+			_afbbd, _edae := _cdac.Value, error(nil)
+			if _edae != nil {
+				return _edae
+			}
+			_bbag.DmAttr = _afbbd
+			continue
+		}
+		if _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cdac.Name.Local == "\u006c\u006f" || _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cdac.Name.Local == "\u006c\u006f" {
+			_baed, _cdbbe := _cdac.Value, error(nil)
+			if _cdbbe != nil {
+				return _cdbbe
+			}
+			_bbag.LoAttr = _baed
+			continue
+		}
+		if _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cdac.Name.Local == "\u0071\u0073" || _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cdac.Name.Local == "\u0071\u0073" {
+			_fadbd, _ddgf := _cdac.Value, error(nil)
+			if _ddgf != nil {
+				return _ddgf
+			}
+			_bbag.QsAttr = _fadbd
+			continue
+		}
+		if _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cdac.Name.Local == "\u0063\u0073" || _cdac.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cdac.Name.Local == "\u0063\u0073" {
+			_cabc, _abfa := _cdac.Value, error(nil)
+			if _abfa != nil {
+				return _abfa
+			}
+			_bbag.CsAttr = _cabc
+			continue
+		}
+	}
+	for {
+		_eeaa, _efbe := d.Token()
+		if _efbe != nil {
+			return _a.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0052\u0065\u006cI\u0064\u0073\u003a\u0020\u0025\u0073", _efbe)
+		}
+		if _bgca, _bege := _eeaa.(_d.EndElement); _bege && _bgca.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_bceb ST_NodeHorizontalAlignment) ValidateWithPath(path string) error {
+	switch _bceb {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bceb))
+	}
+	return nil
+}
+func (_bgc *CT_DiagramDefinitionHeader) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _efgd := range start.Attr {
+		if _efgd.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_ded, _agbe := _efgd.Value, error(nil)
+			if _agbe != nil {
+				return _agbe
+			}
+			_bgc.UniqueIdAttr = _ded
+			continue
+		}
+		if _efgd.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_aegf, _bdgee := _efgd.Value, error(nil)
+			if _bdgee != nil {
+				return _bdgee
+			}
+			_bgc.MinVerAttr = &_aegf
+			continue
+		}
+		if _efgd.Name.Local == "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065" {
+			_afge, _aeba := _efgd.Value, error(nil)
+			if _aeba != nil {
+				return _aeba
+			}
+			_bgc.DefStyleAttr = &_afge
+			continue
+		}
+		if _efgd.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_cgcc, _fgd := _ge.ParseInt(_efgd.Value, 10, 32)
+			if _fgd != nil {
+				return _fgd
+			}
+			_efcgd := int32(_cgcc)
+			_bgc.ResIdAttr = &_efcgd
+			continue
+		}
+	}
+_acde:
+	for {
+		_afcc, _afff := d.Token()
+		if _afff != nil {
+			return _afff
+		}
+		switch _dcfb := _afcc.(type) {
+		case _d.StartElement:
+			switch _dcfb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_adec := NewCT_Name()
+				if _abed := d.DecodeElement(_adec, &_dcfb); _abed != nil {
+					return _abed
+				}
+				_bgc.Title = append(_bgc.Title, _adec)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_aaeac := NewCT_Description()
+				if _fcg := d.DecodeElement(_aaeac, &_dcfb); _fcg != nil {
+					return _fcg
+				}
+				_bgc.Desc = append(_bgc.Desc, _aaeac)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_bgc.CatLst = NewCT_Categories()
+				if _afdc := d.DecodeElement(_bgc.CatLst, &_dcfb); _afdc != nil {
+					return _afdc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_bgc.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _ffba := d.DecodeElement(_bgc.ExtLst, &_dcfb); _ffba != nil {
+					return _ffba
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020o\u006e\u0020\u0043\u0054_\u0044\u0069a\u0067\u0072\u0061\u006d\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065\u0061\u0064\u0065\u0072\u0020\u0025\u0076", _dcfb.Name)
+				if _bcec := d.Skip(); _bcec != nil {
+					return _bcec
+				}
+			}
+		case _d.EndElement:
+			break _acde
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewCT_NumericRule() *CT_NumericRule { _cbdf := &CT_NumericRule{}; return _cbdf }
+func (_bdged ST_ContinueDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bdged.String(), start)
+}
+func NewStyleDefHdr() *StyleDefHdr {
+	_gcfa := &StyleDefHdr{}
+	_gcfa.CT_StyleDefinitionHeader = *NewCT_StyleDefinitionHeader()
+	return _gcfa
+}
+
+// Validate validates the CT_Constraints and its children
+func (_fage *CT_Constraints) Validate() error {
+	return _fage.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u006e\u0073\u0074\u0072a\u0069\u006e\u0074\u0073")
+}
+func (_ggeb *CT_Constraints) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _ggeb.Constr != nil {
+		_fge := _d.StartElement{Name: _d.Name{Local: "\u0063\u006f\u006e\u0073\u0074\u0072"}}
+		for _, _adad := range _ggeb.Constr {
+			e.EncodeElement(_adad, _fge)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_efgedg *ST_AxisType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_efgedg = 0
+	case "\u0073\u0065\u006c\u0066":
+		*_efgedg = 1
+	case "\u0063\u0068":
+		*_efgedg = 2
+	case "\u0064\u0065\u0073":
+		*_efgedg = 3
+	case "\u0064e\u0073\u004f\u0072\u0053\u0065\u006cf":
+		*_efgedg = 4
+	case "\u0070\u0061\u0072":
+		*_efgedg = 5
+	case "\u0061\u006e\u0063s\u0074":
+		*_efgedg = 6
+	case "a\u006e\u0063\u0073\u0074\u004f\u0072\u0053\u0065\u006c\u0066":
+		*_efgedg = 7
+	case "\u0066o\u006c\u006c\u006f\u0077\u0053\u0069b":
+		*_efgedg = 8
+	case "\u0070r\u0065\u0063\u0065\u0064\u0053\u0069b":
+		*_efgedg = 9
+	case "\u0066\u006f\u006c\u006c\u006f\u0077":
+		*_efgedg = 10
+	case "\u0070\u0072\u0065\u0063\u0065\u0064":
+		*_efgedg = 11
+	case "\u0072\u006f\u006f\u0074":
+		*_efgedg = 12
+	case "\u006e\u006f\u006e\u0065":
+		*_efgedg = 13
+	}
+	return nil
+}
+
+type ST_SecondaryChildAlignment byte
+
+// Validate validates the CT_CxnList and its children
+func (_gabg *CT_CxnList) Validate() error {
+	return _gabg.ValidateWithPath("\u0043\u0054\u005f\u0043\u0078\u006e\u004c\u0069\u0073\u0074")
+}
+func (_bbea ST_PyramidAccentPosition) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fcdf := _d.Attr{}
+	_fcdf.Name = name
+	switch _bbea {
+	case ST_PyramidAccentPositionUnset:
+		_fcdf.Value = ""
+	case ST_PyramidAccentPositionBef:
+		_fcdf.Value = "\u0062\u0065\u0066"
+	case ST_PyramidAccentPositionAft:
+		_fcdf.Value = "\u0061\u0066\u0074"
+	}
+	return _fcdf, nil
+}
+
+// Validate validates the CT_CTCategories and its children
+func (_ccd *CT_CTCategories) Validate() error {
+	return _ccd.ValidateWithPath("\u0043T\u005fC\u0054\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073")
+}
+
+// Validate validates the CT_ChildMax and its children
+func (_fbe *CT_ChildMax) Validate() error {
+	return _fbe.ValidateWithPath("C\u0054\u005f\u0043\u0068\u0069\u006c\u0064\u004d\u0061\u0078")
+}
+func (_cgdcb *CT_HierBranchStyle) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _dfdb := range start.Attr {
+		if _dfdb.Name.Local == "\u0076\u0061\u006c" {
+			_cgdcb.ValAttr.UnmarshalXMLAttr(_dfdb)
+			continue
+		}
+	}
+	for {
+		_cfbfg, _efag := d.Token()
+		if _efag != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0043\u0054_\u0048\u0069\u0065\u0072\u0042\u0072\u0061n\u0063\u0068\u0053\u0074\u0079\u006c\u0065\u003a\u0020\u0025\u0073", _efag)
+		}
+		if _aaba, _cfbeea := _cfbfg.(_d.EndElement); _cfbeea && _aaba.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_ceddd ST_ConnectorRouting) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bcfa := _d.Attr{}
+	_bcfa.Name = name
+	switch _ceddd {
+	case ST_ConnectorRoutingUnset:
+		_bcfa.Value = ""
+	case ST_ConnectorRoutingStra:
+		_bcfa.Value = "\u0073\u0074\u0072\u0061"
+	case ST_ConnectorRoutingBend:
+		_bcfa.Value = "\u0062\u0065\u006e\u0064"
+	case ST_ConnectorRoutingCurve:
+		_bcfa.Value = "\u0063\u0075\u0072v\u0065"
+	case ST_ConnectorRoutingLongCurve:
+		_bcfa.Value = "\u006co\u006e\u0067\u0043\u0075\u0072\u0076e"
+	}
+	return _bcfa, nil
+}
+
+// Validate validates the CT_CTName and its children
+func (_ebb *CT_CTName) Validate() error {
+	return _ebb.ValidateWithPath("\u0043T\u005f\u0043\u0054\u004e\u0061\u006de")
+}
+func (_effab ST_ElementType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_effab.String(), start)
+}
+
+type ColorsDefHdrLst struct{ CT_ColorTransformHeaderLst }
+
+func (_dacbf ST_TextBlockDirection) Validate() error { return _dacbf.ValidateWithPath("") }
+func (_cgccbg ST_FunctionType) Validate() error      { return _cgccbg.ValidateWithPath("") }
+func (_efaae ST_FlowDirection) ValidateWithPath(path string) error {
+	switch _efaae {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_efaae))
+	}
+	return nil
+}
+func (_ggga ST_ChildAlignment) String() string {
+	switch _ggga {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074"
+	case 2:
+		return "\u0062"
+	case 3:
+		return "\u006c"
+	case 4:
+		return "\u0072"
+	}
+	return ""
+}
+
+type CT_SDDescription struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+func (_edfd *ST_HierBranchStyle) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_edfd = 0
+	case "\u006c":
+		*_edfd = 1
+	case "\u0072":
+		*_edfd = 2
+	case "\u0068\u0061\u006e\u0067":
+		*_edfd = 3
+	case "\u0073\u0074\u0064":
+		*_edfd = 4
+	case "\u0069\u006e\u0069\u0074":
+		*_edfd = 5
+	}
+	return nil
+}
+func (_cafbg ST_ChildDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cafbg.String(), start)
+}
+func (_bgg *CT_DiagramDefinition) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bgg.LayoutNode = NewCT_LayoutNode()
+	for _, _gfbd := range start.Attr {
+		if _gfbd.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_fgaf, _cdbg := _gfbd.Value, error(nil)
+			if _cdbg != nil {
+				return _cdbg
+			}
+			_bgg.UniqueIdAttr = &_fgaf
+			continue
+		}
+		if _gfbd.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_bacf, _dbcg := _gfbd.Value, error(nil)
+			if _dbcg != nil {
+				return _dbcg
+			}
+			_bgg.MinVerAttr = &_bacf
+			continue
+		}
+		if _gfbd.Name.Local == "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065" {
+			_cdaf, _cfad := _gfbd.Value, error(nil)
+			if _cfad != nil {
+				return _cfad
+			}
+			_bgg.DefStyleAttr = &_cdaf
+			continue
+		}
+	}
+_fffbd:
+	for {
+		_bfe, _ddd := d.Token()
+		if _ddd != nil {
+			return _ddd
+		}
+		switch _cbdc := _bfe.(type) {
+		case _d.StartElement:
+			switch _cbdc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_gccag := NewCT_Name()
+				if _afe := d.DecodeElement(_gccag, &_cbdc); _afe != nil {
+					return _afe
+				}
+				_bgg.Title = append(_bgg.Title, _gccag)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_cdada := NewCT_Description()
+				if _dab := d.DecodeElement(_cdada, &_cbdc); _dab != nil {
+					return _dab
+				}
+				_bgg.Desc = append(_bgg.Desc, _cdada)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_bgg.CatLst = NewCT_Categories()
+				if _cffb := d.DecodeElement(_bgg.CatLst, &_cbdc); _cffb != nil {
+					return _cffb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0061\u006d\u0070\u0044\u0061\u0074\u0061"}:
+				_bgg.SampData = NewCT_SampleData()
+				if _fbaf := d.DecodeElement(_bgg.SampData, &_cbdc); _fbaf != nil {
+					return _fbaf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073t\u0079\u006c\u0065\u0044\u0061\u0074a"}:
+				_bgg.StyleData = NewCT_SampleData()
+				if _gddgf := d.DecodeElement(_bgg.StyleData, &_cbdc); _gddgf != nil {
+					return _gddgf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063l\u0072\u0044\u0061\u0074\u0061"}:
+				_bgg.ClrData = NewCT_SampleData()
+				if _cagd := d.DecodeElement(_bgg.ClrData, &_cbdc); _cagd != nil {
+					return _cagd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				if _ecef := d.DecodeElement(_bgg.LayoutNode, &_cbdc); _ecef != nil {
+					return _ecef
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_bgg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _ecag := d.DecodeElement(_bgg.ExtLst, &_cbdc); _ecag != nil {
+					return _ecag
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070o\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006de\u006et \u006f\u006e\u0020\u0043\u0054\u005f\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0020\u0025\u0076", _cbdc.Name)
+				if _cebef := d.Skip(); _cebef != nil {
+					return _cebef
+				}
+			}
+		case _d.EndElement:
+			break _fffbd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_bbgga ST_FunctionType) String() string {
+	switch _bbgga {
+	case 0:
+		return ""
+	case 1:
+		return "\u0063\u006e\u0074"
+	case 2:
+		return "\u0070\u006f\u0073"
+	case 3:
+		return "\u0072\u0065\u0076\u0050\u006f\u0073"
+	case 4:
+		return "\u0070o\u0073\u0045\u0076\u0065\u006e"
+	case 5:
+		return "\u0070\u006f\u0073\u004f\u0064\u0064"
+	case 6:
+		return "\u0076\u0061\u0072"
+	case 7:
+		return "\u0064\u0065\u0070t\u0068"
+	case 8:
+		return "\u006d\u0061\u0078\u0044\u0065\u0070\u0074\u0068"
+	}
+	return ""
+}
+func (_bgeae *ST_ParameterVal) Validate() error { return _bgeae.ValidateWithPath("") }
+
+type CT_ColorTransformHeader struct {
+	UniqueIdAttr string
+	MinVerAttr   *string
+	ResIdAttr    *int32
+	Title        []*CT_CTName
+	Desc         []*CT_CTDescription
+	CatLst       *CT_CTCategories
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+const (
+	ST_AutoTextRotationUnset ST_AutoTextRotation = 0
+	ST_AutoTextRotationNone  ST_AutoTextRotation = 1
+	ST_AutoTextRotationUpr   ST_AutoTextRotation = 2
+	ST_AutoTextRotationGrav  ST_AutoTextRotation = 3
+)
+
+// ValidateWithPath validates the CT_Algorithm and its children, prefixing error messages with path
+func (_fea *CT_Algorithm) ValidateWithPath(path string) error {
+	if _fea.TypeAttr == ST_AlgorithmTypeUnset {
+		return _a.Errorf("\u0025\u0073\u002f\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u0069\u0073\u0020a\u0020m\u0061\u006e\u0064\u0061\u0074\u006f\u0072\u0079\u0020\u0066\u0069\u0065\u006c\u0064", path)
+	}
+	if _abb := _fea.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _abb != nil {
+		return _abb
+	}
+	for _gca, _dge := range _fea.Param {
+		if _fdgd := _dge.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fP\u0061\u0072\u0061\u006d\u005b\u0025\u0064\u005d", path, _gca)); _fdgd != nil {
+			return _fdgd
+		}
+	}
+	if _fea.ExtLst != nil {
+		if _baa := _fea.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _baa != nil {
+			return _baa
+		}
+	}
+	return nil
+}
+func (_dbcda *ST_AutoTextRotation) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fadgg, _gbfc := d.Token()
+	if _gbfc != nil {
+		return _gbfc
+	}
+	if _feedf, _eeab := _fadgg.(_d.EndElement); _eeab && _feedf.Name == start.Name {
+		*_dbcda = 1
+		return nil
+	}
+	if _acdac, _cacbc := _fadgg.(_d.CharData); !_cacbc {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fadgg)
+	} else {
+		switch string(_acdac) {
+		case "":
+			*_dbcda = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_dbcda = 1
+		case "\u0075\u0070\u0072":
+			*_dbcda = 2
+		case "\u0067\u0072\u0061\u0076":
+			*_dbcda = 3
+		}
+	}
+	_fadgg, _gbfc = d.Token()
+	if _gbfc != nil {
+		return _gbfc
+	}
+	if _cadg, _aeca := _fadgg.(_d.EndElement); _aeca && _cadg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fadgg)
+}
+func (_cbdff ST_TextAnchorVertical) ValidateWithPath(path string) error {
+	switch _cbdff {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cbdff))
+	}
+	return nil
+}
+
+type RelIds struct{ CT_RelIds }
+
+func (_fagda *ST_TextAnchorHorizontal) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dbdef, _fadge := d.Token()
+	if _fadge != nil {
+		return _fadge
+	}
+	if _gdfg, _fcdg := _dbdef.(_d.EndElement); _fcdg && _gdfg.Name == start.Name {
+		*_fagda = 1
+		return nil
+	}
+	if _ggdfb, _fdbda := _dbdef.(_d.CharData); !_fdbda {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dbdef)
+	} else {
+		switch string(_ggdfb) {
+		case "":
+			*_fagda = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_fagda = 1
+		case "\u0063\u0074\u0072":
+			*_fagda = 2
+		}
+	}
+	_dbdef, _fadge = d.Token()
+	if _fadge != nil {
+		return _fadge
+	}
+	if _gdcb, _feag := _dbdef.(_d.EndElement); _feag && _gdcb.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dbdef)
+}
+func (_cafb *CT_ColorTransform) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cafb.UniqueIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_cafb.UniqueIdAttr)})
+	}
+	if _cafb.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_cafb.MinVerAttr)})
+	}
+	e.EncodeToken(start)
+	if _cafb.Title != nil {
+		_fac := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+		for _, _eca := range _cafb.Title {
+			e.EncodeElement(_eca, _fac)
+		}
+	}
+	if _cafb.Desc != nil {
+		_cbg := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+		for _, _cbaf := range _cafb.Desc {
+			e.EncodeElement(_cbaf, _cbg)
+		}
+	}
+	if _cafb.CatLst != nil {
+		_bcab := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_cafb.CatLst, _bcab)
+	}
+	if _cafb.StyleLbl != nil {
+		_ffc := _d.StartElement{Name: _d.Name{Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}}
+		for _, _gcaeb := range _cafb.StyleLbl {
+			e.EncodeElement(_gcaeb, _ffc)
+		}
+	}
+	if _cafb.ExtLst != nil {
+		_cbafc := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_cafb.ExtLst, _cbafc)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_acffc ST_ElementType) ValidateWithPath(path string) error {
+	switch _acffc {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_acffc))
+	}
+	return nil
+}
+func (_bcddc *CT_Otherwise) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bcddc.NameAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_bcddc.NameAttr)})
+	}
+	e.EncodeToken(start)
+	if _bcddc.Alg != nil {
+		_ebea := _d.StartElement{Name: _d.Name{Local: "\u0061\u006c\u0067"}}
+		for _, _fgec := range _bcddc.Alg {
+			e.EncodeElement(_fgec, _ebea)
+		}
+	}
+	if _bcddc.Shape != nil {
+		_ebacc := _d.StartElement{Name: _d.Name{Local: "\u0073\u0068\u0061p\u0065"}}
+		for _, _edc := range _bcddc.Shape {
+			e.EncodeElement(_edc, _ebacc)
+		}
+	}
+	if _bcddc.PresOf != nil {
+		_gacfg := _d.StartElement{Name: _d.Name{Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}}
+		for _, _gebc := range _bcddc.PresOf {
+			e.EncodeElement(_gebc, _gacfg)
+		}
+	}
+	if _bcddc.ConstrLst != nil {
+		_fagaf := _d.StartElement{Name: _d.Name{Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}}
+		for _, _acb := range _bcddc.ConstrLst {
+			e.EncodeElement(_acb, _fagaf)
+		}
+	}
+	if _bcddc.RuleLst != nil {
+		_ceed := _d.StartElement{Name: _d.Name{Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}}
+		for _, _adge := range _bcddc.RuleLst {
+			e.EncodeElement(_adge, _ceed)
+		}
+	}
+	if _bcddc.ForEach != nil {
+		_cggc := _d.StartElement{Name: _d.Name{Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}}
+		for _, _gaff := range _bcddc.ForEach {
+			e.EncodeElement(_gaff, _cggc)
+		}
+	}
+	if _bcddc.LayoutNode != nil {
+		_gdaf := _d.StartElement{Name: _d.Name{Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}}
+		for _, _bbfge := range _bcddc.LayoutNode {
+			e.EncodeElement(_bbfge, _gdaf)
+		}
+	}
+	if _bcddc.Choose != nil {
+		_bdag := _d.StartElement{Name: _d.Name{Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}}
+		for _, _aegfe := range _bcddc.Choose {
+			e.EncodeElement(_aegfe, _bdag)
+		}
+	}
+	if _bcddc.ExtLst != nil {
+		_baab := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		for _, _agce := range _bcddc.ExtLst {
+			e.EncodeElement(_agce, _baab)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_Rules and its children, prefixing error messages with path
+func (_bbbf *CT_Rules) ValidateWithPath(path string) error {
+	for _ggfe, _accc := range _bbbf.Rule {
+		if _degf := _accc.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0052\u0075\u006c\u0065\u005b\u0025\u0064\u005d", path, _ggfe)); _degf != nil {
+			return _degf
+		}
+	}
+	return nil
+}
+func (_cbegc ST_Breakpoint) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_cbegc.String(), start)
+}
+func (_cggcb *ST_AlgorithmType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cggcb = 0
+	case "\u0063o\u006d\u0070\u006f\u0073\u0069\u0074e":
+		*_cggcb = 1
+	case "\u0063\u006f\u006e\u006e":
+		*_cggcb = 2
+	case "\u0063\u0079\u0063l\u0065":
+		*_cggcb = 3
+	case "\u0068i\u0065\u0072\u0043\u0068\u0069\u006cd":
+		*_cggcb = 4
+	case "\u0068\u0069\u0065\u0072\u0052\u006f\u006f\u0074":
+		*_cggcb = 5
+	case "\u0070\u0079\u0072\u0061":
+		*_cggcb = 6
+	case "\u006c\u0069\u006e":
+		*_cggcb = 7
+	case "\u0073\u0070":
+		*_cggcb = 8
+	case "\u0074\u0078":
+		*_cggcb = 9
+	case "\u0073\u006e\u0061k\u0065":
+		*_cggcb = 10
+	}
+	return nil
+}
+func NewCT_Choose() *CT_Choose { _bfc := &CT_Choose{}; return _bfc }
+
+type CT_Description struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+// ValidateWithPath validates the CT_LayoutVariablePropertySet and its children, prefixing error messages with path
+func (_egbf *CT_LayoutVariablePropertySet) ValidateWithPath(path string) error {
+	if _egbf.OrgChart != nil {
+		if _faab := _egbf.OrgChart.ValidateWithPath(path + "\u002fO\u0072\u0067\u0043\u0068\u0061\u0072t"); _faab != nil {
+			return _faab
+		}
+	}
+	if _egbf.ChMax != nil {
+		if _deebb := _egbf.ChMax.ValidateWithPath(path + "\u002f\u0043\u0068\u004d\u0061\u0078"); _deebb != nil {
+			return _deebb
+		}
+	}
+	if _egbf.ChPref != nil {
+		if _dfea := _egbf.ChPref.ValidateWithPath(path + "\u002fC\u0068\u0050\u0072\u0065\u0066"); _dfea != nil {
+			return _dfea
+		}
+	}
+	if _egbf.BulletEnabled != nil {
+		if _eecb := _egbf.BulletEnabled.ValidateWithPath(path + "\u002f\u0042\u0075\u006c\u006c\u0065\u0074\u0045\u006ea\u0062\u006c\u0065\u0064"); _eecb != nil {
+			return _eecb
+		}
+	}
+	if _egbf.Dir != nil {
+		if _bdaf := _egbf.Dir.ValidateWithPath(path + "\u002f\u0044\u0069\u0072"); _bdaf != nil {
+			return _bdaf
+		}
+	}
+	if _egbf.HierBranch != nil {
+		if _dfbgf := _egbf.HierBranch.ValidateWithPath(path + "/\u0048\u0069\u0065\u0072\u0042\u0072\u0061\u006e\u0063\u0068"); _dfbgf != nil {
+			return _dfbgf
+		}
+	}
+	if _egbf.AnimOne != nil {
+		if _fecg := _egbf.AnimOne.ValidateWithPath(path + "\u002f\u0041\u006e\u0069\u006d\u004f\u006e\u0065"); _fecg != nil {
+			return _fecg
+		}
+	}
+	if _egbf.AnimLvl != nil {
+		if _degdb := _egbf.AnimLvl.ValidateWithPath(path + "\u002f\u0041\u006e\u0069\u006d\u004c\u0076\u006c"); _degdb != nil {
+			return _degdb
+		}
+	}
+	if _egbf.ResizeHandles != nil {
+		if _bfbg := _egbf.ResizeHandles.ValidateWithPath(path + "\u002f\u0052\u0065\u0073\u0069\u007a\u0065\u0048\u0061n\u0064\u006c\u0065\u0073"); _bfbg != nil {
+			return _bfbg
+		}
+	}
+	return nil
+}
+func NewCT_StyleDefinition() *CT_StyleDefinition { _cbea := &CT_StyleDefinition{}; return _cbea }
+func (_febab ST_BendPoint) ValidateWithPath(path string) error {
+	switch _febab {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_febab))
+	}
+	return nil
+}
+
+type CT_Choose struct {
+	NameAttr *string
+	If       []*CT_When
+	Else     *CT_Otherwise
+}
+
+func (_caedf ST_HierBranchStyle) ValidateWithPath(path string) error {
+	switch _caedf {
+	case 0, 1, 2, 3, 4, 5:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_caedf))
+	}
+	return nil
+}
+func ParseUnionST_LayoutShapeType(s string) (ST_LayoutShapeType, error) {
+	return ST_LayoutShapeType{}, nil
+}
+
+// Validate validates the CT_TextProps and its children
+func (_ccbe *CT_TextProps) Validate() error {
+	return _ccbe.ValidateWithPath("\u0043\u0054\u005fT\u0065\u0078\u0074\u0050\u0072\u006f\u0070\u0073")
+}
+func (_fdaca ST_AlgorithmType) Validate() error { return _fdaca.ValidateWithPath("") }
+func (_dfdd *ST_AnimOneStr) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dfdd = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_dfdd = 1
+	case "\u006f\u006e\u0065":
+		*_dfdd = 2
+	case "\u0062\u0072\u0061\u006e\u0063\u0068":
+		*_dfdd = 3
+	}
+	return nil
+}
+func NewCT_ElemPropSet() *CT_ElemPropSet { _dcgca := &CT_ElemPropSet{}; return _dcgca }
+func (_fddbe *LayoutDefHdrLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fddbe.CT_DiagramDefinitionHeaderLst = *NewCT_DiagramDefinitionHeaderLst()
+_eggef:
+	for {
+		_dfdc, _cdcg := d.Token()
+		if _cdcg != nil {
+			return _cdcg
+		}
+		switch _faabg := _dfdc.(type) {
+		case _d.StartElement:
+			switch _faabg.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_afbff := NewCT_DiagramDefinitionHeader()
+				if _gedaa := d.DecodeElement(_afbff, &_faabg); _gedaa != nil {
+					return _gedaa
+				}
+				_fddbe.LayoutDefHdr = append(_fddbe.LayoutDefHdr, _afbff)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006f\u006e\u0020\u004c\u0061\u0079\u006f\u0075\u0074D\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074\u0020\u0025\u0076", _faabg.Name)
+				if _daag := d.Skip(); _daag != nil {
+					return _daag
+				}
+			}
+		case _d.EndElement:
+			break _eggef
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ebeb *ST_ConnectorRouting) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bgaabg, _gfdcc := d.Token()
+	if _gfdcc != nil {
+		return _gfdcc
+	}
+	if _ebbdc, _ffgdg := _bgaabg.(_d.EndElement); _ffgdg && _ebbdc.Name == start.Name {
+		*_ebeb = 1
+		return nil
+	}
+	if _egcda, _afdg := _bgaabg.(_d.CharData); !_afdg {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bgaabg)
+	} else {
+		switch string(_egcda) {
+		case "":
+			*_ebeb = 0
+		case "\u0073\u0074\u0072\u0061":
+			*_ebeb = 1
+		case "\u0062\u0065\u006e\u0064":
+			*_ebeb = 2
+		case "\u0063\u0075\u0072v\u0065":
+			*_ebeb = 3
+		case "\u006co\u006e\u0067\u0043\u0075\u0072\u0076e":
+			*_ebeb = 4
+		}
+	}
+	_bgaabg, _gfdcc = d.Token()
+	if _gfdcc != nil {
+		return _gfdcc
+	}
+	if _abggg, _bcfga := _bgaabg.(_d.EndElement); _bcfga && _abggg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bgaabg)
+}
+
+const (
+	ST_ConnectorDimensionUnset ST_ConnectorDimension = 0
+	ST_ConnectorDimension1D    ST_ConnectorDimension = 1
+	ST_ConnectorDimension2D    ST_ConnectorDimension = 2
+	ST_ConnectorDimensionCust  ST_ConnectorDimension = 3
+)
+
+func (_bd *AG_ConstraintRefAttributes) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fdg := range start.Attr {
+		if _fdg.Name.Local == "\u0072e\u0066\u0054\u0079\u0070\u0065" {
+			_bd.RefTypeAttr.UnmarshalXMLAttr(_fdg)
+			continue
+		}
+		if _fdg.Name.Local == "\u0072\u0065\u0066\u0046\u006f\u0072" {
+			_bd.RefForAttr.UnmarshalXMLAttr(_fdg)
+			continue
+		}
+		if _fdg.Name.Local == "\u0072\u0065\u0066\u0046\u006f\u0072\u004e\u0061\u006d\u0065" {
+			_gbd, _acc := _fdg.Value, error(nil)
+			if _acc != nil {
+				return _acc
+			}
+			_bd.RefForNameAttr = &_gbd
+			continue
+		}
+		if _fdg.Name.Local == "\u0072e\u0066\u0050\u0074\u0054\u0079\u0070e" {
+			_bd.RefPtTypeAttr.UnmarshalXMLAttr(_fdg)
+			continue
+		}
+	}
+	for {
+		_cfe, _cab := d.Token()
+		if _cab != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0041\u0047\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074\u0052\u0065\u0066A\u0074\u0074\u0072\u0069\u0062u\u0074\u0065s\u003a\u0020\u0025\u0073", _cab)
+		}
+		if _ab, _eb := _cfe.(_d.EndElement); _eb && _ab.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dcge *CT_CTDescription) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _dcge.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_dcge.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _dcge.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+const (
+	ST_TextAnchorHorizontalUnset ST_TextAnchorHorizontal = 0
+	ST_TextAnchorHorizontalNone  ST_TextAnchorHorizontal = 1
+	ST_TextAnchorHorizontalCtr   ST_TextAnchorHorizontal = 2
+)
+
+func (_ggcc *ST_HueDir) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cebfe, _faag := d.Token()
+	if _faag != nil {
+		return _faag
+	}
+	if _edbfd, _feaf := _cebfe.(_d.EndElement); _feaf && _edbfd.Name == start.Name {
+		*_ggcc = 1
+		return nil
+	}
+	if _eddab, _cebb := _cebfe.(_d.CharData); !_cebb {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cebfe)
+	} else {
+		switch string(_eddab) {
+		case "":
+			*_ggcc = 0
+		case "\u0063\u0077":
+			*_ggcc = 1
+		case "\u0063\u0063\u0077":
+			*_ggcc = 2
+		}
+	}
+	_cebfe, _faag = d.Token()
+	if _faag != nil {
+		return _faag
+	}
+	if _gagc, _afcdg := _cebfe.(_d.EndElement); _afcdg && _gagc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cebfe)
+}
+
+type ST_ElementTypes []ST_ElementType
+
+func (_fdee *CT_StyleDefinition) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _fdee.UniqueIdAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064"}, Value: _a.Sprintf("\u0025\u0076", *_fdee.UniqueIdAttr)})
+	}
+	if _fdee.MinVerAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0069\u006e\u0056\u0065\u0072"}, Value: _a.Sprintf("\u0025\u0076", *_fdee.MinVerAttr)})
+	}
+	e.EncodeToken(start)
+	if _fdee.Title != nil {
+		_cgdd := _d.StartElement{Name: _d.Name{Local: "\u0074\u0069\u0074l\u0065"}}
+		for _, _bcba := range _fdee.Title {
+			e.EncodeElement(_bcba, _cgdd)
+		}
+	}
+	if _fdee.Desc != nil {
+		_bdbgf := _d.StartElement{Name: _d.Name{Local: "\u0064\u0065\u0073\u0063"}}
+		for _, _ecdfa := range _fdee.Desc {
+			e.EncodeElement(_ecdfa, _bdbgf)
+		}
+	}
+	if _fdee.CatLst != nil {
+		_fgcb := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_fdee.CatLst, _fgcb)
+	}
+	if _fdee.Scene3d != nil {
+		_cfgb := _d.StartElement{Name: _d.Name{Local: "\u0073c\u0065\u006e\u0065\u0033\u0064"}}
+		e.EncodeElement(_fdee.Scene3d, _cfgb)
+	}
+	_abffg := _d.StartElement{Name: _d.Name{Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}}
+	for _, _ecaff := range _fdee.StyleLbl {
+		e.EncodeElement(_ecaff, _abffg)
+	}
+	if _fdee.ExtLst != nil {
+		_adac := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_fdee.ExtLst, _adac)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dfaaf ST_ConstraintType) Validate() error { return _dfaaf.ValidateWithPath("") }
+func (_gefc ST_FlowDirection) String() string {
+	switch _gefc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0072\u006f\u0077"
+	case 2:
+		return "\u0063\u006f\u006c"
+	}
+	return ""
+}
+
+type CT_LayoutNode struct {
+	NameAttr     *string
+	StyleLblAttr *string
+	ChOrderAttr  ST_ChildOrderType
+	MoveWithAttr *string
+	Alg          []*CT_Algorithm
+	Shape        []*CT_Shape
+	PresOf       []*CT_PresentationOf
+	ConstrLst    []*CT_Constraints
+	RuleLst      []*CT_Rules
+	VarLst       []*CT_LayoutVariablePropertySet
+	ForEach      []*CT_ForEach
+	LayoutNode   []*CT_LayoutNode
+	Choose       []*CT_Choose
+	ExtLst       []*_c.CT_OfficeArtExtensionList
+}
+
+func (_gbgca *ST_ClrAppMethod) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gbgca = 0
+	case "\u0073\u0070\u0061\u006e":
+		*_gbgca = 1
+	case "\u0063\u0079\u0063l\u0065":
+		*_gbgca = 2
+	case "\u0072\u0065\u0070\u0065\u0061\u0074":
+		*_gbgca = 3
+	}
+	return nil
+}
+func NewAG_ConstraintAttributes() *AG_ConstraintAttributes {
+	_f := &AG_ConstraintAttributes{}
+	return _f
+}
+func NewCT_SDCategories() *CT_SDCategories { _cfeef := &CT_SDCategories{}; return _cfeef }
+func (_bgfaa ST_BoolOperator) ValidateWithPath(path string) error {
+	switch _bgfaa {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bgfaa))
+	}
+	return nil
+}
+func (_dafc *ST_ConnectorPoint) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dafc = 0
+	case "\u0061\u0075\u0074\u006f":
+		*_dafc = 1
+	case "\u0062\u0043\u0074\u0072":
+		*_dafc = 2
+	case "\u0063\u0074\u0072":
+		*_dafc = 3
+	case "\u006d\u0069\u0064\u004c":
+		*_dafc = 4
+	case "\u006d\u0069\u0064\u0052":
+		*_dafc = 5
+	case "\u0074\u0043\u0074\u0072":
+		*_dafc = 6
+	case "\u0062\u004c":
+		*_dafc = 7
+	case "\u0062\u0052":
+		*_dafc = 8
+	case "\u0074\u004c":
+		*_dafc = 9
+	case "\u0074\u0052":
+		*_dafc = 10
+	case "\u0072\u0061\u0064\u0069\u0061\u006c":
+		*_dafc = 11
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Parameter and its children, prefixing error messages with path
+func (_gddd *CT_Parameter) ValidateWithPath(path string) error {
+	if _gddd.TypeAttr == ST_ParameterIdUnset {
+		return _a.Errorf("\u0025\u0073\u002f\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u0069\u0073\u0020a\u0020m\u0061\u006e\u0064\u0061\u0074\u006f\u0072\u0079\u0020\u0066\u0069\u0065\u006c\u0064", path)
+	}
+	if _acbf := _gddd.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _acbf != nil {
+		return _acbf
+	}
+	if _fabb := _gddd.ValAttr.ValidateWithPath(path + "\u002f\u0056\u0061\u006c\u0041\u0074\u0074\u0072"); _fabb != nil {
+		return _fabb
+	}
+	return nil
+}
+func (_efagc ST_ConnectorRouting) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_efagc.String(), start)
+}
+func NewRelIds() *RelIds { _bdafa := &RelIds{}; _bdafa.CT_RelIds = *NewCT_RelIds(); return _bdafa }
+func (_dccc *CT_StyleLabel) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ccbf := range start.Attr {
+		if _ccbf.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_abcg, _acaaae := _ccbf.Value, error(nil)
+			if _acaaae != nil {
+				return _acaaae
+			}
+			_dccc.NameAttr = _abcg
+			continue
+		}
+	}
+_aage:
+	for {
+		_bbad, _cdfa := d.Token()
+		if _cdfa != nil {
+			return _cdfa
+		}
+		switch _efdb := _bbad.(type) {
+		case _d.StartElement:
+			switch _efdb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073c\u0065\u006e\u0065\u0033\u0064"}:
+				_dccc.Scene3d = _c.NewCT_Scene3D()
+				if _gbgd := d.DecodeElement(_dccc.Scene3d, &_efdb); _gbgd != nil {
+					return _gbgd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0070\u0033\u0064"}:
+				_dccc.Sp3d = _c.NewCT_Shape3D()
+				if _fbce := d.DecodeElement(_dccc.Sp3d, &_efdb); _fbce != nil {
+					return _fbce
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0078\u0050\u0072"}:
+				_dccc.TxPr = NewCT_TextProps()
+				if _gbcd := d.DecodeElement(_dccc.TxPr, &_efdb); _gbcd != nil {
+					return _gbcd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079l\u0065"}:
+				_dccc.Style = _c.NewCT_ShapeStyle()
+				if _dbaf := d.DecodeElement(_dccc.Style, &_efdb); _dbaf != nil {
+					return _dbaf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_dccc.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _gbba := d.DecodeElement(_dccc.ExtLst, &_efdb); _gbba != nil {
+					return _gbba
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053t\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c \u0025\u0076", _efdb.Name)
+				if _aeed := d.Skip(); _aeed != nil {
+					return _aeed
+				}
+			}
+		case _d.EndElement:
+			break _aage
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cbeg ST_FlowDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_adcgf := _d.Attr{}
+	_adcgf.Name = name
+	switch _cbeg {
+	case ST_FlowDirectionUnset:
+		_adcgf.Value = ""
+	case ST_FlowDirectionRow:
+		_adcgf.Value = "\u0072\u006f\u0077"
+	case ST_FlowDirectionCol:
+		_adcgf.Value = "\u0063\u006f\u006c"
+	}
+	return _adcgf, nil
+}
+func (_ffeaf ST_NodeVerticalAlignment) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dgba := _d.Attr{}
+	_dgba.Name = name
+	switch _ffeaf {
+	case ST_NodeVerticalAlignmentUnset:
+		_dgba.Value = ""
+	case ST_NodeVerticalAlignmentT:
+		_dgba.Value = "\u0074"
+	case ST_NodeVerticalAlignmentMid:
+		_dgba.Value = "\u006d\u0069\u0064"
+	case ST_NodeVerticalAlignmentB:
+		_dgba.Value = "\u0062"
+	}
+	return _dgba, nil
+}
+func (_fead *ST_PtType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fead = 0
+	case "\u006e\u006f\u0064\u0065":
+		*_fead = 1
+	case "\u0061\u0073\u0073\u0074":
+		*_fead = 2
+	case "\u0064\u006f\u0063":
+		*_fead = 3
+	case "\u0070\u0072\u0065\u0073":
+		*_fead = 4
+	case "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073":
+		*_fead = 5
+	case "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073":
+		*_fead = 6
+	}
+	return nil
+}
+func (_baaea ST_TextBlockDirection) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_baaea.String(), start)
+}
+func (_efgg *StyleDef) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_efgg.CT_StyleDefinition = *NewCT_StyleDefinition()
+	for _, _gfdbb := range start.Attr {
+		if _gfdbb.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_cdag, _dagcc := _gfdbb.Value, error(nil)
+			if _dagcc != nil {
+				return _dagcc
+			}
+			_efgg.UniqueIdAttr = &_cdag
+			continue
+		}
+		if _gfdbb.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_cbcb, _cfadd := _gfdbb.Value, error(nil)
+			if _cfadd != nil {
+				return _cfadd
+			}
+			_efgg.MinVerAttr = &_cbcb
+			continue
+		}
+	}
+_gfebc:
+	for {
+		_afef, _gcfga := d.Token()
+		if _gcfga != nil {
+			return _gcfga
+		}
+		switch _dfbdd := _afef.(type) {
+		case _d.StartElement:
+			switch _dfbdd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_fggae := NewCT_SDName()
+				if _eabbg := d.DecodeElement(_fggae, &_dfbdd); _eabbg != nil {
+					return _eabbg
+				}
+				_efgg.Title = append(_efgg.Title, _fggae)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_addeg := NewCT_SDDescription()
+				if _eeac := d.DecodeElement(_addeg, &_dfbdd); _eeac != nil {
+					return _eeac
+				}
+				_efgg.Desc = append(_efgg.Desc, _addeg)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_efgg.CatLst = NewCT_SDCategories()
+				if _egcdf := d.DecodeElement(_efgg.CatLst, &_dfbdd); _egcdf != nil {
+					return _egcdf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073c\u0065\u006e\u0065\u0033\u0064"}:
+				_efgg.Scene3d = _c.NewCT_Scene3D()
+				if _ebcd := d.DecodeElement(_efgg.Scene3d, &_dfbdd); _ebcd != nil {
+					return _ebcd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0074\u0079\u006c\u0065\u004c\u0062\u006c"}:
+				_egddb := NewCT_StyleLabel()
+				if _gfdc := d.DecodeElement(_egddb, &_dfbdd); _gfdc != nil {
+					return _gfdc
+				}
+				_efgg.StyleLbl = append(_efgg.StyleLbl, _egddb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_efgg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _ebcb := d.DecodeElement(_efgg.ExtLst, &_dfbdd); _ebcb != nil {
+					return _ebcb
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0020\u0025\u0076", _dfbdd.Name)
+				if _adgbf := d.Skip(); _adgbf != nil {
+					return _adgbf
+				}
+			}
+		case _d.EndElement:
+			break _gfebc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ebbe ST_FunctionOperator) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ebbe.String(), start)
+}
+func (_ffac ST_FlowDirection) Validate() error { return _ffac.ValidateWithPath("") }
+func NewCT_DiagramDefinitionHeaderLst() *CT_DiagramDefinitionHeaderLst {
+	_geg := &CT_DiagramDefinitionHeaderLst{}
+	return _geg
+}
+
+type ST_ConnectorDimension byte
+
+// Validate validates the CT_LayoutVariablePropertySet and its children
+func (_bdfgf *CT_LayoutVariablePropertySet) Validate() error {
+	return _bdfgf.ValidateWithPath("\u0043\u0054\u005f\u004ca\u0079\u006f\u0075\u0074\u0056\u0061\u0072\u0069\u0061\u0062l\u0065P\u0072\u006f\u0070\u0065\u0072\u0074\u0079S\u0065\u0074")
+}
+func NewCT_Constraints() *CT_Constraints { _cgdc := &CT_Constraints{}; return _cgdc }
+
+type ST_VerticalAlignment byte
+
+func (_adgcf ST_ConstraintType) String() string {
+	switch _adgcf {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0061\u006c\u0069\u0067\u006e\u004f\u0066\u0066"
+	case 3:
+		return "\u0062e\u0067\u004d\u0061\u0072\u0067"
+	case 4:
+		return "\u0062\u0065\u006e\u0064\u0044\u0069\u0073\u0074"
+	case 5:
+		return "\u0062\u0065\u0067\u0050\u0061\u0064"
+	case 6:
+		return "\u0062"
+	case 7:
+		return "\u0062\u004d\u0061r\u0067"
+	case 8:
+		return "\u0062\u004f\u0066\u0066"
+	case 9:
+		return "\u0063\u0074\u0072\u0058"
+	case 10:
+		return "\u0063t\u0072\u0058\u004f\u0066\u0066"
+	case 11:
+		return "\u0063\u0074\u0072\u0059"
+	case 12:
+		return "\u0063t\u0072\u0059\u004f\u0066\u0066"
+	case 13:
+		return "\u0063\u006f\u006e\u006e\u0044\u0069\u0073\u0074"
+	case 14:
+		return "\u0064\u0069\u0061\u006d"
+	case 15:
+		return "\u0065n\u0064\u004d\u0061\u0072\u0067"
+	case 16:
+		return "\u0065\u006e\u0064\u0050\u0061\u0064"
+	case 17:
+		return "\u0068"
+	case 18:
+		return "\u0068\u0041\u0072\u0048"
+	case 19:
+		return "\u0068\u004f\u0066\u0066"
+	case 20:
+		return "\u006c"
+	case 21:
+		return "\u006c\u004d\u0061r\u0067"
+	case 22:
+		return "\u006c\u004f\u0066\u0066"
+	case 23:
+		return "\u0072"
+	case 24:
+		return "\u0072\u004d\u0061r\u0067"
+	case 25:
+		return "\u0072\u004f\u0066\u0066"
+	case 26:
+		return "\u0070\u0072\u0069\u006d\u0046\u006f\u006e\u0074\u0053\u007a"
+	case 27:
+		return "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0052\u0061\u0074\u0069\u006f"
+	case 28:
+		return "\u0073e\u0063\u0046\u006f\u006e\u0074\u0053z"
+	case 29:
+		return "\u0073\u0069\u0062S\u0070"
+	case 30:
+		return "\u0073\u0065\u0063\u0053\u0069\u0062\u0053\u0070"
+	case 31:
+		return "\u0073\u0070"
+	case 32:
+		return "\u0073t\u0065\u006d\u0054\u0068\u0069\u0063k"
+	case 33:
+		return "\u0074"
+	case 34:
+		return "\u0074\u004d\u0061r\u0067"
+	case 35:
+		return "\u0074\u004f\u0066\u0066"
+	case 36:
+		return "\u0075\u0073\u0065r\u0041"
+	case 37:
+		return "\u0075\u0073\u0065r\u0042"
+	case 38:
+		return "\u0075\u0073\u0065r\u0043"
+	case 39:
+		return "\u0075\u0073\u0065r\u0044"
+	case 40:
+		return "\u0075\u0073\u0065r\u0045"
+	case 41:
+		return "\u0075\u0073\u0065r\u0046"
+	case 42:
+		return "\u0075\u0073\u0065r\u0047"
+	case 43:
+		return "\u0075\u0073\u0065r\u0048"
+	case 44:
+		return "\u0075\u0073\u0065r\u0049"
+	case 45:
+		return "\u0075\u0073\u0065r\u004a"
+	case 46:
+		return "\u0075\u0073\u0065r\u004b"
+	case 47:
+		return "\u0075\u0073\u0065r\u004c"
+	case 48:
+		return "\u0075\u0073\u0065r\u004d"
+	case 49:
+		return "\u0075\u0073\u0065r\u004e"
+	case 50:
+		return "\u0075\u0073\u0065r\u004f"
+	case 51:
+		return "\u0075\u0073\u0065r\u0050"
+	case 52:
+		return "\u0075\u0073\u0065r\u0051"
+	case 53:
+		return "\u0075\u0073\u0065r\u0052"
+	case 54:
+		return "\u0075\u0073\u0065r\u0053"
+	case 55:
+		return "\u0075\u0073\u0065r\u0054"
+	case 56:
+		return "\u0075\u0073\u0065r\u0055"
+	case 57:
+		return "\u0075\u0073\u0065r\u0056"
+	case 58:
+		return "\u0075\u0073\u0065r\u0057"
+	case 59:
+		return "\u0075\u0073\u0065r\u0058"
+	case 60:
+		return "\u0075\u0073\u0065r\u0059"
+	case 61:
+		return "\u0075\u0073\u0065r\u005a"
+	case 62:
+		return "\u0077"
+	case 63:
+		return "\u0077\u0041\u0072\u0048"
+	case 64:
+		return "\u0077\u004f\u0066\u0066"
+	}
+	return ""
+}
+func (_befbg ST_AutoTextRotation) Validate() error { return _befbg.ValidateWithPath("") }
+
+// Validate validates the AG_ConstraintAttributes and its children
+func (_db *AG_ConstraintAttributes) Validate() error {
+	return _db.ValidateWithPath("\u0041\u0047\u005fCo\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074\u0041\u0074\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u0073")
+}
+func (_ffe *CT_CTCategories) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _ffe.Cat != nil {
+		_dadc := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074"}}
+		for _, _gcc := range _ffe.Cat {
+			e.EncodeElement(_gcc, _dadc)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dace *CT_SampleData) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _dace.UseDefAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0075\u0073\u0065\u0044\u0065\u0066"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_dace.UseDefAttr))})
+	}
+	e.EncodeToken(start)
+	if _dace.DataModel != nil {
+		_bbba := _d.StartElement{Name: _d.Name{Local: "\u0064a\u0074\u0061\u004d\u006f\u0064\u0065l"}}
+		e.EncodeElement(_dace.DataModel, _bbba)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type ST_ArrowheadStyle byte
+
+func (_ggcdg *ST_Offset) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ggcdg = 0
+	case "\u0063\u0074\u0072":
+		*_ggcdg = 1
+	case "\u006f\u0066\u0066":
+		*_ggcdg = 2
+	}
+	return nil
+}
+func (_acgfc *ST_Breakpoint) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_acgfc = 0
+	case "\u0065\u006e\u0064\u0043\u006e\u0076":
+		*_acgfc = 1
+	case "\u0062\u0061\u006c":
+		*_acgfc = 2
+	case "\u0066\u0069\u0078e\u0064":
+		*_acgfc = 3
+	}
+	return nil
+}
+func (_ecb *CT_CTStyleLabel) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006e\u0061\u006d\u0065"}, Value: _a.Sprintf("\u0025\u0076", _ecb.NameAttr)})
+	e.EncodeToken(start)
+	if _ecb.FillClrLst != nil {
+		_feaa := _d.StartElement{Name: _d.Name{Local: "\u0066\u0069\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.FillClrLst, _feaa)
+	}
+	if _ecb.LinClrLst != nil {
+		_abad := _d.StartElement{Name: _d.Name{Local: "\u006ci\u006e\u0043\u006c\u0072\u004c\u0073t"}}
+		e.EncodeElement(_ecb.LinClrLst, _abad)
+	}
+	if _ecb.EffectClrLst != nil {
+		_bdec := _d.StartElement{Name: _d.Name{Local: "\u0065\u0066\u0066e\u0063\u0074\u0043\u006c\u0072\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.EffectClrLst, _bdec)
+	}
+	if _ecb.TxLinClrLst != nil {
+		_gdd := _d.StartElement{Name: _d.Name{Local: "t\u0078\u004c\u0069\u006e\u0043\u006c\u0072\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.TxLinClrLst, _gdd)
+	}
+	if _ecb.TxFillClrLst != nil {
+		_bgb := _d.StartElement{Name: _d.Name{Local: "\u0074\u0078\u0046i\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.TxFillClrLst, _bgb)
+	}
+	if _ecb.TxEffectClrLst != nil {
+		_fad := _d.StartElement{Name: _d.Name{Local: "\u0074\u0078\u0045\u0066\u0066\u0065\u0063\u0074\u0043l\u0072\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.TxEffectClrLst, _fad)
+	}
+	if _ecb.ExtLst != nil {
+		_acfb := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_ecb.ExtLst, _acfb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_eedc *ST_ElementType) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_eedc = 0
+	case "\u0061\u006c\u006c":
+		*_eedc = 1
+	case "\u0064\u006f\u0063":
+		*_eedc = 2
+	case "\u006e\u006f\u0064\u0065":
+		*_eedc = 3
+	case "\u006e\u006f\u0072\u006d":
+		*_eedc = 4
+	case "\u006eo\u006e\u004e\u006f\u0072\u006d":
+		*_eedc = 5
+	case "\u0061\u0073\u0073\u0074":
+		*_eedc = 6
+	case "\u006eo\u006e\u0041\u0073\u0073\u0074":
+		*_eedc = 7
+	case "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073":
+		*_eedc = 8
+	case "\u0070\u0072\u0065\u0073":
+		*_eedc = 9
+	case "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073":
+		*_eedc = 10
+	}
+	return nil
+}
+func (_fegfdb *ST_RotationPath) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fegfdb = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_fegfdb = 1
+	case "\u0061l\u006f\u006e\u0067\u0050\u0061\u0074h":
+		*_fegfdb = 2
+	}
+	return nil
+}
+
+type CT_LayoutVariablePropertySet struct {
+	OrgChart      *CT_OrgChart
+	ChMax         *CT_ChildMax
+	ChPref        *CT_ChildPref
+	BulletEnabled *CT_BulletEnabled
+	Dir           *CT_Direction
+	HierBranch    *CT_HierBranchStyle
+	AnimOne       *CT_AnimOne
+	AnimLvl       *CT_AnimLvl
+	ResizeHandles *CT_ResizeHandles
+}
+
+func (_agfgd *ST_NodeVerticalAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_agfgd = 0
+	case "\u0074":
+		*_agfgd = 1
+	case "\u006d\u0069\u0064":
+		*_agfgd = 2
+	case "\u0062":
+		*_agfgd = 3
+	}
+	return nil
+}
+func (_dcdcd ST_PyramidAccentPosition) Validate() error { return _dcdcd.ValidateWithPath("") }
+func (_bfef *ST_PrSetCustVal) Validate() error          { return _bfef.ValidateWithPath("") }
+func (_adbfb *CT_Parameter) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	_dbdd, _fcaa := _adbfb.TypeAttr.MarshalXMLAttr(_d.Name{Local: "\u0074\u0079\u0070\u0065"})
+	if _fcaa != nil {
+		return _fcaa
+	}
+	start.Attr = append(start.Attr, _dbdd)
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _adbfb.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the CT_HierBranchStyle and its children
+func (_edfb *CT_HierBranchStyle) Validate() error {
+	return _edfb.ValidateWithPath("\u0043T\u005fH\u0069\u0065\u0072\u0042\u0072a\u006e\u0063h\u0053\u0074\u0079\u006c\u0065")
+}
+func (_gcag ST_ChildAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_gcag.String(), start)
+}
+func (_beaf ST_AnimOneStr) ValidateWithPath(path string) error {
+	switch _beaf {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_beaf))
+	}
+	return nil
+}
+func (_bdgg ST_DiagramTextAlignment) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_bdgg.String(), start)
+}
+func (_bgcfb ST_TextAnchorVertical) String() string {
+	switch _bgcfb {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074"
+	case 2:
+		return "\u006d\u0069\u0064"
+	case 3:
+		return "\u0062"
+	}
+	return ""
+}
+func (_aebag ST_CenterShapeMapping) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_acggf := _d.Attr{}
+	_acggf.Name = name
+	switch _aebag {
+	case ST_CenterShapeMappingUnset:
+		_acggf.Value = ""
+	case ST_CenterShapeMappingNone:
+		_acggf.Value = "\u006e\u006f\u006e\u0065"
+	case ST_CenterShapeMappingFNode:
+		_acggf.Value = "\u0066\u004e\u006fd\u0065"
+	}
+	return _acggf, nil
+}
+func (_fdgb *CT_Description) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _fdgb.LangAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006c\u0061\u006e\u0067"}, Value: _a.Sprintf("\u0025\u0076", *_fdgb.LangAttr)})
+	}
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0076", _fdgb.ValAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_gfaec ST_HierBranchStyle) Validate() error { return _gfaec.ValidateWithPath("") }
+
+type ColorsDef struct{ CT_ColorTransform }
+
+func (_ggbff ST_TextAnchorHorizontal) String() string {
+	switch _ggbff {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0063\u0074\u0072"
+	}
+	return ""
+}
+
+const (
+	ST_SecondaryChildAlignmentUnset ST_SecondaryChildAlignment = 0
+	ST_SecondaryChildAlignmentNone  ST_SecondaryChildAlignment = 1
+	ST_SecondaryChildAlignmentT     ST_SecondaryChildAlignment = 2
+	ST_SecondaryChildAlignmentB     ST_SecondaryChildAlignment = 3
+	ST_SecondaryChildAlignmentL     ST_SecondaryChildAlignment = 4
+	ST_SecondaryChildAlignmentR     ST_SecondaryChildAlignment = 5
+)
+
+func (_dbge *CT_Description) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _gffe := range start.Attr {
+		if _gffe.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_dbbed, _bbcc := _gffe.Value, error(nil)
+			if _bbcc != nil {
+				return _bbcc
+			}
+			_dbge.LangAttr = &_dbbed
+			continue
+		}
+		if _gffe.Name.Local == "\u0076\u0061\u006c" {
+			_dacd, _dbaa := _gffe.Value, error(nil)
+			if _dbaa != nil {
+				return _dbaa
+			}
+			_dbge.ValAttr = _dacd
+			continue
+		}
+	}
+	for {
+		_ggfa, _efa := d.Token()
+		if _efa != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0043\u0054\u005fD\u0065\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e:\u0020\u0025\u0073", _efa)
+		}
+		if _acgdc, _gagff := _ggfa.(_d.EndElement); _gagff && _acgdc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_gef *CT_AdjLst) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _gef.Adj != nil {
+		_dfb := _d.StartElement{Name: _d.Name{Local: "\u0061\u0064\u006a"}}
+		for _, _cad := range _gef.Adj {
+			e.EncodeElement(_cad, _dfb)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_When struct {
+	NameAttr          *string
+	FuncAttr          ST_FunctionType
+	ArgAttr           *ST_FunctionArgument
+	OpAttr            ST_FunctionOperator
+	ValAttr           ST_FunctionValue
+	Alg               []*CT_Algorithm
+	Shape             []*CT_Shape
+	PresOf            []*CT_PresentationOf
+	ConstrLst         []*CT_Constraints
+	RuleLst           []*CT_Rules
+	ForEach           []*CT_ForEach
+	LayoutNode        []*CT_LayoutNode
+	Choose            []*CT_Choose
+	ExtLst            []*_c.CT_OfficeArtExtensionList
+	AxisAttr          *ST_AxisTypes
+	PtTypeAttr        *ST_ElementTypes
+	HideLastTransAttr *ST_Booleans
+	StAttr            *ST_Ints
+	CntAttr           *ST_UnsignedInts
+	StepAttr          *ST_Ints
+}
+type ST_ContinueDirection byte
+
+// ValidateWithPath validates the CT_LayoutNode and its children, prefixing error messages with path
+func (_dddf *CT_LayoutNode) ValidateWithPath(path string) error {
+	if _eaad := _dddf.ChOrderAttr.ValidateWithPath(path + "\u002f\u0043\u0068O\u0072\u0064\u0065\u0072\u0041\u0074\u0074\u0072"); _eaad != nil {
+		return _eaad
+	}
+	for _fgad, _bbec := range _dddf.Alg {
+		if _abec := _bbec.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u006c\u0067\u005b\u0025\u0064\u005d", path, _fgad)); _abec != nil {
+			return _abec
+		}
+	}
+	for _afccc, _fbbfb := range _dddf.Shape {
+		if _egge := _fbbfb.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fS\u0068\u0061\u0070\u0065\u005b\u0025\u0064\u005d", path, _afccc)); _egge != nil {
+			return _egge
+		}
+	}
+	for _fbeb, _dcaf := range _dddf.PresOf {
+		if _gfea := _dcaf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0050\u0072\u0065\u0073\u004f\u0066\u005b\u0025\u0064\u005d", path, _fbeb)); _gfea != nil {
+			return _gfea
+		}
+	}
+	for _eefe, _dgdb := range _dddf.ConstrLst {
+		if _bcfbd := _dgdb.ValidateWithPath(_a.Sprintf("\u0025\u0073/\u0043\u006f\u006es\u0074\u0072\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _eefe)); _bcfbd != nil {
+			return _bcfbd
+		}
+	}
+	for _fddd, _bbgf := range _dddf.RuleLst {
+		if _egec := _bbgf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0052\u0075\u006c\u0065\u004c\u0073t\u005b\u0025\u0064\u005d", path, _fddd)); _egec != nil {
+			return _egec
+		}
+	}
+	for _eged, _geca := range _dddf.VarLst {
+		if _addc := _geca.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0056\u0061\u0072\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _eged)); _addc != nil {
+			return _addc
+		}
+	}
+	for _bef, _agec := range _dddf.ForEach {
+		if _afba := _agec.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0046\u006f\u0072\u0045\u0061\u0063h\u005b\u0025\u0064\u005d", path, _bef)); _afba != nil {
+			return _afba
+		}
+	}
+	for _bafbf, _gbda := range _dddf.LayoutNode {
+		if _ecdgg := _gbda.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064e\u005b\u0025\u0064\u005d", path, _bafbf)); _ecdgg != nil {
+			return _ecdgg
+		}
+	}
+	for _ebfd, _afcd := range _dddf.Choose {
+		if _bbfe := _afcd.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u006f\u0073\u0065\u005b\u0025\u0064\u005d", path, _ebfd)); _bbfe != nil {
+			return _bbfe
+		}
+	}
+	for _bag, _dbcac := range _dddf.ExtLst {
+		if _ffbb := _dbcac.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0045\u0078\u0074\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _bag)); _ffbb != nil {
+			return _ffbb
+		}
+	}
+	return nil
+}
+func (_fdca ST_StartingElement) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_fdca.String(), start)
+}
+func NewCT_Rules() *CT_Rules           { _eefea := &CT_Rules{}; return _eefea }
+func NewCT_StyleLabel() *CT_StyleLabel { _ecab := &CT_StyleLabel{}; return _ecab }
+
+const (
+	ST_AnimOneStrUnset  ST_AnimOneStr = 0
+	ST_AnimOneStrNone   ST_AnimOneStr = 1
+	ST_AnimOneStrOne    ST_AnimOneStr = 2
+	ST_AnimOneStrBranch ST_AnimOneStr = 3
+)
+
+type ST_HierBranchStyle byte
+type ST_CenterShapeMapping byte
+
+const (
+	ST_FallbackDimensionUnset ST_FallbackDimension = 0
+	ST_FallbackDimension1D    ST_FallbackDimension = 1
+	ST_FallbackDimension2D    ST_FallbackDimension = 2
+)
+
+func (_gaebcc ST_OutputShapeType) ValidateWithPath(path string) error {
+	switch _gaebcc {
+	case 0, 1, 2:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gaebcc))
+	}
+	return nil
+}
+
+type ST_AxisTypes []ST_AxisType
+
+func NewCT_LayoutNode() *CT_LayoutNode { _deec := &CT_LayoutNode{}; return _deec }
+func (_dfceg ST_NodeVerticalAlignment) String() string {
+	switch _dfceg {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074"
+	case 2:
+		return "\u006d\u0069\u0064"
+	case 3:
+		return "\u0062"
+	}
+	return ""
+}
+func (_eeg *CT_CTStyleLabel) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _caa := range start.Attr {
+		if _caa.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_gfb, _ddff := _caa.Value, error(nil)
+			if _ddff != nil {
+				return _ddff
+			}
+			_eeg.NameAttr = _gfb
+			continue
+		}
+	}
+_eabb:
+	for {
+		_gecd, _ade := d.Token()
+		if _ade != nil {
+			return _ade
+		}
+		switch _dce := _gecd.(type) {
+		case _d.StartElement:
+			switch _dce.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0066\u0069\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"}:
+				_eeg.FillClrLst = NewCT_Colors()
+				if _cffa := d.DecodeElement(_eeg.FillClrLst, &_dce); _cffa != nil {
+					return _cffa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006ci\u006e\u0043\u006c\u0072\u004c\u0073t"}:
+				_eeg.LinClrLst = NewCT_Colors()
+				if _gbc := d.DecodeElement(_eeg.LinClrLst, &_dce); _gbc != nil {
+					return _gbc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0066\u0066e\u0063\u0074\u0043\u006c\u0072\u004c\u0073\u0074"}:
+				_eeg.EffectClrLst = NewCT_Colors()
+				if _gff := d.DecodeElement(_eeg.EffectClrLst, &_dce); _gff != nil {
+					return _gff
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "t\u0078\u004c\u0069\u006e\u0043\u006c\u0072\u004c\u0073\u0074"}:
+				_eeg.TxLinClrLst = NewCT_Colors()
+				if _dcgd := d.DecodeElement(_eeg.TxLinClrLst, &_dce); _dcgd != nil {
+					return _dcgd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0078\u0046i\u006c\u006c\u0043\u006c\u0072\u004c\u0073\u0074"}:
+				_eeg.TxFillClrLst = NewCT_Colors()
+				if _gbee := d.DecodeElement(_eeg.TxFillClrLst, &_dce); _gbee != nil {
+					return _gbee
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0078\u0045\u0066\u0066\u0065\u0063\u0074\u0043l\u0072\u004c\u0073\u0074"}:
+				_eeg.TxEffectClrLst = NewCT_Colors()
+				if _bge := d.DecodeElement(_eeg.TxEffectClrLst, &_dce); _bge != nil {
+					return _bge
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_eeg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _fgba := d.DecodeElement(_eeg.ExtLst, &_dce); _fgba != nil {
+					return _fgba
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u0054\u0053t\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c\u0020\u0025\u0076", _dce.Name)
+				if _gcd := d.Skip(); _gcd != nil {
+					return _gcd
+				}
+			}
+		case _d.EndElement:
+			break _eabb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewCT_ColorTransformHeaderLst() *CT_ColorTransformHeaderLst {
+	_caad := &CT_ColorTransformHeaderLst{}
+	return _caad
+}
+func (_adcbe *LayoutDef) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0069"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u006ca\u0079\u006f\u0075\u0074\u0044\u0065f"
+	return _adcbe.CT_DiagramDefinition.MarshalXML(e, start)
+}
+func (_dgdeg *ST_TextBlockDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_adccea, _ggac := d.Token()
+	if _ggac != nil {
+		return _ggac
+	}
+	if _affb, _aaadc := _adccea.(_d.EndElement); _aaadc && _affb.Name == start.Name {
+		*_dgdeg = 1
+		return nil
+	}
+	if _fecf, _cefd := _adccea.(_d.CharData); !_cefd {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _adccea)
+	} else {
+		switch string(_fecf) {
+		case "":
+			*_dgdeg = 0
+		case "\u0068\u006f\u0072\u007a":
+			*_dgdeg = 1
+		case "\u0076\u0065\u0072\u0074":
+			*_dgdeg = 2
+		}
+	}
+	_adccea, _ggac = d.Token()
+	if _ggac != nil {
+		return _ggac
+	}
+	if _dbfab, _dfdgg := _adccea.(_d.EndElement); _dfdgg && _dbfab.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _adccea)
+}
+
+type CT_AdjLst struct{ Adj []*CT_Adj }
+
+func (_agfeb ST_FunctionOperator) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_bcda := _d.Attr{}
+	_bcda.Name = name
+	switch _agfeb {
+	case ST_FunctionOperatorUnset:
+		_bcda.Value = ""
+	case ST_FunctionOperatorEqu:
+		_bcda.Value = "\u0065\u0071\u0075"
+	case ST_FunctionOperatorNeq:
+		_bcda.Value = "\u006e\u0065\u0071"
+	case ST_FunctionOperatorGt:
+		_bcda.Value = "\u0067\u0074"
+	case ST_FunctionOperatorLt:
+		_bcda.Value = "\u006c\u0074"
+	case ST_FunctionOperatorGte:
+		_bcda.Value = "\u0067\u0074\u0065"
+	case ST_FunctionOperatorLte:
+		_bcda.Value = "\u006c\u0074\u0065"
+	}
+	return _bcda, nil
+}
+func NewCT_PresentationOf() *CT_PresentationOf { _agbd := &CT_PresentationOf{}; return _agbd }
+
+type CT_DiagramDefinition struct {
+	UniqueIdAttr *string
+	MinVerAttr   *string
+	DefStyleAttr *string
+	Title        []*CT_Name
+	Desc         []*CT_Description
+	CatLst       *CT_Categories
+	SampData     *CT_SampleData
+	StyleData    *CT_SampleData
+	ClrData      *CT_SampleData
+	LayoutNode   *CT_LayoutNode
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+func (_cffae *CT_Categories) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _cffae.Cat != nil {
+		_ggd := _d.StartElement{Name: _d.Name{Local: "\u0063\u0061\u0074"}}
+		for _, _fed := range _cffae.Cat {
+			e.EncodeElement(_fed, _ggd)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_Parameter struct {
+	TypeAttr ST_ParameterId
+	ValAttr  ST_ParameterVal
+}
+
+func NewLayoutDef() *LayoutDef {
+	_dfcf := &LayoutDef{}
+	_dfcf.CT_DiagramDefinition = *NewCT_DiagramDefinition()
+	return _dfcf
+}
+
+// Validate validates the CT_SDCategory and its children
+func (_dadf *CT_SDCategory) Validate() error {
+	return _dadf.ValidateWithPath("\u0043\u0054\u005f\u0053\u0044\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079")
+}
+func (_affed *CT_Shape) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _affed.RotAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u006f\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_affed.RotAttr)})
+	}
+	if _affed.TypeAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0074\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_affed.TypeAttr)})
+	}
+	if _affed.BlipAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u0062\u006c\u0069\u0070"}, Value: _a.Sprintf("\u0025\u0076", *_affed.BlipAttr)})
+	}
+	if _affed.ZOrderOffAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u007aO\u0072\u0064\u0065\u0072\u004f\u0066f"}, Value: _a.Sprintf("\u0025\u0076", *_affed.ZOrderOffAttr)})
+	}
+	if _affed.HideGeomAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0068\u0069\u0064\u0065\u0047\u0065\u006f\u006d"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_affed.HideGeomAttr))})
+	}
+	if _affed.LkTxEntryAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006ck\u0054\u0078\u0045\u006e\u0074\u0072y"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_affed.LkTxEntryAttr))})
+	}
+	if _affed.BlipPhldrAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0062l\u0069\u0070\u0050\u0068\u006c\u0064r"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_affed.BlipPhldrAttr))})
+	}
+	e.EncodeToken(start)
+	if _affed.AdjLst != nil {
+		_dgeea := _d.StartElement{Name: _d.Name{Local: "\u0061\u0064\u006a\u004c\u0073\u0074"}}
+		e.EncodeElement(_affed.AdjLst, _dgeea)
+	}
+	if _affed.ExtLst != nil {
+		_cdgfg := _d.StartElement{Name: _d.Name{Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}}
+		e.EncodeElement(_affed.ExtLst, _cdgfg)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_edfc ST_SecondaryChildAlignment) Validate() error { return _edfc.ValidateWithPath("") }
+func (_afbc *CT_OrgChart) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fgge := range start.Attr {
+		if _fgge.Name.Local == "\u0076\u0061\u006c" {
+			_gdfb, _feaac := _ge.ParseBool(_fgge.Value)
+			if _feaac != nil {
+				return _feaac
+			}
+			_afbc.ValAttr = &_gdfb
+			continue
+		}
+	}
+	for {
+		_ebbd, _fgea := d.Token()
+		if _fgea != nil {
+			return _a.Errorf("\u0070\u0061\u0072si\u006e\u0067\u0020\u0043\u0054\u005f\u004f\u0072\u0067\u0043\u0068\u0061\u0072\u0074\u003a\u0020\u0025\u0073", _fgea)
+		}
+		if _beeb, _fcgf := _ebbd.(_d.EndElement); _fcgf && _beeb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_ggbefc *ST_NodeHorizontalAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_beab, _gcad := d.Token()
+	if _gcad != nil {
+		return _gcad
+	}
+	if _bdgaa, _gadca := _beab.(_d.EndElement); _gadca && _bdgaa.Name == start.Name {
+		*_ggbefc = 1
+		return nil
+	}
+	if _eabd, _bcfad := _beab.(_d.CharData); !_bcfad {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _beab)
+	} else {
+		switch string(_eabd) {
+		case "":
+			*_ggbefc = 0
+		case "\u006c":
+			*_ggbefc = 1
+		case "\u0063\u0074\u0072":
+			*_ggbefc = 2
+		case "\u0072":
+			*_ggbefc = 3
+		}
+	}
+	_beab, _gcad = d.Token()
+	if _gcad != nil {
+		return _gcad
+	}
+	if _aeedg, _gfged := _beab.(_d.EndElement); _gfged && _aeedg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _beab)
+}
+func (_ccfcf ST_ConnectorRouting) Validate() error { return _ccfcf.ValidateWithPath("") }
+func NewCT_Parameter() *CT_Parameter {
+	_agfc := &CT_Parameter{}
+	_agfc.TypeAttr = ST_ParameterId(1)
+	return _agfc
+}
+func (_ebdcc ST_ChildDirection) Validate() error { return _ebdcc.ValidateWithPath("") }
+
+type CT_TextProps struct {
+	Sp3d   *_c.CT_Shape3D
+	FlatTx *_c.CT_FlatText
+}
+type CT_CTCategory struct {
+	TypeAttr string
+	PriAttr  uint32
+}
+
+func (_bbcgg *CT_StyleDefinitionHeader) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _cbcad := range start.Attr {
+		if _cbcad.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_gdc, _cedfa := _cbcad.Value, error(nil)
+			if _cedfa != nil {
+				return _cedfa
+			}
+			_bbcgg.UniqueIdAttr = _gdc
+			continue
+		}
+		if _cbcad.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_bfcfa, _aded := _cbcad.Value, error(nil)
+			if _aded != nil {
+				return _aded
+			}
+			_bbcgg.MinVerAttr = &_bfcfa
+			continue
+		}
+		if _cbcad.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_eagf, _aaece := _ge.ParseInt(_cbcad.Value, 10, 32)
+			if _aaece != nil {
+				return _aaece
+			}
+			_adgc := int32(_eagf)
+			_bbcgg.ResIdAttr = &_adgc
+			continue
+		}
+	}
+_bgaed:
+	for {
+		_dagc, _bfdf := d.Token()
+		if _bfdf != nil {
+			return _bfdf
+		}
+		switch _dcca := _dagc.(type) {
+		case _d.StartElement:
+			switch _dcca.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_cded := NewCT_SDName()
+				if _daab := d.DecodeElement(_cded, &_dcca); _daab != nil {
+					return _daab
+				}
+				_bbcgg.Title = append(_bbcgg.Title, _cded)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_aacac := NewCT_SDDescription()
+				if _efbg := d.DecodeElement(_aacac, &_dcca); _efbg != nil {
+					return _efbg
+				}
+				_bbcgg.Desc = append(_bbcgg.Desc, _aacac)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_bbcgg.CatLst = NewCT_SDCategories()
+				if _cfgf := d.DecodeElement(_bbcgg.CatLst, &_dcca); _cfgf != nil {
+					return _cfgf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_bbcgg.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _gedd := d.DecodeElement(_bbcgg.ExtLst, &_dcca); _gedd != nil {
+					return _gedd
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048e\u0061\u0064\u0065\u0072\u0020%\u0076", _dcca.Name)
+				if _efaag := d.Skip(); _efaag != nil {
+					return _efaag
+				}
+			}
+		case _d.EndElement:
+			break _bgaed
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ceeb *CT_CxnList) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_dcfg:
+	for {
+		_adbab, _gddg := d.Token()
+		if _gddg != nil {
+			return _gddg
+		}
+		switch _bebbc := _adbab.(type) {
+		case _d.StartElement:
+			switch _bebbc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0078\u006e"}:
+				_edf := NewCT_Cxn()
+				if _ecae := d.DecodeElement(_edf, &_bebbc); _ecae != nil {
+					return _ecae
+				}
+				_ceeb.Cxn = append(_ceeb.Cxn, _edf)
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fC\u0078\u006e\u004c\u0069\u0073\u0074\u0020\u0025\u0076", _bebbc.Name)
+				if _gacf := d.Skip(); _gacf != nil {
+					return _gacf
+				}
+			}
+		case _d.EndElement:
+			break _dcfg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_afaf *ST_BoolOperator) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_afaf = 0
+	case "\u006e\u006f\u006e\u0065":
+		*_afaf = 1
+	case "\u0065\u0071\u0075":
+		*_afaf = 2
+	case "\u0067\u0074\u0065":
+		*_afaf = 3
+	case "\u006c\u0074\u0065":
+		*_afaf = 4
+	}
+	return nil
+}
+func (_caadg ST_HierarchyAlignment) ValidateWithPath(path string) error {
+	switch _caadg {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_caadg))
+	}
+	return nil
+}
+func (_effa *CT_Pt) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _ccfb := range start.Attr {
+		if _ccfb.Name.Local == "\u006do\u0064\u0065\u006c\u0049\u0064" {
+			_cagb, _faabf := ParseUnionST_ModelId(_ccfb.Value)
+			if _faabf != nil {
+				return _faabf
+			}
+			_effa.ModelIdAttr = _cagb
+			continue
+		}
+		if _ccfb.Name.Local == "\u0074\u0079\u0070\u0065" {
+			_effa.TypeAttr.UnmarshalXMLAttr(_ccfb)
+			continue
+		}
+		if _ccfb.Name.Local == "\u0063\u0078\u006eI\u0064" {
+			_cbgc, _dgcc := ParseUnionST_ModelId(_ccfb.Value)
+			if _dgcc != nil {
+				return _dgcc
+			}
+			_effa.CxnIdAttr = &_cbgc
+			continue
+		}
+	}
+_bceg:
+	for {
+		_beec, _abgf := d.Token()
+		if _abgf != nil {
+			return _abgf
+		}
+		switch _ddbb := _beec.(type) {
+		case _d.StartElement:
+			switch _ddbb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0053e\u0074"}:
+				_effa.PrSet = NewCT_ElemPropSet()
+				if _ffdf := d.DecodeElement(_effa.PrSet, &_ddbb); _ffdf != nil {
+					return _ffdf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0070\u0050\u0072"}:
+				_effa.SpPr = _c.NewCT_ShapeProperties()
+				if _afdb := d.DecodeElement(_effa.SpPr, &_ddbb); _afdb != nil {
+					return _afdb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074"}:
+				_effa.T = _c.NewCT_TextBody()
+				if _bcfg := d.DecodeElement(_effa.T, &_ddbb); _bcfg != nil {
+					return _bcfg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_effa.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _ebaa := d.DecodeElement(_effa.ExtLst, &_ddbb); _ebaa != nil {
+					return _ebaa
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006fn \u0043\u0054\u005fP\u0074 \u0025\u0076", _ddbb.Name)
+				if _ceeac := d.Skip(); _ceeac != nil {
+					return _ceeac
+				}
+			}
+		case _d.EndElement:
+			break _bceg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_fdba *ST_OutputShapeType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_agae, _abcge := d.Token()
+	if _abcge != nil {
+		return _abcge
+	}
+	if _fbcf, _fgfd := _agae.(_d.EndElement); _fgfd && _fbcf.Name == start.Name {
+		*_fdba = 1
+		return nil
+	}
+	if _cdcac, _ecaga := _agae.(_d.CharData); !_ecaga {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _agae)
+	} else {
+		switch string(_cdcac) {
+		case "":
+			*_fdba = 0
+		case "\u006e\u006f\u006e\u0065":
+			*_fdba = 1
+		case "\u0063\u006f\u006e\u006e":
+			*_fdba = 2
+		}
+	}
+	_agae, _abcge = d.Token()
+	if _abcge != nil {
+		return _abcge
+	}
+	if _cbeaf, _ggece := _agae.(_d.EndElement); _ggece && _cbeaf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _agae)
+}
+
+type ST_PyramidAccentPosition byte
+
+func (_ccgab ST_ConnectorPoint) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_fcdc := _d.Attr{}
+	_fcdc.Name = name
+	switch _ccgab {
+	case ST_ConnectorPointUnset:
+		_fcdc.Value = ""
+	case ST_ConnectorPointAuto:
+		_fcdc.Value = "\u0061\u0075\u0074\u006f"
+	case ST_ConnectorPointBCtr:
+		_fcdc.Value = "\u0062\u0043\u0074\u0072"
+	case ST_ConnectorPointCtr:
+		_fcdc.Value = "\u0063\u0074\u0072"
+	case ST_ConnectorPointMidL:
+		_fcdc.Value = "\u006d\u0069\u0064\u004c"
+	case ST_ConnectorPointMidR:
+		_fcdc.Value = "\u006d\u0069\u0064\u0052"
+	case ST_ConnectorPointTCtr:
+		_fcdc.Value = "\u0074\u0043\u0074\u0072"
+	case ST_ConnectorPointBL:
+		_fcdc.Value = "\u0062\u004c"
+	case ST_ConnectorPointBR:
+		_fcdc.Value = "\u0062\u0052"
+	case ST_ConnectorPointTL:
+		_fcdc.Value = "\u0074\u004c"
+	case ST_ConnectorPointTR:
+		_fcdc.Value = "\u0074\u0052"
+	case ST_ConnectorPointRadial:
+		_fcdc.Value = "\u0072\u0061\u0064\u0069\u0061\u006c"
+	}
+	return _fcdc, nil
+}
+func (_acdg ST_Direction) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_acdg.String(), start)
+}
+
+type CT_Categories struct{ Cat []*CT_Category }
+
+func (_fceb ST_SecondaryChildAlignment) String() string {
+	switch _fceb {
+	case 0:
+		return ""
+	case 1:
+		return "\u006e\u006f\u006e\u0065"
+	case 2:
+		return "\u0074"
+	case 3:
+		return "\u0062"
+	case 4:
+		return "\u006c"
+	case 5:
+		return "\u0072"
+	}
+	return ""
+}
+func (_cbef *ST_GrowDirection) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ccfed, _fecce := d.Token()
+	if _fecce != nil {
+		return _fecce
+	}
+	if _daagf, _gfga := _ccfed.(_d.EndElement); _gfga && _daagf.Name == start.Name {
+		*_cbef = 1
+		return nil
+	}
+	if _cafdd, _cfge := _ccfed.(_d.CharData); !_cfge {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ccfed)
+	} else {
+		switch string(_cafdd) {
+		case "":
+			*_cbef = 0
+		case "\u0074\u004c":
+			*_cbef = 1
+		case "\u0074\u0052":
+			*_cbef = 2
+		case "\u0062\u004c":
+			*_cbef = 3
+		case "\u0062\u0052":
+			*_cbef = 4
+		}
+	}
+	_ccfed, _fecce = d.Token()
+	if _fecce != nil {
+		return _fecce
+	}
+	if _gdfa, _acee := _ccfed.(_d.EndElement); _acee && _gdfa.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ccfed)
+}
+
+// ValidateWithPath validates the CT_Cxn and its children, prefixing error messages with path
+func (_dcc *CT_Cxn) ValidateWithPath(path string) error {
+	if _dcgc := _dcc.ModelIdAttr.ValidateWithPath(path + "\u002f\u004d\u006fd\u0065\u006c\u0049\u0064\u0041\u0074\u0074\u0072"); _dcgc != nil {
+		return _dcgc
+	}
+	if _egbd := _dcc.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _egbd != nil {
+		return _egbd
+	}
+	if _eaeb := _dcc.SrcIdAttr.ValidateWithPath(path + "\u002f\u0053\u0072\u0063\u0049\u0064\u0041\u0074\u0074\u0072"); _eaeb != nil {
+		return _eaeb
+	}
+	if _gfce := _dcc.DestIdAttr.ValidateWithPath(path + "/\u0044\u0065\u0073\u0074\u0049\u0064\u0041\u0074\u0074\u0072"); _gfce != nil {
+		return _gfce
+	}
+	if _dcc.ParTransIdAttr != nil {
+		if _cbe := _dcc.ParTransIdAttr.ValidateWithPath(path + "\u002fP\u0061r\u0054\u0072\u0061\u006e\u0073\u0049\u0064\u0041\u0074\u0074\u0072"); _cbe != nil {
+			return _cbe
+		}
+	}
+	if _dcc.SibTransIdAttr != nil {
+		if _feee := _dcc.SibTransIdAttr.ValidateWithPath(path + "\u002fS\u0069b\u0054\u0072\u0061\u006e\u0073\u0049\u0064\u0041\u0074\u0074\u0072"); _feee != nil {
+			return _feee
+		}
+	}
+	if _dcc.ExtLst != nil {
+		if _cedf := _dcc.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _cedf != nil {
+			return _cedf
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_SDName and its children
+func (_dgef *CT_SDName) Validate() error {
+	return _dgef.ValidateWithPath("\u0043T\u005f\u0053\u0044\u004e\u0061\u006de")
+}
+func (_ccebf ST_ModelId) String() string {
+	if _ccebf.Int32 != nil {
+		return _a.Sprintf("\u0025\u0076", *_ccebf.Int32)
+	}
+	if _ccebf.ST_Guid != nil {
+		return _a.Sprintf("\u0025\u0076", *_ccebf.ST_Guid)
+	}
+	return ""
+}
+
+type CT_ColorTransform struct {
+	UniqueIdAttr *string
+	MinVerAttr   *string
+	Title        []*CT_CTName
+	Desc         []*CT_CTDescription
+	CatLst       *CT_CTCategories
+	StyleLbl     []*CT_CTStyleLabel
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+func ParseUnionST_ModelId(s string) (ST_ModelId, error) { return ST_ModelId{}, nil }
+
+// ValidateWithPath validates the CT_Constraint and its children, prefixing error messages with path
+func (_gefg *CT_Constraint) ValidateWithPath(path string) error {
+	if _bdf := _gefg.OpAttr.ValidateWithPath(path + "\u002fO\u0070\u0041\u0074\u0074\u0072"); _bdf != nil {
+		return _bdf
+	}
+	if _gefg.ExtLst != nil {
+		if _bfd := _gefg.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _bfd != nil {
+			return _bfd
+		}
+	}
+	if _bgff := _gefg.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _bgff != nil {
+		return _bgff
+	}
+	if _agbc := _gefg.ForAttr.ValidateWithPath(path + "\u002f\u0046\u006f\u0072\u0041\u0074\u0074\u0072"); _agbc != nil {
+		return _agbc
+	}
+	if _fdfd := _gefg.PtTypeAttr.ValidateWithPath(path + "/\u0050\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _fdfd != nil {
+		return _fdfd
+	}
+	if _edaa := _gefg.RefTypeAttr.ValidateWithPath(path + "\u002f\u0052\u0065f\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _edaa != nil {
+		return _edaa
+	}
+	if _abcb := _gefg.RefForAttr.ValidateWithPath(path + "/\u0052\u0065\u0066\u0046\u006f\u0072\u0041\u0074\u0074\u0072"); _abcb != nil {
+		return _abcb
+	}
+	if _dac := _gefg.RefPtTypeAttr.ValidateWithPath(path + "\u002f\u0052\u0065\u0066\u0050\u0074\u0054\u0079\u0070e\u0041\u0074\u0074\u0072"); _dac != nil {
+		return _dac
+	}
+	return nil
+}
+func (_dcgde ST_TextBlockDirection) String() string {
+	switch _dcgde {
+	case 0:
+		return ""
+	case 1:
+		return "\u0068\u006f\u0072\u007a"
+	case 2:
+		return "\u0076\u0065\u0072\u0074"
+	}
+	return ""
+}
+func (_efcga *ST_Direction) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cbgdg, _bdeec := d.Token()
+	if _bdeec != nil {
+		return _bdeec
+	}
+	if _cbfeg, _fefcg := _cbgdg.(_d.EndElement); _fefcg && _cbfeg.Name == start.Name {
+		*_efcga = 1
+		return nil
+	}
+	if _dbfaa, _ebaba := _cbgdg.(_d.CharData); !_ebaba {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cbgdg)
+	} else {
+		switch string(_dbfaa) {
+		case "":
+			*_efcga = 0
+		case "\u006e\u006f\u0072\u006d":
+			*_efcga = 1
+		case "\u0072\u0065\u0076":
+			*_efcga = 2
+		}
+	}
+	_cbgdg, _bdeec = d.Token()
+	if _bdeec != nil {
+		return _bdeec
+	}
+	if _feedg, _ggdde := _cbgdg.(_d.EndElement); _ggdde && _feedg.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cbgdg)
+}
+func (_bffa *CT_PtList) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _bffa.Pt != nil {
+		_cada := _d.StartElement{Name: _d.Name{Local: "\u0070\u0074"}}
+		for _, _aeea := range _bffa.Pt {
+			e.EncodeElement(_aeea, _cada)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_ColorTransformHeaderLst and its children, prefixing error messages with path
+func (_bgafa *CT_ColorTransformHeaderLst) ValidateWithPath(path string) error {
+	for _adag, _efd := range _bgafa.ColorsDefHdr {
+		if _bbgd := _efd.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043ol\u006f\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072\u005b\u0025\u0064\u005d", path, _adag)); _bbgd != nil {
+			return _bbgd
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Shape and its children
+func (_bgcf *CT_Shape) Validate() error {
+	return _bgcf.ValidateWithPath("\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065")
+}
+
+// ValidateWithPath validates the CT_Constraints and its children, prefixing error messages with path
+func (_cddf *CT_Constraints) ValidateWithPath(path string) error {
+	for _dagf, _bbbbb := range _cddf.Constr {
+		if _eaac := _bbbbb.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u006f\u006e\u0073\u0074\u0072\u005b\u0025\u0064\u005d", path, _dagf)); _eaac != nil {
+			return _eaac
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_DiagramDefinitionHeader and its children, prefixing error messages with path
+func (_agff *CT_DiagramDefinitionHeader) ValidateWithPath(path string) error {
+	for _agedb, _ddg := range _agff.Title {
+		if _faea := _ddg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _agedb)); _faea != nil {
+			return _faea
+		}
+	}
+	for _eea, _ffeff := range _agff.Desc {
+		if _bgab := _ffeff.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _eea)); _bgab != nil {
+			return _bgab
+		}
+	}
+	if _agff.CatLst != nil {
+		if _dbeb := _agff.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _dbeb != nil {
+			return _dbeb
+		}
+	}
+	if _agff.ExtLst != nil {
+		if _ggdb := _agff.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _ggdb != nil {
+			return _ggdb
+		}
+	}
+	return nil
+}
+func (_degcb ST_SecondaryLinearDirection) ValidateWithPath(path string) error {
+	switch _degcb {
+	case 0, 1, 2, 3, 4, 5:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_degcb))
+	}
+	return nil
+}
+func (_ffda ST_LayoutShapeType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _ffda.ST_ShapeType != _c.ST_ShapeTypeUnset {
+		e.EncodeToken(_d.CharData(_ffda.ST_ShapeType.String()))
+	}
+	if _ffda.ST_OutputShapeType != ST_OutputShapeTypeUnset {
+		e.EncodeToken(_d.CharData(_ffda.ST_OutputShapeType.String()))
+	}
+	return e.EncodeToken(_d.EndElement{Name: start.Name})
+}
+func (_eef *CT_ForEach) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _cfccb := range start.Attr {
+		if _cfccb.Name.Local == "\u0072\u0065\u0066" {
+			_ffga, _defd := _cfccb.Value, error(nil)
+			if _defd != nil {
+				return _defd
+			}
+			_eef.RefAttr = &_ffga
+			continue
+		}
+		if _cfccb.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_eecf, _bgdda := _cfccb.Value, error(nil)
+			if _bgdda != nil {
+				return _bgdda
+			}
+			_eef.NameAttr = &_eecf
+			continue
+		}
+		if _cfccb.Name.Local == "\u0061\u0078\u0069\u0073" {
+			_abdca, _gfefg := ParseSliceST_AxisTypes(_cfccb.Value)
+			if _gfefg != nil {
+				return _gfefg
+			}
+			_eef.AxisAttr = &_abdca
+			continue
+		}
+		if _cfccb.Name.Local == "\u0070\u0074\u0054\u0079\u0070\u0065" {
+			_ddffe, _gegf := ParseSliceST_ElementTypes(_cfccb.Value)
+			if _gegf != nil {
+				return _gegf
+			}
+			_eef.PtTypeAttr = &_ddffe
+			continue
+		}
+		if _cfccb.Name.Local == "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073" {
+			_defg, _adde := ParseSliceST_Booleans(_cfccb.Value)
+			if _adde != nil {
+				return _adde
+			}
+			_eef.HideLastTransAttr = &_defg
+			continue
+		}
+		if _cfccb.Name.Local == "\u0073\u0074" {
+			_ceeg, _ddc := ParseSliceST_Ints(_cfccb.Value)
+			if _ddc != nil {
+				return _ddc
+			}
+			_eef.StAttr = &_ceeg
+			continue
+		}
+		if _cfccb.Name.Local == "\u0063\u006e\u0074" {
+			_ebdg, _cbba := ParseSliceST_UnsignedInts(_cfccb.Value)
+			if _cbba != nil {
+				return _cbba
+			}
+			_eef.CntAttr = &_ebdg
+			continue
+		}
+		if _cfccb.Name.Local == "\u0073\u0074\u0065\u0070" {
+			_eaga, _gabd := ParseSliceST_Ints(_cfccb.Value)
+			if _gabd != nil {
+				return _gabd
+			}
+			_eef.StepAttr = &_eaga
+			continue
+		}
+	}
+_ggce:
+	for {
+		_ecdf, _cadb := d.Token()
+		if _cadb != nil {
+			return _cadb
+		}
+		switch _aecd := _ecdf.(type) {
+		case _d.StartElement:
+			switch _aecd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0061\u006c\u0067"}:
+				_afed := NewCT_Algorithm()
+				if _dfgc := d.DecodeElement(_afed, &_aecd); _dfgc != nil {
+					return _dfgc
+				}
+				_eef.Alg = append(_eef.Alg, _afed)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0073\u0068\u0061p\u0065"}:
+				_degc := NewCT_Shape()
+				if _bdgef := d.DecodeElement(_degc, &_aecd); _bdgef != nil {
+					return _bdgef
+				}
+				_eef.Shape = append(_eef.Shape, _degc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0070\u0072\u0065\u0073\u004f\u0066"}:
+				_abbbb := NewCT_PresentationOf()
+				if _dfgfg := d.DecodeElement(_abbbb, &_aecd); _dfgfg != nil {
+					return _dfgfg
+				}
+				_eef.PresOf = append(_eef.PresOf, _abbbb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063o\u006e\u0073\u0074\u0072\u004c\u0073t"}:
+				_fbfc := NewCT_Constraints()
+				if _fdbfc := d.DecodeElement(_fbfc, &_aecd); _fdbfc != nil {
+					return _fdbfc
+				}
+				_eef.ConstrLst = append(_eef.ConstrLst, _fbfc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0072u\u006c\u0065\u004c\u0073\u0074"}:
+				_aga := NewCT_Rules()
+				if _cgff := d.DecodeElement(_aga, &_aecd); _cgff != nil {
+					return _cgff
+				}
+				_eef.RuleLst = append(_eef.RuleLst, _aga)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0066o\u0072\u0045\u0061\u0063\u0068"}:
+				_bdgf := NewCT_ForEach()
+				if _aadb := d.DecodeElement(_bdgf, &_aecd); _aadb != nil {
+					return _aadb
+				}
+				_eef.ForEach = append(_eef.ForEach, _bdgf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065"}:
+				_fede := NewCT_LayoutNode()
+				if _caff := d.DecodeElement(_fede, &_aecd); _caff != nil {
+					return _caff
+				}
+				_eef.LayoutNode = append(_eef.LayoutNode, _fede)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0068\u006f\u006f\u0073\u0065"}:
+				_gaad := NewCT_Choose()
+				if _cfbee := d.DecodeElement(_gaad, &_aecd); _cfbee != nil {
+					return _cfbee
+				}
+				_eef.Choose = append(_eef.Choose, _gaad)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_dfac := _c.NewCT_OfficeArtExtensionList()
+				if _adfe := d.DecodeElement(_dfac, &_aecd); _adfe != nil {
+					return _adfe
+				}
+				_eef.ExtLst = append(_eef.ExtLst, _dfac)
+			default:
+				_af.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fF\u006f\u0072\u0045\u0061\u0063\u0068\u0020\u0025\u0076", _aecd.Name)
+				if _adea := d.Skip(); _adea != nil {
+					return _adea
+				}
+			}
+		case _d.EndElement:
+			break _ggce
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewCT_CxnList() *CT_CxnList { _dcd := &CT_CxnList{}; return _dcd }
+
+type LayoutDefHdrLst struct{ CT_DiagramDefinitionHeaderLst }
+
+const (
+	ST_PyramidAccentPositionUnset ST_PyramidAccentPosition = 0
+	ST_PyramidAccentPositionBef   ST_PyramidAccentPosition = 1
+	ST_PyramidAccentPositionAft   ST_PyramidAccentPosition = 2
+)
+
+// Validate validates the CT_DiagramDefinitionHeaderLst and its children
+func (_abbf *CT_DiagramDefinitionHeaderLst) Validate() error {
+	return _abbf.ValidateWithPath("\u0043\u0054_\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065\u0061\u0064\u0065rL\u0073\u0074")
+}
+
+type ST_Breakpoint byte
+
+func (_fadg *CT_DiagramDefinitionHeaderLst) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_gbde:
+	for {
+		_afbb, _aaaa := d.Token()
+		if _aaaa != nil {
+			return _aaaa
+		}
+		switch _efba := _afbb.(type) {
+		case _d.StartElement:
+			switch _efba.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u006c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072"}:
+				_ebdd := NewCT_DiagramDefinitionHeader()
+				if _abga := d.DecodeElement(_ebdd, &_efba); _abga != nil {
+					return _abga
+				}
+				_fadg.LayoutDefHdr = append(_fadg.LayoutDefHdr, _ebdd)
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074 \u006f\u006e\u0020\u0043\u0054\u005f\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0065\u0066\u0069\u006ei\u0074\u0069\u006f\u006e\u0048\u0065a\u0064\u0065r\u004c\u0073t\u0020%\u0076", _efba.Name)
+				if _efeg := d.Skip(); _efeg != nil {
+					return _efeg
+				}
+			}
+		case _d.EndElement:
+			break _gbde
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_faba *ST_ElementType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ddedd, _cegb := d.Token()
+	if _cegb != nil {
+		return _cegb
+	}
+	if _efcfe, _gacfc := _ddedd.(_d.EndElement); _gacfc && _efcfe.Name == start.Name {
+		*_faba = 1
+		return nil
+	}
+	if _bfaa, _cdbda := _ddedd.(_d.CharData); !_cdbda {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ddedd)
+	} else {
+		switch string(_bfaa) {
+		case "":
+			*_faba = 0
+		case "\u0061\u006c\u006c":
+			*_faba = 1
+		case "\u0064\u006f\u0063":
+			*_faba = 2
+		case "\u006e\u006f\u0064\u0065":
+			*_faba = 3
+		case "\u006e\u006f\u0072\u006d":
+			*_faba = 4
+		case "\u006eo\u006e\u004e\u006f\u0072\u006d":
+			*_faba = 5
+		case "\u0061\u0073\u0073\u0074":
+			*_faba = 6
+		case "\u006eo\u006e\u0041\u0073\u0073\u0074":
+			*_faba = 7
+		case "\u0070\u0061\u0072\u0054\u0072\u0061\u006e\u0073":
+			*_faba = 8
+		case "\u0070\u0072\u0065\u0073":
+			*_faba = 9
+		case "\u0073\u0069\u0062\u0054\u0072\u0061\u006e\u0073":
+			*_faba = 10
+		}
+	}
+	_ddedd, _cegb = d.Token()
+	if _cegb != nil {
+		return _cegb
+	}
+	if _ggbaf, _eebbc := _ddedd.(_d.EndElement); _eebbc && _ggbaf.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ddedd)
+}
+
+const (
+	ST_ConnectorPointUnset  ST_ConnectorPoint = 0
+	ST_ConnectorPointAuto   ST_ConnectorPoint = 1
+	ST_ConnectorPointBCtr   ST_ConnectorPoint = 2
+	ST_ConnectorPointCtr    ST_ConnectorPoint = 3
+	ST_ConnectorPointMidL   ST_ConnectorPoint = 4
+	ST_ConnectorPointMidR   ST_ConnectorPoint = 5
+	ST_ConnectorPointTCtr   ST_ConnectorPoint = 6
+	ST_ConnectorPointBL     ST_ConnectorPoint = 7
+	ST_ConnectorPointBR     ST_ConnectorPoint = 8
+	ST_ConnectorPointTL     ST_ConnectorPoint = 9
+	ST_ConnectorPointTR     ST_ConnectorPoint = 10
+	ST_ConnectorPointRadial ST_ConnectorPoint = 11
+)
+
+// ValidateWithPath validates the CT_Otherwise and its children, prefixing error messages with path
+func (_gcgfc *CT_Otherwise) ValidateWithPath(path string) error {
+	for _bbcf, _aeaf := range _gcgfc.Alg {
+		if _ebddc := _aeaf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u006c\u0067\u005b\u0025\u0064\u005d", path, _bbcf)); _ebddc != nil {
+			return _ebddc
+		}
+	}
+	for _gfae, _gdag := range _gcgfc.Shape {
+		if _dgdfc := _gdag.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fS\u0068\u0061\u0070\u0065\u005b\u0025\u0064\u005d", path, _gfae)); _dgdfc != nil {
+			return _dgdfc
+		}
+	}
+	for _gcdf, _faff := range _gcgfc.PresOf {
+		if _bbbg := _faff.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0050\u0072\u0065\u0073\u004f\u0066\u005b\u0025\u0064\u005d", path, _gcdf)); _bbbg != nil {
+			return _bbbg
+		}
+	}
+	for _bacfg, _fbdfb := range _gcgfc.ConstrLst {
+		if _defc := _fbdfb.ValidateWithPath(_a.Sprintf("\u0025\u0073/\u0043\u006f\u006es\u0074\u0072\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _bacfg)); _defc != nil {
+			return _defc
+		}
+	}
+	for _fbebb, _gabf := range _gcgfc.RuleLst {
+		if _fecab := _gabf.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0052\u0075\u006c\u0065\u004c\u0073t\u005b\u0025\u0064\u005d", path, _fbebb)); _fecab != nil {
+			return _fecab
+		}
+	}
+	for _eeaf, _fgeg := range _gcgfc.ForEach {
+		if _bbfgf := _fgeg.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0046\u006f\u0072\u0045\u0061\u0063h\u005b\u0025\u0064\u005d", path, _eeaf)); _bbfgf != nil {
+			return _bbfgf
+		}
+	}
+	for _eage, _eaead := range _gcgfc.LayoutNode {
+		if _aega := _eaead.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064e\u005b\u0025\u0064\u005d", path, _eage)); _aega != nil {
+			return _aega
+		}
+	}
+	for _cegd, _aaed := range _gcgfc.Choose {
+		if _ceec := _aaed.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u006f\u0073\u0065\u005b\u0025\u0064\u005d", path, _cegd)); _ceec != nil {
+			return _ceec
+		}
+	}
+	for _fgfc, _gfcag := range _gcgfc.ExtLst {
+		if _bbaca := _gfcag.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0045\u0078\u0074\u004c\u0073\u0074\u005b\u0025\u0064\u005d", path, _fgfc)); _bbaca != nil {
+			return _bbaca
+		}
+	}
+	return nil
+}
+func (_dgcee ST_ConnectorDimension) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_ccagf := _d.Attr{}
+	_ccagf.Name = name
+	switch _dgcee {
+	case ST_ConnectorDimensionUnset:
+		_ccagf.Value = ""
+	case ST_ConnectorDimension1D:
+		_ccagf.Value = "\u0031\u0044"
+	case ST_ConnectorDimension2D:
+		_ccagf.Value = "\u0032\u0044"
+	case ST_ConnectorDimensionCust:
+		_ccagf.Value = "\u0063\u0075\u0073\u0074"
+	}
+	return _ccagf, nil
+}
+
+type ST_FunctionOperator byte
+
+func (_bbfa *ST_FunctionType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dabc, _gbac := d.Token()
+	if _gbac != nil {
+		return _gbac
+	}
+	if _ebeg, _bfgbd := _dabc.(_d.EndElement); _bfgbd && _ebeg.Name == start.Name {
+		*_bbfa = 1
+		return nil
+	}
+	if _gcebc, _adef := _dabc.(_d.CharData); !_adef {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dabc)
+	} else {
+		switch string(_gcebc) {
+		case "":
+			*_bbfa = 0
+		case "\u0063\u006e\u0074":
+			*_bbfa = 1
+		case "\u0070\u006f\u0073":
+			*_bbfa = 2
+		case "\u0072\u0065\u0076\u0050\u006f\u0073":
+			*_bbfa = 3
+		case "\u0070o\u0073\u0045\u0076\u0065\u006e":
+			*_bbfa = 4
+		case "\u0070\u006f\u0073\u004f\u0064\u0064":
+			*_bbfa = 5
+		case "\u0076\u0061\u0072":
+			*_bbfa = 6
+		case "\u0064\u0065\u0070t\u0068":
+			*_bbfa = 7
+		case "\u006d\u0061\u0078\u0044\u0065\u0070\u0074\u0068":
+			*_bbfa = 8
+		}
+	}
+	_dabc, _gbac = d.Token()
+	if _gbac != nil {
+		return _gbac
+	}
+	if _bacfe, _ebfda := _dabc.(_d.EndElement); _ebfda && _bacfe.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dabc)
+}
+func (_dggfc ST_VariableType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dggfc.String(), start)
+}
+
+// ValidateWithPath validates the DataModel and its children, prefixing error messages with path
+func (_cddb *DataModel) ValidateWithPath(path string) error {
+	if _adfb := _cddb.CT_DataModel.ValidateWithPath(path); _adfb != nil {
+		return _adfb
+	}
+	return nil
+}
+
+type CT_CTDescription struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+// Validate validates the CT_Cxn and its children
+func (_eebd *CT_Cxn) Validate() error {
+	return _eebd.ValidateWithPath("\u0043\u0054\u005f\u0043\u0078\u006e")
+}
+func (_gceaf ST_Offset) String() string {
+	switch _gceaf {
+	case 0:
+		return ""
+	case 1:
+		return "\u0063\u0074\u0072"
+	case 2:
+		return "\u006f\u0066\u0066"
+	}
+	return ""
+}
+func (_adagf *LayoutDefHdr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_adagf.CT_DiagramDefinitionHeader = *NewCT_DiagramDefinitionHeader()
+	for _, _gdae := range start.Attr {
+		if _gdae.Name.Local == "\u0075\u006e\u0069\u0071\u0075\u0065\u0049\u0064" {
+			_acbdg, _bfdgf := _gdae.Value, error(nil)
+			if _bfdgf != nil {
+				return _bfdgf
+			}
+			_adagf.UniqueIdAttr = _acbdg
+			continue
+		}
+		if _gdae.Name.Local == "\u006d\u0069\u006e\u0056\u0065\u0072" {
+			_gffbb, _dgbgd := _gdae.Value, error(nil)
+			if _dgbgd != nil {
+				return _dgbgd
+			}
+			_adagf.MinVerAttr = &_gffbb
+			continue
+		}
+		if _gdae.Name.Local == "\u0064\u0065\u0066\u0053\u0074\u0079\u006c\u0065" {
+			_cbda, _cccd := _gdae.Value, error(nil)
+			if _cccd != nil {
+				return _cccd
+			}
+			_adagf.DefStyleAttr = &_cbda
+			continue
+		}
+		if _gdae.Name.Local == "\u0072\u0065\u0073I\u0064" {
+			_gcge, _ceaee := _ge.ParseInt(_gdae.Value, 10, 32)
+			if _ceaee != nil {
+				return _ceaee
+			}
+			_aedd := int32(_gcge)
+			_adagf.ResIdAttr = &_aedd
+			continue
+		}
+	}
+_adfeec:
+	for {
+		_cebf, _acggd := d.Token()
+		if _acggd != nil {
+			return _acggd
+		}
+		switch _edbd := _cebf.(type) {
+		case _d.StartElement:
+			switch _edbd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0074\u0069\u0074l\u0065"}:
+				_gcgd := NewCT_Name()
+				if _dcdaa := d.DecodeElement(_gcgd, &_edbd); _dcdaa != nil {
+					return _dcdaa
+				}
+				_adagf.Title = append(_adagf.Title, _gcgd)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064\u0065\u0073\u0063"}:
+				_eecefa := NewCT_Description()
+				if _afbd := d.DecodeElement(_eecefa, &_edbd); _afbd != nil {
+					return _afbd
+				}
+				_adagf.Desc = append(_adagf.Desc, _eecefa)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0063\u0061\u0074\u004c\u0073\u0074"}:
+				_adagf.CatLst = NewCT_Categories()
+				if _aecbb := d.DecodeElement(_adagf.CatLst, &_edbd); _aecbb != nil {
+					return _aecbb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0065\u0078\u0074\u004c\u0073\u0074"}:
+				_adagf.ExtLst = _c.NewCT_OfficeArtExtensionList()
+				if _dffe := d.DecodeElement(_adagf.ExtLst, &_edbd); _dffe != nil {
+					return _dffe
+				}
+			default:
+				_af.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u004c\u0061yo\u0075\u0074D\u0065\u0066\u0048\u0064\u0072\u0020\u0025\u0076", _edbd.Name)
+				if _gged := d.Skip(); _gged != nil {
+					return _gged
+				}
+			}
+		case _d.EndElement:
+			break _adfeec
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type CT_RelIds struct {
+	DmAttr string
+	LoAttr string
+	QsAttr string
+	CsAttr string
+}
+
+// ValidateWithPath validates the CT_OrgChart and its children, prefixing error messages with path
+func (_eeca *CT_OrgChart) ValidateWithPath(path string) error { return nil }
+
+type CT_CTName struct {
+	LangAttr *string
+	ValAttr  string
+}
+
+func (_egfbf *ST_HierarchyAlignment) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_facgg, _aecbf := d.Token()
+	if _aecbf != nil {
+		return _aecbf
+	}
+	if _dabdc, _fgee := _facgg.(_d.EndElement); _fgee && _dabdc.Name == start.Name {
+		*_egfbf = 1
+		return nil
+	}
+	if _ccee, _ddcce := _facgg.(_d.CharData); !_ddcce {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _facgg)
+	} else {
+		switch string(_ccee) {
+		case "":
+			*_egfbf = 0
+		case "\u0074\u004c":
+			*_egfbf = 1
+		case "\u0074\u0052":
+			*_egfbf = 2
+		case "\u0074\u0043\u0074\u0072\u0043\u0068":
+			*_egfbf = 3
+		case "\u0074C\u0074\u0072\u0044\u0065\u0073":
+			*_egfbf = 4
+		case "\u0062\u004c":
+			*_egfbf = 5
+		case "\u0062\u0052":
+			*_egfbf = 6
+		case "\u0062\u0043\u0074\u0072\u0043\u0068":
+			*_egfbf = 7
+		case "\u0062C\u0074\u0072\u0044\u0065\u0073":
+			*_egfbf = 8
+		case "\u006c\u0054":
+			*_egfbf = 9
+		case "\u006c\u0042":
+			*_egfbf = 10
+		case "\u006c\u0043\u0074\u0072\u0043\u0068":
+			*_egfbf = 11
+		case "\u006cC\u0074\u0072\u0044\u0065\u0073":
+			*_egfbf = 12
+		case "\u0072\u0054":
+			*_egfbf = 13
+		case "\u0072\u0042":
+			*_egfbf = 14
+		case "\u0072\u0043\u0074\u0072\u0043\u0068":
+			*_egfbf = 15
+		case "\u0072C\u0074\u0072\u0044\u0065\u0073":
+			*_egfbf = 16
+		}
+	}
+	_facgg, _aecbf = d.Token()
+	if _aecbf != nil {
+		return _aecbf
+	}
+	if _ecfgc, _dcec := _facgg.(_d.EndElement); _dcec && _ecfgc.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _facgg)
+}
+func NewColorsDef() *ColorsDef {
+	_debc := &ColorsDef{}
+	_debc.CT_ColorTransform = *NewCT_ColorTransform()
+	return _debc
+}
+func (_feedb ST_ConnectorDimension) ValidateWithPath(path string) error {
+	switch _feedb {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_feedb))
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_StyleDefinitionHeader and its children, prefixing error messages with path
+func (_ggeac *CT_StyleDefinitionHeader) ValidateWithPath(path string) error {
+	for _abge, _dgad := range _ggeac.Title {
+		if _ccga := _dgad.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002fT\u0069\u0074\u006c\u0065\u005b\u0025\u0064\u005d", path, _abge)); _ccga != nil {
+			return _ccga
+		}
+	}
+	for _bgcad, _dbbfb := range _ggeac.Desc {
+		if _edbf := _dbbfb.ValidateWithPath(_a.Sprintf("%\u0073\u002f\u0044\u0065\u0073\u0063\u005b\u0025\u0064\u005d", path, _bgcad)); _edbf != nil {
+			return _edbf
+		}
+	}
+	if _ggeac.CatLst != nil {
+		if _bafbc := _ggeac.CatLst.ValidateWithPath(path + "\u002fC\u0061\u0074\u004c\u0073\u0074"); _bafbc != nil {
+			return _bafbc
+		}
+	}
+	if _ggeac.ExtLst != nil {
+		if _ggbfa := _ggeac.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _ggbfa != nil {
+			return _ggbfa
+		}
+	}
+	return nil
+}
+
+type ST_ConstraintType byte
+type ST_PyramidAccentTextMargin byte
+
+func (_cafa *ST_ChildDirection) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cafa = 0
+	case "\u0068\u006f\u0072\u007a":
+		*_cafa = 1
+	case "\u0076\u0065\u0072\u0074":
+		*_cafa = 2
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_DiagramDefinitionHeaderLst and its children, prefixing error messages with path
+func (_dbcc *CT_DiagramDefinitionHeaderLst) ValidateWithPath(path string) error {
+	for _ebe, _fbac := range _dbcc.LayoutDefHdr {
+		if _gebdb := _fbac.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u004cay\u006f\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072\u005b\u0025\u0064\u005d", path, _ebe)); _gebdb != nil {
+			return _gebdb
+		}
+	}
+	return nil
+}
+func (_agfb *CT_OrgChart) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _agfb.ValAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0076\u0061\u006c"}, Value: _a.Sprintf("\u0025\u0064", _bgec(*_agfb.ValAttr))})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_Shape and its children, prefixing error messages with path
+func (_dgeg *CT_Shape) ValidateWithPath(path string) error {
+	if _dgeg.TypeAttr != nil {
+		if _cbdcf := _dgeg.TypeAttr.ValidateWithPath(path + "\u002fT\u0079\u0070\u0065\u0041\u0074\u0074r"); _cbdcf != nil {
+			return _cbdcf
+		}
+	}
+	if _dgeg.AdjLst != nil {
+		if _cdafe := _dgeg.AdjLst.ValidateWithPath(path + "\u002fA\u0064\u006a\u004c\u0073\u0074"); _cdafe != nil {
+			return _cdafe
+		}
+	}
+	if _dgeg.ExtLst != nil {
+		if _dbef := _dgeg.ExtLst.ValidateWithPath(path + "\u002fE\u0078\u0074\u004c\u0073\u0074"); _dbef != nil {
+			return _dbef
+		}
+	}
+	return nil
+}
+
+type CT_StyleDefinitionHeader struct {
+	UniqueIdAttr string
+	MinVerAttr   *string
+	ResIdAttr    *int32
+	Title        []*CT_SDName
+	Desc         []*CT_SDDescription
+	CatLst       *CT_SDCategories
+	ExtLst       *_c.CT_OfficeArtExtensionList
+}
+
+func (_cdae *CT_CxnList) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _cdae.Cxn != nil {
+		_ggdcd := _d.StartElement{Name: _d.Name{Local: "\u0063\u0078\u006e"}}
+		for _, _cegf := range _cdae.Cxn {
+			e.EncodeElement(_cegf, _ggdcd)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dageg *ST_BendPoint) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_dageg = 0
+	case "\u0062\u0065\u0067":
+		*_dageg = 1
+	case "\u0064\u0065\u0066":
+		*_dageg = 2
+	case "\u0065\u006e\u0064":
+		*_dageg = 3
+	}
+	return nil
+}
+func NewCT_ResizeHandles() *CT_ResizeHandles { _cgad := &CT_ResizeHandles{}; return _cgad }
+func NewCT_Colors() *CT_Colors               { _cfdb := &CT_Colors{}; return _cfdb }
+func (_fdbb ST_ArrowheadStyle) ValidateWithPath(path string) error {
+	switch _fdbb {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fdbb))
+	}
+	return nil
+}
+func (_fggg *ST_ModelId) ValidateWithPath(path string) error {
+	_aeeda := []string{}
+	if _fggg.Int32 != nil {
+		_aeeda = append(_aeeda, "\u0049\u006e\u00743\u0032")
+	}
+	if _fggg.ST_Guid != nil {
+		_aeeda = append(_aeeda, "\u0053T\u005f\u0047\u0075\u0069\u0064")
+	}
+	if len(_aeeda) > 1 {
+		return _a.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _aeeda)
+	}
+	return nil
+}
+func (_ddee ST_TextAnchorHorizontal) Validate() error { return _ddee.ValidateWithPath("") }
+
+// ValidateWithPath validates the LayoutDefHdr and its children, prefixing error messages with path
+func (_edba *LayoutDefHdr) ValidateWithPath(path string) error {
+	if _fcbb := _edba.CT_DiagramDefinitionHeader.ValidateWithPath(path); _fcbb != nil {
+		return _fcbb
+	}
+	return nil
+}
+func (_fcfb *CT_SampleData) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _bcegf := range start.Attr {
+		if _bcegf.Name.Local == "\u0075\u0073\u0065\u0044\u0065\u0066" {
+			_bagd, _dccd := _ge.ParseBool(_bcegf.Value)
+			if _dccd != nil {
+				return _dccd
+			}
+			_fcfb.UseDefAttr = &_bagd
+			continue
+		}
+	}
+_ebad:
+	for {
+		_agebc, _dcfec := d.Token()
+		if _dcfec != nil {
+			return _dcfec
+		}
+		switch _fdbd := _agebc.(type) {
+		case _d.StartElement:
+			switch _fdbd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", Local: "\u0064a\u0074\u0061\u004d\u006f\u0064\u0065l"}:
+				_fcfb.DataModel = NewCT_DataModel()
+				if _cgccb := d.DecodeElement(_fcfb.DataModel, &_fdbd); _cgccb != nil {
+					return _cgccb
+				}
+			default:
+				_af.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053a\u006d\u0070\u006c\u0065\u0044\u0061\u0074\u0061 \u0025\u0076", _fdbd.Name)
+				if _fgae := d.Skip(); _fgae != nil {
+					return _fgae
+				}
+			}
+		case _d.EndElement:
+			break _ebad
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the StyleDef and its children, prefixing error messages with path
+func (_ccgac *StyleDef) ValidateWithPath(path string) error {
+	if _efee := _ccgac.CT_StyleDefinition.ValidateWithPath(path); _efee != nil {
+		return _efee
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_SDName and its children, prefixing error messages with path
+func (_aafac *CT_SDName) ValidateWithPath(path string) error { return nil }
+
+type ST_AnimLvlStr byte
+type StyleDefHdrLst struct{ CT_StyleDefinitionHeaderLst }
+
+func (_ecd *AG_IteratorAttributes) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _ecd.AxisAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0061\u0078\u0069\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.AxisAttr)})
+	}
+	if _ecd.PtTypeAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0070\u0074\u0054\u0079\u0070\u0065"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.PtTypeAttr)})
+	}
+	if _ecd.HideLastTransAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0068\u0069\u0064\u0065\u004c\u0061\u0073\u0074\u0054\u0072\u0061\u006e\u0073"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.HideLastTransAttr)})
+	}
+	if _ecd.StAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.StAttr)})
+	}
+	if _ecd.CntAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0063\u006e\u0074"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.CntAttr)})
+	}
+	if _ecd.StepAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0073\u0074\u0065\u0070"}, Value: _a.Sprintf("\u0025\u0076", *_ecd.StepAttr)})
+	}
+	return nil
+}
+
+type ST_HueDir byte
+
+func (_dbfcef ST_AutoTextRotation) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_dbfcef.String(), start)
+}
+func (_cgaa *ST_ChildAlignment) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cgaa = 0
+	case "\u0074":
+		*_cgaa = 1
+	case "\u0062":
+		*_cgaa = 2
+	case "\u006c":
+		*_cgaa = 3
+	case "\u0072":
+		*_cgaa = 4
+	}
+	return nil
+}
+func (_gagfdc ST_AutoTextRotation) ValidateWithPath(path string) error {
+	switch _gagfdc {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gagfdc))
+	}
+	return nil
+}
+
+// Validate validates the CT_StyleDefinitionHeader and its children
+func (_cbgdd *CT_StyleDefinitionHeader) Validate() error {
+	return _cbgdd.ValidateWithPath("\u0043T\u005f\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0069\u006ei\u0074\u0069\u006f\u006e\u0048\u0065\u0061\u0064\u0065\u0072")
+}
+func (_effb *ST_ConnectorDimension) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_edfcg, _gbcba := d.Token()
+	if _gbcba != nil {
+		return _gbcba
+	}
+	if _cgga, _fdbde := _edfcg.(_d.EndElement); _fdbde && _cgga.Name == start.Name {
+		*_effb = 1
+		return nil
+	}
+	if _baeff, _bddee := _edfcg.(_d.CharData); !_bddee {
+		return _a.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _edfcg)
+	} else {
+		switch string(_baeff) {
+		case "":
+			*_effb = 0
+		case "\u0031\u0044":
+			*_effb = 1
+		case "\u0032\u0044":
+			*_effb = 2
+		case "\u0063\u0075\u0073\u0074":
+			*_effb = 3
+		}
+	}
+	_edfcg, _gbcba = d.Token()
+	if _gbcba != nil {
+		return _gbcba
+	}
+	if _agde, _bbedg := _edfcg.(_d.EndElement); _bbedg && _agde.Name == start.Name {
+		return nil
+	}
+	return _a.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _edfcg)
+}
+func (_fadf *ST_ParameterId) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fadf = 0
+	case "\u0068o\u0072\u007a\u0041\u006c\u0069\u0067n":
+		*_fadf = 1
+	case "\u0076e\u0072\u0074\u0041\u006c\u0069\u0067n":
+		*_fadf = 2
+	case "\u0063\u0068\u0044i\u0072":
+		*_fadf = 3
+	case "\u0063h\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 4
+	case "\u0073\u0065\u0063\u0043\u0068\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 5
+	case "\u006c\u0069\u006e\u0044\u0069\u0072":
+		*_fadf = 6
+	case "\u0073e\u0063\u004c\u0069\u006e\u0044\u0069r":
+		*_fadf = 7
+	case "\u0073\u0074\u0045\u006c\u0065\u006d":
+		*_fadf = 8
+	case "\u0062\u0065\u006e\u0064\u0050\u0074":
+		*_fadf = 9
+	case "\u0063\u006f\u006e\u006e\u0052\u006f\u0075\u0074":
+		*_fadf = 10
+	case "\u0062\u0065\u0067\u0053\u0074\u0079":
+		*_fadf = 11
+	case "\u0065\u006e\u0064\u0053\u0074\u0079":
+		*_fadf = 12
+	case "\u0064\u0069\u006d":
+		*_fadf = 13
+	case "\u0072o\u0074\u0050\u0061\u0074\u0068":
+		*_fadf = 14
+	case "\u0063t\u0072\u0053\u0068\u0070\u004d\u0061p":
+		*_fadf = 15
+	case "\u006e\u006f\u0064\u0065\u0048\u006f\u0072\u007a\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 16
+	case "\u006e\u006f\u0064\u0065\u0056\u0065\u0072\u0074\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 17
+	case "\u0066\u0061\u006c\u006c\u0062\u0061\u0063\u006b":
+		*_fadf = 18
+	case "\u0074\u0078\u0044i\u0072":
+		*_fadf = 19
+	case "p\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0050\u006f\u0073":
+		*_fadf = 20
+	case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054\u0078\u004d\u0061\u0072":
+		*_fadf = 21
+	case "\u0074x\u0042\u006c\u0044\u0069\u0072":
+		*_fadf = 22
+	case "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0048\u006f\u0072\u007a":
+		*_fadf = 23
+	case "\u0074\u0078\u0041n\u0063\u0068\u006f\u0072\u0056\u0065\u0072\u0074":
+		*_fadf = 24
+	case "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0048o\u0072\u007a\u0043\u0068":
+		*_fadf = 25
+	case "\u0074\u0078\u0041\u006e\u0063\u0068\u006f\u0072\u0056e\u0072\u0074\u0043\u0068":
+		*_fadf = 26
+	case "\u0070\u0061\u0072\u0054\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 27
+	case "\u0070\u0061\u0072\u0054\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e":
+		*_fadf = 28
+	case "\u0073h\u0070T\u0078\u004c\u0054\u0052\u0041\u006c\u0069\u0067\u006e\u0043\u0068":
+		*_fadf = 29
+	case "\u0073h\u0070T\u0078\u0052\u0054\u004c\u0041\u006c\u0069\u0067\u006e\u0043\u0068":
+		*_fadf = 30
+	case "\u0061u\u0074\u006f\u0054\u0078\u0052\u006ft":
+		*_fadf = 31
+	case "\u0067\u0072\u0044i\u0072":
+		*_fadf = 32
+	case "\u0066l\u006f\u0077\u0044\u0069\u0072":
+		*_fadf = 33
+	case "\u0063o\u006e\u0074\u0044\u0069\u0072":
+		*_fadf = 34
+	case "\u0062\u006b\u0070\u0074":
+		*_fadf = 35
+	case "\u006f\u0066\u0066":
+		*_fadf = 36
+	case "\u0068i\u0065\u0072\u0041\u006c\u0069\u0067n":
+		*_fadf = 37
+	case "\u0062\u006b\u0050t\u0046\u0069\u0078\u0065\u0064\u0056\u0061\u006c":
+		*_fadf = 38
+	case "s\u0074\u0042\u0075\u006c\u006c\u0065\u0074\u004c\u0076\u006c":
+		*_fadf = 39
+	case "\u0073\u0074\u0041n\u0067":
+		*_fadf = 40
+	case "\u0073p\u0061\u006e\u0041\u006e\u0067":
+		*_fadf = 41
+	case "\u0061\u0072":
+		*_fadf = 42
+	case "\u006cn\u0053\u0070\u0050\u0061\u0072":
+		*_fadf = 43
+	case "\u006c\u006e\u0053\u0070\u0041\u0066\u0050\u0061\u0072\u0050":
+		*_fadf = 44
+	case "\u006c\u006e\u0053\u0070\u0043\u0068":
+		*_fadf = 45
+	case "\u006cn\u0053\u0070\u0041\u0066\u0043\u0068P":
+		*_fadf = 46
+	case "r\u0074\u0053\u0068\u006f\u0072\u0074\u0044\u0069\u0073\u0074":
+		*_fadf = 47
+	case "\u0061l\u0069\u0067\u006e\u0054\u0078":
+		*_fadf = 48
+	case "p\u0079\u0072\u0061\u004c\u0076\u006c\u004e\u006f\u0064\u0065":
+		*_fadf = 49
+	case "\u0070\u0079r\u0061\u0041\u0063c\u0074\u0042\u006b\u0067\u0064\u004e\u006f\u0064\u0065":
+		*_fadf = 50
+	case "\u0070\u0079\u0072\u0061\u0041\u0063\u0063\u0074\u0054x\u004e\u006f\u0064\u0065":
+		*_fadf = 51
+	case "\u0073r\u0063\u004e\u006f\u0064\u0065":
+		*_fadf = 52
+	case "\u0064s\u0074\u004e\u006f\u0064\u0065":
+		*_fadf = 53
+	case "\u0062\u0065\u0067\u0050\u0074\u0073":
+		*_fadf = 54
+	case "\u0065\u006e\u0064\u0050\u0074\u0073":
+		*_fadf = 55
+	}
+	return nil
+}
+func (_bbagd ST_ClrAppMethod) ValidateWithPath(path string) error {
+	switch _bbagd {
+	case 0, 1, 2, 3:
+	default:
+		return _a.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bbagd))
+	}
+	return nil
+}
+func init() {
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0043\u0054\u004e\u0061\u006de", NewCT_CTName)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054_\u0043\u0054\u0044e\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e", NewCT_CTDescription)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u0054\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079", NewCT_CTCategory)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005fC\u0054\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073", NewCT_CTCategories)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0043\u006f\u006c\u006f\u0072s", NewCT_Colors)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005fC\u0054\u0053\u0074\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c", NewCT_CTStyleLabel)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061\u006es\u0066\u006f\u0072\u006d", NewCT_ColorTransform)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fCo\u006c\u006f\u0072\u0054\u0072\u0061\u006e\u0073\u0066\u006f\u0072\u006d\u0048\u0065\u0061\u0064\u0065\u0072", NewCT_ColorTransformHeader)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u006f\u006c\u006f\u0072\u0054\u0072\u0061n\u0073\u0066\u006f\u0072\u006d\u0048\u0065\u0061\u0064\u0065r\u004c\u0073\u0074", NewCT_ColorTransformHeaderLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fP\u0074", NewCT_Pt)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0050\u0074\u004c\u0069\u0073t", NewCT_PtList)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u0078\u006e", NewCT_Cxn)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u0078\u006e\u004c\u0069\u0073\u0074", NewCT_CxnList)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fD\u0061\u0074\u0061\u004d\u006f\u0064\u0065\u006c", NewCT_DataModel)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074", NewCT_Constraint)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u006f\u006e\u0073\u0074\u0072a\u0069\u006e\u0074\u0073", NewCT_Constraints)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u004e\u0075\u006d\u0065\u0072\u0069c\u0052\u0075\u006c\u0065", NewCT_NumericRule)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0052\u0075\u006c\u0065\u0073", NewCT_Rules)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u004f\u0066", NewCT_PresentationOf)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0041\u0064\u006a", NewCT_Adj)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0041\u0064\u006a\u004c\u0073t", NewCT_AdjLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065", NewCT_Shape)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fP\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072", NewCT_Parameter)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fA\u006c\u0067\u006f\u0072\u0069\u0074\u0068\u006d", NewCT_Algorithm)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u004c\u0061\u0079\u006f\u0075\u0074\u004e\u006f\u0064\u0065", NewCT_LayoutNode)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0046\u006f\u0072\u0045\u0061\u0063\u0068", NewCT_ForEach)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0057\u0068\u0065\u006e", NewCT_When)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fO\u0074\u0068\u0065\u0072\u0077\u0069\u0073\u0065", NewCT_Otherwise)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0043\u0068\u006f\u006f\u0073e", NewCT_Choose)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0053\u0061\u006d\u0070\u006c\u0065\u0044\u0061\u0074\u0061", NewCT_SampleData)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "C\u0054\u005f\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079", NewCT_Category)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073", NewCT_Categories)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u004e\u0061\u006d\u0065", NewCT_Name)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0044\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e", NewCT_Description)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "C\u0054_\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044e\u0066\u0069\u006e\u0069ti\u006f\u006e", NewCT_DiagramDefinition)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044e\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065a\u0064\u0065\u0072", NewCT_DiagramDefinitionHeader)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054_\u0044\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006f\u006e\u0048\u0065\u0061\u0064\u0065rL\u0073\u0074", NewCT_DiagramDefinitionHeaderLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0052\u0065\u006c\u0049\u0064s", NewCT_RelIds)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0045\u006c\u0065\u006d\u0050\u0072o\u0070\u0053\u0065\u0074", NewCT_ElemPropSet)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "C\u0054\u005f\u004f\u0072\u0067\u0043\u0068\u0061\u0072\u0074", NewCT_OrgChart)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "C\u0054\u005f\u0043\u0068\u0069\u006c\u0064\u004d\u0061\u0078", NewCT_ChildMax)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fC\u0068\u0069\u006c\u0064\u0050\u0072\u0065\u0066", NewCT_ChildPref)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054_\u0042\u0075\u006cl\u0065\u0074\u0045\u006e\u0061\u0062\u006c\u0065\u0064", NewCT_BulletEnabled)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fD\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e", NewCT_Direction)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005fH\u0069\u0065\u0072\u0042\u0072a\u006e\u0063h\u0053\u0074\u0079\u006c\u0065", NewCT_HierBranchStyle)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004f\u006e\u0065", NewCT_AnimOne)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0041\u006e\u0069\u006d\u004c\u0076\u006c", NewCT_AnimLvl)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054_\u0052\u0065\u0073i\u007a\u0065\u0048\u0061\u006e\u0064\u006c\u0065\u0073", NewCT_ResizeHandles)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u004ca\u0079\u006f\u0075\u0074\u0056\u0061\u0072\u0069\u0061\u0062l\u0065P\u0072\u006f\u0070\u0065\u0072\u0074\u0079S\u0065\u0074", NewCT_LayoutVariablePropertySet)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0053\u0044\u004e\u0061\u006de", NewCT_SDName)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054_\u0053\u0044\u0044e\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e", NewCT_SDDescription)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0053\u0044\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0079", NewCT_SDCategory)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005fS\u0044\u0043\u0061\u0074\u0065\u0067\u006f\u0072\u0069\u0065\u0073", NewCT_SDCategories)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005fT\u0065\u0078\u0074\u0050\u0072\u006f\u0070\u0073", NewCT_TextProps)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043\u0054\u005f\u0053\u0074\u0079\u006c\u0065\u004c\u0061\u0062\u0065\u006c", NewCT_StyleLabel)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005fS\u0074\u0079\u006c\u0065\u0044e\u0066\u0069n\u0069\u0074\u0069\u006f\u006e", NewCT_StyleDefinition)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0043T\u005f\u0053\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0069\u006ei\u0074\u0069\u006f\u006e\u0048\u0065\u0061\u0064\u0065\u0072", NewCT_StyleDefinitionHeader)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "C\u0054\u005f\u0053\u0074\u0079\u006ce\u0044\u0065\u0066\u0069\u006e\u0069\u0074\u0069\u006fn\u0048\u0065\u0061d\u0065r\u004c\u0073\u0074", NewCT_StyleDefinitionHeaderLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0063o\u006c\u006f\u0072\u0073\u0044\u0065f", NewColorsDef)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0063\u006f\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072", NewColorsDefHdr)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0063o\u006co\u0072\u0073\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074", NewColorsDefHdrLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0064a\u0074\u0061\u004d\u006f\u0064\u0065l", NewDataModel)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u006ca\u0079\u006f\u0075\u0074\u0044\u0065f", NewLayoutDef)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u006c\u0061\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072", NewLayoutDefHdr)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u006ca\u0079o\u0075\u0074\u0044\u0065\u0066\u0048\u0064\u0072\u004c\u0073\u0074", NewLayoutDefHdrLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0072\u0065\u006c\u0049\u0064\u0073", NewRelIds)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0073\u0074\u0079\u006c\u0065\u0044\u0065\u0066", NewStyleDef)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "s\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048\u0064\u0072", NewStyleDefHdr)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0073\u0074\u0079\u006c\u0065\u0044\u0065\u0066\u0048d\u0072\u004c\u0073\u0074", NewStyleDefHdrLst)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "A\u0047\u005f\u0049\u0074er\u0061t\u006f\u0072\u0041\u0074\u0074r\u0069\u0062\u0075\u0074\u0065\u0073", NewAG_IteratorAttributes)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0041\u0047\u005fCo\u006e\u0073\u0074\u0072\u0061\u0069\u006e\u0074\u0041\u0074\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u0073", NewAG_ConstraintAttributes)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d", "\u0041\u0047\u005f\u0043\u006f\u006e\u0073\u0074\u0072\u0061\u0069n\u0074\u0052\u0065\u0066\u0041\u0074\u0074\u0072\u0069\u0062u\u0074\u0065\u0073", NewAG_ConstraintRefAttributes)
+}
+func (_cgbeb ST_PrSetCustVal) String() string {
+	if _cgbeb.ST_Percentage != nil {
+		return _a.Sprintf("\u0025\u0076", *_cgbeb.ST_Percentage)
+	}
+	if _cgbeb.Int32 != nil {
+		return _a.Sprintf("\u0025\u0076", *_cgbeb.Int32)
+	}
+	return ""
+}
+func (_fcace ST_VerticalAlignment) Validate() error { return _fcace.ValidateWithPath("") }
+func (_egfc ST_ChildOrderType) String() string {
+	switch _egfc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0062"
+	case 2:
+		return "\u0074"
+	}
+	return ""
+}
+func NewCT_SDDescription() *CT_SDDescription { _fbae := &CT_SDDescription{}; return _fbae }
+func (_fdgbe ST_LinearDirection) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_dgcec := _d.Attr{}
+	_dgcec.Name = name
+	switch _fdgbe {
+	case ST_LinearDirectionUnset:
+		_dgcec.Value = ""
+	case ST_LinearDirectionFromL:
+		_dgcec.Value = "\u0066\u0072\u006fm\u004c"
+	case ST_LinearDirectionFromR:
+		_dgcec.Value = "\u0066\u0072\u006fm\u0052"
+	case ST_LinearDirectionFromT:
+		_dgcec.Value = "\u0066\u0072\u006fm\u0054"
+	case ST_LinearDirectionFromB:
+		_dgcec.Value = "\u0066\u0072\u006fm\u0042"
+	}
+	return _dgcec, nil
+}

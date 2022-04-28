@@ -1,0 +1,388 @@
+package content_types
+
+import (
+	_d "encoding/xml"
+	_b "fmt"
+	_ag "regexp"
+
+	_dg "bitbucket.org/shenghui0779/gooffice"
+	_g "bitbucket.org/shenghui0779/gooffice/common/logger"
+)
+
+type CT_Types struct {
+	Default  []*Default
+	Override []*Override
+}
+type Default struct{ CT_Default }
+
+// ValidateWithPath validates the CT_Types and its children, prefixing error messages with path
+func (_fcc *CT_Types) ValidateWithPath(path string) error {
+	for _gf, _ga := range _fcc.Default {
+		if _cfc := _ga.ValidateWithPath(_b.Sprintf("\u0025\u0073\u002f\u0044\u0065\u0066\u0061\u0075\u006ct\u005b\u0025\u0064\u005d", path, _gf)); _cfc != nil {
+			return _cfc
+		}
+	}
+	for _fd, _gd := range _fcc.Override {
+		if _fga := _gd.ValidateWithPath(_b.Sprintf("\u0025s\u002fO\u0076\u0065\u0072\u0072\u0069\u0064\u0065\u005b\u0025\u0064\u005d", path, _fd)); _fga != nil {
+			return _fga
+		}
+	}
+	return nil
+}
+func (_dcb *Types) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0054\u0079\u0070e\u0073"
+	return _dcb.CT_Types.MarshalXML(e, start)
+}
+
+// Validate validates the CT_Types and its children
+func (_aef *CT_Types) Validate() error {
+	return _aef.ValidateWithPath("\u0043\u0054\u005f\u0054\u0079\u0070\u0065\u0073")
+}
+
+// Validate validates the CT_Default and its children
+func (_bb *CT_Default) Validate() error {
+	return _bb.ValidateWithPath("\u0043\u0054\u005f\u0044\u0065\u0066\u0061\u0075\u006c\u0074")
+}
+func (_eg *CT_Types) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _eg.Default != nil {
+		_fb := _d.StartElement{Name: _d.Name{Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}}
+		for _, _aab := range _eg.Default {
+			e.EncodeElement(_aab, _fb)
+		}
+	}
+	if _eg.Override != nil {
+		_fbg := _d.StartElement{Name: _d.Name{Local: "\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065"}}
+		for _, _dff := range _eg.Override {
+			e.EncodeElement(_dff, _fbg)
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_Types() *CT_Types { _aa := &CT_Types{}; return _aa }
+
+type CT_Default struct {
+	ExtensionAttr   string
+	ContentTypeAttr string
+}
+
+// Validate validates the Types and its children
+func (_gee *Types) Validate() error { return _gee.ValidateWithPath("\u0054\u0079\u0070e\u0073") }
+func (_ac *CT_Types) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_af:
+	for {
+		_edf, _bbd := d.Token()
+		if _bbd != nil {
+			return _bbd
+		}
+		switch _gef := _edf.(type) {
+		case _d.StartElement:
+			switch _gef.Name {
+			case _d.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
+				_bc := NewDefault()
+				if _cge := d.DecodeElement(_bc, &_gef); _cge != nil {
+					return _cge
+				}
+				_ac.Default = append(_ac.Default, _bc)
+			case _d.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", Local: "\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065"}:
+				_dc := NewOverride()
+				if _geg := d.DecodeElement(_dc, &_gef); _geg != nil {
+					return _geg
+				}
+				_ac.Override = append(_ac.Override, _dc)
+			default:
+				_g.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0054\u0079\u0070\u0065\u0073\u0020\u0025\u0076", _gef.Name)
+				if _fg := d.Skip(); _fg != nil {
+					return _fg
+				}
+			}
+		case _d.EndElement:
+			break _af
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cee *Default) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return _cee.CT_Default.MarshalXML(e, start)
+}
+func (_bf *CT_Default) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0045x\u0074\u0065\u006e\u0073\u0069\u006fn"}, Value: _b.Sprintf("\u0025\u0076", _bf.ExtensionAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065"}, Value: _b.Sprintf("\u0025\u0076", _bf.ContentTypeAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_Override struct {
+	ContentTypeAttr string
+	PartNameAttr    string
+}
+
+func (_eda *Override) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_eda.CT_Override = *NewCT_Override()
+	for _, _dgfe := range start.Attr {
+		if _dgfe.Name.Local == "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065" {
+			_cef, _dbb := _dgfe.Value, error(nil)
+			if _dbb != nil {
+				return _dbb
+			}
+			_eda.ContentTypeAttr = _cef
+			continue
+		}
+		if _dgfe.Name.Local == "\u0050\u0061\u0072\u0074\u004e\u0061\u006d\u0065" {
+			_fgd, _ca := _dgfe.Value, error(nil)
+			if _ca != nil {
+				return _ca
+			}
+			_eda.PartNameAttr = _fgd
+			continue
+		}
+	}
+	for {
+		_aagc, _dbg := d.Token()
+		if _dbg != nil {
+			return _b.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u004f\u0076\u0065r\u0072\u0069\u0064\u0065: \u0025\u0073", _dbg)
+		}
+		if _caa, _agf := _aagc.(_d.EndElement); _agf && _caa.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the Default and its children, prefixing error messages with path
+func (_ee *Default) ValidateWithPath(path string) error {
+	if _feb := _ee.CT_Default.ValidateWithPath(path); _feb != nil {
+		return _feb
+	}
+	return nil
+}
+func NewDefault() *Default { _dgff := &Default{}; _dgff.CT_Default = *NewCT_Default(); return _dgff }
+func NewCT_Default() *CT_Default {
+	_gb := &CT_Default{}
+	_gb.ExtensionAttr = "\u0078\u006d\u006c"
+	_gb.ContentTypeAttr = "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c"
+	return _gb
+}
+func NewOverride() *Override { _cbd := &Override{}; _cbd.CT_Override = *NewCT_Override(); return _cbd }
+func (_fge *Types) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fge.CT_Types = *NewCT_Types()
+_dbe:
+	for {
+		_cbdd, _gcc := d.Token()
+		if _gcc != nil {
+			return _gcc
+		}
+		switch _fac := _cbdd.(type) {
+		case _d.StartElement:
+			switch _fac.Name {
+			case _d.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
+				_abe := NewDefault()
+				if _bbde := d.DecodeElement(_abe, &_fac); _bbde != nil {
+					return _bbde
+				}
+				_fge.Default = append(_fge.Default, _abe)
+			case _d.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", Local: "\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065"}:
+				_abc := NewOverride()
+				if _ad := d.DecodeElement(_abc, &_fac); _ad != nil {
+					return _ad
+				}
+				_fge.Override = append(_fge.Override, _abc)
+			default:
+				_g.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006fn \u0054\u0079\u0070e\u0073 \u0025\u0076", _fac.Name)
+				if _fdd := d.Skip(); _fdd != nil {
+					return _fdd
+				}
+			}
+		case _d.EndElement:
+			break _dbe
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+var ST_ContentTypePatternRe = _ag.MustCompile(ST_ContentTypePattern)
+var ST_ExtensionPatternRe = _ag.MustCompile(ST_ExtensionPattern)
+
+func NewCT_Override() *CT_Override {
+	_f := &CT_Override{}
+	_f.ContentTypeAttr = "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c"
+	return _f
+}
+func (_ef *CT_Override) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065"}, Value: _b.Sprintf("\u0025\u0076", _ef.ContentTypeAttr)})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0050\u0061\u0072\u0074\u004e\u0061\u006d\u0065"}, Value: _b.Sprintf("\u0025\u0076", _ef.PartNameAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_daa *CT_Override) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_daa.ContentTypeAttr = "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c"
+	for _, _abd := range start.Attr {
+		if _abd.Name.Local == "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065" {
+			_aeg, _ba := _abd.Value, error(nil)
+			if _ba != nil {
+				return _ba
+			}
+			_daa.ContentTypeAttr = _aeg
+			continue
+		}
+		if _abd.Name.Local == "\u0050\u0061\u0072\u0074\u004e\u0061\u006d\u0065" {
+			_cb, _bba := _abd.Value, error(nil)
+			if _bba != nil {
+				return _bba
+			}
+			_daa.PartNameAttr = _cb
+			continue
+		}
+	}
+	for {
+		_fc, _dgf := d.Token()
+		if _dgf != nil {
+			return _b.Errorf("\u0070\u0061\u0072si\u006e\u0067\u0020\u0043\u0054\u005f\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065\u003a\u0020\u0025\u0073", _dgf)
+		}
+		if _cf, _fa := _fc.(_d.EndElement); _fa && _cf.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Override and its children
+func (_ed *CT_Override) Validate() error {
+	return _ed.ValidateWithPath("C\u0054\u005f\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065")
+}
+func (_de *CT_Default) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_de.ExtensionAttr = "\u0078\u006d\u006c"
+	_de.ContentTypeAttr = "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c"
+	for _, _df := range start.Attr {
+		if _df.Name.Local == "\u0045x\u0074\u0065\u006e\u0073\u0069\u006fn" {
+			_ab, _e := _df.Value, error(nil)
+			if _e != nil {
+				return _e
+			}
+			_de.ExtensionAttr = _ab
+			continue
+		}
+		if _df.Name.Local == "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065" {
+			_ge, _ae := _df.Value, error(nil)
+			if _ae != nil {
+				return _ae
+			}
+			_de.ContentTypeAttr = _ge
+			continue
+		}
+	}
+	for {
+		_da, _c := d.Token()
+		if _c != nil {
+			return _b.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0044\u0065\u0066\u0061\u0075\u006c\u0074\u003a\u0020%\u0073", _c)
+		}
+		if _cg, _dec := _da.(_d.EndElement); _dec && _cg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the Default and its children
+func (_db *Default) Validate() error {
+	return _db.ValidateWithPath("\u0044e\u0066\u0061\u0075\u006c\u0074")
+}
+
+// ValidateWithPath validates the Override and its children, prefixing error messages with path
+func (_bfg *Override) ValidateWithPath(path string) error {
+	if _agff := _bfg.CT_Override.ValidateWithPath(path); _agff != nil {
+		return _agff
+	}
+	return nil
+}
+
+const ST_ExtensionPattern = "\u0028\u005b\u0021\u0024\u0026\u0027\\\u0028\u005c\u0029\u005c\u002a\\\u002b\u002c\u003a\u003d\u005d\u007c(\u0025\u005b\u0030\u002d\u0039a\u002d\u0066\u0041\u002d\u0046\u005d\u005b\u0030\u002d\u0039\u0061\u002df\u0041\u002d\u0046\u005d\u0029\u007c\u005b\u003a\u0040\u005d\u007c\u005b\u0061\u002d\u007aA\u002d\u005a\u0030\u002d\u0039\u005c\u002d\u005f~\u005d\u0029\u002b"
+
+// ValidateWithPath validates the Types and its children, prefixing error messages with path
+func (_acf *Types) ValidateWithPath(path string) error {
+	if _cc := _acf.CT_Types.ValidateWithPath(path); _cc != nil {
+		return _cc
+	}
+	return nil
+}
+
+type Types struct{ CT_Types }
+
+// Validate validates the Override and its children
+func (_abb *Override) Validate() error {
+	return _abb.ValidateWithPath("\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065")
+}
+
+type Override struct{ CT_Override }
+
+// ValidateWithPath validates the CT_Default and its children, prefixing error messages with path
+func (_ec *CT_Default) ValidateWithPath(path string) error {
+	if !ST_ExtensionPatternRe.MatchString(_ec.ExtensionAttr) {
+		return _b.Errorf("\u0025s\u002f\u006d.\u0045\u0078\u0074\u0065n\u0073\u0069\u006fn\u0041\u0074\u0074\u0072\u0020\u006d\u0075\u0073\u0074 m\u0061\u0074\u0063h\u0020\u0027%\u0073\u0027\u0020\u0028\u0068\u0061v\u0065\u0020%\u0076\u0029", path, ST_ExtensionPatternRe, _ec.ExtensionAttr)
+	}
+	if !ST_ContentTypePatternRe.MatchString(_ec.ContentTypeAttr) {
+		return _b.Errorf("\u0025\u0073/\u006d\u002e\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u006d\u0075\u0073\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0027\u0025\u0073\u0027\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, ST_ContentTypePatternRe, _ec.ContentTypeAttr)
+	}
+	return nil
+}
+
+const ST_ContentTypePattern = "\u005e\\\u0070{\u004c\u0061\u0074\u0069\u006e\u007d\u002b\u002f\u002e\u002a\u0024"
+
+func NewTypes() *Types { _ced := &Types{}; _ced.CT_Types = *NewCT_Types(); return _ced }
+
+// ValidateWithPath validates the CT_Override and its children, prefixing error messages with path
+func (_faf *CT_Override) ValidateWithPath(path string) error {
+	if !ST_ContentTypePatternRe.MatchString(_faf.ContentTypeAttr) {
+		return _b.Errorf("\u0025\u0073/\u006d\u002e\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u006d\u0075\u0073\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0027\u0025\u0073\u0027\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, ST_ContentTypePatternRe, _faf.ContentTypeAttr)
+	}
+	return nil
+}
+func (_bbg *Override) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return _bbg.CT_Override.MarshalXML(e, start)
+}
+func (_fe *Default) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fe.CT_Default = *NewCT_Default()
+	for _, _dfe := range start.Attr {
+		if _dfe.Name.Local == "\u0045x\u0074\u0065\u006e\u0073\u0069\u006fn" {
+			_efg, _cbb := _dfe.Value, error(nil)
+			if _cbb != nil {
+				return _cbb
+			}
+			_fe.ExtensionAttr = _efg
+			continue
+		}
+		if _dfe.Name.Local == "C\u006f\u006e\u0074\u0065\u006e\u0074\u0054\u0079\u0070\u0065" {
+			_dcc, _acc := _dfe.Value, error(nil)
+			if _acc != nil {
+				return _acc
+			}
+			_fe.ContentTypeAttr = _dcc
+			continue
+		}
+	}
+	for {
+		_bce, _gfc := d.Token()
+		if _gfc != nil {
+			return _b.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0044\u0065\u0066\u0061\u0075\u006c\u0074\u003a\u0020\u0025\u0073", _gfc)
+		}
+		if _fdg, _aag := _bce.(_d.EndElement); _aag && _fdg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func init() {
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "\u0043\u0054\u005f\u0054\u0079\u0070\u0065\u0073", NewCT_Types)
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "\u0043\u0054\u005f\u0044\u0065\u0066\u0061\u0075\u006c\u0074", NewCT_Default)
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "C\u0054\u005f\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065", NewCT_Override)
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "\u0054\u0079\u0070e\u0073", NewTypes)
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "\u0044e\u0066\u0061\u0075\u006c\u0074", NewDefault)
+	_dg.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0063\u006f\u006e\u0074\u0065\u006e\u0074-\u0074y\u0070\u0065s", "\u004f\u0076\u0065\u0072\u0072\u0069\u0064\u0065", NewOverride)
+}

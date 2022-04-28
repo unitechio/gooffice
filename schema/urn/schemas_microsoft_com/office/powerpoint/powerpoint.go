@@ -1,0 +1,164 @@
+package powerpoint
+
+import (
+	_b "encoding/xml"
+	_d "fmt"
+
+	_f "bitbucket.org/shenghui0779/gooffice"
+)
+
+// Validate validates the CT_Empty and its children
+func (_e *CT_Empty) Validate() error {
+	return _e.ValidateWithPath("\u0043\u0054\u005f\u0045\u006d\u0070\u0074\u0079")
+}
+func NewIscomment() *Iscomment { _aea := &Iscomment{}; _aea.CT_Empty = *NewCT_Empty(); return _aea }
+func (_bd *CT_Rel) UnmarshalXML(d *_b.Decoder, start _b.StartElement) error {
+	for _, _afa := range start.Attr {
+		if _afa.Name.Local == "\u0069\u0064" {
+			_fc, _dd := _afa.Value, error(nil)
+			if _dd != nil {
+				return _dd
+			}
+			_bd.IdAttr = &_fc
+			continue
+		}
+	}
+	for {
+		_dg, _ae := d.Token()
+		if _ae != nil {
+			return _d.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0043T\u005f\u0052e\u006c\u003a\u0020\u0025\u0073", _ae)
+		}
+		if _cc, _gg := _dg.(_b.EndElement); _gg && _cc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_ga *Iscomment) UnmarshalXML(d *_b.Decoder, start _b.StartElement) error {
+	_ga.CT_Empty = *NewCT_Empty()
+	for {
+		_eg, _ea := d.Token()
+		if _ea != nil {
+			return _d.Errorf("p\u0061\u0072\u0073\u0069ng\u0020I\u0073\u0063\u006f\u006d\u006de\u006e\u0074\u003a\u0020\u0025\u0073", _ea)
+		}
+		if _gd, _fe := _eg.(_b.EndElement); _fe && _gd.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+type CT_Rel struct{ IdAttr *string }
+
+// Validate validates the Iscomment and its children
+func (_ca *Iscomment) Validate() error {
+	return _ca.ValidateWithPath("\u0049s\u0063\u006f\u006d\u006d\u0065\u006et")
+}
+
+type CT_Empty struct{}
+
+// Validate validates the Textdata and its children
+func (_acb *Textdata) Validate() error {
+	return _acb.ValidateWithPath("\u0054\u0065\u0078\u0074\u0064\u0061\u0074\u0061")
+}
+
+// ValidateWithPath validates the CT_Empty and its children, prefixing error messages with path
+func (_fd *CT_Empty) ValidateWithPath(path string) error { return nil }
+func (_af *CT_Empty) UnmarshalXML(d *_b.Decoder, start _b.StartElement) error {
+	for {
+		_db, _g := d.Token()
+		if _g != nil {
+			return _d.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0043\u0054\u005fE\u006d\u0070\u0074\u0079: \u0025\u0073", _g)
+		}
+		if _ac, _cg := _db.(_b.EndElement); _cg && _ac.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewCT_Rel() *CT_Rel { _dba := &CT_Rel{}; return _dba }
+
+type Textdata struct{ CT_Rel }
+
+// ValidateWithPath validates the CT_Rel and its children, prefixing error messages with path
+func (_bg *CT_Rel) ValidateWithPath(path string) error { return nil }
+func NewCT_Empty() *CT_Empty                           { _c := &CT_Empty{}; return _c }
+
+// ValidateWithPath validates the Iscomment and its children, prefixing error messages with path
+func (_eb *Iscomment) ValidateWithPath(path string) error {
+	if _fg := _eb.CT_Empty.ValidateWithPath(path); _fg != nil {
+		return _fg
+	}
+	return nil
+}
+func (_eaf *Textdata) MarshalXML(e *_b.Encoder, start _b.StartElement) error {
+	start.Attr = append(start.Attr, _b.Attr{Name: _b.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074"})
+	start.Attr = append(start.Attr, _b.Attr{Name: _b.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0074\u0065\u0078\u0074\u0064\u0061\u0074\u0061"
+	return _eaf.CT_Rel.MarshalXML(e, start)
+}
+func (_cga *Textdata) UnmarshalXML(d *_b.Decoder, start _b.StartElement) error {
+	_cga.CT_Rel = *NewCT_Rel()
+	for _, _da := range start.Attr {
+		if _da.Name.Local == "\u0069\u0064" {
+			_afb, _cb := _da.Value, error(nil)
+			if _cb != nil {
+				return _cb
+			}
+			_cga.IdAttr = &_afb
+			continue
+		}
+	}
+	for {
+		_eafg, _fca := d.Token()
+		if _fca != nil {
+			return _d.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0054\u0065\u0078t\u0064\u0061\u0074\u0061: \u0025\u0073", _fca)
+		}
+		if _bb, _afbd := _eafg.(_b.EndElement); _afbd && _bb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_afg *CT_Rel) MarshalXML(e *_b.Encoder, start _b.StartElement) error {
+	if _afg.IdAttr != nil {
+		start.Attr = append(start.Attr, _b.Attr{Name: _b.Name{Local: "\u0069\u0064"}, Value: _d.Sprintf("\u0025\u0076", *_afg.IdAttr)})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_b.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the CT_Rel and its children
+func (_fb *CT_Rel) Validate() error {
+	return _fb.ValidateWithPath("\u0043\u0054\u005f\u0052\u0065\u006c")
+}
+func (_ff *CT_Empty) MarshalXML(e *_b.Encoder, start _b.StartElement) error {
+	e.EncodeToken(start)
+	e.EncodeToken(_b.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the Textdata and its children, prefixing error messages with path
+func (_ggd *Textdata) ValidateWithPath(path string) error {
+	if _fdc := _ggd.CT_Rel.ValidateWithPath(path); _fdc != nil {
+		return _fdc
+	}
+	return nil
+}
+func (_ad *Iscomment) MarshalXML(e *_b.Encoder, start _b.StartElement) error {
+	start.Attr = append(start.Attr, _b.Attr{Name: _b.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074"})
+	start.Attr = append(start.Attr, _b.Attr{Name: _b.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0069s\u0063\u006f\u006d\u006d\u0065\u006et"
+	return _ad.CT_Empty.MarshalXML(e, start)
+}
+func NewTextdata() *Textdata { _afgf := &Textdata{}; _afgf.CT_Rel = *NewCT_Rel(); return _afgf }
+
+type Iscomment struct{ CT_Empty }
+
+func init() {
+	_f.RegisterConstructor("\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074", "\u0043\u0054\u005f\u0045\u006d\u0070\u0074\u0079", NewCT_Empty)
+	_f.RegisterConstructor("\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074", "\u0043\u0054\u005f\u0052\u0065\u006c", NewCT_Rel)
+	_f.RegisterConstructor("\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074", "\u0069s\u0063\u006f\u006d\u006d\u0065\u006et", NewIscomment)
+	_f.RegisterConstructor("\u0075\u0072\u006e\u003a\u0073\u0063\u0068e\u006d\u0061\u0073-\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u0070\u006f\u0077\u0065\u0072\u0070\u006f\u0069\u006e\u0074", "\u0074\u0065\u0078\u0074\u0064\u0061\u0074\u0061", NewTextdata)
+}

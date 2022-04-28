@@ -1,0 +1,3714 @@
+package convert
+
+import (
+	_ga "bytes"
+	_bf "errors"
+	_g "io/ioutil"
+	_f "regexp"
+	_c "strconv"
+	_fc "strings"
+
+	_e "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_fd "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_d "bitbucket.org/shenghui0779/gooffice/document"
+	_ca "bitbucket.org/shenghui0779/gooffice/internal/convertutils"
+	_fa "bitbucket.org/shenghui0779/gooffice/internal/formatutils"
+	_a "bitbucket.org/shenghui0779/gooffice/measurement"
+	_ce "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_bb "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_ec "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/picture"
+	_gf "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_eb "bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
+	_gaf "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
+	_cf "bitbucket.org/shenghui0779/gooffice/vmldrawing"
+	_ff "bitbucket.org/shenghui0779/gopdf/creator"
+	_gg "bitbucket.org/shenghui0779/gopdf/model"
+)
+
+func _gddf(_afbbf, _aebg *_eb.CT_RPr) *_eb.CT_RPr {
+	if _afbbf == nil {
+		return _aebg
+	}
+	if _aebg == nil {
+		if _afbbf.B != nil {
+			_afbbf.B = nil
+		}
+		if _afbbf.BCs != nil {
+			_afbbf.BCs = nil
+		}
+		if _afbbf.I != nil {
+			_afbbf.I = nil
+		}
+		if _afbbf.ICs != nil {
+			_afbbf.ICs = nil
+		}
+		return _afbbf
+	}
+	if _afbbf.RStyle == nil {
+		_afbbf.RStyle = _aebg.RStyle
+	}
+	if _afbbf.RFonts == nil {
+		_afbbf.RFonts = _aebg.RFonts
+	}
+	if _afbbf.B == nil {
+		_afbbf.B = _aebg.B
+	}
+	if _afbbf.BCs == nil {
+		_afbbf.BCs = _aebg.BCs
+	}
+	if _afbbf.I == nil {
+		_afbbf.I = _aebg.I
+	}
+	if _afbbf.ICs == nil {
+		_afbbf.ICs = _aebg.ICs
+	}
+	if _afbbf.Caps == nil {
+		_afbbf.Caps = _aebg.Caps
+	}
+	if _afbbf.SmallCaps == nil {
+		_afbbf.SmallCaps = _aebg.SmallCaps
+	}
+	if _afbbf.Strike == nil {
+		_afbbf.Strike = _aebg.Strike
+	}
+	if _afbbf.Dstrike == nil {
+		_afbbf.Dstrike = _aebg.Dstrike
+	}
+	if _afbbf.Outline == nil {
+		_afbbf.Outline = _aebg.Outline
+	}
+	if _afbbf.Shadow == nil {
+		_afbbf.Shadow = _aebg.Shadow
+	}
+	if _afbbf.Emboss == nil {
+		_afbbf.Emboss = _aebg.Emboss
+	}
+	if _afbbf.Imprint == nil {
+		_afbbf.Imprint = _aebg.Imprint
+	}
+	if _afbbf.NoProof == nil {
+		_afbbf.NoProof = _aebg.NoProof
+	}
+	if _afbbf.SnapToGrid == nil {
+		_afbbf.SnapToGrid = _aebg.SnapToGrid
+	}
+	if _afbbf.Vanish == nil {
+		_afbbf.Vanish = _aebg.Vanish
+	}
+	if _afbbf.WebHidden == nil {
+		_afbbf.WebHidden = _aebg.WebHidden
+	}
+	if _afbbf.Color == nil {
+		_afbbf.Color = _aebg.Color
+	}
+	if _afbbf.Spacing == nil {
+		_afbbf.Spacing = _aebg.Spacing
+	}
+	if _afbbf.W == nil {
+		_afbbf.W = _aebg.W
+	}
+	if _afbbf.Kern == nil {
+		_afbbf.Kern = _aebg.Kern
+	}
+	if _afbbf.Position == nil {
+		_afbbf.Position = _aebg.Position
+	}
+	if _afbbf.Sz == nil {
+		_afbbf.Sz = _aebg.Sz
+	}
+	if _afbbf.SzCs == nil {
+		_afbbf.SzCs = _aebg.SzCs
+	}
+	if _afbbf.Highlight == nil {
+		_afbbf.Highlight = _aebg.Highlight
+	}
+	if _afbbf.U == nil {
+		_afbbf.U = _aebg.U
+	}
+	if _afbbf.Effect == nil {
+		_afbbf.Effect = _aebg.Effect
+	}
+	if _afbbf.Bdr == nil {
+		_afbbf.Bdr = _aebg.Bdr
+	}
+	if _afbbf.Shd == nil {
+		_afbbf.Shd = _aebg.Shd
+	}
+	if _afbbf.FitText == nil {
+		_afbbf.FitText = _aebg.FitText
+	}
+	if _afbbf.VertAlign == nil {
+		_afbbf.VertAlign = _aebg.VertAlign
+	}
+	if _afbbf.Rtl == nil {
+		_afbbf.Rtl = _aebg.Rtl
+	}
+	if _afbbf.Cs == nil {
+		_afbbf.Cs = _aebg.Cs
+	}
+	if _afbbf.Em == nil {
+		_afbbf.Em = _aebg.Em
+	}
+	if _afbbf.Lang == nil {
+		_afbbf.Lang = _aebg.Lang
+	}
+	if _afbbf.EastAsianLayout == nil {
+		_afbbf.EastAsianLayout = _aebg.EastAsianLayout
+	}
+	if _afbbf.SpecVanish == nil {
+		_afbbf.SpecVanish = _aebg.SpecVanish
+	}
+	if _afbbf.OMath == nil {
+		_afbbf.OMath = _aebg.OMath
+	}
+	if _afbbf.RPrChange == nil {
+		_afbbf.RPrChange = _aebg.RPrChange
+	}
+	return _afbbf
+}
+func _dabc(_dece string) bool {
+	for _, _eadf := range _dece {
+		if _eadf > 255 {
+			return false
+		}
+	}
+	return true
+}
+
+type convertContext struct {
+	_bfbc  *_ff.Creator
+	_afda  *_d.Document
+	_fbfb  *_eb.CT_PPrGeneral
+	_eed   *_eb.CT_RPr
+	_becac *_ff.StyledParagraph
+	_bbee  []*page
+	_bcadg *page
+	_fee   *_ca.Rectangle
+	_adg   *paragraph
+	_gcae  *line
+	_ecge  *span
+	_ccfd  *word
+	_ecdg  *_eb.CT_Hyperlink
+	_bfcb  *_eb.CT_ParaRPr
+	_gbd   *_eb.CT_PPr
+	_ebge  []note
+	_abc   *prefix
+	_bbgd  bool
+	_fgcd  bool
+	_gbab  bool
+	_cfcae float64
+	_bcdd  float64
+	_bcdc  float64
+	_fdgg  float64
+	_ecgc  bool
+	_afdd  map[int64]map[int64]int64
+	_bga   map[string]string
+	_faea  *Options
+}
+
+var _abfd float64
+
+func (_bggf *convertContext) addAnchorBlocks(_fabb []*_eb.EG_PContent) {
+	for _, _fgc := range _fabb {
+		for _, _aeec := range _fgc.EG_ContentRunContent {
+			if _afb := _aeec.R; _afb != nil {
+				for _, _bfae := range _afb.EG_RunInnerContent {
+					if _acc := _bfae.Drawing; _acc != nil {
+						for _, _dac := range _acc.Anchor {
+							var _dea, _fbbe, _ffd, _dfd float64
+							_aff, _acb := _dac.PositionH, _dac.PositionV
+							if _cce := _aff.Choice; _cce != nil {
+								if _cce.PosOffset != nil {
+									_dea = _a.FromEMU(int64(*_cce.PosOffset))
+								}
+							}
+							if _accf := _acb.Choice; _accf != nil {
+								if _accf.PosOffset != nil {
+									_fbbe = _a.FromEMU(int64(*_accf.PosOffset))
+								}
+							}
+							if _gcad := _dac.Extent; _gcad != nil {
+								_dfd = _a.FromEMU(_gcad.CxAttr)
+								_ffd = _a.FromEMU(_gcad.CyAttr)
+							}
+							_cgca := _bggf._adg._ed + _fbbe
+							_fbdfb := _cgca + _ffd
+							_edbc := _bggf._adg._aaa + _dea
+							_bcad := _edbc + _dfd
+							_eac := _fbbe + _ffd
+							if _eac > _bggf._adg._cc {
+								_bggf._adg._cc = _eac
+							}
+							if _dac.Choice != nil && _dac.Choice.WrapNone == nil {
+								_bggf._adg._ebf = append(_bggf._adg._ebf, &zoneToSkip{_cad: &_ca.Rectangle{Top: _cgca, Bottom: _fbdfb, Left: _edbc, Right: _bcad}, _ddff: _dac.Choice})
+							}
+							if _aeba := _dac.Graphic; _aeba != nil {
+								if _dge := _aeba.GraphicData; _dge != nil {
+									for _, _fdd := range _dge.Any {
+										if _gag, _bed := _fdd.(*_ec.Pic); _bed {
+											_egdg, _ega := _bggf.makePdfImageFromGraphics(_gag)
+											if _ega != nil {
+												_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0069\u006da\u0067\u0065\u003a\u0020\u0025\u0073", _ega)
+											}
+											if _egdg != nil {
+												_egdg.Scale(_dfd/_egdg.Width(), _ffd/_egdg.Height())
+												_edc := &image{_gd: _egdg, _dbf: _edbc, _gda: _cgca}
+												if _dac.BehindDocAttr {
+													_bggf._adg._bbc = append(_bggf._adg._bbc, _edc)
+												} else {
+													_bggf._adg._dbb = append(_bggf._adg._dbb, _edc)
+												}
+											}
+										} else if _eafd, _bgc := _fdd.(*_bb.Chart); _bgc {
+											_def, _fgbc := _bggf.makePdfBlockFromChart(_eafd, _dfd, _ffd)
+											if _fgbc != nil {
+												_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0062\u006co\u0063\u006b\u003a\u0020\u0025\u0073", _fgbc)
+											}
+											if _def != nil {
+												_cfgg := &block{_df: _def, _cege: _edbc, _ba: _cgca}
+												if _dac.BehindDocAttr {
+													_bggf._adg._ea = append(_bggf._adg._ea, _cfgg)
+												} else {
+													_bggf._adg._aee = append(_bggf._adg._aee, _cfgg)
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+func _gafc(_ccgd, _gcda *_eb.CT_TcPr) *_eb.CT_TcPr {
+	if _ccgd == nil {
+		return _gcda
+	}
+	if _gcda == nil {
+		return _ccgd
+	}
+	if _ccgd.CnfStyle == nil {
+		_ccgd.CnfStyle = _gcda.CnfStyle
+	}
+	if _ccgd.TcW == nil {
+		_ccgd.TcW = _gcda.TcW
+	}
+	if _ccgd.GridSpan == nil {
+		_ccgd.GridSpan = _gcda.GridSpan
+	}
+	if _ccgd.HMerge == nil {
+		_ccgd.HMerge = _gcda.HMerge
+	}
+	if _ccgd.VMerge == nil {
+		_ccgd.VMerge = _gcda.VMerge
+	}
+	if _ccgd.TcBorders == nil {
+		_ccgd.TcBorders = _gcda.TcBorders
+	}
+	if _ccgd.Shd == nil {
+		_ccgd.Shd = _gcda.Shd
+	}
+	if _ccgd.NoWrap == nil {
+		_ccgd.NoWrap = _gcda.NoWrap
+	}
+	if _ccgd.TcMar == nil {
+		_ccgd.TcMar = _gcda.TcMar
+	}
+	if _ccgd.TextDirection == nil {
+		_ccgd.TextDirection = _gcda.TextDirection
+	}
+	if _ccgd.TcFitText == nil {
+		_ccgd.TcFitText = _gcda.TcFitText
+	}
+	if _ccgd.VAlign == nil {
+		_ccgd.VAlign = _gcda.VAlign
+	}
+	if _ccgd.HideMark == nil {
+		_ccgd.HideMark = _gcda.HideMark
+	}
+	if _ccgd.Headers == nil {
+		_ccgd.Headers = _gcda.Headers
+	}
+	if _ccgd.CellIns == nil {
+		_ccgd.CellIns = _gcda.CellIns
+	}
+	if _ccgd.CellDel == nil {
+		_ccgd.CellDel = _gcda.CellDel
+	}
+	if _ccgd.CellMerge == nil {
+		_ccgd.CellMerge = _gcda.CellMerge
+	}
+	if _ccgd.TcPrChange == nil {
+		_ccgd.TcPrChange = _gcda.TcPrChange
+	}
+	return _ccgd
+}
+func (_abce *convertContext) addHdrFtr(_gbgd []*_eb.CT_P) {
+	for _, _dcdg := range _gbgd {
+		_afgd := _abce._bfbc.NewStyledParagraph()
+		_abce._becac = _afgd
+		_abdd, _dfbc := _abce.combinePPrWithStyles(_dcdg.PPr)
+		_dfce, _cgcae := _abce.assignPropsToRelativeParagraph(_abdd, _afgd)
+		_abce.addRelativeEGPC(_dcdg.EG_PContent, _abdd, _dfbc)
+		if _abce._fgcd {
+			_abce._bfbc.DrawHeader(func(_feff *_ff.Block, _afbb _ff.HeaderFunctionArgs) {
+				_afgd.SetPos(_abce._cfcae+_cgcae, _dfce+_abce._bcdd)
+				_feff.Draw(_afgd)
+			})
+		} else if _abce._gbab {
+			_abce._bfbc.DrawFooter(func(_bab *_ff.Block, _bacfd _ff.FooterFunctionArgs) {
+				_afgd.SetPos(_abce._cfcae+_cgcae, _dfce+_abce._bcdc-_abce._fdgg)
+				_bab.Draw(_afgd)
+			})
+		}
+	}
+}
+func (_dbcb *convertContext) assignPropsToAbsoluteParagraph(_bff *_eb.CT_PPr, _ebfc *paragraph) (float64, float64) {
+	_dbcb._gbd = _bff
+	_bff = _cabd(_bff, _dbcb._fbfb, _dbcb._eed)
+	_cegg := 12.4
+	if _bff == nil {
+		return 0, 0
+	}
+	if _ccbbb := _bff.RPr; _ccbbb != nil {
+		_ebgb := _fbaf(_ccbbb.Sz, _ccbbb.SzCs)
+		if _cegg <= _ebgb {
+			_cegg = _ebgb
+		}
+	}
+	if _bff.Jc != nil {
+		switch _bff.Jc.ValAttr {
+		case _eb.ST_JcRight:
+			_ebfc._ee = _ff.TextAlignmentRight
+		case _eb.ST_JcCenter:
+			_ebfc._ee = _ff.TextAlignmentCenter
+		case _eb.ST_JcBoth:
+			_ebfc._ee = _ff.TextAlignmentJustify
+		case _eb.ST_JcEnd:
+			_ebfc._ee = _ff.TextAlignmentRight
+		default:
+			_ebfc._ee = _ff.TextAlignmentLeft
+		}
+	}
+	var _fbga, _ebgd, _daa, _cfgba, _aaae float64
+	if _dcfe := _bff.Spacing; _dcfe != nil {
+		if _ffaa := _dcfe.BeforeAttr; _ffaa != nil {
+			if _ffaa.ST_UnsignedDecimalNumber != nil {
+				_fbga = _ca.PointsFromTwips(int64(*_ffaa.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _afbd := _dcfe.AfterAttr; _afbd != nil {
+			if _afbd.ST_UnsignedDecimalNumber != nil {
+				_ebgd = _ca.PointsFromTwips(int64(*_afbd.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _cdc := _dcfe.LineAttr; _cdc != nil {
+			if _cdc.Int64 != nil && *_cdc.Int64 != 0 {
+				_cegg = float64(*_cdc.Int64) / 20
+			}
+		}
+	}
+	if _bff.ContextualSpacing != nil && _eccb(_bff.ContextualSpacing) {
+		_fbga = 0
+		_ebgd = 0
+	}
+	_ebfc._ad = _cegg
+	if _ccbde := _bff.Ind; _ccbde != nil {
+		if _caca := _ccbde.FirstLineAttr; _caca != nil {
+			if _caca.ST_UnsignedDecimalNumber != nil {
+				_aaae = _ca.PointsFromTwips(int64(*_caca.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _gcaf := _ccbde.HangingAttr; _gcaf != nil {
+			if _gcaf.ST_UnsignedDecimalNumber != nil {
+				_aaae -= _ca.PointsFromTwips(int64(*_gcaf.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _adba := _ccbde.LeftAttr; _adba != nil {
+			if _adba.Int64 != nil {
+				_daa = _ca.PointsFromTwips(*_adba.Int64)
+			}
+		}
+		if _gee := _ccbde.RightAttr; _gee != nil {
+			if _gee.Int64 != nil {
+				_cfgba = _ca.PointsFromTwips(*_gee.Int64)
+			}
+		}
+	}
+	if _bff.PBdr != nil {
+		_ebeca := _dbcb._bcadg._aa.Right - _dbcb._bcadg._aa.Left
+		_cebe := _dbcb._bcadg._aa.Bottom - _dbcb._bcadg._aa.Top
+		if _ffg := _bff.PBdr.Top; _ffg != nil {
+			_daebc := 0.0
+			if _cba := _ffg.SzAttr; _cba != nil {
+				_daebc = float64(*_cba) * _ebeca / 4
+			}
+			_cfdf := 0.0
+			if _beed := _ffg.SpaceAttr; _beed != nil {
+				_cfdf = float64(*_beed) * _a.Pixel72
+			}
+			var _dgb _ff.Color
+			if _bdae := _ffg.ColorAttr; _bdae != nil {
+				if _adcdg := _bdae.ST_HexColorAuto; _adcdg == _eb.ST_HexColorAutoAuto {
+					_dgb = _ff.ColorBlack
+				}
+				if _afde := _bdae.ST_HexColorRGB; _afde != nil {
+					_dgb = _ff.ColorRGBFromHex("\u0023" + *_afde)
+				}
+			}
+			_gbb := &borderLine{_ac: _daebc, _cfb: _ca.BorderPositionTop, _bcf: 1.0, _ddge: _dgb, _cdd: _cfdf}
+			_ebfc._ecb = append(_ebfc._ecb, _gbb)
+		}
+		if _gcgb := _bff.PBdr.Left; _gcgb != nil {
+			_fdba := 0.0
+			if _dbee := _gcgb.SzAttr; _dbee != nil {
+				_fdba = float64(*_dbee) * _cebe / 4
+			}
+			_bddgd := 0.0
+			if _eabb := _gcgb.SpaceAttr; _eabb != nil {
+				_bddgd = float64(*_eabb) * _a.Pixel72
+			}
+			var _caab _ff.Color
+			if _deeea := _gcgb.ColorAttr; _deeea != nil {
+				if _gfc := _deeea.ST_HexColorAuto; _gfc == _eb.ST_HexColorAutoAuto {
+					_caab = _ff.ColorBlack
+				}
+				if _abd := _deeea.ST_HexColorRGB; _abd != nil {
+					_caab = _ff.ColorRGBFromHex("\u0023" + *_abd)
+				}
+			}
+			_fdg := &borderLine{_cfb: _ca.BorderPositionLeft, _ac: 1.0, _bcf: _fdba, _ddge: _caab, _cdd: _bddgd}
+			_ebfc._ecb = append(_ebfc._ecb, _fdg)
+		}
+		if _aafb := _bff.PBdr.Right; _aafb != nil {
+			_afeeb := 0.0
+			if _gfg := _aafb.SzAttr; _gfg != nil {
+				_afeeb = float64(*_gfg) * _cebe / 4
+			}
+			_dggb := 0.0
+			if _ffgc := _aafb.SpaceAttr; _ffgc != nil {
+				_dggb = float64(*_ffgc) * _a.Pixel72
+			}
+			var _afaf _ff.Color
+			if _ffff := _aafb.ColorAttr; _ffff != nil {
+				if _agff := _ffff.ST_HexColorAuto; _agff == _eb.ST_HexColorAutoAuto {
+					_afaf = _ff.ColorBlack
+				}
+				if _dddf := _ffff.ST_HexColorRGB; _dddf != nil {
+					_afaf = _ff.ColorRGBFromHex("\u0023" + *_dddf)
+				}
+			}
+			_gccb := &borderLine{_cfb: _ca.BorderPositionRight, _ac: 1.0, _bcf: _afeeb, _ddge: _afaf, _cdd: _dggb}
+			_ebfc._ecb = append(_ebfc._ecb, _gccb)
+		}
+		if _bag := _bff.PBdr.Bottom; _bag != nil {
+			_gddd := 0.0
+			if _bccb := _bag.SzAttr; _bccb != nil {
+				_gddd = float64(*_bccb) * _ebeca / 4
+			}
+			_cee := 0.0
+			if _fbgf := _bag.SpaceAttr; _fbgf != nil {
+				_cee = float64(*_fbgf) * _a.Pixel72
+			}
+			var _efec _ff.Color
+			if _dfdf := _bag.ColorAttr; _dfdf != nil {
+				if _dedc := _dfdf.ST_HexColorAuto; _dedc == _eb.ST_HexColorAutoAuto {
+					_efec = _ff.ColorBlack
+				}
+				if _gcf := _dfdf.ST_HexColorRGB; _gcf != nil {
+					_efec = _ff.ColorRGBFromHex("\u0023" + *_gcf)
+				}
+			}
+			_bfdfd := &borderLine{_cfb: _ca.BorderPositionBottom, _ac: _gddd, _bcf: 1.0, _ddge: _efec, _cdd: _cee}
+			_ebfc._ecb = append(_ebfc._ecb, _bfdfd)
+		}
+	}
+	_dgeb := _dbcb._bcadg._dd
+	if len(_dgeb) > 0 {
+		_fbga -= _dgeb[len(_dgeb)-1]._ddg.Bottom
+		if _fbga < 0 {
+			_fbga = 0
+		}
+	}
+	_ebfc._ddg = &_ca.Rectangle{Top: _fbga, Bottom: _ebgd, Left: _daa, Right: _cfgba}
+	_ebfc._ebd = _aaae
+	return _fbga, _daa
+}
+func (_adcc *convertContext) makeBlockFromWdWsp(_degc *_eb.WdWsp) (*block, error) {
+	if _fede := _degc.WChoice; _fede != nil {
+		if _abae := _fede.Txbx; _abae != nil {
+			if _gbde := _abae.TxbxContent; _gbde != nil {
+				if _dfac := _gbde.EG_ContentBlockContent; len(_dfac) > 0 {
+					if _accgc := _degc.SpPr; _accgc != nil {
+						if _cgb := _accgc.Xfrm; _cgb != nil {
+							if _gbada := _cgb.Ext; _gbada != nil {
+								_dga := _a.FromEMU(_gbada.CxAttr)
+								_ecgf := _a.FromEMU(_gbada.CyAttr)
+								_fecg := &_ca.Rectangle{Top: _dceb, Bottom: _dceb, Left: _dceb, Right: _dceb}
+								_fbae, _fgfaf := _adcc.makePdfBlockFromCBCs([][]*_eb.EG_ContentBlockContent{_dfac}, _dga, _ecgf, _fecg, false, nil)
+								if _fgfaf != nil {
+									return nil, _fgfaf
+								}
+								var _adde bool
+								var _gbbf float64
+								var _eafb _ff.Color
+								if _bcac := _accgc.PrstGeom; _bcac != nil {
+									if _bcac.PrstAttr == _ce.ST_ShapeTypeRect {
+										if _bbad := _accgc.Ln; _bbad != nil {
+											if _dccf := _bbad.WAttr; _dccf != nil {
+												_adde = true
+												_gbbf = _a.FromEMU(int64(*_dccf))
+												_eafb = _ff.ColorBlack
+												if _dffd := _bbad.SolidFill; _dffd != nil {
+													if _aafa := _dffd.SrgbClr; _aafa != nil {
+														_eafb = _ff.ColorRGBFromHex("\u0023" + _aafa.ValAttr)
+													}
+												}
+											}
+										}
+									}
+								}
+								_gdc := &block{_df: _fbae, _gff: _adde, _aef: _gbbf, _ccb: _eafb}
+								return _gdc, nil
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil, nil
+}
+func (_bfb *convertContext) alignSymbolsVertically() {
+	for _, _fff := range _bfb._bbee {
+		for _, _feg := range _fff._dd {
+			for _, _efb := range _feg._eee {
+				_efbg := 0.0
+				for _, _aaf := range _efb._bbb {
+					for _, _gbg := range _aaf._ag {
+						for _, _gfeba := range _gbg._ab {
+							if _gfeba._dbc > _efbg {
+								_efbg = _gfeba._dbc
+							}
+						}
+					}
+				}
+				for _, _ecbfe := range _efb._bbb {
+					for _, _adff := range _ecbfe._ag {
+						for _, _acec := range _adff._ab {
+							if _acec._ead < _efbg {
+								_acec._ecbf = _efbg - _acec._ead
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+func (_aed *span) moveRight(_gbad float64) {
+	for _, _ge := range _aed._ag {
+		_ge._adf += _gbad
+	}
+}
+
+type styleAttributes struct{}
+
+// RegisterFont makes a PdfFont accessible for using in converting to PDF.
+func RegisterFont(name string, style FontStyle, font *_gg.PdfFont) {
+	_ca.RegisterFont(name, style, font)
+}
+func _effe(_caabf *_eb.CT_TblPr, _dbde *_eb.CT_TblPrEx, _gcga *_eb.CT_TcPr, _cecb, _fecb, _edaa, _fadc int) *_eb.CT_TcPr {
+	if _gcga == nil {
+		_gcga = _eb.NewCT_TcPr()
+	}
+	if _dbde == nil {
+		_dbde = _eb.NewCT_TblPrEx()
+	}
+	if _caabf == nil {
+		_caabf = _eb.NewCT_TblPr()
+	}
+	if _gcga.TcBorders == nil {
+		_gcga.TcBorders = _eb.NewCT_TcBorders()
+	}
+	if _dbde.TblBorders == nil {
+		_dbde.TblBorders = _eb.NewCT_TblBorders()
+	}
+	if _caabf.TblBorders == nil {
+		_caabf.TblBorders = _eb.NewCT_TblBorders()
+	}
+	if _gcga.TcBorders.Top == nil {
+		if _dbde.TblBorders.Top == nil {
+			_gcga.TcBorders.Top = _egce(_caabf.TblBorders.Top, _caabf.TblBorders.InsideH, _cecb == 0)
+		} else {
+			_gcga.TcBorders.Top = _egce(_dbde.TblBorders.Top, _dbde.TblBorders.InsideH, _cecb == 0)
+		}
+	}
+	if _gcga.TcBorders.Bottom == nil {
+		if _dbde.TblBorders.Bottom == nil {
+			_gcga.TcBorders.Bottom = _egce(_caabf.TblBorders.Bottom, _caabf.TblBorders.InsideH, _cecb == _edaa-1)
+		} else {
+			_gcga.TcBorders.Bottom = _egce(_dbde.TblBorders.Bottom, _dbde.TblBorders.InsideH, _cecb == _edaa-1)
+		}
+	}
+	if _gcga.TcBorders.Left == nil {
+		if _dbde.TblBorders.Left == nil {
+			_gcga.TcBorders.Left = _egce(_caabf.TblBorders.Left, _caabf.TblBorders.InsideV, _fecb == 0)
+		} else {
+			_gcga.TcBorders.Left = _egce(_dbde.TblBorders.Left, _dbde.TblBorders.InsideV, _fecb == 0)
+		}
+	}
+	if _gcga.TcBorders.Right == nil {
+		if _dbde.TblBorders.Right == nil {
+			_gcga.TcBorders.Right = _egce(_caabf.TblBorders.Right, _caabf.TblBorders.InsideV, _fecb == _fadc-1)
+		} else {
+			_gcga.TcBorders.Right = _egce(_dbde.TblBorders.Right, _dbde.TblBorders.InsideV, _fecb == _fadc-1)
+		}
+	}
+	if _gcga.Shd == nil {
+		if _dfba := _caabf.Shd; _dfba != nil {
+			_gcga.Shd = _dfba
+		}
+	} else {
+		if _caabf.Shd != nil && _gcga.Shd.FillAttr == nil {
+			_gcga.Shd.FillAttr = _caabf.Shd.FillAttr
+		}
+	}
+	if _gcga.TcMar == nil {
+		if _gcb := _caabf.TblCellMar; _gcb != nil {
+			_gcga.TcMar = _eb.NewCT_TcMar()
+			_gcga.TcMar.Left = _gcb.Left
+		}
+	} else {
+		if _caabf.TblCellMar != nil && _gcga.TcMar.Left == nil {
+			_gcga.TcMar.Left = _caabf.TblCellMar.Left
+		}
+	}
+	return _gcga
+}
+func _bafg(_abcb int, _cae bool) string {
+	_deba := _ga.NewBuffer([]byte{})
+	for _, _ecce := range _caaf {
+		for {
+			if _abcb < _ecce._dbag {
+				break
+			}
+			_deba.WriteString(_ecce._gfae)
+			_abcb -= _ecce._dbag
+		}
+	}
+	_bgge := _deba.String()
+	if _cae {
+		_bgge = _fc.ToUpper(_bgge)
+	}
+	return _bgge
+}
+func (_gbeg *convertContext) newLine() {
+	if _gbeg._adg == nil {
+		_gbeg.newParagraph()
+	}
+	_cegd := _gbeg._adg._ced + _gbeg._adg._ddg.Top
+	_fbg := &line{}
+	if len(_gbeg._adg._eee) == 0 {
+		_fbg._da = _gbeg._adg._be
+	} else {
+		_fbg._da = _gbeg._adg._aaa
+	}
+	_fbg._ef = _gbeg._adg._bce
+	_fbg._bd = _fbg._da
+	_fbg._gfe = _cegd
+	_gbeg._adg._eee = append(_gbeg._adg._eee, _fbg)
+	_gbeg._gcae = _fbg
+	_gbeg.newSpan()
+}
+func (_afee *convertContext) addAbsoluteTable(_eafag *_eb.CT_Tbl) {
+	_cgg := _eafag.TblGrid
+	if _cgg == nil {
+		return
+	}
+	_abab := len(_cgg.GridCol)
+	if _abab == 0 {
+		return
+	}
+	_ddc := []float64{}
+	_fcd := []float64{}
+	_eaabf := 0.0
+	for _, _ecag := range _cgg.GridCol {
+		_dcfg := 0.0
+		if _ecag.WAttr.ST_UnsignedDecimalNumber != nil {
+			_dcfg = _ca.PointsFromTwips(int64(*_ecag.WAttr.ST_UnsignedDecimalNumber))
+		}
+		_ddc = append(_ddc, _dcfg)
+		_eaabf += _dcfg
+	}
+	for _bda := 0; _bda < _abab; _bda++ {
+		_fcd = append(_fcd, _ddc[_bda]/_eaabf)
+	}
+	_dfe := _afee._bfbc.NewTable(_abab)
+	_dfe.SetColumnWidths(_fcd...)
+	_cgdg := _afee._bfbc.NewTable(_abab)
+	_cgdg.SetColumnWidths(_fcd...)
+	_dbbg, _egfaa, _fgf := _decg(_afee._afda, _eafag.TblPr)
+	var _bgd []*_eb.CT_TblStylePr
+	if _dbbg.TblStyle != nil {
+		_bgd = _bgbf(_afee._afda, _dbbg.TblStyle.ValAttr)
+	}
+	_ffda := _ebbd(_dbbg.TblW, _afee._bcadg._aa.Right-_afee._bcadg._aa.Left, 0)
+	_gecb := _ebbd(_dbbg.TblInd, _afee._bcadg._aa.Right-_afee._bcadg._aa.Left, 0)
+	_gdfc := _afee._bcadg._aa.Bottom - _afee._adg._ed
+	_dde := len(_eafag.EG_ContentRowContent)
+	for _fagd, _egc := range _eafag.EG_ContentRowContent {
+		if _egc == nil {
+			continue
+		}
+		_dbcc := _afee._bfbc.NewTable(_abab)
+		_dbcc.SetColumnWidths(_fcd...)
+		if _dfde := _egc.Tr; len(_dfde) > 0 {
+			_bbaf := _dfde[0]
+			_cffgcg := _bbaf.TblPrEx
+			for _dca, _dgd := range _bbaf.EG_ContentCellContent {
+				if _gbcf := _dgd.Tc; len(_gbcf) > 0 {
+					if _debe := _gbcf[0]; _debe != nil {
+						_afee.addCellToTable(_cgdg, _debe, _dbbg, _cffgcg, _fagd, _dca, _dde, _abab, _bgd, _egfaa, _fgf)
+						_afee.addCellToTable(_dbcc, _debe, _dbbg, _cffgcg, _fagd, _dca, _dde, _abab, _bgd, _egfaa, _fgf)
+					}
+				}
+			}
+			var _fgfa float64
+			if _fae := _bbaf.TrPr; _fae != nil {
+				if len(_fae.TrHeight) != 0 {
+					_begde := _fae.TrHeight[0]
+					if _bcbb := _begde.ValAttr; _bcbb != nil {
+						if _bcbb.ST_UnsignedDecimalNumber != nil {
+							_fgfa = _ca.PointsFromTwips(int64(*_bcbb.ST_UnsignedDecimalNumber))
+						}
+					}
+				}
+			}
+			if _fgfa < _dbcc.Height() {
+				_fgfa = _dbcc.Height()
+			}
+			if _fgfa < _fgae(4) {
+				_fgfa = _fgae(4)
+			}
+			_cgdg.SetRowHeight(_cgdg.CurRow(), _fgfa)
+			_dbcc.SetRowHeight(_dbcc.CurRow(), _fgfa)
+			if _ffda == 0 || _ffda > _afee._bcadg._aa.Right-_afee._bcadg._aa.Left {
+				_ffda = _afee._bcadg._aa.Right - _afee._bcadg._aa.Left
+			}
+			_ecec := _ca.MakeTempCreator(_ffda, _fgae(1000))
+			_ecec.Draw(_cgdg)
+			if _cgdg.Height() >= _gdfc {
+				_afee.addParagraphWithTable(*_dfe, _ffda, _gecb)
+				_afee.newPage()
+				*_cgdg = *_dbcc
+				_cgdg.SetRowHeight(_cgdg.CurRow(), _fgfa)
+				_gdfc = _afee._bcadg._aa.Bottom - _afee._bcadg._aa.Top
+				_dfe = nil
+			} else {
+				if _dfe == nil {
+					_dfe = _afee._bfbc.NewTable(_abab)
+					_dfe.SetColumnWidths(_fcd...)
+				}
+				*_dfe = *_cgdg
+			}
+		}
+	}
+	if _dfe != nil {
+		_afee.addParagraphWithTable(*_dfe, _ffda, _gecb)
+	}
+}
+
+type word struct {
+	_ab  []*symbol
+	_adf float64
+	_aga float64
+	_cff bool
+}
+type block struct {
+	_df   *_ff.Block
+	_cege float64
+	_ba   float64
+	_gff  bool
+	_aef  float64
+	_ccb  _ff.Color
+}
+
+func (_gga *convertContext) adjustRightBoundOfLastSpan() {
+	_ddgb := _gga._ecge._bbg
+	_ddgc := _gga._gcae._gfe + _gga._adg._ed
+	_gbed := _ddgc + _gga._gcae._aeg
+	for _, _cddc := range _gga._bcadg._bc {
+		if ((_ddgc > _cddc._cad.Top && _ddgc < _cddc._cad.Bottom) || (_gbed > _cddc._cad.Top && _ddgc < _cddc._cad.Bottom)) && (_ddgb > _cddc._cad.Left) {
+			_ddgb = _cddc._cad.Left
+		}
+	}
+	_gga._ecge._bbg = _ddgb
+}
+
+var _dceb = _fgae(2.5)
+
+func _eccb(_fdbdc *_eb.CT_OnOff) bool {
+	if _fdbdc != nil {
+		if _ecae := _fdbdc.ValAttr; _ecae != nil {
+			if _gccd := _ecae.Bool; _gccd != nil {
+				return *_gccd
+			}
+			return _ecae.ST_OnOff1 == _gf.ST_OnOff1On
+		}
+		return true
+	}
+	return false
+}
+func (_eeef *convertContext) currentParagraphOverflowsCurrentPage() bool {
+	_gae := _eeef._adg._ed + _eeef._adg._ddg.Top + _eeef._adg._ddg.Bottom
+	_dgga := _eeef._bcadg._aa.Bottom - _eeef._adg._fag
+	if len(_eeef._bcadg._cef) == 0 && len(_eeef._adg._bge) > 0 {
+		_dgga -= _db
+	}
+	return _gae+_eeef._adg._ced > _dgga || _gae+_eeef._adg._cc > _dgga
+}
+
+var _caaf = []romanMatch{romanMatch{1000, "\u006d"}, romanMatch{900, "\u0063\u006d"}, romanMatch{500, "\u0064"}, romanMatch{400, "\u0063\u0064"}, romanMatch{100, "\u0063"}, romanMatch{90, "\u0078\u0063"}, romanMatch{50, "\u006c"}, romanMatch{40, "\u0078\u006c"}, romanMatch{10, "\u0078"}, romanMatch{9, "\u0069\u0078"}, romanMatch{5, "\u0076"}, romanMatch{4, "\u0069\u0076"}, romanMatch{1, "\u0069"}}
+
+func _fgae(_feac float64) float64 { return _feac * _a.Millimeter }
+
+type note struct {
+	_fb  string
+	_cg  []*_eb.EG_BlockLevelElts
+	_dbe *_ff.Block
+}
+
+func (_adfg *convertContext) makeRunStyle(_gfb *_eb.CT_RPr, _abfdf, _eafca, _dbea, _dacfb, _gdbcf bool) (_ff.TextStyle, bool, bool, *_ff.Color) {
+	var _egfg *_ff.Color
+	_dcae := _adfg._bfbc.NewTextStyle()
+	if _gfb != nil {
+		_ecfc := _ca.FontStyle_Regular
+		_aaaa := _eccb(_gfb.B)
+		_agba := _eccb(_gfb.I)
+		if _aaaa && _agba {
+			_ecfc = _ca.FontStyle_BoldItalic
+		} else if _aaaa {
+			_ecfc = _ca.FontStyle_Bold
+		} else if _agba {
+			_ecfc = _ca.FontStyle_Italic
+		}
+		if _dacfb {
+			_dcae.Font = _ca.AssignStdFontByName(_dcae, "\u0053\u0079\u006d\u0062\u006f\u006c")
+		} else {
+			_bcdgd := "\u0064e\u0066\u0061\u0075\u006c\u0074"
+			if _bcef := _gfb.RFonts; _bcef != nil {
+				if _eaeab := _bcef.AsciiAttr; _eaeab != nil {
+					_bcdgd = *_eaeab
+				} else if _gcaea := _bcef.HAnsiAttr; _gcaea != nil {
+					_bcdgd = *_gcaea
+				} else if _dagf := _bcef.CsAttr; _dagf != nil {
+					_bcdgd = *_dagf
+				} else {
+					_gdff := _adfg._eed
+					if _gdff != nil {
+						_egde := ""
+						if _cbd := _gdff.RFonts; _cbd != nil {
+							if _cdggf := _bcef.HintAttr; _cdggf == _eb.ST_HintEastAsia {
+								if _cbd.EastAsiaAttr != nil {
+									_bcdgd = *_gdff.RFonts.EastAsiaAttr
+								} else {
+									if _cbd.EastAsiaThemeAttr == _eb.ST_ThemeMajorEastAsia {
+										_egde = _ddbcg
+									}
+									if _cbd.EastAsiaThemeAttr == _eb.ST_ThemeMinorEastAsia {
+										_egde = _fafd
+									}
+								}
+							} else {
+								if _gefc := _cbd.AsciiAttr; _gefc != nil {
+									_bcdgd = *_gefc
+								} else if _egec := _cbd.HAnsiAttr; _egec != nil {
+									_bcdgd = *_egec
+								}
+							}
+							if _bcdgd == "\u0064e\u0066\u0061\u0075\u006c\u0074" {
+								if _egde == "" {
+									if _cbd.EastAsiaThemeAttr == _eb.ST_ThemeMajorEastAsia {
+										_egde = _ddbcg
+									} else if _cbd.EastAsiaThemeAttr == _eb.ST_ThemeMinorEastAsia {
+										_egde = _fafd
+									} else if _fggc := _cbd.AsciiThemeAttr; _fggc == _eb.ST_ThemeMajorAscii || _fggc == _eb.ST_ThemeMajorHAnsi {
+										_egde = _gebc
+									} else if _bcedc := _cbd.AsciiThemeAttr; _bcedc == _eb.ST_ThemeMinorAscii || _bcedc == _eb.ST_ThemeMinorHAnsi {
+										_egde = _dcgc
+									} else {
+										if _afgb := _cbd.HAnsiThemeAttr; _afgb == _eb.ST_ThemeMajorAscii || _afgb == _eb.ST_ThemeMajorHAnsi {
+											_egde = _gebc
+										} else if _eebf := _cbd.HAnsiThemeAttr; _eebf == _eb.ST_ThemeMinorAscii || _eebf == _eb.ST_ThemeMinorHAnsi {
+											_egde = _dcgc
+										}
+									}
+								}
+								_caae := ""
+								if _bcdgd == "\u0064e\u0066\u0061\u0075\u006c\u0074" {
+									if _aaga := _adfg._afda.Settings.X(); _aaga != nil {
+										_ddcf := ""
+										if _eeg := _aaga.ThemeFontLang; _eeg != nil {
+											if _eeg.ValAttr != nil {
+												_ddcf = *_eeg.ValAttr
+											}
+											if _eeg.EastAsiaAttr != nil {
+												_ddcf = *_eeg.EastAsiaAttr
+											}
+											if _eeg.BidiAttr != nil {
+												_ddcf = *_eeg.BidiAttr
+											}
+										}
+										_caae = _ggac(_ceggb(_ddcf))
+									}
+								}
+								_eceb := _adfg._afda.Themes()
+								for _, _gdcd := range _eceb {
+									if _gdcd.ThemeElements != nil {
+										if _bfdd := _gdcd.ThemeElements.FontScheme; _bfdd != nil {
+											if _bfdd.MajorFont != nil && _egde == _ddbcg {
+												if _bfdd.MajorFont.Ea != nil {
+													_bcdgd = _bfdd.MajorFont.Ea.TypefaceAttr
+													if _bcdgd == "" && _caae != "" {
+														for _, _bfddg := range _bfdd.MajorFont.Font {
+															if _bfddg.ScriptAttr == _caae {
+																_bcdgd = _bfddg.TypefaceAttr
+																break
+															}
+														}
+													}
+													break
+												}
+											} else if _bfdd.MinorFont != nil && _egde == _fafd {
+												if _bfdd.MinorFont.Ea != nil {
+													_bcdgd = _bfdd.MinorFont.Ea.TypefaceAttr
+													if _bcdgd == "" && _caae != "" {
+														for _, _edce := range _bfdd.MinorFont.Font {
+															if _edce.ScriptAttr == _caae {
+																_bcdgd = _edce.TypefaceAttr
+																break
+															}
+														}
+													}
+													break
+												}
+											} else if _bfdd.MajorFont != nil && _egde == _gebc {
+												if _bfdd.MajorFont.Latin != nil {
+													_bcdgd = _bfdd.MajorFont.Latin.TypefaceAttr
+													break
+												}
+											} else if _bfdd.MinorFont != nil && _egde == _dcgc {
+												if _bfdd.MinorFont.Latin != nil {
+													_bcdgd = _bfdd.MinorFont.Latin.TypefaceAttr
+													break
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if _bcdgd != "\u0064e\u0066\u0061\u0075\u006c\u0074" && !_dabc(_bcdgd) {
+				if _dgcf := _adfg._afda.FontTable(); _dgcf != nil {
+					for _, _defe := range _dgcf.Font {
+						if _defe.NameAttr == _bcdgd && _defe.AltName != nil && _dabc(_defe.AltName.ValAttr) {
+							_bcdgd = _defe.AltName.ValAttr
+							break
+						}
+						if _defe.AltName != nil && !_dabc(_defe.AltName.ValAttr) && _defe.AltName.ValAttr == _bcdgd {
+							_bcdgd = _defe.NameAttr
+							break
+						}
+					}
+				}
+			}
+			if _cgea, _ceda := _ca.StdFontsMap[_bcdgd]; _ceda {
+				_dcae.Font = _ca.AssignStdFontByName(_dcae, _cgea[_ecfc])
+			} else if _dgeea := _ca.GetRegisteredFont(_bcdgd, _ecfc); _dgeea != nil {
+				_dcae.Font = _dgeea
+			} else {
+				_e.Log.Debug("\u0046\u006f\u006e\u0074\u0020\u0025\u0073\u0020\u0077\u0069\u0074h\u0020\u0073\u0074\u0079\u006c\u0065\u0020\u0025s\u0020i\u0073\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u002c\u0020\u0072\u0065\u0073\u0065\u0074 \u0074\u006f\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u002e", _bcdgd, _ecfc)
+				_dcae.Font = _ca.AssignStdFontByName(_dcae, _ca.StdFontsMap["\u0064e\u0066\u0061\u0075\u006c\u0074"][_ecfc])
+			}
+		}
+		_ceega := _fbaf(_gfb.Sz, _gfb.SzCs)
+		if _bbba := _gfb.VertAlign; _bbba != nil {
+			_bgdg := _bbba.ValAttr
+			_abfdf = _bgdg == _gf.ST_VerticalAlignRunSuperscript
+			_eafca = _bgdg == _gf.ST_VerticalAlignRunSubscript
+		}
+		if _ceega > _adfg._fdgg {
+			_adfg._fdgg = _ceega
+		}
+		if _abfdf || _eafca {
+			_ceega *= 0.64
+		}
+		if _dbea {
+			if _abfdf {
+				_dcae.TextRise = 1.5
+			}
+			if _eafca {
+				_dcae.TextRise = -1.5
+			}
+		}
+		_dcae.FontSize = _ceega
+		_aebf := 0.0
+		if _adgg := _gfb.Spacing; _adgg != nil {
+			_aebf = _ca.PointsFromTwips(*_adgg.ValAttr.Int64)
+			if _aebf < 0.0 {
+				_aebf = 0.0
+			}
+		}
+		_dcae.CharSpacing = _aebf
+		_ecab := 0.0
+		if _bbdde := _gfb.Position; _bbdde != nil {
+			_ecab = float64(*_bbdde.ValAttr.Int64) / 24 * _ceega
+		}
+		_dcae.TextRise = _ecab
+		_efdb := _ff.ColorBlack
+		if _gfb.Color != nil {
+			_agag := _gfb.Color.ValAttr.ST_HexColorRGB
+			if _agag != nil {
+				_efdb = _ff.ColorRGBFromHex("\u0023" + *_agag)
+			}
+		}
+		if _dbea {
+			_dcaf, _agdb, _ddbcb := _efdb.ToRGB()
+			_dcaf, _agdb, _ddbcb = _ca.Lighten(_dcaf), _ca.Lighten(_agdb), _ca.Lighten(_ddbcb)
+			_efdb = _ff.ColorRGBFromArithmetic(_dcaf, _agdb, _ddbcb)
+		}
+		_dcae.Color = _efdb
+		if _gdbcf {
+			_egfg = &_efdb
+		}
+		if _gfb.U != nil && _gfb.U.ValAttr != _eb.ST_UnderlineNone && !_dacfb {
+			_egfg = &_efdb
+			if _ccfbag := _gfb.U.ColorAttr; _ccfbag != nil {
+				if _cbda := _ccfbag.ST_HexColorRGB; _cbda != nil {
+					_gacg := _ff.ColorRGBFromHex("\u0023" + *_cbda)
+					_egfg = &_gacg
+				}
+			}
+		}
+	}
+	return _dcae, _abfdf, _eafca, _egfg
+}
+
+type span struct {
+	_efd float64
+	_bbg float64
+	_ag  []*word
+}
+
+func _gcc(_bfa *_ff.Creator, _agaf *block) {
+	_agaf._df.SetPos(_agaf._cege, _agaf._ba)
+	_bfa.Draw(_agaf._df)
+	if _agaf._gff {
+		_ca.DrawRectangle(_bfa, &_ca.Rectangle{Top: _agaf._ba, Bottom: _agaf._ba + _agaf._df.Height(), Left: _agaf._cege, Right: _agaf._cege + _agaf._df.Width()}, _agaf._aef, _agaf._ccb)
+	}
+}
+func (_dabf *convertContext) makePdfImageFromGraphics(_bdfg *_ec.Pic) (*_ff.Image, error) {
+	if _bdac := _bdfg.BlipFill; _bdac != nil {
+		if _gddacc := _bdac.Blip; _gddacc != nil {
+			if _bccg := _gddacc.EmbedAttr; _bccg != nil {
+				_cbeg, _dggf := _dabf._afda.GetImageObjByRelId(*_bccg)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				_gbfa, _dggf := _fd.Open(_cbeg.Path)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				_effg, _dggf := _g.ReadAll(_gbfa)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				_ecege, _dggf := _dabf._bfbc.NewImageFromData(_effg)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				return _ecege, nil
+			}
+		}
+	}
+	return nil, nil
+}
+func (_dc *convertContext) drawPage(_beb *page) {
+	if _beb._bba {
+		_bfc := _beb._aa.Top + _db*_cfc
+		_ccg := _beb._aa.Left
+		_eea := _beb._aa.Right
+		_ca.DrawLine(_dc._bfbc, _ccg, _bfc, _eea, _bfc, _ae, _ff.ColorBlack)
+	}
+	for _, _ebe := range _beb._bg {
+		_aeb(_dc._bfbc, _ebe)
+	}
+	for _, _fcg := range _beb._cb {
+		_gcc(_dc._bfbc, _fcg)
+	}
+	for _, _gcg := range _beb._dd {
+		if _gcg._gc {
+			_deg := _gcg._ed + _db*_cfc
+			_ffe := _beb._aa.Left
+			_cgc := _ffe + _fgae(50)
+			_ca.DrawLine(_dc._bfbc, _ffe, _deg, _cgc, _deg, _ae, _ff.ColorBlack)
+		} else {
+			for _, _aegg := range _gcg._eee {
+				for _, _bac := range _aegg._bbb {
+					for _, _bcd := range _bac._ag {
+						for _, _gaa := range _bcd._ab {
+							if _gaa._cfa != nil {
+								_gaa._cfa.SetPos(_bcd._adf+_gaa._gfeb, _gcg._ed+_aegg._gfe)
+								_dc._bfbc.Draw(_gaa._cfa)
+							} else if _gaa._bbd != nil {
+								_gaa._bbd._cege = _bcd._adf + _gaa._gfeb
+								_gaa._bbd._ba = _gcg._ed + _aegg._gfe
+								_gcc(_dc._bfbc, _gaa._bbd)
+							} else {
+								_ece := _dc._bfbc.NewStyledParagraph()
+								if _gaa._dee {
+									_gaa._ecbf = 0
+								} else if _gaa._bea {
+									_gaa._ecbf = 1.2*_aegg._aeg - _gaa._dbc
+								}
+								_gaaa := _bcd._adf + _gaa._gfeb
+								_bad := _gcg._ed + _aegg._gfe + _gaa._ecbf
+								_ece.SetPos(_gaaa, _bad)
+								var _cffg *_ff.TextChunk
+								if _gaa._bced != "" {
+									_cffg = _ece.AddExternalLink(_gaa._de, _gaa._bced)
+								} else {
+									_cffg = _ece.Append(_gaa._de)
+								}
+								if _gaa._ccf != nil {
+									_cffg.Style = *_gaa._ccf
+								}
+								_dc._bfbc.Draw(_ece)
+								if _gaa._aea != nil {
+									_ccc := _bad + _gaa._ead + 2.0
+									_ca.DrawLine(_dc._bfbc, _gaaa, _ccc, _gaaa+_gaa._dbec, _ccc, 1, *_gaa._aea)
+								}
+							}
+						}
+					}
+				}
+			}
+			if _gcg._cd != nil {
+				_eaa := _ff.NewBlock(_gcg._cd._ceg, _gcg._ddg.Top+_gcg._ced+_gcg._ddg.Bottom)
+				_eaa.SetPos(_gcg._be, _gcg._ed+_gcg._ddg.Top)
+				_eaa.Draw(_gcg._cd._caf)
+				_dc._bfbc.Draw(_eaa)
+			}
+			if _gcg._ecb != nil {
+				_caa := (_beb._aa.Left/_ca.DefaultFontSize - 1)
+				_beg := 1.5
+				for _, _bfcc := range _gcg._ecb {
+					switch _bfcc._cfb {
+					case _ca.BorderPositionTop:
+						_faa := _gcg._ed + _bfcc._cdd
+						_ca.DrawLine(_dc._bfbc, _gcg._aaa-_caa, _faa, _gcg._aaa+_bfcc._ac+_caa, _faa, _bfcc._bcf, _bfcc._ddge)
+					case _ca.BorderPositionLeft:
+						_fbf := _gcg._ed + _gcg._ced - _gcg._ddg.Top - _gcg._ddg.Bottom - _bfcc._cdd - _beg
+						_dce := _fbf + _gcg._ced + _gcg._ddg.Top + _gcg._ddg.Bottom
+						_abe := _gcg._aaa - _caa
+						_ca.DrawLine(_dc._bfbc, _abe, _fbf, _abe, _dce, _bfcc._ac, _bfcc._ddge)
+					case _ca.BorderPositionBottom:
+						_edb := _gcg._ed + _bfcc._cdd + _gcg._ddg.Top + _gcg._ced + _gcg._ddg.Bottom
+						_ca.DrawLine(_dc._bfbc, _gcg._aaa-_caa, _edb, _gcg._aaa+_bfcc._ac+_caa, _edb, _bfcc._bcf, _bfcc._ddge)
+					case _ca.BorderPositionRight:
+						_bde := _gcg._ed + _gcg._ced - _gcg._ddg.Top - _gcg._ddg.Bottom - _bfcc._cdd - _beg
+						_gbe := _bde + _gcg._ced + _gcg._ddg.Top + _gcg._ddg.Bottom
+						_bbac := _gcg._bce + _caa
+						_ca.DrawLine(_dc._bfbc, _bbac, _bde, _bbac, _gbe, _bfcc._ac, _bfcc._ddge)
+					}
+				}
+			}
+		}
+	}
+	for _, _baf := range _beb._fbb {
+		_aeb(_dc._bfbc, _baf)
+	}
+	for _, _ace := range _beb._ddf {
+		_gcc(_dc._bfbc, _ace)
+	}
+	if len(_beb._cef) > 0 {
+		_fed := _beb._aa.Bottom + _db*_cfc
+		_eeb := _beb._aa.Left
+		_cfe := _eeb + _fgae(50)
+		_ca.DrawLine(_dc._bfbc, _eeb, _fed, _cfe, _fed, _ae, _ff.ColorBlack)
+		_cdb := _beb._aa.Bottom + _db
+		for _, _ebad := range _beb._cef {
+			_ebad._dbe.SetPos(_beb._aa.Left, _cdb)
+			_dc._bfbc.Draw(_ebad._dbe)
+			_cdb += _ebad._dbe.Height()
+		}
+	}
+}
+func (_efcc *convertContext) addParagraphWithTable(_agef _ff.Table, _ccfba, _dgc float64) {
+	_efcc.newParagraph()
+	_efcc._adg._ddg = &_ca.Rectangle{Top: _fgae(2), Bottom: _fgae(2), Left: 0, Right: 0}
+	_efcc._adg._cd = &tableWrapper{_caf: &_agef, _ceg: _ccfba}
+	_efcc._adg._ebd = _dgc
+	_efcc._adg._ced = _agef.Height()
+	_efcc.determineParagraphBounds()
+	_efcc.addCurrentParagraphToCurrentPage()
+}
+func _dedcf(_fcbc *_eb.CT_ParaRPr, _edgf *_eb.CT_RPr) *_eb.CT_ParaRPr {
+	if _edgf == nil {
+		return _fcbc
+	}
+	if _fcbc == nil {
+		_fcbc = _eb.NewCT_ParaRPr()
+		if _edgf.B != nil {
+			_fcbc.B = _edgf.B
+		}
+		if _edgf.BCs != nil {
+			_fcbc.BCs = _edgf.BCs
+		}
+		if _edgf.I != nil {
+			_fcbc.I = _edgf.I
+		}
+		if _edgf.ICs != nil {
+			_fcbc.ICs = _edgf.ICs
+		}
+		if _edgf.U != nil {
+			_fcbc.U = _edgf.U
+		}
+		if _edgf.Color != nil {
+			_fcbc.Color = _edgf.Color
+		}
+		return _fcbc
+	}
+	if _fcbc.B != _edgf.B {
+		_fcbc.B = _edgf.B
+	}
+	if _fcbc.BCs != _edgf.BCs {
+		_fcbc.BCs = _edgf.BCs
+	}
+	if _fcbc.I != _edgf.I {
+		_fcbc.I = _edgf.I
+	}
+	if _fcbc.ICs != _edgf.ICs {
+		_fcbc.ICs = _edgf.ICs
+	}
+	if _fcbc.U != _edgf.U {
+		_fcbc.U = _edgf.U
+	}
+	if _fcbc.Color != _edgf.Color {
+		_fcbc.Color = _edgf.Color
+	}
+	return _fcbc
+}
+func (_acdgb *convertContext) makePdfBlockFromChart(_aaeg *_bb.Chart, _fbcg, _gdgf float64) (*_ff.Block, error) {
+	_gbcbd := _aaeg.CT_RelId.IdAttr
+	_ddfa := _acdgb._afda.GetChartSpaceByRelId(_gbcbd)
+	if _ddfa == nil {
+		return nil, _bf.New("\u004e\u006f\u0020\u0063\u0068\u0061\u0072\u0074\u0073\u0070\u0061\u0063\u0065")
+	}
+	var _fbgd *_ce.Theme
+	_ddffb := _acdgb._afda.Themes()
+	if len(_ddffb) > 0 {
+		_fbgd = _ddffb[0]
+	}
+	return _ca.MakeBlockFromChartSpace(_ddfa, _fbcg, _gdgf, _fbgd)
+}
+
+const (
+	FontStyle_Regular    FontStyle = 0
+	FontStyle_Bold       FontStyle = 1
+	FontStyle_Italic     FontStyle = 2
+	FontStyle_BoldItalic FontStyle = 3
+)
+
+func (_abddd *convertContext) getStyleProps(_efdef string, _gbda _d.Style) (*_eb.CT_PPrGeneral, *_eb.CT_RPr) {
+	var _acae *_eb.CT_PPrGeneral
+	var _fgag *_eb.CT_RPr
+	_acbf := _abddd._afda.GetStyleByID(_efdef)
+	_bdfe := int64(0)
+	_accb := false
+	if _fda := _acbf.X(); _fda != nil {
+		_acae = _fda.PPr
+		_fgag = _fda.RPr
+		if _fda.UiPriority != nil {
+			_bdfe = _fda.UiPriority.ValAttr
+		}
+		if _fffef := _fda.BasedOn; _fffef != nil {
+			_dbd, _gfebb := _abddd.getStyleProps(_fffef.ValAttr, _acbf)
+			if _cfdg := _gbda.X(); _cfdg != nil {
+				if _cfdg.UiPriority != nil && _bdfe > 0 {
+					if _fda.UiPriority.ValAttr > _bdfe {
+						_accb = false
+					}
+				}
+				if _cfdg.QFormat != nil && _fda.QFormat != nil && _eccb(_cfdg.QFormat) && _eccb(_fda.QFormat) {
+					_accb = true
+				}
+			}
+			if _accb {
+				_acae = _ffab(_acae, _dbd)
+				_fgag = _gdea(_fgag, _gfebb)
+			}
+		}
+	}
+	return _acae, _fgag
+}
+func (_ffbc *convertContext) addSeparator() {
+	_ffbc.newParagraph()
+	_ffbc._adg._gc = true
+	_ffbc._adg._ced = _db
+	if _ffbc.currentParagraphOverflowsCurrentPage() {
+		_ffbc.moveCurrentParagraphToNewPage()
+	}
+	_ffbc.addCurrentParagraphToCurrentPage()
+}
+
+// FontStyle represents a kind of font styling. It can be FontStyle_Regular, FontStyle_Bold, FontStyle_Italic and FontStyle_BoldItalic.
+type FontStyle = _ca.FontStyle
+
+func _decg(_fbefa *_d.Document, _gdad *_eb.CT_TblPr) (*_eb.CT_TblPr, *_eb.CT_PPrGeneral, *_eb.CT_RPr) {
+	_gccf := _eb.NewCT_PPrGeneral()
+	_gegb := _eb.NewCT_RPr()
+	if _gdad == nil {
+		_gdad = _eb.NewCT_TblPr()
+	} else {
+		if _gdad.TblStyle != nil {
+			_gdad, _gccf, _gegb = _ebefc(_fbefa, _gdad.TblStyle.ValAttr, _gdad, _gccf, _gegb)
+		}
+	}
+	return _gdad, _gccf, _gegb
+}
+func _ggac(_bcdgc uint16) string {
+	switch _bcdgc {
+	case 0x429, 0x401, 0x801, 0xc01, 0x1001, 0x1401, 0x1801, 0x1c01, 0x2001, 0x2401, 0x2801, 0x2c01, 0x3001, 0x3401, 0x3801, 0x3c01, 0x4001, 0x420, 0x846, 0x859, 0x45f, 0x460, 0x463, 0x48c:
+		return "\u0041\u0072\u0061\u0062"
+	case 0x42b:
+		return "\u0041\u0072\u006d\u006e"
+	case 0x445, 0x845, 0x44d, 0x458:
+		return "\u0042\u0065\u006e\u0067"
+	case 0x45d:
+		return "\u0043\u0061\u006e\u0073"
+	case 0x45c:
+		return "\u0043\u0068\u0065\u0072"
+	case 0x419, 0x402, 0x281a, 0x422, 0x819, 0xc1a, 0x1c1a, 0x201a, 0x301a, 0x423, 0x428, 0x82c, 0x42f, 0x43f, 0x440, 0x843, 0x444, 0x450, 0x46d, 0x485:
+		return "\u0043\u0072\u0079\u006c"
+	case 0x439, 0x44e, 0x44f, 0x457, 0x459, 0x860, 0x461, 0x861:
+		return "\u0044\u0065\u0076\u0061"
+	case 0x45e, 0x473, 0x873:
+		return "\u0045\u0074\u0068\u0069"
+	case 0x437:
+		return "\u0047\u0065\u006f\u0072"
+	case 0x408:
+		return "\u0047\u0072\u0065\u006b"
+	case 0x447:
+		return "\u0047\u0075\u006a\u0072"
+	case 0x446:
+		return "\u0047\u0075\u0072\u0075"
+	case 0x412:
+		return "\u0048\u0061\u006e\u0067"
+	case 0x804, 0x1004:
+		return "\u0048\u0061\u006e\u0073"
+	case 0x404, 0xc04, 0x1404:
+		return "\u0048\u0061\u006e\u0074"
+	case 0x40d, 0x43d:
+		return "\u0048\u0065\u0062\u0072"
+	case 0x411:
+		return "\u004a\u0070\u0061\u006e"
+	case 0x453:
+		return "\u004b\u0068\u006d\u0072"
+	case 0x44b:
+		return "\u004b\u006e\u0064\u0061"
+	case 0x454:
+		return "\u004c\u0061\u006f\u006f"
+	case 0x409, 0xc09, 0x809, 0x1009, 0x403, 0x406, 0x413, 0x813, 0x479, 0x40b, 0x40c, 0xc0c, 0x407, 0x807, 0xc07, 0x1007, 0x1407, 0x410, 0x414, 0x814, 0x416, 0x816, 0x40a, 0x41d, 0x405, 0x40e, 0x415, 0x41f, 0x42d, 0x424, 0x426, 0x427, 0x418, 0x818, 0x241a, 0x41a, 0x491, 0x83c, 0x430, 0x431, 0x432, 0x433, 0x434, 0x435, 0x436, 0x425, 0x456, 0x41b, 0x1409, 0x1809, 0x1c09, 0x2009, 0x2409, 0x2809, 0x2c09, 0x3009, 0x3409, 0x3809, 0x3c09, 0x4009, 0x4409, 0x4809, 0x80a, 0xc0a, 0x100a, 0x140a, 0x180a, 0x1c0a, 0x200a, 0x240a, 0x280a, 0x2c0a, 0x300a, 0x340a, 0x380a, 0x3c0a, 0x400a, 0x440a, 0x480a, 0x4c0a, 0x500a, 0x540a, 0x80c, 0x100c, 0x140c, 0x180c, 0x1c0c, 0x200c, 0x240c, 0x280c, 0x2c0c, 0x300c, 0x340c, 0x3c0c, 0x380c, 0x40f, 0x810, 0x417, 0x81a, 0x101a, 0x141a, 0x181a, 0x2c1a, 0x41c, 0x81d, 0x421, 0x42c, 0x42e, 0x82e, 0x438, 0x43a, 0x43b, 0x83b, 0xc3b, 0x103b, 0x143b, 0x183b, 0x1c3b, 0x203b, 0x243b, 0x43e, 0x83e, 0x441, 0x442, 0x443, 0x452, 0x85d, 0x85f, 0x462, 0x464, 0x466, 0x467, 0x468, 0x469, 0x46a, 0x46b, 0x86b, 0xc6b, 0x46c, 0x46e, 0x46f, 0x470, 0x471, 0x472, 0x474, 0x475, 0x476, 0x477, 0x47a, 0x47c, 0x47e, 0x481, 0x482, 0x483, 0x484, 0x486, 0x487, 0x488:
+		return "\u004c\u0061\u0074\u006e"
+	case 0x44c:
+		return "\u004d\u006c\u0079\u006d"
+	case 0x850:
+		return "\u004d\u006f\u006e\u0067"
+	case 0x455:
+		return "\u004d\u0079\u006d\u0072"
+	case 0x448:
+		return "\u004f\u0072\u0079\u0061"
+	case 0x45b:
+		return "\u0053\u0069\u006e\u0068"
+	case 0x45a:
+		return "\u0053\u0079\u0072\u0063"
+	case 0x449:
+		return "\u0054\u0061\u006d\u006c"
+	case 0x44a:
+		return "\u0054\u0065\u006c\u0075"
+	case 0x465:
+		return "\u0054\u0068\u0061\u0061"
+	case 0x41e:
+		return "\u0054\u0068\u0061\u0069"
+	case 0x851, 0x451:
+		return "\u0054\u0069\u0062\u0074"
+	case 0x480:
+		return "\u0055\u0069\u0067\u0068"
+	case 0x42a:
+		return "\u0056\u0069\u0065\u0074"
+	case 0x478:
+		return "\u0059\u0069\u0069\u0069"
+	}
+	return ""
+}
+func _fefd(_acdb string) string {
+	_bgcg := _feda.FindStringSubmatch(_acdb)
+	if len(_bgcg) < 2 {
+		return ""
+	}
+	return _bgcg[1]
+}
+
+// Options contains the options for convert process -
+// e.g ProcessFields is when document contains fields
+// and the value need to be processed also.
+type Options struct {
+
+	// ProcessFields process the document fields if set to true, default is `false`.
+	ProcessFields bool
+
+	// EnableFontSubsetting process document with subsetting font to reduce size result.
+	// Default value is `true`.
+	EnableFontSubsetting bool
+
+	// FontFiles location of fonts for convert process.
+	FontFiles []string
+
+	// FontDirectory location of font directory for convert process.
+	// This will load all font files inside directoy if set
+	// we recommend to use FontFiles for better performance.
+	FontDirectory string
+}
+type image struct {
+	_gd  *_ff.Image
+	_dbf float64
+	_gda float64
+}
+
+func (_efaf *convertContext) makePdfImageFromRelId(_egba *string) (*_ff.Image, error) {
+	if _egba != nil {
+		_cdgb, _cfdga := _efaf._afda.GetImageObjByRelId(*_egba)
+		if _cfdga != nil {
+			return nil, _cfdga
+		}
+		_fdbcd, _cfdga := _fd.Open(_cdgb.Path)
+		if _cfdga != nil {
+			return nil, _cfdga
+		}
+		_ddgce, _cfdga := _g.ReadAll(_fdbcd)
+		if _cfdga != nil {
+			return nil, _cfdga
+		}
+		_aab, _cfdga := _efaf._bfbc.NewImageFromData(_ddgce)
+		if _cfdga != nil {
+			return nil, _cfdga
+		}
+		return _aab, nil
+	}
+	return nil, nil
+}
+func (_dbcg *convertContext) drawPages() {
+	for _, _fac := range _dbcg._bbee {
+		_dbcg._bfbc.NewPage()
+		_dbcg.drawPage(_fac)
+	}
+}
+func _ebefc(_gddb *_d.Document, _gbag string, _cgbg *_eb.CT_TblPr, _efce *_eb.CT_PPrGeneral, _edgbb *_eb.CT_RPr) (*_eb.CT_TblPr, *_eb.CT_PPrGeneral, *_eb.CT_RPr) {
+	if _cgbg.TblStyle != nil {
+		_dbbge := _gddb.GetStyleByID(_gbag)
+		if _fdee := _dbbge.X(); _fdee != nil {
+			if _egfaaf := _fdee.TblPr; _egfaaf != nil {
+				_afbc := _cgbg.TblBorders
+				var _fgfb *_eb.CT_TblBorders
+				if _egfaaf.TblBorders != nil {
+					_fgfb = _egfaaf.TblBorders
+				}
+				if _afbc == nil {
+					_afbc = _fgfb
+				} else {
+					if _fgfb != nil {
+						if _afbc.Top == nil {
+							_afbc.Top = _fgfb.Top
+						}
+						if _afbc.Bottom == nil {
+							_afbc.Bottom = _fgfb.Bottom
+						}
+						if _afbc.Left == nil {
+							_afbc.Left = _fgfb.Left
+						}
+						if _afbc.Right == nil {
+							_afbc.Right = _fgfb.Right
+						}
+						if _afbc.InsideH == nil {
+							_afbc.InsideH = _fgfb.InsideH
+						}
+						if _afbc.InsideV == nil {
+							_afbc.InsideV = _fgfb.InsideV
+						}
+					}
+				}
+				_cgbg.TblBorders = _afbc
+				_bgba := _cgbg.Shd
+				_gcdc := _egfaaf.Shd
+				if _bgba == nil {
+					_bgba = _gcdc
+				} else {
+					if _gcdc != nil && _bgba.FillAttr == nil {
+						_bgba.FillAttr = _gcdc.FillAttr
+					}
+				}
+				_cgbg.Shd = _bgba
+				_fbbc := _cgbg.TblCellMar
+				_bcffe := _egfaaf.TblCellMar
+				if _fbbc == nil {
+					_fbbc = _bcffe
+				} else {
+					if _bcffe != nil && _fbbc.Left == nil {
+						_fbbc.Left = _bcffe.Left
+					}
+				}
+				_cgbg.TblCellMar = _fbbc
+				if _cgbg.TblInd == nil {
+					_cgbg.TblInd = _egfaaf.TblInd
+				}
+				if _cgbg.Jc == nil {
+					_cgbg.Jc = _egfaaf.Jc
+				}
+			}
+			if _fdee.PPr != nil {
+				_efce = _ffab(_fdee.PPr, _efce)
+			}
+			if _fdee.RPr != nil {
+				_edgbb = _gdea(_fdee.RPr, _edgbb)
+			}
+			if _gagd := _fdee.BasedOn; _gagd != nil {
+				return _ebefc(_gddb, _gagd.ValAttr, _cgbg, _efce, _edgbb)
+			}
+		}
+	}
+	return _cgbg, _efce, _edgbb
+}
+
+type tableWrapper struct {
+	_caf *_ff.Table
+	_ceg float64
+}
+
+func (_efc *convertContext) determineParagraphBounds() {
+	_efc._adg._aaa = _efc._bcadg._aa.Left + _efc._adg._ddg.Left
+	_efc._adg._be = _efc._adg._aaa + _efc._adg._ebd
+	_efc._adg._bce = _efc._bcadg._aa.Right - _efc._adg._ddg.Right
+}
+
+// ConvertToPdfWithOptions convert the document to PDF with file given options.
+func ConvertToPdfWithOptions(d *_d.Document, opts *Options) *_ff.Creator {
+	var _debd map[string]string
+	if opts != nil {
+		if opts.ProcessFields {
+			_debd = _abgc(d)
+		}
+		if len(opts.FontFiles) > 0 {
+			_acce := _ca.RegisterFontsFromFiles(opts.FontFiles)
+			if _acce != nil {
+				_e.Log.Debug("\u0046\u0061\u0069\u006c t\u006f\u0020\u006c\u006f\u0061\u0064\u0020\u0066\u006f\u006e\u0074\u0073\u003a\u0020%\u0076", opts.FontDirectory)
+			}
+		}
+		if opts.FontDirectory != "" {
+			_fcdf := _ca.RegisterFontsFromDirectory(opts.FontDirectory)
+			if _fcdf != nil {
+				_e.Log.Debug("\u0046\u0061\u0069l\u0020\u0074\u006f\u0020l\u006f\u0061\u0064\u0020\u0066\u006f\u006et\u0020\u0064\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u003a\u0020\u0025\u0076", _fcdf.Error())
+			}
+		}
+	}
+	var _edf *_eb.CT_PPrGeneral
+	var _bagc *_eb.CT_RPr
+	if _dcab := d.Styles.X().DocDefaults; _dcab != nil {
+		if _fcac := _dcab.PPrDefault; _fcac != nil {
+			_edf = _fcac.PPr
+		}
+		if _cca := _dcab.RPrDefault; _cca != nil {
+			_bagc = _cca.RPr
+		}
+	}
+	_agcd, _dgee := _fgae(210), _fgae(297)
+	_ddec := float64(_a.Inch * 1)
+	_ecba, _adcde, _bef, _dfad := _ddec, _ddec, _ddec, _ddec
+	var _fcga, _bacg float64
+	if _ffbcg := d.BodySection().X(); _ffbcg != nil {
+		if _fddc := _ffbcg.PgMar; _fddc != nil {
+			if _fddc.LeftAttr.ST_UnsignedDecimalNumber != nil {
+				_ecba = _ca.PointsFromTwips(int64(*_fddc.LeftAttr.ST_UnsignedDecimalNumber))
+			}
+			if _fddc.LeftAttr.ST_UnsignedDecimalNumber != nil {
+				_adcde = _ca.PointsFromTwips(int64(*_fddc.RightAttr.ST_UnsignedDecimalNumber))
+			}
+			if _fddc.TopAttr.Int64 != nil {
+				_bef = _ca.PointsFromTwips(*_fddc.TopAttr.Int64)
+			}
+			if _fddc.BottomAttr.Int64 != nil {
+				_dfad = _ca.PointsFromTwips(*_fddc.BottomAttr.Int64)
+			}
+			if _fddc.HeaderAttr.ST_UnsignedDecimalNumber != nil {
+				_fcga = _ca.PointsFromTwips(int64(*_fddc.HeaderAttr.ST_UnsignedDecimalNumber))
+			}
+			if _fddc.FooterAttr.ST_UnsignedDecimalNumber != nil {
+				_bacg = _dfad - _ca.PointsFromTwips(int64(*_fddc.FooterAttr.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _fdbc := _ffbcg.PgSz; _fdbc != nil {
+			if _fdbc.WAttr != nil {
+				_agcd = _ca.PointsFromTwips(int64(*_fdbc.WAttr.ST_UnsignedDecimalNumber))
+			}
+			if _fdbc.HAttr != nil {
+				_dgee = _ca.PointsFromTwips(int64(*_fdbc.HAttr.ST_UnsignedDecimalNumber))
+			}
+		}
+	}
+	if d.Settings.X().DefaultTabStop == nil {
+		_abfd = _fgae(12.7)
+	} else {
+		_abfd = _ca.PointsFromTwips(int64(*d.Settings.X().DefaultTabStop.ValAttr.ST_UnsignedDecimalNumber))
+	}
+	_cdac := _ff.New()
+	_cdac.SetPageSize(_ff.PageSize{_agcd, _dgee})
+	_cdac.SetPageMargins(_ecba, _adcde, _bef, _dfad)
+	for _, _afae := range d.Headers() {
+		_fbfa := &convertContext{_bfbc: _cdac, _afda: d, _fbfb: _edf, _eed: _bagc, _fgcd: true, _cfcae: _ecba, _bcdd: _fcga, _faea: opts}
+		_fbfa.addRelativeCBCs(_afae.X().EG_ContentBlockContent)
+	}
+	for _, _gege := range d.Footers() {
+		_bfeb := &convertContext{_bfbc: _cdac, _afda: d, _fbfb: _edf, _eed: _bagc, _gbab: true, _cfcae: _ecba, _bcdc: _bacg, _faea: opts}
+		_bfeb.addRelativeCBCs(_gege.X().EG_ContentBlockContent)
+	}
+	_gfab := &convertContext{_bfbc: _cdac, _afda: d, _fbfb: _edf, _eed: _bagc, _fee: &_ca.Rectangle{Top: _bef, Bottom: _dgee - _dfad, Left: _ecba, Right: _agcd - _adcde}, _ebge: []note{}, _afdd: map[int64]map[int64]int64{}, _bga: _debd, _faea: opts}
+	for _ffbg, _gdbd := range d.X().Body.EG_BlockLevelElts {
+		var _ccffb []*_eb.EG_ContentBlockContent
+		if _ffbg < len(d.X().Body.EG_BlockLevelElts)-1 {
+			_bcae := d.X().Body.EG_BlockLevelElts[_ffbg+1]
+			_ccffb = _bcae.EG_ContentBlockContent
+		}
+		_gfab.addAbsoluteCBCs(_gdbd.EG_ContentBlockContent, _ccffb)
+	}
+	_gfab.addEndnotes()
+	_gfab.alignSymbolsVertically()
+	_gfab.drawPages()
+	return _cdac
+}
+
+// RegisterFontsFromDirectory registers all fonts from the given directory automatically detecting font families and styles. For composite fonts use RegisterCompositeFontsFromDirectory.
+func RegisterFontsFromDirectory(dirName string) error { return _ca.RegisterFontsFromDirectory(dirName) }
+
+// ConvertToPdf converts document to PDF file. This package is beta, breaking changes can take place.
+func ConvertToPdf(d *_d.Document) *_ff.Creator { return ConvertToPdfWithOptions(d, nil) }
+func (_geg *convertContext) newParagraph() {
+	if _geg._bcadg == nil {
+		_geg.newPage()
+	}
+	_cgfe := &paragraph{}
+	_cgfe._ddg = &_ca.Rectangle{}
+	_cgfe._ed = _geg._bcadg._gb
+	_geg._adg = _cgfe
+}
+
+type paragraph struct {
+	_ebd float64
+	_ddg *_ca.Rectangle
+	_be  float64
+	_aaa float64
+	_bce float64
+	_ed  float64
+	_ced float64
+	_ee  _ff.TextAlignment
+	_ad  float64
+	_eee []*line
+	_cd  *tableWrapper
+	_dbb []*image
+	_bbc []*image
+	_aee []*block
+	_ea  []*block
+	_bge []*note
+	_fag float64
+	_ebf []*zoneToSkip
+	_cc  float64
+	_gc  bool
+	_ecb []*borderLine
+}
+
+func _cabd(_fcc *_eb.CT_PPr, _cfbeb *_eb.CT_PPrGeneral, _cgfc *_eb.CT_RPr) *_eb.CT_PPr {
+	if _fcc == nil {
+		_fcc = _eb.NewCT_PPr()
+	}
+	if _cfbeb != nil {
+		if _fcc.Jc == nil && _cfbeb.Jc != nil {
+			_fcc.Jc = _cfbeb.Jc
+		}
+		if _fcc.Spacing == nil {
+			_fcc.Spacing = _cfbeb.Spacing
+		} else if _fgbg := _cfbeb.Spacing; _fgbg != nil {
+			if _fcc.Spacing.BeforeAttr == nil {
+				_fcc.Spacing.BeforeAttr = _fgbg.BeforeAttr
+			}
+			if _fcc.Spacing.AfterAttr == nil {
+				_fcc.Spacing.AfterAttr = _fgbg.AfterAttr
+			}
+			if _fcc.Spacing.LineAttr == nil {
+				_fcc.Spacing.LineAttr = _fgbg.LineAttr
+			}
+		}
+		if _cfbeb.ContextualSpacing != nil {
+			_fcc.ContextualSpacing = _cfbeb.ContextualSpacing
+		}
+		if _cfbeb.Ind != nil {
+			if _fcc.Ind == nil {
+				_fcc.Ind = _cfbeb.Ind
+			} else {
+				_cbg, _dbeg := _fcc.Ind.FirstLineAttr == nil, _fcc.Ind.HangingAttr == nil
+				if _cbg && _dbeg && _cfbeb.Ind.FirstLineAttr != nil {
+					_fcc.Ind.FirstLineAttr = _cfbeb.Ind.FirstLineAttr
+					_cbg = false
+				}
+				if _cbg && _dbeg && _cfbeb.Ind.HangingAttr != nil {
+					_fcc.Ind.HangingAttr = _cfbeb.Ind.HangingAttr
+				}
+				if _fcc.Ind.LeftAttr == nil {
+					_fcc.Ind.LeftAttr = _cfbeb.Ind.LeftAttr
+				}
+				if _fcc.Ind.RightAttr == nil {
+					_fcc.Ind.RightAttr = _cfbeb.Ind.RightAttr
+				}
+			}
+		}
+		if _fcc.Tabs == nil && _cfbeb.Tabs != nil {
+			_fcc.Tabs = _cfbeb.Tabs
+		}
+		if _cfbeb.PBdr != nil {
+			_fcc.PBdr = _cfbeb.PBdr
+		}
+	}
+	if _cgfc != nil {
+		var _dggc _eb.CT_ParaRPr
+		if _fcc.RPr == nil {
+			_dggc = *_eb.NewCT_ParaRPr()
+		} else {
+			_dggc = *_fcc.RPr
+		}
+		if _dggc.Color == nil && _cgfc.Color != nil {
+			_dggc.Color = _cgfc.Color
+		}
+		if _dggc.Spacing == nil && _cgfc.Spacing != nil {
+			_dggc.Spacing = _cgfc.Spacing
+		}
+		if _dggc.Sz == nil && _cgfc.Sz != nil {
+			_dggc.Sz = _cgfc.Sz
+		}
+		if _dggc.SzCs == nil && _cgfc.SzCs != nil {
+			_dggc.SzCs = _cgfc.SzCs
+		}
+		if _dggc.B == nil && _cgfc.B != nil {
+			_dggc.B = _cgfc.B
+		}
+		if _dggc.I == nil && _cgfc.I != nil {
+			_dggc.I = _cgfc.I
+		}
+		if _dggc.RFonts == nil && _cgfc.RFonts != nil {
+			_dggc.RFonts = _cgfc.RFonts
+		}
+		if _dggc.VertAlign == nil && _cgfc.VertAlign != nil {
+			_dggc.VertAlign = _cgfc.VertAlign
+		}
+		if _dggc.Bdr == nil && _cgfc.Bdr != nil {
+			_dggc.Bdr = _cgfc.Bdr
+		}
+		if _dggc.Caps == nil && _cgfc.Caps != nil {
+			_dggc.Caps = _cgfc.Caps
+		}
+		if _dggc.SmallCaps == nil && _cgfc.SmallCaps != nil {
+			_dggc.SmallCaps = _cgfc.SmallCaps
+		}
+		_fcc.RPr = &_dggc
+	}
+	return _fcc
+}
+func (_ebg *convertContext) newWord() { _ebg._ccfd = &word{_cff: true, _adf: _ebg._gcae._bd} }
+
+var _db = _fgae(6)
+
+func _cab(_adbf string) (string, string) {
+	_ggc := _adag.FindStringSubmatch(_adbf)
+	if len(_ggc) < 3 {
+		return "", ""
+	}
+	return _ggc[1], _ggc[2]
+}
+func (_bfad *convertContext) adjustHeights(_fgaf float64) {
+	if _bfad._gcae._aeg < _fgaf {
+		_bfad._adg._ced += (_fgaf - _bfad._gcae._aeg)
+		_bfad._gcae._aeg = _fgaf
+	}
+}
+func (_baaa *convertContext) alignParagraph() {
+	_cde := _baaa._adg
+	if _cde._ee == _ff.TextAlignmentLeft {
+		return
+	}
+	_dafa := len(_cde._eee) - 1
+	for _debg, _eccc := range _cde._eee {
+		_af := len(_eccc._bbb) - 1
+		for _bca, _dda := range _eccc._bbb {
+			_cffgc := true
+			_bfe := len(_dda._ag)
+			_cfca := 0.0
+			for _cedc := len(_dda._ag) - 1; _cedc >= 0; _cedc-- {
+				_fbda := _dda._ag[_cedc]
+				if _cffgc && _fbda._cff {
+					_bfe = _cedc
+				} else {
+					_cffgc = false
+					for _, _aca := range _fbda._ab {
+						_cfca += _aca._dbec
+					}
+				}
+			}
+			_dda._ag = _dda._ag[:_bfe]
+			_bbbc := _dda._bbg - _dda._efd - _cfca
+			switch _cde._ee {
+			case _ff.TextAlignmentRight:
+				_dda.moveRight(_bbbc)
+			case _ff.TextAlignmentCenter:
+				_dda.moveRight(_bbbc / 2)
+			case _ff.TextAlignmentJustify:
+				if _debg != _dafa || _bca != _af {
+					_ebdg := []*word{}
+					for _, _ebab := range _dda._ag {
+						if _ebab._cff {
+							_ebdg = append(_ebdg, _ebab)
+						}
+					}
+					_dec := _bbbc / float64(len(_ebdg))
+					for _, _dcfa := range _ebdg {
+						_dcfa._aga += _dec
+					}
+					var _edgb *word
+					for _, _gba := range _dda._ag {
+						if _edgb != nil {
+							_gba._adf = _edgb._adf + _edgb._aga
+						}
+						_edgb = _gba
+					}
+				}
+			}
+		}
+	}
+}
+func (_bcc *convertContext) addCurrentWordToParagraph() {
+	for {
+		_gebf := _bcc._gcae._bd
+		_beea := _gebf + _bcc._ccfd._aga
+		if _beea > _bcc._gcae._ef {
+			_bcc.newLine()
+		}
+		_ebbc := _bcc._adg._ed + _bcc._gcae._gfe
+		_acbg := _ebbc + _bcc._gcae._aeg
+		_ggdd := false
+		_fea := append(_bcc._bcadg._bc, _bcc._adg._ebf...)
+		for _, _bcfc := range _fea {
+			_ceb := _bcfc._cad
+			if ((_ebbc > _ceb.Top && _ebbc < _ceb.Bottom) || (_acbg > _ceb.Top && _acbg < _ceb.Bottom)) && ((_gebf > _ceb.Left && _gebf < _ceb.Right) || (_beea > _ceb.Left && _beea < _ceb.Right)) {
+				_ggdd = true
+				if _bcc._gcae._bd < _ceb.Right {
+					_bcc._ecge._bbg = _ceb.Left
+					_bcc._gcae._bd = _ceb.Right
+					_bcc.newSpan()
+				}
+			}
+		}
+		if !_ggdd {
+			break
+		}
+	}
+	if !_bcc._ccfd._cff || len(_bcc._ecge._ag) > 0 {
+		_bcc._ccfd._adf = _bcc._gcae._bd
+		_bcc._ecge._ag = append(_bcc._ecge._ag, _bcc._ccfd)
+		_bcc._gcae._bd += _bcc._ccfd._aga
+		for _, _ffce := range _bcc._ccfd._ab {
+			_bcc.adjustHeights(_ffce._dbc)
+		}
+	}
+}
+func init() {
+	_adag = _f.MustCompile("\u0053E\u0054 \u0028\u002e\u002b\u0029\u0020\u0022\u0028\u002e\u002b\u0029\u0022")
+	_feda = _f.MustCompile("\u0052\u0045\u0046\u0020\u0028\u002e\u002b\u003f\u0029\u0020")
+}
+
+type line struct {
+	_gfe float64
+	_da  float64
+	_ef  float64
+	_bd  float64
+	_aeg float64
+	_bbb []*span
+}
+
+func (_ebdbe *convertContext) addCurrentParagraphToCurrentPage() {
+	_ebdbe._bcadg._gb = _ebdbe._adg._ed + _ebdbe._adg._ddg.Top + _ebdbe._adg._ced + _ebdbe._adg._ddg.Bottom
+	_ebdbe._bcadg._fbb = append(_ebdbe._bcadg._fbb, _ebdbe._adg._dbb...)
+	_ebdbe._bcadg._bg = append(_ebdbe._bcadg._bg, _ebdbe._adg._bbc...)
+	_ebdbe._bcadg._ddf = append(_ebdbe._bcadg._ddf, _ebdbe._adg._aee...)
+	_ebdbe._bcadg._cb = append(_ebdbe._bcadg._cb, _ebdbe._adg._ea...)
+	_ebdbe._bcadg._bc = append(_ebdbe._bcadg._bc, _ebdbe._adg._ebf...)
+	_ebdbe._bcadg._dd = append(_ebdbe._bcadg._dd, _ebdbe._adg)
+	_ebdbe.adjustRightBoundOfLastSpan()
+	_ebdbe.alignParagraph()
+	if len(_ebdbe._bcadg._cef) == 0 && len(_ebdbe._adg._bge) > 0 {
+		_ebdbe._bcadg._aa.Bottom -= _db
+	}
+	_ebdbe._bcadg._cef = append(_ebdbe._bcadg._cef, _ebdbe._adg._bge...)
+	_ebdbe._bcadg._aa.Bottom -= _ebdbe._adg._fag
+}
+
+var _fg = _fgae(1.9)
+
+func (_fbd *convertContext) addAbsoluteCBCs(_ccfg []*_eb.EG_ContentBlockContent, _dcf []*_eb.EG_ContentBlockContent) {
+	_fcgf := ""
+	for _, _aac := range _dcf {
+		for _, _daf := range _aac.P {
+			if _daf.PPr != nil && _daf.PPr.PStyle != nil {
+				_fcgf = _daf.PPr.PStyle.ValAttr
+				break
+			}
+		}
+	}
+	for _, _bfdf := range _ccfg {
+		for _, _ecc := range _bfdf.P {
+			_fbd.newParagraph()
+			if _ecc.PPr != nil && _ecc.PPr.PStyle == nil {
+				_gdb := _fbd._afda.Styles.ParagraphStyles()
+				for _, _gdd := range _gdb {
+					if _eg := _gdd.X().DefaultAttr; _eg != nil {
+						if _fde := _eg.Bool; _fde != nil && *_fde {
+							_ecc.PPr = _cabd(_ecc.PPr, _gdd.X().PPr, _gdd.X().RPr)
+						}
+						if _fgb := _eg.ST_OnOff1; _fgb == _gf.ST_OnOff1On {
+							_ecc.PPr = _cabd(_ecc.PPr, _gdd.X().PPr, _gdd.X().RPr)
+						}
+						break
+					}
+				}
+			}
+			_ddd, _egd := _fbd.combinePPrWithStyles(_ecc.PPr)
+			if _egd != nil {
+				_fbd._abc = _egd
+			}
+			if _ecc.PPr != nil && _ecc.PPr.PStyle != nil {
+				if _ecc.PPr.PStyle.ValAttr != _fcgf {
+					_ecc.PPr.ContextualSpacing = nil
+				}
+			}
+			_fbd.assignPropsToAbsoluteParagraph(_ddd, _fbd._adg)
+			_fbd.determineParagraphBounds()
+			_fbd.newLine()
+			_fbd.newWord()
+			_bacf := _ecc.EG_PContent
+			if len(_bacf) == 0 {
+				_fbd.addEmptyLine()
+			} else {
+				_fbd.addAnchorBlocks(_bacf)
+				_fbd.addAnchorExtra(_bacf)
+				if _fbd.addAbsoluteEGPC(_bacf, _ddd) {
+					_fbd.newPage()
+					continue
+				}
+				if _fbd.currentParagraphOverflowsCurrentPage() {
+					_fbd.moveCurrentParagraphToNewPage()
+					_fbd.addAbsoluteEGPC(_bacf, _ddd)
+				}
+				_fbd.addCurrentWordToParagraph()
+			}
+			_fbd.addCurrentParagraphToCurrentPage()
+		}
+		for _, _gdg := range _bfdf.Tbl {
+			if _fbd._adg == nil {
+				_fbd.newParagraph()
+				_fbd.determineParagraphBounds()
+				_fbd.newLine()
+				_fbd.newWord()
+			}
+			_fbd.addAbsoluteTable(_gdg)
+		}
+	}
+}
+func _gcba(_eggb string) (float64, float64) {
+	_egcc := _fc.SplitN(_eggb, "\u002c", 2)
+	_ceea := _fc.ReplaceAll(_egcc[0], "\u0070\u0074", "")
+	_dcabb := _fc.ReplaceAll(_egcc[1], "\u0070\u0074", "")
+	_degcc, _bfccc := _c.ParseFloat(_ceea, 64)
+	if _bfccc != nil {
+		_e.Log.Debug("\u0045\u0052RO\u0052\u003a\u0020U\u006e\u0061\u0062\u006ce p\u0061rs\u0065\u0020\u0078\u003a\u0020\u0025\u0076 t\u006f\u0020\u0066\u006c\u006f\u0061\u00746\u0034", _bfccc.Error())
+	}
+	_eaeabc, _bfccc := _c.ParseFloat(_dcabb, 64)
+	if _bfccc != nil {
+		_e.Log.Debug("\u0045\u0052RO\u0052\u003a\u0020U\u006e\u0061\u0062\u006ce p\u0061rs\u0065\u0020\u0079\u003a\u0020\u0025\u0076 t\u006f\u0020\u0066\u006c\u006f\u0061\u00746\u0034", _bfccc.Error())
+	}
+	return _degcc, _eaeabc
+}
+func _bgbf(_gfcc *_d.Document, _aecg string) []*_eb.CT_TblStylePr {
+	_affbd := _gfcc.GetStyleByID(_aecg)
+	var _bbbcd []*_eb.CT_TblStylePr
+	if _dfcb := _affbd.X(); _dfcb != nil {
+		if _babd := _dfcb.BasedOn; _babd != nil {
+			_bgbf(_gfcc, _babd.ValAttr)
+		}
+		if len(_dfcb.TblStylePr) > 0 {
+			_bbbcd = _dfcb.TblStylePr
+		}
+	}
+	return _bbbcd
+}
+func _geba(_cggf *_eb.CT_Border) (_ff.CellBorderStyle, *_ff.Color, float64) {
+	if _cggf == nil {
+		return _ff.CellBorderStyleNone, nil, 0
+	}
+	var _dccg _ff.CellBorderStyle
+	switch _cggf.ValAttr {
+	case _eb.ST_BorderSingle:
+		_dccg = _ff.CellBorderStyleSingle
+	case _eb.ST_BorderDouble:
+		_dccg = _ff.CellBorderStyleDouble
+	default:
+		_dccg = _ff.CellBorderStyleNone
+	}
+	var _abaa _ff.Color
+	if _bgde := _cggf.ColorAttr; _bgde != nil {
+		if _dcaa := _bgde.ST_HexColorRGB; _dcaa != nil {
+			_abaa = _ff.ColorRGBFromHex("\u0023" + *_dcaa)
+		}
+	}
+	_afca := 0.0
+	if _fbag := _cggf.SzAttr; _fbag != nil {
+		_afca = float64(*_fbag) / 8
+	}
+	return _dccg, &_abaa, _afca
+}
+func _gcge(_fdfc *_d.Document, _dcca *_eb.CT_RPr, _dgbc *_eb.CT_PPr) *_eb.CT_RPr {
+	var _afaff, _cffea *_eb.CT_RPr
+	if _dcca == nil {
+		_dcca = _eb.NewCT_RPr()
+	}
+	var _aage *_eb.CT_ParaRPr
+	if _dgbc != nil && _dgbc.RPr != nil {
+		_aage = _dgbc.RPr
+	}
+	if _aage == nil {
+		_aage = _eb.NewCT_ParaRPr()
+	}
+	if _dcca.RStyle != nil {
+		_dfcf := _fdfc.GetStyleByID(_dcca.RStyle.ValAttr)
+		if _abed := _dfcf.X(); _abed != nil {
+			_afaff = _abed.RPr
+		}
+	}
+	if _afaff == nil {
+		_afaff = _eb.NewCT_RPr()
+	}
+	if _aage.RStyle != nil {
+		_aegd := _fdfc.GetStyleByID(_aage.RStyle.ValAttr)
+		if _fefb := _aegd.X(); _fefb != nil {
+			_cffea = _fefb.RPr
+			if _fefb.QFormat != nil && _eccb(_fefb.QFormat) {
+				return _cffea
+			}
+		}
+	}
+	if _cffea == nil {
+		_cffea = _eb.NewCT_RPr()
+	}
+	if _dcca.Color == nil {
+		if _afaff.Color != nil {
+			_dcca.Color = _afaff.Color
+		} else if _aage.Color != nil {
+			_dcca.Color = _aage.Color
+		} else if _cffea.Color != nil {
+			_dcca.Color = _cffea.Color
+		}
+	}
+	if _dcca.Spacing == nil {
+		if _afaff.Spacing != nil {
+			_dcca.Spacing = _afaff.Spacing
+		} else if _aage.Spacing != nil {
+			_dcca.Spacing = _aage.Spacing
+		} else if _cffea.Spacing != nil {
+			_dcca.Spacing = _cffea.Spacing
+		}
+	}
+	if _dcca.Sz == nil {
+		if _afaff.Sz != nil {
+			_dcca.Sz = _afaff.Sz
+		} else if _aage.Sz != nil {
+			_dcca.Sz = _aage.Sz
+		} else if _cffea.Sz != nil {
+			_dcca.Sz = _cffea.Sz
+		}
+	}
+	if _dcca.SzCs == nil {
+		if _afaff.SzCs != nil {
+			_dcca.SzCs = _afaff.SzCs
+		} else if _aage.SzCs != nil {
+			_dcca.SzCs = _aage.SzCs
+		} else if _cffea.SzCs != nil {
+			_dcca.SzCs = _cffea.SzCs
+		}
+	}
+	if _dcca.B == nil {
+		if _afaff.B != nil {
+			_dcca.B = _afaff.B
+		} else if _aage.B != nil {
+			_dcca.B = _aage.B
+		} else if _cffea.B != nil {
+			_dcca.B = _cffea.B
+		}
+	}
+	if _dcca.I == nil {
+		if _afaff.I != nil {
+			_dcca.I = _afaff.I
+		} else if _aage.I != nil {
+			_dcca.I = _aage.I
+		} else if _cffea.I != nil {
+			_dcca.I = _cffea.I
+		}
+	}
+	if _dcca.U == nil {
+		if _afaff.U != nil {
+			_dcca.U = _afaff.U
+		} else if _aage.U != nil {
+			_dcca.U = _aage.U
+		} else if _cffea.U != nil {
+			_dcca.U = _cffea.U
+		}
+	}
+	if _dcca.RFonts == nil {
+		if _afaff.RFonts != nil {
+			_dcca.RFonts = _afaff.RFonts
+		} else if _aage.RFonts != nil {
+			_dcca.RFonts = _aage.RFonts
+		} else if _cffea.RFonts != nil {
+			_dcca.RFonts = _cffea.RFonts
+		}
+	}
+	if _dcca.VertAlign == nil {
+		if _afaff.VertAlign != nil {
+			_dcca.VertAlign = _afaff.VertAlign
+		} else if _aage.VertAlign != nil {
+			_dcca.VertAlign = _aage.VertAlign
+		} else if _cffea.VertAlign != nil {
+			_dcca.VertAlign = _cffea.VertAlign
+		}
+	}
+	if _dcca.Caps == nil {
+		if _afaff.Caps != nil {
+			_dcca.Caps = _afaff.Caps
+		} else if _aage.Caps != nil {
+			_dcca.Caps = _aage.Caps
+		} else if _cffea.Caps != nil {
+			_dcca.Caps = _cffea.Caps
+		}
+	}
+	if _dcca.SmallCaps == nil {
+		if _afaff.SmallCaps != nil {
+			_dcca.SmallCaps = _afaff.SmallCaps
+		} else if _aage.SmallCaps != nil {
+			_dcca.SmallCaps = _aage.SmallCaps
+		} else if _cffea.SmallCaps != nil {
+			_dcca.SmallCaps = _cffea.SmallCaps
+		}
+	}
+	if _dcca.Bdr == nil {
+		if _afaff.Bdr != nil {
+			_dcca.Bdr = _afaff.Bdr
+		} else if _aage.Bdr != nil {
+			_dcca.Bdr = _aage.Bdr
+		} else if _cffea.Bdr != nil {
+			_dcca.Bdr = _cffea.Bdr
+		}
+	}
+	if _dcca.Shd == nil {
+		if _afaff.Shd != nil {
+			_dcca.Shd = _afaff.Shd
+		} else if _aage.Shd != nil {
+			_dcca.Shd = _aage.Shd
+		} else if _cffea.Shd != nil {
+			_dcca.Shd = _cffea.Shd
+		}
+	}
+	return _dcca
+}
+
+type romanMatch struct {
+	_dbag int
+	_gfae string
+}
+
+func _gdea(_bcbfg, _bbff *_eb.CT_RPr) *_eb.CT_RPr {
+	if _bcbfg == nil {
+		return _bbff
+	}
+	if _bbff == nil {
+		return _bcbfg
+	}
+	if _bcbfg.RStyle == nil {
+		_bcbfg.RStyle = _bbff.RStyle
+	}
+	if _bcbfg.RFonts == nil {
+		_bcbfg.RFonts = _bbff.RFonts
+	}
+	if _bcbfg.B == nil {
+		_bcbfg.B = _bbff.B
+	}
+	if _bcbfg.BCs == nil {
+		_bcbfg.BCs = _bbff.BCs
+	}
+	if _bcbfg.I == nil {
+		_bcbfg.I = _bbff.I
+	}
+	if _bcbfg.ICs == nil {
+		_bcbfg.ICs = _bbff.ICs
+	}
+	if _bcbfg.Caps == nil {
+		_bcbfg.Caps = _bbff.Caps
+	}
+	if _bcbfg.SmallCaps == nil {
+		_bcbfg.SmallCaps = _bbff.SmallCaps
+	}
+	if _bcbfg.Strike == nil {
+		_bcbfg.Strike = _bbff.Strike
+	}
+	if _bcbfg.Dstrike == nil {
+		_bcbfg.Dstrike = _bbff.Dstrike
+	}
+	if _bcbfg.Outline == nil {
+		_bcbfg.Outline = _bbff.Outline
+	}
+	if _bcbfg.Shadow == nil {
+		_bcbfg.Shadow = _bbff.Shadow
+	}
+	if _bcbfg.Emboss == nil {
+		_bcbfg.Emboss = _bbff.Emboss
+	}
+	if _bcbfg.Imprint == nil {
+		_bcbfg.Imprint = _bbff.Imprint
+	}
+	if _bcbfg.NoProof == nil {
+		_bcbfg.NoProof = _bbff.NoProof
+	}
+	if _bcbfg.SnapToGrid == nil {
+		_bcbfg.SnapToGrid = _bbff.SnapToGrid
+	}
+	if _bcbfg.Vanish == nil {
+		_bcbfg.Vanish = _bbff.Vanish
+	}
+	if _bcbfg.WebHidden == nil {
+		_bcbfg.WebHidden = _bbff.WebHidden
+	}
+	if _bcbfg.Color == nil {
+		_bcbfg.Color = _bbff.Color
+	}
+	if _bcbfg.Spacing == nil {
+		_bcbfg.Spacing = _bbff.Spacing
+	}
+	if _bcbfg.W == nil {
+		_bcbfg.W = _bbff.W
+	}
+	if _bcbfg.Kern == nil {
+		_bcbfg.Kern = _bbff.Kern
+	}
+	if _bcbfg.Position == nil {
+		_bcbfg.Position = _bbff.Position
+	}
+	if _bcbfg.Sz == nil {
+		_bcbfg.Sz = _bbff.Sz
+	}
+	if _bcbfg.SzCs == nil {
+		_bcbfg.SzCs = _bbff.SzCs
+	}
+	if _bcbfg.Highlight == nil {
+		_bcbfg.Highlight = _bbff.Highlight
+	}
+	if _bcbfg.U == nil {
+		_bcbfg.U = _bbff.U
+	}
+	if _bcbfg.Effect == nil {
+		_bcbfg.Effect = _bbff.Effect
+	}
+	if _bcbfg.Bdr == nil {
+		_bcbfg.Bdr = _bbff.Bdr
+	}
+	if _bcbfg.Shd == nil {
+		_bcbfg.Shd = _bbff.Shd
+	}
+	if _bcbfg.FitText == nil {
+		_bcbfg.FitText = _bbff.FitText
+	}
+	if _bcbfg.VertAlign == nil {
+		_bcbfg.VertAlign = _bbff.VertAlign
+	}
+	if _bcbfg.Rtl == nil {
+		_bcbfg.Rtl = _bbff.Rtl
+	}
+	if _bcbfg.Cs == nil {
+		_bcbfg.Cs = _bbff.Cs
+	}
+	if _bcbfg.Em == nil {
+		_bcbfg.Em = _bbff.Em
+	}
+	if _bcbfg.Lang == nil {
+		_bcbfg.Lang = _bbff.Lang
+	}
+	if _bcbfg.EastAsianLayout == nil {
+		_bcbfg.EastAsianLayout = _bbff.EastAsianLayout
+	}
+	if _bcbfg.SpecVanish == nil {
+		_bcbfg.SpecVanish = _bbff.SpecVanish
+	}
+	if _bcbfg.OMath == nil {
+		_bcbfg.OMath = _bbff.OMath
+	}
+	if _bcbfg.RPrChange == nil {
+		_bcbfg.RPrChange = _bbff.RPrChange
+	}
+	return _bcbfg
+}
+func (_ebee *convertContext) addCellToTable(_cbcc *_ff.Table, _aagf *_eb.CT_Tc, _dcee *_eb.CT_TblPr, _edba *_eb.CT_TblPrEx, _cfcd, _beee, _ffa, _ddfd int, _adc []*_eb.CT_TblStylePr, _ccbf *_eb.CT_PPrGeneral, _fgbe *_eb.CT_RPr) {
+	var _ddab *_ff.TableCell
+	_acf := 1
+	_egdb := _aagf.TcPr
+	_dfff := _eb.NewCT_RPr()
+	for _, _cddgd := range _adc {
+		if _cfcd == 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeFirstRow {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			_fgbe = _gdea(_dfff, _cddgd.RPr)
+			break
+		}
+		if _beee == 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeFirstCol {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			_fgbe = _gdea(_dfff, _cddgd.RPr)
+		}
+		if _cfcd == _ffa-1 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeLastRow {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			_fgbe = _gdea(_dfff, _cddgd.RPr)
+		}
+		if _beee == _ddfd-1 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeLastCol {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			_fgbe = _gdea(_dfff, _cddgd.RPr)
+		}
+		if _cfcd%2 != 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeBand1Horz {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			if _beee == 0 {
+				_fgbe = _gdea(_dfff, _cddgd.RPr)
+			} else {
+				_fgbe = _gddf(_fgbe, _cddgd.RPr)
+			}
+		}
+		if _beee%2 != 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeBand1Vert {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			if _cfcd == 0 {
+				_fgbe = _gdea(_dfff, _cddgd.RPr)
+			} else {
+				_fgbe = _gddf(_dfff, _cddgd.RPr)
+			}
+		}
+		if _cfcd%2 == 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeBand2Horz {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			if _beee == _ddfd-1 {
+				_fgbe = _gdea(_dfff, _cddgd.RPr)
+			} else {
+				_fgbe = _gddf(_dfff, _cddgd.RPr)
+			}
+		}
+		if _beee%2 == 0 && _cddgd.TypeAttr == _eb.ST_TblStyleOverrideTypeBand2Vert {
+			_egdb = _gafc(_egdb, _cddgd.TcPr)
+			if _cfcd == _ffa-1 {
+				_fgbe = _gdea(_dfff, _cddgd.RPr)
+			} else {
+				_fgbe = _gddf(_dfff, _cddgd.RPr)
+			}
+		}
+	}
+	_gcd := _effe(_dcee, _edba, _egdb, _cfcd, _beee, _ffa, _ddfd)
+	_cec := _fg
+	_bega := _ff.CellVerticalAlignmentTop
+	if _gcd != nil {
+		if _gcd.GridSpan != nil {
+			_acf = int(_gcd.GridSpan.ValAttr)
+		}
+		_ddab = _cbcc.MultiColCell(_acf)
+		if _fbgc := _gcd.TcBorders; _fbgc != nil {
+			if _fega := _fbgc.Left; _fega != nil {
+				_afg, _bfdffg, _fded := _geba(_fega)
+				_ddab.SetBorder(_ff.CellBorderSideLeft, _afg, _fded)
+				if _bfdffg != nil && *_bfdffg != nil {
+					_ddab.SetSideBorderColor(_ff.CellBorderSideLeft, *_bfdffg)
+				}
+			}
+			if _cegdb := _fbgc.Top; _cegdb != nil {
+				_dagb, _gabbf, _egb := _geba(_cegdb)
+				_ddab.SetBorder(_ff.CellBorderSideTop, _dagb, _egb)
+				if _gabbf != nil && *_gabbf != nil {
+					_ddab.SetSideBorderColor(_ff.CellBorderSideTop, *_gabbf)
+				}
+			}
+			if _gcgc := _fbgc.Right; _gcgc != nil {
+				_faaca, _bdde, _efe := _geba(_gcgc)
+				_ddab.SetBorder(_ff.CellBorderSideRight, _faaca, _efe)
+				if _bdde != nil && *_bdde != nil {
+					_ddab.SetSideBorderColor(_ff.CellBorderSideRight, *_bdde)
+				}
+			}
+			if _gbgcc := _fbgc.Bottom; _gbgcc != nil {
+				_agd, _cbccf, _bgbb := _geba(_gbgcc)
+				_ddab.SetBorder(_ff.CellBorderSideBottom, _agd, _bgbb)
+				if _cbccf != nil && *_cbccf != nil {
+					_ddab.SetSideBorderColor(_ff.CellBorderSideBottom, *_cbccf)
+				}
+			}
+		} else {
+			_ddab.SetBorder(_ff.CellBorderSideAll, _ff.CellBorderStyleSingle, _fgae(0.125))
+			_ddab.SetBorderColor(_ff.ColorBlack)
+		}
+		if _faf := _gcd.Shd; _faf != nil {
+			if _cbef := _faf.FillAttr; _cbef != nil {
+				if _faec := _cbef.ST_HexColorRGB; _faec != nil {
+					_acdg := _ff.ColorRGBFromHex("\u0023" + *_faec)
+					_ddab.SetBackgroundColor(_acdg)
+				}
+			}
+		}
+		if _daebe := _gcd.TcMar; _daebe != nil {
+			_cec = _ebbd(_daebe.Left, 0, _fg)
+		}
+		if _ggbe := _gcd.VAlign; _ggbe != nil {
+			switch _ggbe.ValAttr {
+			case _eb.ST_VerticalJcCenter:
+				_bega = _ff.CellVerticalAlignmentMiddle
+			case _eb.ST_VerticalJcBottom:
+				_bega = _ff.CellVerticalAlignmentBottom
+			}
+		}
+	}
+	if _ddab == nil {
+		_ddab = _cbcc.NewCell()
+	}
+	_ddab.SetVerticalAlignment(_bega)
+	_ddab.SetIndent(_cec)
+	_gde := _aagf.EG_BlockLevelElts
+	_bbafb := _ebee._bfbc.NewStyledParagraph()
+	_egg := false
+	for _, _deef := range _gde {
+		for _, _bddg := range _deef.EG_ContentBlockContent {
+			for _, _egbg := range _bddg.P {
+				if _egg {
+					_bfaed := _bbafb.Append("\u000a")
+					_abg := _ebee._bfbc.NewTextStyle()
+					_abg.FontSize = 0
+					_bfaed.Style = _abg
+				}
+				_afag := false
+				_dfeb, _ := _ebee.combinePPrWithStyles(_egbg.PPr)
+				if _dfeb != nil && _dfeb.PStyle != nil {
+					_dddgb := _ebee._afda.GetStyleByID(_dfeb.PStyle.ValAttr)
+					if _gadd := _dddgb.X(); _gadd != nil {
+						if _gadd.QFormat != nil && _eccb(_gadd.QFormat) {
+							if _dfeb.RPr != nil && _gadd.RPr != nil {
+								_dfeb.RPr = _dedcf(_dfeb.RPr, _gadd.RPr)
+							}
+							_dfeb = _cabd(_egbg.PPr, _gadd.PPr, _gadd.RPr)
+							_afag = true
+						}
+					}
+				} else {
+					_dgfa := _ebee._afda.Styles.ParagraphStyles()
+					for _, _fba := range _dgfa {
+						if _bfcg := _fba.X().DefaultAttr; _bfcg != nil {
+							if _bece := _bfcg.Bool; _bece != nil && *_bece {
+								_dfeb = _cabd(_egbg.PPr, _fba.X().PPr, _fba.X().RPr)
+							}
+							if _bcgc := _bfcg.ST_OnOff1; _bcgc == _gf.ST_OnOff1On {
+								_dfeb = _cabd(_egbg.PPr, _fba.X().PPr, _fba.X().RPr)
+							}
+							break
+						}
+					}
+				}
+				if !_afag {
+					_dfeb = _cabd(_egbg.PPr, _ccbf, _fgbe)
+				}
+				for _, _fcgfe := range _egbg.EG_PContent {
+					for _, _baec := range _fcgfe.EG_ContentRunContent {
+						if _acea := _baec.R; _acea != nil {
+							_fbbb := _gcge(_ebee._afda, _acea.RPr, _dfeb)
+							for _, _bggg := range _acea.EG_RunInnerContent {
+								var _ddda *_ff.TextChunk
+								if _bggg.T != nil && _bggg.T.Content != "" {
+									_eggg := _bggg.T.Content
+									if _fbbb != nil && _eccb(_fbbb.Caps) {
+										_eggg = _fc.ToUpper(_eggg)
+									}
+									_egg = true
+									_ddda = _bbafb.Append(_eggg)
+									_ddda.Style, _, _, _ = _ebee.makeRunStyle(_fbbb, false, false, false, false, false)
+								}
+							}
+						}
+					}
+				}
+				if !_egg {
+					_ddcd := _gcge(_ebee._afda, _eb.NewCT_RPr(), _dfeb)
+					_dfbf := _bbafb.Append("\u0020")
+					_dfbf.Style, _, _, _ = _ebee.makeRunStyle(_ddcd, false, false, false, false, false)
+				}
+				if _bbafb != nil {
+					if _bega == _ff.CellVerticalAlignmentTop {
+						_dfeb.TextAlignment = _eb.NewCT_TextAlignment()
+						_dfeb.TextAlignment.ValAttr = _eb.ST_TextAlignmentTop
+					}
+					_ebee.assignPropsToRelativeParagraph(_dfeb, _bbafb)
+				}
+			}
+		}
+	}
+	_ddab.SetContent(_bbafb)
+}
+
+const _cfc = 0.67
+
+func (_abbb *convertContext) makePdfBlockFromCBCs(_ageed [][]*_eb.EG_ContentBlockContent, _eggdb, _fdbga float64, _bagbg *_ca.Rectangle, _cdggb bool, _bbec *prefix) (*_ff.Block, error) {
+	if _bagbg == nil {
+		_bagbg = &_ca.Rectangle{}
+	}
+	_ggbee := &_ca.Rectangle{Top: _bagbg.Top, Bottom: _fdbga - _bagbg.Bottom, Left: _bagbg.Left, Right: _eggdb - _bagbg.Right}
+	_bffb := _ca.MakeTempCreator(_eggdb, _fdbga)
+	_fgafc := &convertContext{_bfbc: _bffb, _afda: _abbb._afda, _fee: _ggbee, _abc: _bbec}
+	for _, _gcde := range _ageed {
+		_fgafc.addAbsoluteCBCs(_gcde, nil)
+	}
+	if _cdggb {
+		_cgdd := 0.0
+		for _, _gbdf := range _fgafc._bbee {
+			for _, _ccbda := range _gbdf._dd {
+				_cgdd += (_ccbda._ced + _ccbda._ddg.Top + _ccbda._ddg.Bottom)
+			}
+		}
+		_ggbee.Bottom = _cgdd - _bagbg.Bottom
+		_bffb = _ca.MakeTempCreator(_eggdb, _cgdd)
+		_fgafc = &convertContext{_bfbc: _bffb, _afda: _abbb._afda, _fee: _ggbee, _abc: _bbec}
+		for _, _bgaa := range _ageed {
+			_fgafc.addAbsoluteCBCs(_bgaa, nil)
+		}
+	}
+	_fgafc.alignSymbolsVertically()
+	_fgafc._bfbc.NewPage()
+	_fgafc.drawPage(_fgafc._bbee[len(_fgafc._bbee)-1])
+	return _ca.MakeBlockFromCreator(_bffb)
+}
+func (_gaeb *convertContext) addRelativeEGPC(_eff []*_eb.EG_PContent, _ffeg *_eb.CT_PPr, _agbe *prefix) {
+	if len(_eff) == 0 {
+		_gaeb._becac.Append("\u000d")
+		return
+	}
+	if _agbe != nil {
+		_gaeb._abc = _agbe
+	}
+	for _, _dddb := range _eff {
+		for _, _edcb := range _dddb.FldSimple {
+			if _edcb != nil {
+				_gaeb.addRelativeEGPC(_edcb.EG_PContent, _ffeg, _agbe)
+			}
+		}
+		if _efde := _dddb.Hyperlink; _efde != nil {
+			_gaeb._ecdg = _efde
+			_gaeb.addRelativeCRC(_efde.EG_ContentRunContent, _ffeg)
+		}
+		_gaeb._ecdg = nil
+		_gaeb.addRelativeCRC(_dddb.EG_ContentRunContent, _ffeg)
+	}
+}
+func _efbf(_edbb int64, _abga _eb.ST_NumberFormat) string {
+	_fdfg := int(_edbb)
+	switch _abga {
+	case _eb.ST_NumberFormatDecimal:
+		return _c.Itoa(_fdfg)
+	case _eb.ST_NumberFormatUpperRoman:
+		return _bafg(_fdfg, true)
+	case _eb.ST_NumberFormatLowerRoman:
+		return _bafg(_fdfg, false)
+	case _eb.ST_NumberFormatUpperLetter:
+		return _gaba(_fdfg, true)
+	case _eb.ST_NumberFormatLowerLetter:
+		return _gaba(_fdfg, false)
+	default:
+		return _c.Itoa(_fdfg)
+	}
+}
+
+type borderLine struct {
+	_ddge _ff.Color
+	_cfb  _ca.BorderPosition
+	_ac   float64
+	_cdd  float64
+	_bcf  float64
+}
+
+const (
+	_dcgc  = "\u006di\u006e\u006f\u0072\u0046\u006f\u006et"
+	_gebc  = "\u006da\u006a\u006f\u0072\u0046\u006f\u006et"
+	_ddbcg = "\u006d\u0061\u006a\u006f\u0072\u0045\u0061\u0073\u0074\u0041\u0073\u0069a\u0046\u006f\u006e\u0074"
+	_fafd  = "\u006d\u0069\u006e\u006f\u0072\u0045\u0061\u0073\u0074\u0041\u0073\u0069a\u0046\u006f\u006e\u0074"
+)
+
+func (_dgef *convertContext) combinePPrWithStyles(_cfbe *_eb.CT_PPr) (*_eb.CT_PPr, *prefix) {
+	if _cfbe == nil {
+		return nil, nil
+	}
+	var _bbdd *prefix
+	if _cfbe != nil && _cfbe.NumPr != nil {
+		if _dbca, _acdc := _cfbe.NumPr.Ilvl, _cfbe.NumPr.NumId; _dbca != nil && _acdc != nil {
+			if _gfgb := _dgef._afda.GetNumberingLevelByIds(_acdc.ValAttr, _dbca.ValAttr).X(); _gfgb != nil {
+				_cfbe = _cabd(_cfbe, _gfgb.PPr, _gfgb.RPr)
+				if _ggdbg := _gfgb.NumFmt; _ggdbg != nil {
+					if _ddcdb := _ggdbg.ValAttr; _ddcdb == _eb.ST_NumberFormatBullet || _ddcdb == _eb.ST_NumberFormatDecimal {
+						var _egbb []float64
+						if _egdbe := _cfbe.Tabs; _egdbe != nil && len(_egdbe.Tab) != 0 {
+							for _, _fbef := range _egdbe.Tab {
+								_egbb = append(_egbb, _ca.PointsFromTwips(*_fbef.PosAttr.Int64))
+							}
+						}
+						_bbdd = &prefix{_ecgce: _egbb, _cfcdf: true}
+						if _ddcdb == _eb.ST_NumberFormatBullet {
+							if _gce := _gfgb.LvlText; _gce != nil {
+								if _eaea := _gce.ValAttr; _eaea != nil && *_eaea != "" {
+									_bbdd._bgdc = *_eaea
+									_bbdd._agfa = true
+								}
+							}
+						} else {
+							_bgcf, _eggdc := _acdc.ValAttr, _dbca.ValAttr
+							if _, _cbea := _dgef._afdd[_bgcf]; !_cbea {
+								_dgef._afdd[_bgcf] = map[int64]int64{}
+							}
+							if _, _aec := _dgef._afdd[_bgcf][_eggdc]; !_aec {
+								_dgef._afdd[_bgcf][_eggdc] = 1
+							}
+							_aaff := _dgef._afdd[_bgcf][_eggdc]
+							_aecf := _fa.FormatNumberingText(int64(_aaff), _gfgb.IlvlAttr, *_gfgb.LvlText.ValAttr, _gfgb.NumFmt, _dgef._afdd[_bgcf])
+							_dgef._afdd[_bgcf][_eggdc]++
+							_bbdd._bgdc = _aecf
+						}
+					}
+				}
+			}
+		}
+	}
+	if _cfbe != nil && _cfbe.PStyle != nil {
+		_gdec, _ffdab := _dgef.getStyleProps(_cfbe.PStyle.ValAttr, _d.Style{})
+		_cfbe = _cabd(_cfbe, _gdec, _ffdab)
+	}
+	return _cfbe, _bbdd
+}
+func (_ecgg *convertContext) addTextSymbol(_ebbbg *symbol) {
+	_egee := _ff.New()
+	_abad := _egee.NewStyledParagraph()
+	_abad.SetMargins(0, 0, 0, 0)
+	_ffef := _abad.Append(_ebbbg._de)
+	_cbbg := 0.0
+	if _ebbbg._ccf != nil {
+		_ffef.Style = *_ebbbg._ccf
+		if _ebbbg._ccf.CharSpacing != 0 {
+			_cbbg = _ebbbg._ccf.CharSpacing
+		}
+	}
+	if _ebbbg._bbd == nil && _ebbbg._cfa == nil {
+		_ebbbg._dbc = _abad.Height() * 1.2
+		_ebbbg._ead = _abad.Height()
+	}
+	if _ebbbg._dbc < _ecgg._adg._ad {
+		_ebbbg._dbc = _ecgg._adg._ad
+	}
+	if _ebbbg._dbec == 0 {
+		_ebbbg._dbec = _abad.Width() + _cbbg
+	}
+	if len(_ecgg._ccfd._ab) > 0 {
+		_afe := _ecgg._ccfd._ab[len(_ecgg._ccfd._ab)-1]._de
+		if _ca.IsNoSpaceLanguage(_afe) || (_afe == "\u0020") != (_ebbbg._de == "\u0020") {
+			_ecgg.addCurrentWordToParagraph()
+			_ecgg.newWord()
+		}
+	}
+	_ecgg._ccfd._ab = append(_ecgg._ccfd._ab, _ebbbg)
+	_ebbbg._gfeb = _ecgg._ccfd._aga
+	_ecgg._ccfd._aga += _ebbbg._dbec
+	if _ebbbg._de != "\u0020" {
+		_ecgg._ccfd._cff = false
+	}
+	if _ebbbg._de == "\u000d" {
+		_ecgg.adjustHeights(_ebbbg._dbc * 1.13)
+		_ecgg.adjustHeights(_ebbbg._dbc)
+	}
+}
+func _afba(_fddcc *_eb.EG_RunInnerContent) bool {
+	if _gdbb := _fddcc.Br; _gdbb != nil {
+		return _gdbb.TypeAttr == _eb.ST_BrTypePage
+	}
+	return false
+}
+
+var _gdbg, _adag, _feda *_f.Regexp
+var _fbc = map[int32]int32{61623: 8226, 61607: 8226, 61558: 9830, 61656: 8594, 61692: 8730}
+
+func _ffab(_gcec, _fcbb *_eb.CT_PPrGeneral) *_eb.CT_PPrGeneral {
+	if _gcec == nil {
+		return _gcec
+	}
+	if _fcbb == nil {
+		return _gcec
+	}
+	if _gcec.PStyle == nil {
+		_gcec.PStyle = _fcbb.PStyle
+	}
+	if _gcec.KeepNext == nil {
+		_gcec.KeepNext = _fcbb.KeepNext
+	}
+	if _gcec.KeepLines == nil {
+		_gcec.KeepLines = _fcbb.KeepLines
+	}
+	if _gcec.PageBreakBefore == nil {
+		_gcec.PageBreakBefore = _fcbb.PageBreakBefore
+	}
+	if _gcec.FramePr == nil {
+		_gcec.FramePr = _fcbb.FramePr
+	}
+	if _gcec.WidowControl == nil {
+		_gcec.WidowControl = _fcbb.WidowControl
+	}
+	if _gcec.NumPr == nil {
+		_gcec.NumPr = _fcbb.NumPr
+	}
+	if _gcec.SuppressLineNumbers == nil {
+		_gcec.SuppressLineNumbers = _fcbb.SuppressLineNumbers
+	}
+	if _gcec.PBdr == nil {
+		_gcec.PBdr = _fcbb.PBdr
+	}
+	if _gcec.Shd == nil {
+		_gcec.Shd = _fcbb.Shd
+	}
+	if _gcec.Tabs == nil {
+		_gcec.Tabs = _fcbb.Tabs
+	}
+	if _gcec.SuppressAutoHyphens == nil {
+		_gcec.SuppressAutoHyphens = _fcbb.SuppressAutoHyphens
+	}
+	if _gcec.Kinsoku == nil {
+		_gcec.Kinsoku = _fcbb.Kinsoku
+	}
+	if _gcec.WordWrap == nil {
+		_gcec.WordWrap = _fcbb.WordWrap
+	}
+	if _gcec.OverflowPunct == nil {
+		_gcec.OverflowPunct = _fcbb.OverflowPunct
+	}
+	if _gcec.TopLinePunct == nil {
+		_gcec.TopLinePunct = _fcbb.TopLinePunct
+	}
+	if _gcec.AutoSpaceDE == nil {
+		_gcec.AutoSpaceDE = _fcbb.AutoSpaceDE
+	}
+	if _gcec.AutoSpaceDN == nil {
+		_gcec.AutoSpaceDN = _fcbb.AutoSpaceDN
+	}
+	if _gcec.Bidi == nil {
+		_gcec.Bidi = _fcbb.Bidi
+	}
+	if _gcec.AdjustRightInd == nil {
+		_gcec.AdjustRightInd = _fcbb.AdjustRightInd
+	}
+	if _gcec.SnapToGrid == nil {
+		_gcec.SnapToGrid = _fcbb.SnapToGrid
+	}
+	if _gcec.Spacing == nil {
+		_gcec.Spacing = _fcbb.Spacing
+	}
+	if _gcec.Ind == nil {
+		_gcec.Ind = _fcbb.Ind
+	}
+	if _gcec.ContextualSpacing == nil {
+		_gcec.ContextualSpacing = _fcbb.ContextualSpacing
+	}
+	if _gcec.MirrorIndents == nil {
+		_gcec.MirrorIndents = _fcbb.MirrorIndents
+	}
+	if _gcec.SuppressOverlap == nil {
+		_gcec.SuppressOverlap = _fcbb.SuppressOverlap
+	}
+	if _gcec.Jc == nil {
+		_gcec.Jc = _fcbb.Jc
+	}
+	if _gcec.TextDirection == nil {
+		_gcec.TextDirection = _fcbb.TextDirection
+	}
+	if _gcec.TextAlignment == nil {
+		_gcec.TextAlignment = _fcbb.TextAlignment
+	}
+	if _gcec.TextboxTightWrap == nil {
+		_gcec.TextboxTightWrap = _fcbb.TextboxTightWrap
+	}
+	if _gcec.OutlineLvl == nil {
+		_gcec.OutlineLvl = _fcbb.OutlineLvl
+	}
+	if _gcec.DivId == nil {
+		_gcec.DivId = _fcbb.DivId
+	}
+	if _gcec.CnfStyle == nil {
+		_gcec.CnfStyle = _fcbb.CnfStyle
+	}
+	if _gcec.PPrChange == nil {
+		_gcec.PPrChange = _fcbb.PPrChange
+	}
+	return _gcec
+}
+func _ebbd(_dfec *_eb.CT_TblWidth, _fdbg, _cgga float64) float64 {
+	if _dfec != nil {
+		if _faab := _dfec.WAttr; _faab != nil {
+			if _cbf := _faab.ST_DecimalNumberOrPercent; _cbf != nil {
+				if _eacf := _cbf.ST_UnqualifiedPercentage; _eacf != nil {
+					switch _dfec.TypeAttr {
+					case _eb.ST_TblWidthDxa:
+						return float64(*_eacf) / 20
+					case _eb.ST_TblWidthPct:
+						return float64(*_eacf) / 100 * _fdbg
+					default:
+						return _cgga
+					}
+				}
+			}
+		}
+	}
+	return _cgga
+}
+func (_baaae *convertContext) newSpan() {
+	_fdbd := &span{_efd: _baaae._gcae._bd, _bbg: _baaae._gcae._ef}
+	_baaae._ecge = _fdbd
+	_baaae._gcae._bbb = append(_baaae._gcae._bbb, _fdbd)
+}
+func _ceggb(_bacfde string) uint16 {
+	_afeed, _aecc := _dbccg[_bacfde]
+	if !_aecc {
+		return 0
+	}
+	return _afeed
+}
+func _aeb(_ccbb *_ff.Creator, _fe *image) { _fe._gd.SetPos(_fe._dbf, _fe._gda); _ccbb.Draw(_fe._gd) }
+func _abgc(_bdge *_d.Document) map[string]string {
+	_defb := map[string]string{}
+	for _, _gecc := range _bdge.Paragraphs() {
+		for _, _fec := range _gecc.Runs() {
+			for _, _eag := range _fec.X().EG_RunInnerContent {
+				if _bdgf := _eag.InstrText; _bdgf != nil {
+					_bebd, _cadcb := _cab(_bdgf.Content)
+					if _bebd != "" && _cadcb != "" {
+						_defb[_bebd] = _cadcb
+					}
+				}
+			}
+		}
+	}
+	return _defb
+}
+
+type symbol struct {
+	_de   string
+	_gfeb float64
+	_ecbf float64
+	_dbec float64
+	_dbc  float64
+	_ead  float64
+	_ccf  *_ff.TextStyle
+	_cfa  *_ff.Image
+	_bbd  *block
+	_bced string
+	_dee  bool
+	_bea  bool
+	_aea  *_ff.Color
+}
+
+func (_cge *convertContext) assignPropsToRelativeParagraph(_cabg *_eb.CT_PPr, _eefc *_ff.StyledParagraph) (float64, float64) {
+	_cabg = _cabd(_cabg, _cge._fbfb, _cge._eed)
+	_aadd := 1.1
+	if _cabg == nil {
+		_eefc.SetLineHeight(_aadd)
+		return 0, 0
+	}
+	if _cabg.Jc != nil {
+		var _gbbc _ff.TextAlignment
+		switch _cabg.Jc.ValAttr {
+		case _eb.ST_JcRight:
+			_gbbc = _ff.TextAlignmentRight
+		case _eb.ST_JcCenter:
+			_gbbc = _ff.TextAlignmentCenter
+		case _eb.ST_JcBoth:
+			_gbbc = _ff.TextAlignmentJustify
+		case _eb.ST_JcEnd:
+			_gbbc = _ff.TextAlignmentRight
+		default:
+			_gbbc = _ff.TextAlignmentLeft
+		}
+		_eefc.SetTextAlignment(_gbbc)
+	}
+	var _eaaed, _fbdfc, _fgce, _gfgg float64
+	if _gddac := _cabg.Spacing; _gddac != nil {
+		if _dabd := _gddac.BeforeAttr; _dabd != nil {
+			if _dabd.ST_UnsignedDecimalNumber != nil {
+				_eaaed = _ca.PointsFromTwips(int64(*_dabd.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _acba := _gddac.AfterAttr; _acba != nil {
+			if _acba.ST_UnsignedDecimalNumber != nil {
+				_fbdfc = _ca.PointsFromTwips(int64(*_acba.ST_UnsignedDecimalNumber))
+			}
+		}
+		if _afgc := _gddac.LineAttr; _afgc != nil {
+			if _afgc.Int64 != nil {
+				_aadd = float64(*_afgc.Int64 / 240)
+			}
+		}
+	}
+	if _cabg.ContextualSpacing != nil && _eccb(_cabg.ContextualSpacing) {
+		_eaaed = 0
+		_fbdfc = 0
+	}
+	if _dfgf := _cabg.TextAlignment; _dfgf != nil {
+		switch _dfgf.ValAttr {
+		case _eb.ST_TextAlignmentTop:
+			_eaaed = (_aadd - (_eaaed + _fbdfc)) * 0.5
+		}
+	}
+	_eefc.SetLineHeight(_aadd)
+	if _efa := _cabg.Ind; _efa != nil {
+		if _fbff := _efa.LeftAttr; _fbff != nil {
+			if _fbff.Int64 != nil {
+				_fgce = _ca.PointsFromTwips(*_fbff.Int64)
+			}
+		}
+		if _affb := _efa.RightAttr; _affb != nil {
+			if _affb.Int64 != nil {
+				_gfgg = _ca.PointsFromTwips(*_affb.Int64)
+			}
+		}
+	}
+	_eefc.SetMargins(_fgce, _gfgg, _eaaed-_aadd/2, _fbdfc+_aadd/2)
+	return _eaaed, _fgce
+}
+func (_fbdfd *convertContext) addAnchorExtra(_geb []*_eb.EG_PContent) {
+	for _, _gffb := range _geb {
+		for _, _cag := range _gffb.EG_ContentRunContent {
+			if _dfdb := _cag.R; _dfdb != nil {
+				for _, _cdg := range _dfdb.Extra {
+					if _dad, _gagc := _cdg.(*_eb.AlternateContentRun); _gagc {
+						if _ddbc := _dad.Choice; _ddbc != nil {
+							if _eab := _ddbc.Drawing; _eab != nil {
+								for _, _gbc := range _eab.Anchor {
+									var _deae, _abef, _cffe, _aaaf float64
+									_dgg, _gbcb := _gbc.PositionH, _gbc.PositionV
+									if _cegeg := _dgg.Choice; _cegeg != nil {
+										if _cegeg.PosOffset != nil {
+											_deae = _a.FromEMU(int64(*_cegeg.PosOffset))
+										}
+									}
+									if _afa := _gbcb.Choice; _afa != nil {
+										if _afa.PosOffset != nil {
+											_abef = _a.FromEMU(int64(*_afa.PosOffset))
+										}
+									}
+									if _cada := _gbc.Extent; _cada != nil {
+										_aaaf = _a.FromEMU(_cada.CxAttr)
+										_cffe = _a.FromEMU(_cada.CyAttr)
+									}
+									_dfb := _fbdfd._adg._ed + _abef
+									_cddg := _dfb + _cffe
+									_cgf := _fbdfd._adg._aaa + _deae
+									_dddd := _cgf + _aaaf
+									_acg := _abef + _cffe
+									if _acg > _fbdfd._adg._cc {
+										_fbdfd._adg._cc = _acg
+									}
+									if _gbc.Choice != nil && _gbc.Choice.WrapNone == nil {
+										_fbdfd._adg._ebf = append(_fbdfd._adg._ebf, &zoneToSkip{_cad: &_ca.Rectangle{Top: _dfb, Bottom: _cddg, Left: _cgf, Right: _dddd}, _ddff: _gbc.Choice})
+									}
+									if _dfg := _gbc.Graphic; _dfg != nil {
+										if _fgd := _dfg.GraphicData; _fgd != nil {
+											for _, _fdc := range _fgd.Any {
+												if _ebfd, _dcd := _fdc.(*_eb.WdWsp); _dcd {
+													_gabf, _ggdg := _fbdfd.makeBlockFromWdWsp(_ebfd)
+													if _ggdg != nil {
+														_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0062\u006co\u0063\u006b\u003a\u0020\u0025\u0073", _ggdg)
+													}
+													if _gabf != nil {
+														_gabf._df.Scale(_aaaf/_gabf._df.Width(), _cffe/_gabf._df.Height())
+														_gabf._cege = _cgf
+														_gabf._ba = _dfb
+														if _gbc.BehindDocAttr {
+															_fbdfd._adg._ea = append(_fbdfd._adg._ea, _gabf)
+														} else {
+															_fbdfd._adg._aee = append(_fbdfd._adg._aee, _gabf)
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+func _fbaf(_dddc, _eaad *_eb.CT_HpsMeasure) float64 {
+	var _dcdgd float64
+	_fgga := _ca.DefaultFontSize
+	if _dddc != nil {
+		_dcdgd = float64(*_dddc.ValAttr.ST_UnsignedDecimalNumber)
+	} else if _eaad != nil {
+		_dcdgd = float64(*_eaad.ValAttr.ST_UnsignedDecimalNumber)
+	}
+	if _dcdgd != 0 {
+		_fgga = _dcdgd / 24 * _ca.DefaultFontSize
+	}
+	return _fgga
+}
+func (_efg *convertContext) addEmptyLine() {
+	_efg.addTextSymbol(&symbol{_de: "\u000d", _dbec: 0, _dbc: _efg._adg._ad})
+}
+
+type prefix struct {
+	_bgdc  string
+	_ecgce []float64
+	_cfcdf bool
+	_agfa  bool
+}
+
+func (_ded *convertContext) addAbsoluteCRC(_fdeb []*_eb.EG_ContentRunContent, _aacg *_eb.CT_PPr) bool {
+	for _, _afd := range _fdeb {
+		if _eeff := _afd.R; _eeff != nil {
+			if _aacg != nil && _aacg.PStyle != nil {
+				_cadc := _ded._afda.GetStyleByID(_aacg.PStyle.ValAttr)
+				if _aba := _cadc.X(); _aba != nil {
+					if _aba.QFormat != nil && _eccb(_aba.QFormat) {
+						if _aba.RPr != nil && _aacg.RPr != nil {
+							_aacg.RPr = _dedcf(_aacg.RPr, _aba.RPr)
+						}
+						if _aba.RPr != nil {
+							_eeff.RPr = _gdea(_eeff.RPr, _aba.RPr)
+						}
+					}
+				}
+			}
+			_gca := _gcge(_ded._afda, _eeff.RPr, _aacg)
+			if _ded._abc != nil {
+				_ded.addAbsoluteRIC(nil, _gca)
+				_ded._abc = nil
+			}
+			for _, _gdaa := range _eeff.EG_RunInnerContent {
+				if _ded.addAbsoluteRIC(_gdaa, _gca) {
+					return true
+				}
+			}
+			for _, _bec := range _eeff.Extra {
+				if _dg, _bbaa := _bec.(*_eb.AlternateContentRun); _bbaa {
+					if _bbe := _dg.Choice; _bbe != nil {
+						if _ege := _bbe.Drawing; _ege != nil {
+							if len(_ege.Inline) > 0 {
+								for _, _gbf := range _ege.Inline {
+									_fbfd := _gbf.Extent
+									if _fbfd == nil {
+										return false
+									}
+									_gab := _a.FromEMU(_fbfd.CxAttr)
+									_bfccf := _a.FromEMU(_fbfd.CyAttr)
+									if _egf := _gbf.Graphic; _egf != nil {
+										if _beaf := _egf.GraphicData; _beaf != nil {
+											for _, _cdf := range _beaf.Any {
+												if _cfec, _afc := _cdf.(*_eb.WdWsp); _afc {
+													_cga, _fedf := _ded.makeBlockFromWdWsp(_cfec)
+													if _fedf != nil {
+														_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0062\u006co\u0063\u006b\u003a\u0020\u0025\u0073", _fedf)
+													}
+													if _cga == nil {
+														continue
+													}
+													_cga._df.Scale(_gab/_cga._df.Width(), _bfccf/_cga._df.Height())
+													_ded.addInlineSymbol(&symbol{_dbc: _bfccf, _dbec: _gab, _bbd: _cga})
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+
+var _dbccg = map[string]uint16{"\u0061\u0061": 0x1404, "\u0061\u0061\u002dD\u004a": 0x1000, "\u0061\u0061\u002dE\u0052": 0x1000, "\u0061\u0061\u002dE\u0054": 0x1000, "\u0061\u0066": 0x0036, "\u0061\u0066\u002dN\u0041": 0x1000, "\u0061\u0066\u002dZ\u0041": 0x0436, "\u0061\u0067\u0071": 0x1000, "\u0061\u0067\u0071\u002d\u0043\u004d": 0x1000, "\u0061\u006b": 0x1000, "\u0061\u006b\u002dG\u0048": 0x1000, "\u0073\u0071": 0x001C, "\u0073\u0071\u002dA\u004c": 0x041C, "\u0073\u0071\u002dM\u004b": 0x1000, "\u0067\u0073\u0077": 0x0084, "\u0067\u0073\u0077\u002d\u0046\u0052": 0x0484, "\u0067\u0073\u0077\u002d\u004c\u0049": 0x1000, "\u0067\u0073\u0077\u002d\u0043\u0048": 0x1000, "\u0061\u006d": 0x005E, "\u0061\u006d\u002dE\u0054": 0x045E, "\u0061\u0072": 0x0001, "\u0061\u0072\u002dD\u005a": 0x1401, "\u0061\u0072\u002dT\u0044": 0x1000, "\u0061\u0072\u002dK\u004d": 0x1000, "\u0061\u0072\u002dD\u004a": 0x1000, "\u0061\u0072\u002dE\u0047": 0x0c01, "\u0061\u0072\u002dE\u0052": 0x1000, "\u0061\u0072\u002dI\u0051": 0x0801, "\u0061\u0072\u002dI\u004c": 0x1000, "\u0061\u0072\u002dJ\u004f": 0x2C01, "\u0061\u0072\u002dK\u0057": 0x3401, "\u0061\u0072\u002dL\u0042": 0x3001, "\u0061\u0072\u002dL\u0059": 0x1001, "\u0061\u0072\u002dM\u0052": 0x1000, "\u0061\u0072\u002dM\u0041": 0x1801, "\u0061\u0072\u002dO\u004d": 0x2001, "\u0061\u0072\u002dP\u0053": 0x1000, "\u0061\u0072\u002dQ\u0041": 0x4001, "\u0061\u0072\u002dS\u0041": 0x0401, "\u0061\u0072\u002dS\u004f": 0x1000, "\u0061\u0072\u002dS\u0053": 0x1000, "\u0061\u0072\u002dS\u0044": 0x1000, "\u0061\u0072\u002dS\u0059": 0x2801, "\u0061\u0072\u002dT\u004e": 0x1C01, "\u0061\u0072\u002dA\u0045": 0x3801, "\u0061\u0072\u002d\u0030\u0030\u0031": 0x1000, "\u0061\u0072\u002dY\u0045": 0x2401, "\u0068\u0079": 0x002B, "\u0068\u0079\u002dA\u004d": 0x042B, "\u0061\u0073": 0x004D, "\u0061\u0073\u002dI\u004e": 0x044D, "\u0061\u0073\u0074": 0x1000, "\u0061\u0073\u0074\u002d\u0045\u0053": 0x1000, "\u0061\u0073\u0061": 0x1000, "\u0061\u0073\u0061\u002d\u0054\u005a": 0x1000, "\u0061z\u002d\u0043\u0079\u0072\u006c": 0x742C, "\u0061\u007a\u002d\u0043\u0079\u0072\u006c\u002d\u0041\u005a": 0x082C, "\u0061\u007a": 0x002C, "\u0061z\u002d\u004c\u0061\u0074\u006e": 0x782C, "\u0061\u007a\u002d\u004c\u0061\u0074\u006e\u002d\u0041\u005a": 0x042C, "\u006b\u0073\u0066": 0x1000, "\u006b\u0073\u0066\u002d\u0043\u004d": 0x1000, "\u0062\u006d": 0x1000, "\u0062\u006d\u002d\u004c\u0061\u0074\u006e\u002d\u004d\u004c": 0x1000, "\u0062\u006e": 0x0045, "\u0062\u006e\u002dB\u0044": 0x0845, "\u0062\u006e\u002dI\u004e": 0x0445, "\u0062\u0061\u0073": 0x1000, "\u0062\u0061\u0073\u002d\u0043\u004d": 0x1000, "\u0062\u0061": 0x006D, "\u0062\u0061\u002dR\u0055": 0x046D, "\u0065\u0075": 0x002D, "\u0065\u0075\u002dE\u0053": 0x042D, "\u0062\u0065": 0x0023, "\u0062\u0065\u002dB\u0059": 0x0423, "\u0062\u0065\u006d": 0x1000, "\u0062\u0065\u006d\u002d\u005a\u004d": 0x1000, "\u0062\u0065\u007a": 0x1000, "\u0062\u0065\u007a\u002d\u0054\u005a": 0x1000, "\u0062\u0079\u006e": 0x1000, "\u0062\u0079\u006e\u002d\u0045\u0052": 0x1000, "\u0062\u0072\u0078": 0x1000, "\u0062\u0072\u0078\u002d\u0049\u004e": 0x1000, "\u0062s\u002d\u0043\u0072\u0079\u006c": 0x6414, "\u0062\u0073\u002d\u0043\u0079\u0072\u006c\u002d\u0042\u0041": 0x201A, "\u0062s\u002d\u004c\u0061\u0074\u006e": 0x681A, "\u0062\u0073": 0x7814, "\u0062\u0073\u002d\u004c\u0061\u0074\u006e\u002d\u0042\u0041": 0x141A, "\u0062\u0072": 0x007E, "\u0062\u0072\u002dF\u0052": 0x047E, "\u0062\u0067": 0x0002, "\u0062\u0067\u002dB\u0047": 0x0402, "\u006d\u0079": 0x0055, "\u006d\u0079\u002dM\u004d": 0x0455, "\u0063\u0061": 0x0003, "\u0063\u0061\u002dA\u0044": 0x1000, "\u0063\u0061\u002dF\u0052": 0x1000, "\u0063\u0061\u002dI\u0054": 0x1000, "\u0063\u0061\u002dE\u0053": 0x0403, "\u0063\u0065\u0062": 0x1000, "\u0063\u0065\u0062\u002d\u004c\u0061\u0074\u006e": 0x1000, "c\u0065\u0062\u002d\u004c\u0061\u0074\u006e\u002d\u0050\u0048": 0x1000, "t\u007a\u006d\u002d\u0041\u0072\u0061\u0062\u002d\u004d\u0041": 0x045F, "t\u006d\u007a\u002d\u004c\u0061\u0074\u006e\u002d\u004d\u0041": 0x1000, "\u006b\u0075": 0x0092, "\u006bu\u002d\u0041\u0072\u0061\u0062": 0x7c92, "\u006b\u0075\u002d\u0041\u0072\u0061\u0062\u002d\u0049\u0051": 0x0492, "\u0063\u0063\u0070": 0x1000, "\u0063\u0063\u0070\u002d\u0043\u0061\u006b\u006d": 0x1000, "c\u0063\u0070\u002d\u0043\u0061\u006b\u006d\u002d\u0049\u004e": 0x1000, "\u0063\u0065\u002dR\u0055": 0x1000, "\u0063\u0068\u0072": 0x005C, "\u0063\u0068\u0072\u002d\u0043\u0068\u0065\u0072": 0x7c5c, "c\u0068\u0072\u002d\u0043\u0068\u0065\u0072\u002d\u0055\u0053": 0x045C, "\u0063\u0067\u0067": 0x1000, "\u0063\u0067\u0067\u002d\u0055\u0047": 0x1000, "\u007ah\u002d\u0048\u0061\u006e\u0073": 0x0004, "\u007a\u0068": 0x7804, "\u007a\u0068\u002dC\u004e": 0x0804, "\u007a\u0068\u002dS\u0047": 0x1004, "\u007ah\u002d\u0048\u0061\u006e\u0074": 0x7C04, "\u007a\u0068\u002dH\u004b": 0x0C04, "\u007a\u0068\u002dM\u004f": 0x1404, "\u007a\u0068\u002dT\u0057": 0x0404, "\u0063\u0075\u002dR\u0055": 0x1000, "\u0073\u0077\u0063": 0x1000, "\u0073\u0077\u0063\u002d\u0043\u0044": 0x1000, "\u006b\u0077": 0x1000, "\u006b\u0077\u002dG\u0042": 0x1000, "\u0063\u006f": 0x0083, "\u0063\u006f\u002dF\u0052": 0x0483, "\u0068\u0072": 0x001A, "\u0068\u0072\u002dH\u0052": 0x041A, "\u0068\u0072\u002dB\u0041": 0x101A, "\u0063\u0073": 0x0005, "\u0063\u0073\u002dC\u005a": 0x0405, "\u0064\u0061": 0x0006, "\u0064\u0061\u002dD\u004b": 0x0406, "\u0064\u0061\u002dG\u004c": 0x1000, "\u0070\u0072\u0073": 0x008C, "\u0070\u0072\u0073\u002d\u0041\u0046": 0x048C, "\u0064\u0076": 0x0065, "\u0064\u0076\u002dM\u0056": 0x0465, "\u0064\u0075\u0061": 0x1000, "\u0064\u0075\u0061\u002d\u0043\u004d": 0x1000, "\u006e\u006c": 0x0013, "\u006e\u006c\u002dA\u0057": 0x1000, "\u006e\u006c\u002dB\u0045": 0x0813, "\u006e\u006c\u002dB\u0051": 0x1000, "\u006e\u006c\u002dC\u0057": 0x1000, "\u006e\u006c\u002dN\u004c": 0x0413, "\u006e\u006c\u002dS\u0058": 0x1000, "\u006e\u006c\u002dS\u0052": 0x1000, "\u0064\u007a": 0x1000, "\u0064\u007a\u002dB\u0054": 0x0C51, "\u0065\u0062\u0075": 0x1000, "\u0065\u0062\u0075\u002d\u004b\u0045": 0x1000, "\u0065\u006e\u002dA\u0053": 0x1000, "\u0065\u006e\u002dA\u0049": 0x1000, "\u0065\u006e\u002dA\u0047": 0x1000, "\u0065\u006e\u002dA\u0055": 0x0C09, "\u0065\u006e\u002dA\u0054": 0x1000, "\u0065\u006e\u002dB\u0053": 0x1000, "\u0065\u006e\u002dB\u0042": 0x1000, "\u0065\u006e\u002dB\u0045": 0x1000, "\u0065\u006e\u002dB\u005a": 0x2809, "\u0065\u006e\u002dB\u004d": 0x1000, "\u0065\u006e\u002dB\u0057": 0x1000, "\u0065\u006e\u002dI\u004f": 0x1000, "\u0065\u006e\u002dV\u0047": 0x1000, "\u0065\u006e\u002dB\u0049": 0x1000, "\u0065\u006e\u002dC\u004d": 0x1000, "\u0065\u006e\u002dC\u0041": 0x1009, "\u0065\u006e\u002d\u0030\u0032\u0039": 0x2409, "\u0065\u006e\u002dK\u0059": 0x1000, "\u0065\u006e\u002dC\u0058": 0x1000, "\u0065\u006e\u002dC\u0043": 0x1000, "\u0065\u006e\u002dC\u004b": 0x1000, "\u0065\u006e\u002dC\u0059": 0x1000, "\u0065\u006e\u002dD\u004b": 0x1000, "\u0065\u006e\u002dD\u004d": 0x1000, "\u0065\u006e\u002dE\u0052": 0x1000, "\u0065\u006e\u002d\u0031\u0035\u0030": 0x1000, "\u0065\u006e\u002dF\u004b": 0x1000, "\u0065\u006e\u002dF\u0049": 0x1000, "\u0065\u006e\u002dF\u004a": 0x1000, "\u0065\u006e\u002dG\u004d": 0x1000, "\u0065\u006e\u002dD\u0045": 0x1000, "\u0065\u006e\u002dG\u0048": 0x1000, "\u0065\u006e\u002dG\u0049": 0x1000, "\u0065\u006e\u002dG\u0044": 0x1000, "\u0065\u006e\u002dG\u0055": 0x1000, "\u0065\u006e\u002dG\u0047": 0x1000, "\u0065\u006e\u002dG\u0059": 0x1000, "\u0065\u006e\u002dH\u004b": 0x3C09, "\u0065\u006e\u002dI\u004e": 0x4009, "\u0065\u006e\u002dI\u004d": 0x1000, "\u0065\u006e\u002dI\u004c": 0x1000, "\u0065\u006e\u002dJ\u004d": 0x2009, "\u0065\u006e\u002dJ\u0045": 0x1000, "\u0065\u006e\u002dK\u0045": 0x1000, "\u0065\u006e\u002dK\u0049": 0x1000, "\u0065\u006e\u002dL\u0053": 0x1000, "\u0065\u006e\u002dL\u0052": 0x1000, "\u0065\u006e\u002dM\u004f": 0x1000, "\u0065\u006e\u002dM\u0047": 0x1000, "\u0065\u006e\u002dM\u0057": 0x1000, "\u0065\u006e\u002dM\u0059": 0x4409, "\u0065\u006e\u002dM\u0054": 0x1000, "\u0065\u006e\u002dM\u0048": 0x1000, "\u0065\u006e\u002dM\u0055": 0x1000, "\u0065\u006e\u002dF\u004d": 0x1000, "\u0065\u006e\u002dM\u0053": 0x1000, "\u0065\u006e\u002dN\u0041": 0x1000, "\u0065\u006e\u002dN\u0052": 0x1000, "\u0065\u006e\u002dN\u004c": 0x1000, "\u0065\u006e\u002dN\u005a": 0x1409, "\u0065\u006e\u002dN\u0047": 0x1000, "\u0065\u006e\u002dN\u0055": 0x1000, "\u0065\u006e\u002dN\u0046": 0x1000, "\u0065\u006e\u002dM\u0050": 0x1000, "\u0065\u006e\u002dP\u004b": 0x1000, "\u0065\u006e\u002dP\u0057": 0x1000, "\u0065\u006e\u002dP\u0047": 0x1000, "\u0065\u006e\u002dP\u004e": 0x1000, "\u0065\u006e\u002dP\u0052": 0x1000, "\u0065\u006e\u002dP\u0048": 0x3409, "\u0065\u006e\u002dR\u0057": 0x1000, "\u0065\u006e\u002dK\u004e": 0x1000, "\u0065\u006e\u002dL\u0043": 0x1000, "\u0065\u006e\u002dV\u0043": 0x1000, "\u0065\u006e\u002dW\u0053": 0x1000, "\u0065\u006e\u002dS\u0043": 0x1000, "\u0065\u006e\u002dS\u004c": 0x1000, "\u0065\u006e\u002dS\u0047": 0x4809, "\u0065\u006e\u002dS\u0058": 0x1000, "\u0065\u006e\u002dS\u0049": 0x1000, "\u0065\u006e\u002dS\u0042": 0x1000, "\u0065\u006e\u002dZ\u0041": 0x1C09, "\u0065\u006e\u002dS\u0053": 0x1000, "\u0065\u006e\u002dS\u0048": 0x1000, "\u0065\u006e\u002dS\u0044": 0x1000, "\u0065\u006e\u002dS\u005a": 0x1000, "\u0065\u006e\u002dS\u0045": 0x1000, "\u0065\u006e\u002dC\u0048": 0x1000, "\u0065\u006e\u002dT\u005a": 0x1000, "\u0065\u006e\u002dT\u004b": 0x1000, "\u0065\u006e\u002dT\u004f": 0x1000, "\u0065\u006e\u002dT\u0054": 0x2c09, "\u0065\u006e\u002dT\u0043": 0x1000, "\u0065\u006e\u002dT\u0056": 0x1000, "\u0065\u006e\u002dU\u0047": 0x1000, "\u0065\u006e\u002dA\u0045": 0x4C09, "\u0065\u006e\u002dG\u0042": 0x0809, "\u0065\u006e\u002dU\u0053": 0x0409, "\u0065\u006e\u002dU\u004d": 0x1000, "\u0065\u006e\u002dV\u0049": 0x1000, "\u0065\u006e\u002dV\u0055": 0x1000, "\u0065\u006e\u002d\u0030\u0030\u0031": 0x1000, "\u0065\u006e\u002dZ\u004d": 0x1000, "\u0065\u006e\u002dZ\u0057": 0x3009, "\u0065\u006f": 0x1000, "\u0065\u006f\u002d\u0030\u0030\u0031": 0x1000, "\u0065\u0074": 0x0025, "\u0065\u0074\u002dE\u0045": 0x0425, "\u0065\u0065": 0x1000, "\u0065\u0065\u002dG\u0048": 0x1000, "\u0065\u0065\u002dT\u0047": 0x1000, "\u0065\u0077\u006f": 0x1000, "\u0065\u0077\u006f\u002d\u0043\u004d": 0x1000, "\u0066\u006f": 0x0038, "\u0066\u006f\u002dD\u004b": 0x1000, "\u0066\u006f\u002dF\u004f": 0x0438, "\u0066\u0069\u006c": 0x0064, "\u0066\u0069\u006c\u002d\u0050\u0048": 0x0464, "\u0066\u0069": 0x000B, "\u0066\u0069\u002dF\u0049": 0x040B, "\u0066\u0072": 0x000C, "\u0066\u0072\u002dD\u005a": 0x1000, "\u0066\u0072\u002dB\u0045": 0x080C, "\u0066\u0072\u002dB\u004a": 0x1000, "\u0066\u0072\u002dB\u0046": 0x1000, "\u0066\u0072\u002dB\u0049": 0x1000, "\u0066\u0072\u002dC\u004d": 0x2c0C, "\u0066\u0072\u002dC\u0041": 0x0c0C, "\u0066\u0072\u002d\u0030\u0032\u0039": 0x1C0C, "\u0066\u0072\u002dC\u0046": 0x1000, "\u0066\u0072\u002dT\u0044": 0x1000, "\u0066\u0072\u002dK\u004d": 0x1000, "\u0066\u0072\u002dC\u0047": 0x1000, "\u0066\u0072\u002dC\u0044": 0x240C, "\u0066\u0072\u002dC\u0049": 0x300C, "\u0066\u0072\u002dD\u004a": 0x1000, "\u0066\u0072\u002dG\u0051": 0x1000, "\u0066\u0072\u002dF\u0052": 0x040C, "\u0066\u0072\u002dG\u0046": 0x1000, "\u0066\u0072\u002dP\u0046": 0x1000, "\u0066\u0072\u002dG\u0041": 0x1000, "\u0066\u0072\u002dG\u0050": 0x1000, "\u0066\u0072\u002dG\u004e": 0x1000, "\u0066\u0072\u002dH\u0054": 0x3c0C, "\u0066\u0072\u002dL\u0055": 0x140C, "\u0066\u0072\u002dM\u0047": 0x1000, "\u0066\u0072\u002dM\u004c": 0x340C, "\u0066\u0072\u002dM\u0051": 0x1000, "\u0066\u0072\u002dM\u0052": 0x1000, "\u0066\u0072\u002dM\u0055": 0x1000, "\u0066\u0072\u002dY\u0054": 0x1000, "\u0066\u0072\u002dM\u0041": 0x380C, "\u0066\u0072\u002dN\u0043": 0x1000, "\u0066\u0072\u002dN\u0045": 0x1000, "\u0066\u0072\u002dM\u0043": 0x180C, "\u0066\u0072\u002dR\u0045": 0x200C, "\u0066\u0072\u002dR\u0057": 0x1000, "\u0066\u0072\u002dB\u004c": 0x1000, "\u0066\u0072\u002dM\u0046": 0x1000, "\u0066\u0072\u002dP\u004d": 0x1000, "\u0066\u0072\u002dS\u004e": 0x280C, "\u0066\u0072\u002dS\u0043": 0x1000, "\u0066\u0072\u002dC\u0048": 0x100C, "\u0066\u0072\u002dS\u0059": 0x1000, "\u0066\u0072\u002dT\u0047": 0x1000, "\u0066\u0072\u002dT\u004e": 0x1000, "\u0066\u0072\u002dV\u0055": 0x1000, "\u0066\u0072\u002dW\u0046": 0x1000, "\u0066\u0079": 0x0062, "\u0066\u0079\u002dN\u004c": 0x0462, "\u0066\u0075\u0072": 0x1000, "\u0066\u0075\u0072\u002d\u0049\u0054": 0x1000, "\u0066\u0066": 0x0067, "\u0066f\u002d\u004c\u0061\u0074\u006e": 0x7C67, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0042\u0046": 0x1000, "\u0066\u0066\u002dC\u004d": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0043\u004d": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u004d": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u0048": 0x1000, "\u0066\u0066\u002dG\u004e": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u004e": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u0057": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u004c\u0052": 0x1000, "\u0066\u0066\u002dM\u0052": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u004d\u0052": 0x1000, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u004e\u0045": 0x1000, "\u0066\u0066\u002dN\u0047": 0x0467, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u004e\u0047": 0x0467, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0053\u004e": 0x0867, "\u0066\u0066\u002d\u004c\u0061\u0074\u006e\u002d\u0053\u004c": 0x1000, "\u0067\u006c": 0x0056, "\u0067\u006c\u002dE\u0053": 0x0456, "\u006c\u0067": 0x1000, "\u006c\u0067\u002dU\u0047": 0x1000, "\u006b\u0061": 0x0037, "\u006b\u0061\u002dG\u0045": 0x0437, "\u0064\u0065": 0x0007, "\u0064\u0065\u002dA\u0054": 0x0C07, "\u0064\u0065\u002dB\u0045": 0x1000, "\u0064\u0065\u002dD\u0045": 0x0407, "\u0064\u0065\u002dI\u0054": 0x1000, "\u0064\u0065\u002dL\u0049": 0x1407, "\u0064\u0065\u002dL\u0055": 0x1007, "\u0064\u0065\u002dC\u0048": 0x0807, "\u0065\u006c": 0x0008, "\u0065\u006c\u002dC\u0059": 0x1000, "\u0065\u006c\u002dG\u0052": 0x0408, "\u006b\u006c": 0x006F, "\u006b\u006c\u002dG\u004c": 0x046F, "\u0067\u006e": 0x0074, "\u0067\u006e\u002dP\u0059": 0x0474, "\u0067\u0075": 0x0047, "\u0067\u0075\u002dI\u004e": 0x0447, "\u0067\u0075\u007a": 0x1000, "\u0067\u0075\u007a\u002d\u004b\u0045": 0x1000, "\u0068\u0061": 0x0068, "\u0068a\u002d\u004c\u0061\u0074\u006e": 0x7C68, "\u0068\u0061\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u0048": 0x1000, "\u0068\u0061\u002d\u004c\u0061\u0074\u006e\u002d\u004e\u0045": 0x1000, "\u0068\u0061\u002d\u004c\u0061\u0074\u006e\u002d\u004e\u0047": 0x0468, "\u0068\u0061\u0077": 0x0075, "\u0068\u0061\u0077\u002d\u0055\u0053": 0x0475, "\u0068\u0065": 0x000D, "\u0068\u0065\u002dI\u004c": 0x040D, "\u0068\u0069": 0x0039, "\u0068\u0069\u002dI\u004e": 0x0439, "\u0068\u0075": 0x000E, "\u0068\u0075\u002dH\u0055": 0x040E, "\u0069\u0073": 0x000F, "\u0069\u0073\u002dI\u0053": 0x040F, "\u0069\u0067": 0x0070, "\u0069\u0067\u002dN\u0047": 0x0470, "\u0069\u0064": 0x0021, "\u0069\u0064\u002dI\u0044": 0x0421, "\u0069\u0061": 0x1000, "\u0069\u0061\u002dF\u0052": 0x1000, "\u0069\u0061\u002d\u0030\u0030\u0031": 0x1000, "\u0069\u0075": 0x005D, "\u0069u\u002d\u004c\u0061\u0074\u006e": 0x7C5D, "\u0069\u0075\u002d\u004c\u0061\u0074\u006e\u002d\u0043\u0041": 0x085D, "\u0069u\u002d\u0043\u0061\u006e\u0073": 0x785D, "\u0067\u0061": 0x003C, "\u0067\u0061\u002dI\u0045": 0x083C, "\u0069\u0074": 0x0010, "\u0069\u0074\u002dI\u0054": 0x0410, "\u0069\u0074\u002dS\u004d": 0x1000, "\u0069\u0074\u002dC\u0048": 0x0810, "\u0069\u0074\u002dV\u0041": 0x1000, "\u006a\u0061": 0x0011, "\u006a\u0061\u002dJ\u0050": 0x0411, "\u006a\u0076": 0x1000, "\u006av\u002d\u004c\u0061\u0074\u006e": 0x1000, "\u006a\u0076\u002d\u004c\u0061\u0074\u006e\u002d\u0049\u0044": 0x1000, "\u0064\u0079\u006f": 0x1000, "\u0064\u0079\u006f\u002d\u0053\u004e": 0x1000, "\u006b\u0065\u0061": 0x1000, "\u006b\u0065\u0061\u002d\u0043\u0056": 0x1000, "\u006b\u0061\u0062": 0x1000, "\u006b\u0061\u0062\u002d\u0044\u005a": 0x1000, "\u006b\u006b\u006a": 0x1000, "\u006b\u006b\u006a\u002d\u0043\u004d": 0x1000, "\u006b\u006c\u006e": 0x1000, "\u006b\u006c\u006e\u002d\u004b\u0045": 0x1000, "\u006b\u0061\u006d": 0x1000, "\u006b\u0061\u006d\u002d\u004b\u0045": 0x1000, "\u006b\u006e": 0x004B, "\u006b\u006e\u002dI\u004e": 0x044B, "\u006b\u0072\u002d\u004c\u0061\u0074\u006e\u002d\u004e\u0047": 0x0471, "\u006b\u0073": 0x0060, "\u006bs\u002d\u0041\u0072\u0061\u0062": 0x0460, "\u006b\u0073\u002d\u0041\u0072\u0061\u0062\u002d\u0049\u004e": 0x1000, "\u006b\u0073\u002d\u0044\u0065\u0076\u0061\u002d\u0049\u004e": 0x0860, "\u006b\u006b": 0x003F, "\u006b\u006b\u002dK\u005a": 0x043F, "\u006b\u006d": 0x0053, "\u006b\u006d\u002dK\u0048": 0x0453, "\u0071\u0075\u0063": 0x0086, "q\u0075\u0063\u002d\u004c\u0061\u0074\u006e\u002d\u0047\u0054": 0x0486, "\u006b\u0069": 0x1000, "\u006b\u0069\u002dK\u0045": 0x1000, "\u0072\u0077": 0x0087, "\u0072\u0077\u002dR\u0057": 0x0487, "\u0073\u0077\u002dK\u0045": 0x0441, "\u0073\u0077\u002dT\u005a": 0x1000, "\u0073\u0077\u002dU\u0047": 0x1000, "\u006b\u006f\u006b": 0x0057, "\u006b\u006f\u006b\u002d\u0049\u004e": 0x0457, "\u006b\u006f": 0x0012, "\u006b\u006f\u002dK\u0052": 0x0412, "\u006b\u006f\u002dK\u0050": 0x1000, "\u006b\u0068\u0071": 0x1000, "\u006b\u0068\u0071\u002d\u004d\u004c": 0x1000, "\u0073\u0065\u0073": 0x1000, "\u0073\u0065\u0073\u002d\u004d\u004c": 0x1000, "\u006e\u006d\u0067": 0x1000, "\u006e\u006d\u0067\u002d\u0043\u004d": 0x1000, "\u006b\u0079": 0x0040, "\u006b\u0079\u002dK\u0047": 0x0440, "\u006b\u0075\u002d\u0041\u0072\u0061\u0062\u002d\u0049\u0052": 0x1000, "\u006c\u006b\u0074": 0x1000, "\u006c\u006b\u0074\u002d\u0055\u0053": 0x1000, "\u006c\u0061\u0067": 0x1000, "\u006c\u0061\u0067\u002d\u0054\u005a": 0x1000, "\u006c\u006f": 0x0054, "\u006c\u006f\u002dL\u0041": 0x0454, "\u006c\u0061\u002dV\u0041": 0x0476, "\u006c\u0076": 0x0026, "\u006c\u0076\u002dL\u0056": 0x0426, "\u006c\u006e": 0x1000, "\u006c\u006e\u002dA\u004f": 0x1000, "\u006c\u006e\u002dC\u0046": 0x1000, "\u006c\u006e\u002dC\u0047": 0x1000, "\u006c\u006e\u002dC\u0044": 0x1000, "\u006c\u0074": 0x0027, "\u006c\u0074\u002dL\u0054": 0x0427, "\u006e\u0064\u0073": 0x1000, "\u006e\u0064\u0073\u002d\u0044\u0045": 0x1000, "\u006e\u0064\u0073\u002d\u004e\u004c": 0x1000, "\u0064\u0073\u0062": 0x7C2E, "\u0064\u0073\u0062\u002d\u0044\u0045": 0x082E, "\u006c\u0075": 0x1000, "\u006c\u0075\u002dC\u0044": 0x1000, "\u006c\u0075\u006f": 0x1000, "\u006c\u0075\u006f\u002d\u004b\u0045": 0x1000, "\u006c\u0062": 0x006E, "\u006c\u0062\u002dL\u0055": 0x046E, "\u006c\u0075\u0079": 0x1000, "\u006c\u0075\u0079\u002d\u004b\u0045": 0x1000, "\u006d\u006b": 0x002F, "\u006d\u006b\u002dM\u004b": 0x042F, "\u006a\u006d\u0063": 0x1000, "\u006a\u006d\u0063\u002d\u0054\u005a": 0x1000, "\u006d\u0067\u0068": 0x1000, "\u006d\u0067\u0068\u002d\u004d\u005a": 0x1000, "\u006b\u0064\u0065": 0x1000, "\u006b\u0064\u0065\u002d\u0054\u005a": 0x1000, "\u006d\u0067": 0x1000, "\u006d\u0067\u002dM\u0047": 0x1000, "\u006d\u0073": 0x003E, "\u006d\u0073\u002dB\u004e": 0x083E, "\u006d\u0073\u002dM\u0059": 0x043E, "\u006d\u006c": 0x004C, "\u006d\u006c\u002dI\u004e": 0x044C, "\u006d\u0074": 0x003A, "\u006d\u0074\u002dM\u0054": 0x043A, "\u0067\u0076": 0x1000, "\u0067\u0076\u002dI\u004d": 0x1000, "\u006d\u0069": 0x0081, "\u006d\u0069\u002dN\u005a": 0x0481, "\u0061\u0072\u006e": 0x007A, "\u0061\u0072\u006e\u002d\u0043\u004c": 0x047A, "\u006d\u0072": 0x004E, "\u006d\u0072\u002dI\u004e": 0x044E, "\u006d\u0061\u0073": 0x1000, "\u006d\u0061\u0073\u002d\u004b\u0045": 0x1000, "\u006d\u0061\u0073\u002d\u0054\u005a": 0x1000, "\u006d\u007a\u006e\u002d\u0049\u0052": 0x1000, "\u006d\u0065\u0072": 0x1000, "\u006d\u0065\u0072\u002d\u004b\u0045": 0x1000, "\u006d\u0067\u006f": 0x1000, "\u006d\u0067\u006f\u002d\u0043\u004d": 0x1000, "\u006d\u006f\u0068": 0x007C, "\u006d\u006f\u0068\u002d\u0043\u0041": 0x047C, "\u006d\u006e": 0x0050, "\u006dn\u002d\u0043\u0079\u0072\u006c": 0x7850, "\u006d\u006e\u002dM\u004e": 0x0450, "\u006dn\u002d\u004d\u006f\u006e\u0067": 0x7C50, "\u006d\u006e\u002d\u004d\u006f\u006e\u0067\u002d\u0043\u004e": 0x0850, "\u006d\u006e\u002d\u004d\u006f\u006e\u0067\u002d\u004d\u004e": 0x0C50, "\u006d\u0066\u0065": 0x1000, "\u006d\u0066\u0065\u002d\u004d\u0055": 0x1000, "\u006d\u0075\u0061": 0x1000, "\u006d\u0075\u0061\u002d\u0043\u004d": 0x1000, "\u006e\u0071\u006f": 0x1000, "\u006e\u0071\u006f\u002d\u0047\u004e": 0x1000, "\u006e\u0061\u0071": 0x1000, "\u006e\u0061\u0071\u002d\u004e\u0041": 0x1000, "\u006e\u0065": 0x0061, "\u006e\u0065\u002dI\u004e": 0x0861, "\u006e\u0065\u002dN\u0050": 0x0461, "\u006e\u006e\u0068": 0x1000, "\u006e\u006e\u0068\u002d\u0043\u004d": 0x1000, "\u006a\u0067\u006f": 0x1000, "\u006a\u0067\u006f\u002d\u0043\u004d": 0x1000, "\u006c\u0072\u0063\u002d\u0049\u0051": 0x1000, "\u006c\u0072\u0063\u002d\u0049\u0052": 0x1000, "\u006e\u0064": 0x1000, "\u006e\u0064\u002dZ\u0057": 0x1000, "\u006e\u006f": 0x0014, "\u006e\u0062": 0x7C14, "\u006e\u0062\u002dN\u004f": 0x0414, "\u006e\u006e": 0x7814, "\u006e\u006e\u002dN\u004f": 0x0814, "\u006e\u0062\u002dS\u004a": 0x1000, "\u006e\u0075\u0073": 0x1000, "\u006e\u0075\u0073\u002d\u0053\u0044": 0x1000, "\u006e\u0075\u0073\u002d\u0053\u0053": 0x1000, "\u006e\u0079\u006e": 0x1000, "\u006e\u0079\u006e\u002d\u0055\u0047": 0x1000, "\u006f\u0063": 0x0082, "\u006f\u0063\u002dF\u0052": 0x0482, "\u006f\u0072": 0x0048, "\u006f\u0072\u002dI\u004e": 0x0448, "\u006f\u006d": 0x0072, "\u006f\u006d\u002dE\u0054": 0x0472, "\u006f\u006d\u002dK\u0045": 0x1000, "\u006f\u0073": 0x1000, "\u006f\u0073\u002dG\u0045": 0x1000, "\u006f\u0073\u002dR\u0055": 0x1000, "\u0070\u0073": 0x0063, "\u0070\u0073\u002dA\u0046": 0x0463, "\u0070\u0073\u002dP\u004b": 0x1000, "\u0066\u0061": 0x0029, "\u0066\u0061\u002dA\u0046": 0x1000, "\u0066\u0061\u002dI\u0052": 0x0429, "\u0070\u006c": 0x0015, "\u0070\u006c\u002dP\u004c": 0x0415, "\u0070\u0074": 0x0016, "\u0070\u0074\u002dA\u004f": 0x1000, "\u0070\u0074\u002dB\u0052": 0x0416, "\u0070\u0074\u002dC\u0056": 0x1000, "\u0070\u0074\u002dG\u0051": 0x1000, "\u0070\u0074\u002dG\u0057": 0x1000, "\u0070\u0074\u002dL\u0055": 0x1000, "\u0070\u0074\u002dM\u004f": 0x1000, "\u0070\u0074\u002dM\u005a": 0x1000, "\u0070\u0074\u002dP\u0054": 0x0816, "\u0070\u0074\u002dS\u0054": 0x1000, "\u0070\u0074\u002dC\u0048": 0x1000, "\u0070\u0074\u002dT\u004c": 0x1000, "\u0070r\u0067\u002d\u0030\u0030\u0031": 0x1000, "\u0071p\u0073\u002d\u0070\u006c\u006f\u0063a": 0x05FE, "\u0071\u0070\u0073\u002d\u0070\u006c\u006f\u0063": 0x0501, "\u0071p\u0073\u002d\u0070\u006c\u006f\u0063m": 0x09FF, "\u0070\u0061": 0x0046, "\u0070a\u002d\u0041\u0072\u0061\u0062": 0x7C46, "\u0070\u0061\u002dI\u004e": 0x0446, "\u0070\u0061\u002d\u0041\u0072\u0061\u0062\u002d\u0050\u004b": 0x0846, "\u0071\u0075\u007a": 0x006B, "\u0071\u0075\u007a\u002d\u0042\u004f": 0x046B, "\u0071\u0075\u007a\u002d\u0045\u0043": 0x086B, "\u0071\u0075\u007a\u002d\u0050\u0045": 0x0C6B, "\u006b\u0073\u0068": 0x1000, "\u006b\u0073\u0068\u002d\u0044\u0045": 0x1000, "\u0072\u006f": 0x0018, "\u0072\u006f\u002dM\u0044": 0x0818, "\u0072\u006f\u002dR\u004f": 0x0418, "\u0072\u006d": 0x0017, "\u0072\u006d\u002dC\u0048": 0x0417, "\u0072\u006f\u0066": 0x1000, "\u0072\u006f\u0066\u002d\u0054\u005a": 0x1000, "\u0072\u006e": 0x1000, "\u0072\u006e\u002dB\u0049": 0x1000, "\u0072\u0075\u002dB\u0059": 0x1000, "\u0072\u0075\u002dK\u005a": 0x1000, "\u0072\u0075\u002dK\u0047": 0x1000, "\u0072\u0075\u002dM\u0044": 0x0819, "\u0072\u0075\u002dR\u0055": 0x0419, "\u0072\u0075\u002dU\u0041": 0x1000, "\u0072\u0077\u006b": 0x1000, "\u0072\u0077\u006b\u002d\u0054\u005a": 0x1000, "\u0073\u0073\u0079": 0x1000, "\u0073\u0073\u0079\u002d\u0045\u0052": 0x1000, "\u0073\u0061\u0068": 0x0085, "\u0073\u0061\u0068\u002d\u0052\u0055": 0x0485, "\u0073\u0061\u0071": 0x1000, "\u0073\u0061\u0071\u002d\u004b\u0045": 0x1000, "\u0073\u006d\u006e": 0x703B, "\u0073\u006d\u006e\u002d\u0046\u0049": 0x243B, "\u0073\u006d\u006a": 0x7C3B, "\u0073\u006d\u006a\u002d\u004e\u004f": 0x103B, "\u0073\u0065": 0x003B, "\u0073\u0065\u002dF\u0049": 0x0C3B, "\u0073\u0065\u002dN\u004f": 0x043B, "\u0073\u0065\u002dS\u0045": 0x083B, "\u0073\u006d\u0073": 0x743B, "\u0073\u006d\u0073\u002d\u0046\u0049": 0x203B, "\u0073\u006d\u0061": 0x783B, "\u0073\u006d\u0061\u002d\u004e\u004f": 0x183B, "\u0073\u006d\u0061\u002d\u0053\u0045": 0x1C3B, "\u0073\u0067": 0x1000, "\u0073\u0067\u002dC\u0046": 0x1000, "\u0073\u0062\u0070": 0x1000, "\u0073\u0062\u0070\u002d\u0054\u005a": 0x1000, "\u0073\u0061": 0x004F, "\u0073\u0061\u002dI\u004e": 0x044F, "\u0067\u0064": 0x0091, "\u0067\u0064\u002dG\u0042": 0x0491, "\u0073\u0065\u0068": 0x1000, "\u0073\u0065\u0068\u002d\u004d\u005a": 0x1000, "\u0073r\u002d\u0043\u0079\u0072\u006c": 0x6C1A, "\u0073\u0072\u002d\u0043\u0079\u0072\u006c\u002d\u0042\u0041": 0x1C1A, "\u0073\u0072\u002d\u0043\u0079\u0072\u006c\u002d\u004d\u0045": 0x301A, "\u0073\u0072\u002d\u0043\u0079\u0072\u006c\u002d\u0052\u0053": 0x281A, "\u0073\u0072\u002d\u0043\u0079\u0072\u006c\u002d\u0043\u0053": 0x0C1A, "\u0073r\u002d\u004c\u0061\u0074\u006e": 0x701A, "\u0073\u0072": 0x7C1A, "\u0073\u0072\u002d\u004c\u0061\u0074\u006e\u002d\u0042\u0041": 0x181A, "\u0073\u0072\u002d\u004c\u0061\u0074\u006e\u002d\u004d\u0045": 0x2c1A, "\u0073\u0072\u002d\u004c\u0061\u0074\u006e\u002d\u0052\u0053": 0x241A, "\u0073\u0072\u002d\u004c\u0061\u0074\u006e\u002d\u0043\u0053": 0x081A, "\u006e\u0073\u006f": 0x006C, "\u006e\u0073\u006f\u002d\u005a\u0041": 0x046C, "\u0074\u006e": 0x0032, "\u0074\u006e\u002dB\u0057": 0x0832, "\u0074\u006e\u002dZ\u0041": 0x0432, "\u006b\u0073\u0062": 0x1000, "\u006b\u0073\u0062\u002d\u0054\u005a": 0x1000, "\u0073\u006e": 0x1000, "\u0073n\u002d\u004c\u0061\u0074\u006e": 0x1000, "\u0073\u006e\u002d\u004c\u0061\u0074\u006e\u002d\u005a\u0057": 0x1000, "\u0073\u0064": 0x0059, "\u0073d\u002d\u0041\u0072\u0061\u0062": 0x7C59, "\u0073\u0064\u002d\u0041\u0072\u0061\u0062\u002d\u0050\u004b": 0x0859, "\u0073\u0069": 0x005B, "\u0073\u0069\u002dL\u004b": 0x045B, "\u0073\u006b": 0x001B, "\u0073\u006b\u002dS\u004b": 0x041B, "\u0073\u006c": 0x0024, "\u0073\u006c\u002dS\u0049": 0x0424, "\u0078\u006f\u0067": 0x1000, "\u0078\u006f\u0067\u002d\u0055\u0047": 0x1000, "\u0073\u006f": 0x0077, "\u0073\u006f\u002dD\u004a": 0x1000, "\u0073\u006f\u002dE\u0054": 0x1000, "\u0073\u006f\u002dK\u0045": 0x1000, "\u0073\u006f\u002dS\u004f": 0x0477, "\u0073\u0074": 0x0030, "\u0073\u0074\u002dZ\u0041": 0x0430, "\u006e\u0072": 0x1000, "\u006e\u0072\u002dZ\u0041": 0x1000, "\u0073\u0074\u002dL\u0053": 0x1000, "\u0065\u0073": 0x000A, "\u0065\u0073\u002dA\u0052": 0x2C0A, "\u0065\u0073\u002dB\u005a": 0x1000, "\u0065\u0073\u002dV\u0045": 0x200A, "\u0065\u0073\u002dB\u004f": 0x400A, "\u0065\u0073\u002dB\u0052": 0x1000, "\u0065\u0073\u002dC\u004c": 0x340A, "\u0065\u0073\u002dC\u004f": 0x240A, "\u0065\u0073\u002dC\u0052": 0x140A, "\u0065\u0073\u002dC\u0055": 0x5c0A, "\u0065\u0073\u002dD\u004f": 0x1c0A, "\u0065\u0073\u002dE\u0043": 0x300A, "\u0065\u0073\u002dS\u0056": 0x440A, "\u0065\u0073\u002dG\u0051": 0x1000, "\u0065\u0073\u002dG\u0054": 0x100A, "\u0065\u0073\u002dH\u004e": 0x480A, "\u0065\u0073\u002d\u0034\u0031\u0039": 0x580A, "\u0065\u0073\u002dM\u0058": 0x080A, "\u0065\u0073\u002dN\u0049": 0x4C0A, "\u0065\u0073\u002dP\u0041": 0x180A, "\u0065\u0073\u002dP\u0059": 0x3C0A, "\u0065\u0073\u002dP\u0045": 0x280A, "\u0065\u0073\u002dP\u0048": 0x1000, "\u0065\u0073\u002dP\u0052": 0x500A, "\u0065\u0073\u002dE\u0053\u005f\u0074\u0072\u0061\u0064\u006e\u006c": 0x040A, "\u0065\u0073\u002dE\u0053": 0x0c0A, "\u0065\u0073\u002dU\u0053": 0x540A, "\u0065\u0073\u002dU\u0059": 0x390A, "\u007a\u0067\u0068": 0x1000, "z\u0067\u0068\u002d\u0054\u0066\u006e\u0067\u002d\u004d\u0041": 0x1000, "\u007a\u0067\u0068\u002d\u0054\u0066\u006e\u0067": 0x1000, "\u0073\u0073": 0x1000, "\u0073\u0073\u002dZ\u0041": 0x1000, "\u0073\u0073\u002dS\u005a": 0x1000, "\u0073\u0076": 0x001D, "\u0073\u0076\u002dA\u0058": 0x1000, "\u0073\u0076\u002dF\u0049": 0x081D, "\u0073\u0076\u002dS\u0045": 0x041D, "\u0073\u0079\u0072": 0x005A, "\u0073\u0079\u0072\u002d\u0053\u0059": 0x045A, "\u0073\u0068\u0069": 0x1000, "\u0073\u0068\u0069\u002d\u0054\u0066\u006e\u0067": 0x1000, "s\u0068\u0069\u002d\u0054\u0066\u006e\u0067\u002d\u004d\u0041": 0x1000, "\u0073\u0068\u0069\u002d\u004c\u0061\u0074\u006e": 0x1000, "s\u0068\u0069\u002d\u004c\u0061\u0074\u006e\u002d\u004d\u0041": 0x1000, "\u0064\u0061\u0076": 0x1000, "\u0064\u0061\u0076\u002d\u004b\u0045": 0x1000, "\u0074\u0067": 0x0028, "\u0074g\u002d\u0043\u0079\u0072\u006c": 0x7C28, "\u0074\u0067\u002d\u0043\u0079\u0072\u006c\u002d\u0054\u006a": 0x0428, "\u0074\u007a\u006d": 0x005F, "\u0074\u007a\u006d\u002d\u004c\u0061\u0074\u006e": 0x7C5F, "t\u007a\u006d\u002d\u004c\u0061\u0074\u006e\u002d\u0044\u005a": 0x085F, "\u0074\u0061": 0x0049, "\u0074\u0061\u002dI\u004e": 0x0449, "\u0074\u0061\u002dM\u0059": 0x1000, "\u0074\u0061\u002dS\u0047": 0x1000, "\u0074\u0061\u002dL\u004b": 0x0849, "\u0074\u0077\u0071": 0x1000, "\u0074\u0077\u0071\u002d\u004e\u0045": 0x1000, "\u0074\u0074": 0x0044, "\u0074\u0074\u002dR\u0055": 0x0444, "\u0074\u0065": 0x004A, "\u0074\u0065\u002dI\u004e": 0x044A, "\u0074\u0065\u006f": 0x1000, "\u0074\u0065\u006f\u002d\u004b\u0045": 0x1000, "\u0074\u0065\u006f\u002d\u0055\u0047": 0x1000, "\u0074\u0068": 0x001E, "\u0074\u0068\u002dT\u0048": 0x041E, "\u0062\u006f": 0x0051, "\u0062\u006f\u002dI\u004e": 0x1000, "\u0062\u006f\u002dC\u004e": 0x0451, "\u0074\u0069\u0067": 0x1000, "\u0074\u0069\u0067\u002d\u0045\u0052": 0x1000, "\u0074\u0069": 0x0073, "\u0074\u0069\u002dE\u0052": 0x0873, "\u0074\u0069\u002dE\u0054": 0x0473, "\u0074\u006f": 0x1000, "\u0074\u006f\u002dT\u004f": 0x1000, "\u0074\u0073": 0x0031, "\u0074\u0073\u002dZ\u0041": 0x0431, "\u0074\u0072": 0x001F, "\u0074\u0072\u002dC\u0059": 0x1000, "\u0074\u0072\u002dT\u0052": 0x041F, "\u0074\u006b": 0x0042, "\u0074\u006b\u002dT\u004d": 0x0442, "\u0075\u006b": 0x0022, "\u0075\u006b\u002dU\u0041": 0x0422, "\u0068\u0073\u0062": 0x002E, "\u0068\u0073\u0062\u002d\u0044\u0045": 0x042E, "\u0075\u0072": 0x0020, "\u0075\u0072\u002dI\u004e": 0x0820, "\u0075\u0067": 0x0080, "\u0075\u0067\u002dC\u004e": 0x0480, "\u0075z\u002d\u0041\u0072\u0061\u0062": 0x1000, "\u0075\u007a\u002d\u0041\u0072\u0061\u0062\u002d\u0041\u0046": 0x1000, "\u0075z\u002d\u0043\u0079\u0072\u006c": 0x7843, "\u0075\u007a\u002d\u0043\u0079\u0072\u006c\u002d\u0055\u005a": 0x0843, "\u0075\u007a": 0x0043, "\u0075z\u002d\u004c\u0061\u0074\u006e": 0x7C43, "\u0075\u007a\u002d\u004c\u0061\u0074\u006e\u002d\u0055\u005a": 0x0443, "\u0076\u0061\u0069": 0x1000, "\u0076\u0061\u0069\u002d\u0056\u0061\u0069\u0069": 0x1000, "v\u0061\u0069\u002d\u0056\u0061\u0069\u0069\u002d\u004c\u0052": 0x1000, "v\u0061\u0069\u002d\u004c\u0061\u0074\u006e\u002d\u004c\u0052": 0x1000, "\u0076\u0061\u0069\u002d\u004c\u0061\u0074\u006e": 0x1000, "\u0063\u0061\u002d\u0045\u0053\u002d\u0076\u0061\u006ce\u006e\u0063\u0069\u0061": 0x0803, "\u0076\u0065": 0x0033, "\u0076\u0065\u002dZ\u0041": 0x0433, "\u0076\u0069": 0x002A, "\u0076\u0069\u002dV\u004e": 0x042A, "\u0076\u006f": 0x1000, "\u0076\u006f\u002d\u0030\u0030\u0031": 0x1000, "\u0076\u0075\u006e": 0x1000, "\u0076\u0075\u006e\u002d\u0054\u005a": 0x1000, "\u0077\u0061\u0065": 0x1000, "\u0077\u0061\u0065\u002d\u0043\u0048": 0x1000, "\u0063\u0079": 0x0052, "\u0063\u0079\u002dG\u0042": 0x0452, "\u0077\u0061\u006c": 0x1000, "\u0077\u0061\u006c\u002d\u0045\u0054": 0x1000, "\u0077\u006f": 0x0088, "\u0077\u006f\u002dS\u004e": 0x0488, "\u0078\u0068": 0x0034, "\u0078\u0068\u002dZ\u0041": 0x0434, "\u0079\u0061\u0076": 0x1000, "\u0079\u0061\u0076\u002d\u0043\u004d": 0x1000, "\u0069\u0069": 0x0078, "\u0069\u0069\u002dC\u004e": 0x0478, "\u0079\u0069\u002d\u0030\u0030\u0031": 0x043D, "\u0079\u006f": 0x006A, "\u0079\u006f\u002dB\u004a": 0x1000, "\u0079\u006f\u002dN\u0047": 0x046A, "\u0064\u006a\u0065": 0x1000, "\u0064\u006a\u0065\u002d\u004e\u0045": 0x1000, "\u007a\u0075": 0x0035, "\u007a\u0075\u006c\u0075": 0x0435}
+
+func (_begd *convertContext) addAbsoluteEGPC(_badg []*_eb.EG_PContent, _ecf *_eb.CT_PPr) bool {
+	_fab := len(_badg)
+	for _, _fcb := range _badg {
+		for _, _aag := range _fcb.FldSimple {
+			if _aag != nil {
+				_begd.addAbsoluteEGPC(_aag.EG_PContent, _ecf)
+			}
+		}
+		if _bdeb := _fcb.Hyperlink; _bdeb != nil {
+			_begd._ecdg = _bdeb
+			_begd.addAbsoluteCRC(_bdeb.EG_ContentRunContent, _ecf)
+		}
+		_begd._ecdg = nil
+		if _begd.addAbsoluteCRC(_fcb.EG_ContentRunContent, _ecf) {
+			if _fab > 1 {
+				_begd.moveCurrentParagraphToNewPage()
+				continue
+			} else {
+				return true
+			}
+		}
+		_fab--
+	}
+	return false
+}
+func (_gcab *convertContext) moveCurrentParagraphToNewPage() {
+	_gcab.newPage()
+	_gcgd := _gcab._adg._ed - _gcab._bcadg._gb
+	_gcab._adg._ed -= _gcgd
+	for _, _dffce := range _gcab._adg._ebf {
+		_dffce._cad.Translate(0, -_gcgd)
+	}
+	for _, _aebc := range _gcab._adg._aee {
+		_aebc._ba -= _gcgd
+	}
+	for _, _bdg := range _gcab._adg._ea {
+		_bdg._ba -= _gcgd
+	}
+	for _, _bcda := range _gcab._adg._dbb {
+		_bcda._gda -= _gcgd
+	}
+	for _, _bgea := range _gcab._adg._bbc {
+		_bgea._gda -= _gcgd
+	}
+}
+func (_ccff *convertContext) addInlineSymbol(_gbgc *symbol) {
+	if len(_ccff._ccfd._ab) > 0 {
+		_egfd := _ccff._ccfd._ab[len(_ccff._ccfd._ab)-1]._de
+		if _egfd == "\u0020" {
+			_ccff.addCurrentWordToParagraph()
+			_ccff.newWord()
+		}
+	}
+	_ccff._ccfd._ab = append(_ccff._ccfd._ab, _gbgc)
+	_gbgc._gfeb = _ccff._ccfd._aga
+	_ccff._ccfd._aga += _gbgc._dbec
+	_ccff._ccfd._cff = false
+	_ccff.adjustHeights(_gbgc._dbc)
+}
+func _ddbb(_bee, _cfdd string, _cgac, _bgee bool) []*symbol {
+	_ebdd := []*symbol{}
+	for _, _eaf := range _bee {
+		_cac := &symbol{_de: string(_eaf), _dee: _cgac, _bea: _bgee, _bced: _cfdd}
+		_ebdd = append(_ebdd, _cac)
+	}
+	return _ebdd
+}
+
+var _ae = _fgae(0.25)
+
+func (_ffbgd *convertContext) addRelativeRIC(_accd *_eb.EG_RunInnerContent, _fegf *_eb.CT_RPr) {
+	var _bagb *_ff.TextChunk
+	var _gfcb, _add bool
+	_eafdc := false
+	if _accd == nil {
+		if _ffbgd._abc != nil {
+			_gfcb = true
+			_bagb = _ffbgd._becac.Append(_ffbgd._abc._bgdc)
+		}
+	} else {
+		if _accd.T != nil && _accd.T.Content != "" {
+			_egfe := _accd.T.Content
+			if _afbdf := _ffbgd._ecdg; _afbdf != nil && _afbdf.IdAttr != nil {
+				_eafdc = true
+				_bagb = _ffbgd._becac.AddExternalLink(_egfe, _ffbgd._afda.GetTargetByRelId(*_afbdf.IdAttr))
+			} else {
+				_bagb = _ffbgd._becac.Append(_egfe)
+			}
+		} else if _fbe := _accd.EndnoteReference; _fbe != nil {
+			_eaed := _ffbgd._afda.BodySection().X()
+			_gfcb = true
+			_cfea := _fbe.IdAttr
+			_accg := _cfea
+			_bcebf := _eb.ST_NumberFormatLowerRoman
+			if _bbf := _eaed.EndnotePr; _bbf != nil {
+				if _gaae := _bbf.NumFmt; _gaae != nil {
+					_bcebf = _gaae.ValAttr
+				}
+				if _acde := _bbf.NumStart; _acde != nil {
+					_accg += _acde.ValAttr - 1
+				}
+			}
+			_abgg := _efbf(_accg, _bcebf)
+			_ccfga := _ffbgd._afda.Endnote(_cfea).X()
+			if _ccfga != nil {
+				_ffbgd._ebge = append(_ffbgd._ebge, note{_fb: _abgg, _cg: _ccfga.EG_BlockLevelElts})
+				_bagb = _ffbgd._becac.Append(_abgg)
+			}
+		} else if _ceeg := _accd.FootnoteReference; _ceeg != nil {
+			_caeb := _ffbgd._afda.BodySection().X()
+			_gfcb = true
+			_agga := _ceeg.IdAttr
+			_dcgf := _agga
+			_daff := _eb.ST_NumberFormatDecimal
+			if _fbbec := _caeb.FootnotePr; _fbbec != nil {
+				if _bagg := _fbbec.NumFmt; _bagg != nil {
+					_daff = _bagg.ValAttr
+				}
+				if _cebb := _fbbec.NumStart; _cebb != nil {
+					_dcgf += _cebb.ValAttr - 1
+				}
+			}
+			_egfec := _efbf(_dcgf, _daff)
+			_bagb = _ffbgd._becac.Append(_egfec)
+		}
+	}
+	if _bagb != nil {
+		_bagb.Style, _, _, _ = _ffbgd.makeRunStyle(_fegf, _gfcb, _add, true, false, _eafdc)
+	}
+}
+func (_fcfg *convertContext) addEndnotes() {
+	for _bcgcb, _cgfa := range _fcfg._ebge {
+		if _bcgcb == 0 {
+			_fcfg.addSeparator()
+		}
+		_fcfg._abc = &prefix{_bgdc: _cgfa._fb}
+		for _fge, _dbece := range _cgfa._cg {
+			if _bcgcb != 0 || _fge != 0 {
+				_fcfg._ecgc = true
+			}
+			_fcfg.addAbsoluteCBCs(_dbece.EG_ContentBlockContent, nil)
+		}
+	}
+	_fcfg._ecgc = false
+}
+
+type zoneToSkip struct {
+	_cad  *_ca.Rectangle
+	_ddff *_eb.WdEG_WrapTypeChoice
+}
+
+func _gaba(_dcg int, _gdbc bool) string {
+	_fged := (_dcg-1)/26 + 1
+	_bceb := byte((_dcg - 1) % 26)
+	if _gdbc {
+		_bceb += byte(65)
+	} else {
+		_bceb += byte(97)
+	}
+	_eeab := _ga.NewBuffer([]byte{})
+	for _cdgf := 0; _cdgf < _fged; _cdgf++ {
+		_eeab.Write([]byte{_bceb})
+	}
+	return _eeab.String()
+}
+func _egce(_fgbcd, _ffcd *_eb.CT_Border, _daedc bool) *_eb.CT_Border {
+	if _daedc {
+		return _fgbcd
+	}
+	return _ffcd
+}
+func (_gge *convertContext) newPage() {
+	_cefb := &page{}
+	_cefb._aa = _gge._fee
+	_cefb._gb = _cefb._aa.Top
+	if _gge._ecgc {
+		_cefb._bba = true
+		_cefb._gb += _db
+	}
+	_gge._bbee = append(_gge._bbee, _cefb)
+	_gge._bcadg = _cefb
+}
+func (_fdfd *convertContext) addAbsoluteRIC(_cbe *_eb.EG_RunInnerContent, _fce *_eb.CT_RPr) bool {
+	var _fegb, _cacb bool
+	_ecg := []*symbol{}
+	_gcadd := false
+	if _cbe == nil {
+		if _fdfd._abc != nil {
+			for _, _aae := range _fdfd._abc._bgdc {
+				if _gac, _ebdb := _fbc[_aae]; _ebdb {
+					_cacb = _fdfd._abc._agfa
+					_fdfd._abc._bgdc = string(rune(_gac))
+				}
+			}
+			_ecg = _ddbb(_fdfd._abc._bgdc, "", true, false)
+		}
+	} else {
+		if _afba(_cbe) {
+			return true
+		} else if _cbe.T != nil && _cbe.T.Content != "" {
+			_faac := _cbe.T.Content
+			if _fce != nil && _eccb(_fce.Caps) {
+				_faac = _fc.ToUpper(_faac)
+			}
+			if _bcdg := _fdfd._ecdg; _bcdg != nil && _bcdg.IdAttr != nil {
+				_gcadd = true
+				_ecg = _ddbb(_faac, _fdfd._afda.GetTargetByRelId(*_bcdg.IdAttr), false, false)
+			} else {
+				_ecg = _ddbb(_faac, "", false, false)
+			}
+		} else if _eec := _cbe.EndnoteReference; _eec != nil {
+			_eae := _fdfd._afda.BodySection().X()
+			_dba := _eec.IdAttr
+			_bfag := _dba
+			_gef := _eb.ST_NumberFormatLowerRoman
+			if _age := _eae.EndnotePr; _age != nil {
+				if _eace := _age.NumFmt; _eace != nil {
+					_gef = _eace.ValAttr
+				}
+				if _bcb := _age.NumStart; _bcb != nil {
+					_bfag += _bcb.ValAttr - 1
+				}
+			}
+			_cfed := _efbf(_bfag, _gef)
+			_cdga := _fdfd._afda.Endnote(_dba).X()
+			if _cdga != nil {
+				_fdfd._ebge = append(_fdfd._ebge, note{_fb: _cfed, _cg: _cdga.EG_BlockLevelElts})
+				_ecg = _ddbb(_cfed, "", true, false)
+			}
+		} else if _aefe := _cbe.FootnoteReference; _aefe != nil {
+			_deca := _fdfd._afda.BodySection().X()
+			_cfga := _aefe.IdAttr
+			_eafc := _cfga
+			_bdd := _eb.ST_NumberFormatDecimal
+			if _bgeb := _deca.FootnotePr; _bgeb != nil {
+				if _fffe := _bgeb.NumFmt; _fffe != nil {
+					_bdd = _fffe.ValAttr
+				}
+				if _efgg := _bgeb.NumStart; _efgg != nil {
+					_eafc += _efgg.ValAttr - 1
+				}
+			}
+			_gad := _efbf(_eafc, _bdd)
+			_aedd := _fdfd._afda.Footnote(_cfga).X()
+			if _aedd != nil {
+				_dffc := &note{_fb: _gad, _cg: _aedd.EG_BlockLevelElts}
+				_fggb := [][]*_eb.EG_ContentBlockContent{}
+				for _, _ggdb := range _aedd.EG_BlockLevelElts {
+					_fggb = append(_fggb, _ggdb.EG_ContentBlockContent)
+				}
+				_bcff := &prefix{_bgdc: _gad}
+				_eaba, _gagb := _fdfd.makePdfBlockFromCBCs(_fggb, _fdfd._bcadg._aa.Right-_fdfd._bcadg._aa.Left, _fgae(1000), nil, true, _bcff)
+				if _gagb != nil {
+					_e.Log.Debug("C\u0061\u006e\u006e\u006f\u0074\u0020c\u006f\u006e\u0076\u0065\u0072\u0074\u0020\u0066\u006fo\u0074\u006e\u006ft\u0065:\u0020\u0025\u0073", _gagb)
+					return false
+				}
+				_dffc._dbe = _eaba
+				_fdfd._adg._bge = append(_fdfd._adg._bge, _dffc)
+				_fdfd._adg._fag += _dffc._dbe.Height()
+				_ecg = _ddbb(_gad, "", true, false)
+			}
+		} else if _bgb := _cbe.InstrText; _bgb != nil {
+			_eafa := _fefd(_bgb.Content)
+			if _eafa != "" {
+				_ecg = _ddbb(_fdfd._bga[_eafa], "", false, false)
+			}
+		} else if _fagg := _cbe.Drawing; _fagg != nil {
+			for _, _bbcf := range _fagg.Inline {
+				if _ffed := _bbcf.Graphic; _ffed != nil {
+					if _cfda := _ffed.GraphicData; _cfda != nil {
+						_dcc := _bbcf.Extent
+						if _dcc == nil {
+							return false
+						}
+						_adac := _a.FromEMU(_dcc.CxAttr)
+						_fca := _a.FromEMU(_dcc.CyAttr)
+						for _, _ebabf := range _cfda.Any {
+							if _gecd, _cafe := _ebabf.(*_ec.Pic); _cafe {
+								_fcgd := &symbol{_dbc: _fca, _dbec: _adac}
+								_eead, _bfg := _fdfd.makePdfImageFromGraphics(_gecd)
+								if _bfg != nil {
+									_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0069\u006da\u0067\u0065\u003a\u0020\u0025\u0073", _bfg)
+								}
+								if _eead == nil {
+									_fcgd._de = "\u0020"
+								} else {
+									_eead.Scale(_adac/_eead.Width(), _fca/_eead.Height())
+									_fcgd._cfa = _eead
+									_fegb = true
+								}
+								_ecg = []*symbol{_fcgd}
+							} else if _abea, _bgf := _ebabf.(*_bb.Chart); _bgf {
+								_agb := &symbol{_dbc: _fca, _dbec: _adac}
+								_beca, _dacf := _fdfd.makePdfBlockFromChart(_abea, _adac, _fca)
+								if _dacf != nil {
+									_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0062\u006co\u0063\u006b\u003a\u0020\u0025\u0073", _dacf)
+								}
+								if _beca == nil {
+									_agb._de = "\u0020"
+								} else {
+									_agb._bbd = &block{_df: _beca}
+									_fegb = true
+								}
+								_ecg = []*symbol{_agb}
+							}
+						}
+					}
+				}
+			}
+		} else if _dfda := _cbe.Pict; _dfda != nil {
+			for _, _becg := range _dfda.Any {
+				if _acd, _ggb := _becg.(*_gaf.Group); _ggb {
+					if _acd.Rect != nil {
+						for _, _egeg := range _acd.Rect {
+							_dae := _cf.NewShapeStyle("")
+							if _egeg.StyleAttr != nil {
+								_dae = _cf.NewShapeStyle(*_egeg.StyleAttr)
+							}
+							_daeb := _ff.ColorWhite
+							if _egeg.FillcolorAttr != nil {
+								_daeb = _ff.ColorRGBFromHex(*_egeg.FillcolorAttr)
+							}
+							_fga := _ca.PointsFromTwips(int64(_dae.Width()))
+							_dag := _ca.PointsFromTwips(int64(_dae.Height()))
+							_ccee := _ca.PointsFromTwips(int64(_dae.Left() - _dae.Right()))
+							_dced := _ca.PointsFromTwips(int64(_dae.Top() - _dae.Bottom()))
+							_ede := &borderLine{_cfb: _ca.BorderPositionBottom, _ac: _fga, _bcf: _dag, _ddge: _daeb}
+							_fdfd._adg._ecb = append(_fdfd._adg._ecb, _ede)
+							if _dae.Position() == _cf.ShapeStylePositionAbsolute {
+								_fdfd._gcae._bd = _fdfd._adg._aaa + _ccee
+								_fdfd._gcae._gfe = _dced
+							}
+						}
+					}
+					if _acd.Shape != nil {
+						for _, _fdb := range _acd.Shape {
+							_ebec := _cf.NewShapeStyle("")
+							if _fdb.StyleAttr != nil {
+								_ebec = _cf.NewShapeStyle(*_fdb.StyleAttr)
+							}
+							_dbac := _ca.PointsFromTwips(int64(_ebec.Width()))
+							_cdff := _ca.PointsFromTwips(int64(_ebec.Height()))
+							_bdc := _ca.PointsFromTwips(int64(_ebec.Left() - _ebec.Right()))
+							_faca := _ca.PointsFromTwips(int64(_ebec.Top() - _ebec.Bottom()))
+							if _fdb.EG_ShapeElements != nil {
+								for _, _ffc := range _fdb.EG_ShapeElements {
+									if _ffc.Imagedata != nil {
+										_gbfd := &symbol{_dbc: _dbac, _dbec: _cdff}
+										_cceg, _bfbf := _fdfd.makePdfImageFromRelId(_ffc.Imagedata.IdAttr)
+										if _bfbf != nil {
+											_e.Log.Debug("C\u0061\u006e\u006e\u006ft \u0072e\u0061\u0064\u0020\u0069\u006da\u0067\u0065\u003a\u0020\u0025\u0073", _bfbf)
+										}
+										if _cceg == nil {
+											_gbfd._de = "\u0020"
+										} else {
+											_cceg.Scale(_dbac/_cceg.Width(), _cdff/_cceg.Height())
+											_cceg.SetPos(_bdc, _faca)
+											_gbfd._cfa = _cceg
+											_fegb = true
+										}
+										_ecg = []*symbol{_gbfd}
+										if _ebec.Position() == _cf.ShapeStylePositionAbsolute {
+											_fdfd._gcae._bd = _fdfd._adg._aaa + _bdc
+											_fdfd._gcae._gfe = _faca
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				if _cgcg, _baac := _becg.(*_gaf.Shape); _baac {
+					_bgfe := _cf.NewShapeStyle("")
+					if _cgcg.StyleAttr != nil {
+						_bgfe = _cf.NewShapeStyle(*_cgcg.StyleAttr)
+					}
+					_deff := _ff.ColorWhite
+					if _cgcg.StrokecolorAttr != nil {
+						_deff = _ff.ColorRGBFromHex(*_cgcg.StrokecolorAttr)
+					}
+					if _cgcg.FillcolorAttr != nil {
+						_deff = _ff.ColorRGBFromHex(*_cgcg.FillcolorAttr)
+					}
+					_gbfb := _bgfe.Width()
+					_abf := _bgfe.Height()
+					_fgad := _ca.PointsFromTwips(int64(_bgfe.Left() - _bgfe.Right()))
+					_cefa := _ca.PointsFromTwips(int64(_bgfe.Top() - _bgfe.Bottom()))
+					_aeeb, _cgd, _gafe, _cbbf := _bgfe.Margins()
+					_bafb := &borderLine{_cfb: _ca.BorderPositionBottom, _ac: _gbfb, _bcf: _abf, _ddge: _deff}
+					_fdfd._adg._ecb = append(_fdfd._adg._ecb, _bafb)
+					_fdfd._adg._ddg = &_ca.Rectangle{Top: float64(_aeeb), Left: float64(_cgd), Bottom: float64(_gafe), Right: float64(_cbbf)}
+					if _bgfe.Position() == _cf.ShapeStylePositionAbsolute {
+						_fdfd._gcae._bd = _fdfd._adg._aaa + _fgad + float64(_bgfe.Left())
+						_fdfd._gcae._gfe = _cefa
+					}
+				}
+				if _eced, _fef := _becg.(*_gaf.Line); _fef {
+					_cccb := _cf.NewShapeStyle("")
+					if _eced.StyleAttr != nil {
+						_cccb = _cf.NewShapeStyle(*_eced.StyleAttr)
+					}
+					_bedb, _agee := 0.0, 0.0
+					if _eced.FromAttr != nil {
+						_bedb, _agee = _gcba(*_eced.FromAttr)
+					}
+					_cfgb, _bfac := _bedb, _agee
+					if _eced.ToAttr != nil {
+						_cfgb, _bfac = _gcba(*_eced.ToAttr)
+					}
+					_fad := _ff.ColorWhite
+					if _eced.StrokecolorAttr != nil {
+						_fad = _ff.ColorRGBFromHex(*_eced.StrokecolorAttr)
+					}
+					_bgef := _bfac - _agee
+					if _eced.StrokeweightAttr != nil {
+						_bebb, _bdf := _c.ParseFloat(_fc.ReplaceAll(*_eced.StrokeweightAttr, "\u0070\u0074", ""), 64)
+						if _bdf != nil {
+							_e.Log.Debug("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020\u0070a\u0072\u0073\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u006f\u0066\u0020v\u003a\u006c\u0069\u006e\u0065\u0020\u0073\u0074\u0072\u006f\u006b\u0065 w\u0065\u0069\u0067\u0068\u0074\u0020\u0028\u0025\u0073\u0029", _bdf.Error())
+						}
+						_bgef = _bebb
+					}
+					_fgaa := &borderLine{_cfb: _ca.BorderPositionBottom, _ac: _cfgb - _bedb, _bcf: _bgef, _ddge: _fad}
+					_fdfd._adg._ecb = append(_fdfd._adg._ecb, _fgaa)
+					if _cccb.Position() == _cf.ShapeStylePositionAbsolute {
+						_fdfd._gcae._bd = _fdfd._adg._aaa + _bedb
+						_fdfd._gcae._gfe = _agee
+					}
+				}
+			}
+		} else if _aade := _cbe.Tab; _aade != nil {
+			_cfac := 0.0
+			if _gfde := _fdfd._gbd.Tabs; _gfde != nil {
+				var (
+					_bdce = 0.0
+					_ecca = 0.0
+				)
+				for _, _aeeg := range _gfde.Tab {
+					_bdce = _ca.PointsFromTwips(*_aeeg.PosAttr.Int64)
+				}
+				_cfac = _bdce + _fdfd._adg._ebd + _fdfd._adg._ddg.Left
+				for _, _egdgf := range _fdfd._adg._eee {
+					for _, _beag := range _egdgf._bbb {
+						for _, _fcf := range _beag._ag {
+							for _, _feb := range _fcf._ab {
+								_ecca += _feb._dbec
+							}
+						}
+					}
+				}
+				_cfac = _cfac - _ecca - _fdfd._adg._aaa + _abfd
+				if _cfac < _abfd {
+					_cfac = _abfd
+				}
+			}
+			_ecg = _ddbb("\u0020", "", true, false)
+			_bfeg := _ecg[len(_ecg)-1]
+			_bfeg._dbec = _cfac
+		}
+	}
+	var _eaab _ff.TextStyle
+	var _fdde, _aeea bool
+	var _bfed *_ff.Color
+	if !_fegb {
+		_eaab, _fdde, _aeea, _bfed = _fdfd.makeRunStyle(_fce, false, false, false, _cacb, _gcadd)
+		if _eaab.Font != nil && (_fdfd._faea == nil || (_fdfd._faea != nil && _fdfd._faea.EnableFontSubsetting)) {
+			_fdfd._bfbc.EnableFontSubsetting(_eaab.Font)
+		}
+	}
+	for _, _facaf := range _ecg {
+		if _facaf._cfa != nil || _facaf._bbd != nil {
+			_fdfd.addInlineSymbol(_facaf)
+		} else {
+			_facaf._ccf = &_eaab
+			_facaf._dee = _fdde
+			_facaf._bea = _aeea
+			_facaf._aea = _bfed
+			_fdfd.addTextSymbol(_facaf)
+		}
+	}
+	if _fdfd._abc != nil && _fdfd._abc._cfcdf {
+		var _egfa, _ebddf float64
+		for _, _ddac := range _ecg {
+			_egfa += _ddac._dbec
+		}
+		_cagb := 0
+		_bacfc := _fdfd._bcadg._aa.Left
+		_dacc := len(_fdfd._abc._ecgce)
+		_dagc := _fdfd._adg._ebd < _egfa
+		_abbg := _fdfd._gcae._da + _egfa
+		for {
+			var _bbacf float64
+			if _dagc || _cagb >= _dacc {
+				_bbacf = _abfd
+			} else {
+				_bbacf = _fdfd._abc._ecgce[_cagb]
+				_cagb++
+			}
+			_bacfc += _bbacf
+			if _bacfc > _abbg {
+				_ebddf = _bacfc - _abbg
+				break
+			}
+		}
+		_fdfd.addTextSymbol(&symbol{_de: "\u0020", _dbec: _ebddf})
+	}
+	return false
+}
+
+type page struct {
+	_aa  *_ca.Rectangle
+	_dd  []*paragraph
+	_gb  float64
+	_bc  []*zoneToSkip
+	_fbb []*image
+	_bg  []*image
+	_ddf []*block
+	_cb  []*block
+	_cef []*note
+	_bba bool
+}
+
+func (_fedaa *convertContext) addRelativeCBCs(_degf []*_eb.EG_ContentBlockContent) {
+	for _, _ggca := range _degf {
+		_fedaa.addHdrFtr(_ggca.P)
+	}
+}
+func (_efga *convertContext) addRelativeCRC(_cbbd []*_eb.EG_ContentRunContent, _baab *_eb.CT_PPr) {
+	for _, _agcf := range _cbbd {
+		if _gcfb := _agcf.R; _gcfb != nil {
+			_daaa := _gcge(_efga._afda, _gcfb.RPr, _baab)
+			if _efga._abc != nil {
+				_efga.addRelativeRIC(nil, _daaa)
+				_efga._abc = nil
+			}
+			for _, _bege := range _gcfb.EG_RunInnerContent {
+				_efga.addRelativeRIC(_bege, _daaa)
+			}
+		}
+	}
+}
