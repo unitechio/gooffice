@@ -2,6 +2,11 @@
 
 Pure go library for creating and processing Office Word (.docx), Excel (.xlsx) and Powerpoint (.pptx) documents
 
+[Examples](https://unidoc.io/unioffice-examples)
+
+> 1. No `init` Required
+> 2. No `LICENSE_API_KEY` Required
+
 ### Usage
 
 ```go

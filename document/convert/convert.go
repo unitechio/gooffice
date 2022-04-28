@@ -1122,7 +1122,15 @@ func (_dabf *convertContext) makePdfImageFromGraphics(_bdfg *_ec.Pic) (*_ff.Imag
 				if _dggf != nil {
 					return nil, _dggf
 				}
-				_ecege, _dggf := _dabf._bfbc.NewImageFromFile(_cbeg.Path)
+				_gbfa, _dggf := _fd.Open(_cbeg.Path)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				_effg, _dggf := _g.ReadAll(_gbfa)
+				if _dggf != nil {
+					return nil, _dggf
+				}
+				_ecege, _dggf := _dabf._bfbc.NewImageFromData(_effg)
 				if _dggf != nil {
 					return nil, _dggf
 				}
