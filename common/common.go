@@ -19,6 +19,7 @@ import (
 	_cb "time"
 
 	_bc "bitbucket.org/shenghui0779/gooffice"
+	_http "bitbucket.org/shenghui0779/gooffice/common/http"
 	_aa "bitbucket.org/shenghui0779/gooffice/common/logger"
 	_ef "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
 	_bg "bitbucket.org/shenghui0779/gooffice/common/tempstorage/diskstore"
@@ -278,7 +279,7 @@ func ImageFromFile(path string) (Image, error) {
 // in memory and only reads it to determine the format and size. You can also
 // construct an Image directly if the file and size are known.
 func ImageFromURL(url string) (Image, error) {
-	resp, err := HTTPGet(_ctx.Background(), url)
+	resp, err := _http.Get(_ctx.Background(), url)
 	img := Image{}
 	if err != nil {
 		return img, _gd.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", err)
@@ -1001,6 +1002,10 @@ func AddImageToZip(z *_d.Writer, img ImageRef, imageNum int, dt _bc.DocType) err
 		if _ggc := _cf.AddFileFromDisk(z, _afaa, img.Path()); _ggc != nil {
 			return _ggc
 		}
+	} else if img.URL() != "" {
+		if _ggc := _cf.AddFileFromURL(z, _afaa, img.URL()); _ggc != nil {
+			return _ggc
+		}
 	} else {
 		return _gd.Errorf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0073\u006f\u0075\u0072\u0063\u0065\u003a %\u002b\u0076", img)
 	}
@@ -1050,6 +1055,9 @@ func (_bab CoreProperties) SetLastModifiedBy(s string) { _bab._dca.LastModifiedB
 
 // Path returns the path to an image file, if any.
 func (_fec ImageRef) Path() string { return _fec._dba.Path }
+
+// URL returns the url to an image file, if any.
+func (_fec ImageRef) URL() string { return _fec._dba.URL }
 
 // Category returns the category of the document
 func (_bdg CoreProperties) Category() string {

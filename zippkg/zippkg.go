@@ -3,6 +3,7 @@ package zippkg
 import (
 	_b "archive/zip"
 	_ee "bytes"
+	_ctx "context"
 	_bd "encoding/xml"
 	_de "fmt"
 	_d "io"
@@ -13,6 +14,7 @@ import (
 
 	_dg "bitbucket.org/shenghui0779/gooffice"
 	_bb "bitbucket.org/shenghui0779/gooffice/algo"
+	_http "bitbucket.org/shenghui0779/gooffice/common/http"
 	_ef "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
 	_bg "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
 )
@@ -88,6 +90,23 @@ func AddFileFromDisk(z *_b.Writer, zipPath, storagePath string) error {
 	}
 	defer _bcc.Close()
 	_, _ba = _d.Copy(_ffd, _bcc)
+	return _ba
+}
+
+// AddFileFromURL reads a file from web url and adds it at a given path to a zip file.
+// TODO: Rename to AddFileFromStorage in next major version release (v2).
+// NOTE: If disk storage cannot be used, memory storage can be used instead by calling memstore.SetAsStorage().
+func AddFileFromURL(z *_b.Writer, zipPath, url string) error {
+	_ffd, _ba := z.Create(zipPath)
+	if _ba != nil {
+		return _de.Errorf("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", zipPath, _ba)
+	}
+	_bcc, _ba := _http.Get(_ctx.Background(), url)
+	if _ba != nil {
+		return _de.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", url, _ba)
+	}
+	defer _bcc.Body.Close()
+	_, _ba = _d.Copy(_ffd, _bcc.Body)
 	return _ba
 }
 
