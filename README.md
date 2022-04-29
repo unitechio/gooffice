@@ -7,6 +7,12 @@ Pure go library for creating and processing Office Word (.docx), Excel (.xlsx) a
 > 1. No `init` Required
 > 2. No `LICENSE_API_KEY` Required
 
+### Installation
+
+```shell
+go get -u bitbucket.org/shenghui0779/gooffice
+```
+
 ### Usage
 
 ```go
