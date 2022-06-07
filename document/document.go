@@ -10,6 +10,7 @@ import (
 	_be "io"
 	_b "math/rand"
 	_f "os"
+	_p "path"
 	_d "path/filepath"
 	_e "regexp"
 	_c "strings"
@@ -2553,9 +2554,7 @@ func (_fgd *Document) Tables() []Table {
 	}
 	for _, _fffe := range _fgd._gdf.Body.EG_BlockLevelElts {
 		for _, _dae := range _fffe.EG_ContentBlockContent {
-			for _, _fec := range _fgd.tables(_dae) {
-				_baac = append(_baac, _fec)
-			}
+			_baac = append(_baac, _fgd.tables(_dae)...)
 		}
 	}
 	return _baac
@@ -2865,7 +2864,7 @@ func _afa() (*_cda.CT_Point2D, []*_cda.CT_Point2D) {
 	_afd := _cda.NewCT_Point2D()
 	_afd.XAttr = _fe
 	_afd.YAttr = _fe
-	_gef := []*_cda.CT_Point2D{&_cda.CT_Point2D{XAttr: _fe, YAttr: _agc}, &_cda.CT_Point2D{XAttr: _agc, YAttr: _agc}, &_cda.CT_Point2D{XAttr: _agc, YAttr: _fe}, _afd}
+	_gef := []*_cda.CT_Point2D{{XAttr: _fe, YAttr: _agc}, {XAttr: _agc, YAttr: _agc}, {XAttr: _agc, YAttr: _fe}, _afd}
 	return _afd, _gef
 }
 
@@ -3094,9 +3093,7 @@ func _aebg(_dfag *_bea.EG_ContentBlockContent) []Bookmark {
 					for _, _agdg := range _decfd.Tc {
 						for _, _daac := range _agdg.EG_BlockLevelElts {
 							for _, _dee := range _daac.EG_ContentBlockContent {
-								for _, _dff := range _aebg(_dee) {
-									_cfea = append(_cfea, _dff)
-								}
+								_cfea = append(_cfea, _aebg(_dee)...)
 							}
 						}
 					}
@@ -4377,9 +4374,7 @@ func (_dag Document) Bookmarks() []Bookmark {
 	_bcga := []Bookmark{}
 	for _, _begeg := range _dag._gdf.Body.EG_BlockLevelElts {
 		for _, _gbac := range _begeg.EG_ContentBlockContent {
-			for _, _afca := range _aebg(_gbac) {
-				_bcga = append(_bcga, _afca)
-			}
+			_bcga = append(_bcga, _aebg(_gbac)...)
 		}
 	}
 	return _bcga
@@ -4917,7 +4912,7 @@ func _fgccb(_adeg *_bea.CT_OnOff) OnOffValue {
 	if _adeg == nil {
 		return OnOffValueUnset
 	}
-	if _adeg.ValAttr != nil && _adeg.ValAttr.Bool != nil && *_adeg.ValAttr.Bool == false {
+	if _adeg.ValAttr != nil && _adeg.ValAttr.Bool != nil && !*_adeg.ValAttr.Bool {
 		return OnOffValueOff
 	}
 	return OnOffValueOn
@@ -5054,9 +5049,7 @@ func (_gged *Document) tables(_dcab *_bea.EG_ContentBlockContent) []Table {
 					for _, _bege := range _fcf.Tc {
 						for _, _gfda := range _bege.EG_BlockLevelElts {
 							for _, _ebe := range _gfda.EG_ContentBlockContent {
-								for _, _ffga := range _gged.tables(_ebe) {
-									_efd = append(_efd, _ffga)
-								}
+								_efd = append(_efd, _gged.tables(_ebe)...)
 							}
 						}
 					}
@@ -5114,9 +5107,7 @@ func (_cbaf Footer) Tables() []Table {
 		return nil
 	}
 	for _, _dgdc := range _cbaf._fcc.EG_ContentBlockContent {
-		for _, _fgecg := range _cbaf._aegg.tables(_dgdc) {
-			_bfbe = append(_bfbe, _fgecg)
-		}
+		_bfbe = append(_bfbe, _cbaf._aegg.tables(_dgdc)...)
 	}
 	return _bfbe
 }
@@ -6340,9 +6331,7 @@ func (_gfbd Header) Tables() []Table {
 		return nil
 	}
 	for _, _gfcf := range _gfbd._deae.EG_ContentBlockContent {
-		for _, _efgc := range _gfbd._dbagd.tables(_gfcf) {
-			_fbgf = append(_fbgf, _efgc)
-		}
+		_fbgf = append(_fbgf, _gfbd._dbagd.tables(_gfcf)...)
 	}
 	return _fbgf
 }
@@ -6518,12 +6507,25 @@ func (_ggcbb RunProperties) SetSize(size _fc.Distance) {
 }
 
 // SaveToFile writes the document out to a file.
-func (_aeed *Document) SaveToFile(path string) error {
-	_dacd, _cdgg := _f.Create(path)
+func (_aeed *Document) SaveToFile(filename string) error {
+	abspath, _cdgg := _d.Abs(filename)
+
 	if _cdgg != nil {
 		return _cdgg
 	}
+
+	if _cdgg = _f.MkdirAll(_p.Dir(abspath), 0775); _cdgg != nil {
+		return _cdgg
+	}
+
+	_dacd, _cdgg := _f.OpenFile(abspath, _f.O_RDWR|_f.O_CREATE|_f.O_TRUNC, 0775)
+
+	if _cdgg != nil {
+		return _cdgg
+	}
+
 	defer _dacd.Close()
+
 	return _aeed.Save(_dacd)
 }
 
