@@ -1,160 +1,152 @@
 package logger
 
 import (
-	_g "fmt"
-	_db "io"
-	_gc "os"
-	_d "path/filepath"
-	_e "runtime"
+	_d "fmt"
+	_e "io"
+	_cf "os"
+	_ca "path/filepath"
+	_c "runtime"
 )
 
-// ConsoleLogger is a logger that writes logs to the 'os.Stdout'
-type ConsoleLogger struct{ LogLevel LogLevel }
-
 // Debug logs debug message.
-func (_ad WriterLogger) Debug(format string, args ...interface{}) {
-	if _ad.LogLevel >= LogLevelDebug {
-		_af := "\u005b\u0044\u0045\u0042\u0055\u0047\u005d\u0020"
-		_ad.logToWriter(_ad.Output, _af, format, args...)
+func (_ge WriterLogger) Debug(format string, args ...interface{}) {
+	if _ge.LogLevel >= LogLevelDebug {
+		_gb := "\u005b\u0044\u0045\u0042\u0055\u0047\u005d\u0020"
+		_ge.logToWriter(_ge.Output, _gb, format, args...)
 	}
-}
-func (_bce WriterLogger) logToWriter(_cb _db.Writer, _aee string, _cbg string, _deg ...interface{}) {
-	_ffc(_cb, _aee, _cbg, _deg)
 }
 
 // NewWriterLogger creates new 'writer' logger.
-func NewWriterLogger(logLevel LogLevel, writer _db.Writer) *WriterLogger {
+func NewWriterLogger(logLevel LogLevel, writer _e.Writer) *WriterLogger {
 	logger := WriterLogger{Output: writer, LogLevel: logLevel}
 	return &logger
 }
 
-// Logger is the interface used for logging in the unipdf package.
-type Logger interface {
-	Error(_f string, _dc ...interface{})
-	Warning(_ed string, _fd ...interface{})
-	Notice(_fe string, _b ...interface{})
-	Info(_bb string, _ef ...interface{})
-	Debug(_a string, _cd ...interface{})
-	Trace(_ce string, _fc ...interface{})
-	IsLogLevel(_ff LogLevel) bool
+// Info logs info message.
+func (_afb WriterLogger) Info(format string, args ...interface{}) {
+	if _afb.LogLevel >= LogLevelInfo {
+		_ac := "\u005bI\u004e\u0046\u004f\u005d\u0020"
+		_afb.logToWriter(_afb.Output, _ac, format, args...)
+	}
 }
+func (_cd WriterLogger) logToWriter(_ef _e.Writer, _dfc string, _gec string, _bc ...interface{}) {
+	_fd(_ef, _dfc, _gec, _bc)
+}
+
+// ConsoleLogger is a logger that writes logs to the 'os.Stdout'
+type ConsoleLogger struct{ LogLevel LogLevel }
 
 // Warning logs warning message.
-func (_fg WriterLogger) Warning(format string, args ...interface{}) {
-	if _fg.LogLevel >= LogLevelWarning {
-		_efae := "\u005b\u0057\u0041\u0052\u004e\u0049\u004e\u0047\u005d\u0020"
-		_fg.logToWriter(_fg.Output, _efae, format, args...)
+func (_dd ConsoleLogger) Warning(format string, args ...interface{}) {
+	if _dd.LogLevel >= LogLevelWarning {
+		_db := "\u005b\u0057\u0041\u0052\u004e\u0049\u004e\u0047\u005d\u0020"
+		_dd.output(_cf.Stdout, _db, format, args...)
 	}
 }
-
-// NewConsoleLogger creates new console logger.
-func NewConsoleLogger(logLevel LogLevel) *ConsoleLogger { return &ConsoleLogger{LogLevel: logLevel} }
-
-// Error does nothing for dummy logger.
-func (DummyLogger) Error(format string, args ...interface{}) {}
-
-// Notice logs notice message.
-func (_eg WriterLogger) Notice(format string, args ...interface{}) {
-	if _eg.LogLevel >= LogLevelNotice {
-		_bf := "\u005bN\u004f\u0054\u0049\u0043\u0045\u005d "
-		_eg.logToWriter(_eg.Output, _bf, format, args...)
+func (_dg ConsoleLogger) output(_cb _e.Writer, _be string, _ecd string, _dde ...interface{}) {
+	_fd(_cb, _be, _ecd, _dde...)
+}
+func _fd(_ce _e.Writer, _agd string, _cbg string, _aca ...interface{}) {
+	_, _aff, _caa, _ecgd := _c.Caller(3)
+	if !_ecgd {
+		_aff = "\u003f\u003f\u003f"
+		_caa = 0
+	} else {
+		_aff = _ca.Base(_aff)
 	}
+	_gdd := _d.Sprintf("\u0025s\u0020\u0025\u0073\u003a\u0025\u0064 ", _agd, _aff, _caa) + _cbg + "\u000a"
+	_d.Fprintf(_ce, _gdd, _aca...)
 }
 
-// Debug logs debug message.
-func (_gb ConsoleLogger) Debug(format string, args ...interface{}) {
-	if _gb.LogLevel >= LogLevelDebug {
-		_fcc := "\u005b\u0044\u0045\u0042\u0055\u0047\u005d\u0020"
-		_gb.output(_gc.Stdout, _fcc, format, args...)
+// Error logs error message.
+func (_fg ConsoleLogger) Error(format string, args ...interface{}) {
+	if _fg.LogLevel >= LogLevelError {
+		_eca := "\u005b\u0045\u0052\u0052\u004f\u0052\u005d\u0020"
+		_fg.output(_cf.Stdout, _eca, format, args...)
 	}
-}
-
-// Info logs info message.
-func (_ebf WriterLogger) Info(format string, args ...interface{}) {
-	if _ebf.LogLevel >= LogLevelInfo {
-		_df := "\u005bI\u004e\u0046\u004f\u005d\u0020"
-		_ebf.logToWriter(_ebf.Output, _df, format, args...)
-	}
-}
-
-// Trace logs trace message.
-func (_gaf WriterLogger) Trace(format string, args ...interface{}) {
-	if _gaf.LogLevel >= LogLevelTrace {
-		_cg := "\u005b\u0054\u0052\u0041\u0043\u0045\u005d\u0020"
-		_gaf.logToWriter(_gaf.Output, _cg, format, args...)
-	}
-}
-
-// Info logs info message.
-func (_gf ConsoleLogger) Info(format string, args ...interface{}) {
-	if _gf.LogLevel >= LogLevelInfo {
-		_ggb := "\u005bI\u004e\u0046\u004f\u005d\u0020"
-		_gf.output(_gc.Stdout, _ggb, format, args...)
-	}
-}
-
-// Trace does nothing for dummy logger.
-func (DummyLogger) Trace(format string, args ...interface{}) {}
-
-// IsLogLevel returns true if log level is greater or equal than `level`.
-// Can be used to avoid resource intensive calls to loggers.
-func (_ge ConsoleLogger) IsLogLevel(level LogLevel) bool { return _ge.LogLevel >= level }
-
-// WriterLogger is the logger that writes data to the Output writer
-type WriterLogger struct {
-	LogLevel LogLevel
-	Output   _db.Writer
 }
 
 // IsLogLevel returns true if log level is greater or equal than `level`.
 // Can be used to avoid resource intensive calls to loggers.
-func (_fb WriterLogger) IsLogLevel(level LogLevel) bool { return _fb.LogLevel >= level }
-
-// IsLogLevel returns true from dummy logger.
-func (DummyLogger) IsLogLevel(level LogLevel) bool { return true }
-
-// DummyLogger does nothing.
-type DummyLogger struct{}
-
-// Warning does nothing for dummy logger.
-func (DummyLogger) Warning(format string, args ...interface{}) {}
-
-// Notice does nothing for dummy logger.
-func (DummyLogger) Notice(format string, args ...interface{}) {}
-func (_efe ConsoleLogger) output(_ac _db.Writer, _de string, _eb string, _bc ...interface{}) {
-	_ffc(_ac, _de, _eb, _bc...)
-}
+func (_ga WriterLogger) IsLogLevel(level LogLevel) bool { return _ga.LogLevel >= level }
 
 // Info does nothing for dummy logger.
 func (DummyLogger) Info(format string, args ...interface{}) {}
 
+// Warning does nothing for dummy logger.
+func (DummyLogger) Warning(format string, args ...interface{}) {}
+
+// Trace does nothing for dummy logger.
+func (DummyLogger) Trace(format string, args ...interface{}) {}
+
+// Notice does nothing for dummy logger.
+func (DummyLogger) Notice(format string, args ...interface{}) {}
+
 // Trace logs trace message.
-func (_ffd ConsoleLogger) Trace(format string, args ...interface{}) {
-	if _ffd.LogLevel >= LogLevelTrace {
-		_ga := "\u005b\u0054\u0052\u0041\u0043\u0045\u005d\u0020"
-		_ffd.output(_gc.Stdout, _ga, format, args...)
+func (_df ConsoleLogger) Trace(format string, args ...interface{}) {
+	if _df.LogLevel >= LogLevelTrace {
+		_dfd := "\u005b\u0054\u0052\u0041\u0043\u0045\u005d\u0020"
+		_df.output(_cf.Stdout, _dfd, format, args...)
 	}
 }
 
 var Log Logger = DummyLogger{}
 
-// SetLogger sets 'logger' to be used by the unidoc unipdf library.
-func SetLogger(logger Logger) { Log = logger }
+// NewConsoleLogger creates new console logger.
+func NewConsoleLogger(logLevel LogLevel) *ConsoleLogger { return &ConsoleLogger{LogLevel: logLevel} }
 
-// Warning logs warning message.
-func (_ae ConsoleLogger) Warning(format string, args ...interface{}) {
-	if _ae.LogLevel >= LogLevelWarning {
-		_cc := "\u005b\u0057\u0041\u0052\u004e\u0049\u004e\u0047\u005d\u0020"
-		_ae.output(_gc.Stdout, _cc, format, args...)
+// Notice logs notice message.
+func (_fa ConsoleLogger) Notice(format string, args ...interface{}) {
+	if _fa.LogLevel >= LogLevelNotice {
+		_ecc := "\u005bN\u004f\u0054\u0049\u0043\u0045\u005d "
+		_fa.output(_cf.Stdout, _ecc, format, args...)
 	}
 }
 
+// IsLogLevel returns true from dummy logger.
+func (DummyLogger) IsLogLevel(level LogLevel) bool { return true }
+
+// Debug does nothing for dummy logger.
+func (DummyLogger) Debug(format string, args ...interface{}) {}
+
 // Error logs error message.
-func (_bga WriterLogger) Error(format string, args ...interface{}) {
-	if _bga.LogLevel >= LogLevelError {
-		_ebg := "\u005b\u0045\u0052\u0052\u004f\u0052\u005d\u0020"
-		_bga.logToWriter(_bga.Output, _ebg, format, args...)
+func (_gd WriterLogger) Error(format string, args ...interface{}) {
+	if _gd.LogLevel >= LogLevelError {
+		_afa := "\u005b\u0045\u0052\u0052\u004f\u0052\u005d\u0020"
+		_gd.logToWriter(_gd.Output, _afa, format, args...)
 	}
+}
+
+// SetLogger sets 'logger' to be used by the unidoc unipdf library.
+func SetLogger(logger Logger) { Log = logger }
+
+// Debug logs debug message.
+func (_ba ConsoleLogger) Debug(format string, args ...interface{}) {
+	if _ba.LogLevel >= LogLevelDebug {
+		_bag := "\u005b\u0044\u0045\u0042\u0055\u0047\u005d\u0020"
+		_ba.output(_cf.Stdout, _bag, format, args...)
+	}
+}
+
+// Error does nothing for dummy logger.
+func (DummyLogger) Error(format string, args ...interface{}) {}
+
+// Trace logs trace message.
+func (_da WriterLogger) Trace(format string, args ...interface{}) {
+	if _da.LogLevel >= LogLevelTrace {
+		_cc := "\u005b\u0054\u0052\u0041\u0043\u0045\u005d\u0020"
+		_da.logToWriter(_da.Output, _cc, format, args...)
+	}
+}
+
+// IsLogLevel returns true if log level is greater or equal than `level`.
+// Can be used to avoid resource intensive calls to loggers.
+func (_ee ConsoleLogger) IsLogLevel(level LogLevel) bool { return _ee.LogLevel >= level }
+
+// WriterLogger is the logger that writes data to the Output writer
+type WriterLogger struct {
+	LogLevel LogLevel
+	Output   _e.Writer
 }
 
 const (
@@ -166,35 +158,43 @@ const (
 	LogLevelError   LogLevel = 0
 )
 
-// Debug does nothing for dummy logger.
-func (DummyLogger) Debug(format string, args ...interface{}) {}
+// Logger is the interface used for logging in the unipdf package.
+type Logger interface {
+	Error(_b string, _ec ...interface{})
+	Warning(_ecg string, _de ...interface{})
+	Notice(_bg string, _g ...interface{})
+	Info(_af string, _bd ...interface{})
+	Debug(_gf string, _ed ...interface{})
+	Trace(_ad string, _f ...interface{})
+	IsLogLevel(_fb LogLevel) bool
+}
 
-// Error logs error message.
-func (_aa ConsoleLogger) Error(format string, args ...interface{}) {
-	if _aa.LogLevel >= LogLevelError {
-		_ba := "\u005b\u0045\u0052\u0052\u004f\u0052\u005d\u0020"
-		_aa.output(_gc.Stdout, _ba, format, args...)
+// DummyLogger does nothing.
+type DummyLogger struct{}
+
+// Warning logs warning message.
+func (_cbb WriterLogger) Warning(format string, args ...interface{}) {
+	if _cbb.LogLevel >= LogLevelWarning {
+		_edf := "\u005b\u0057\u0041\u0052\u004e\u0049\u004e\u0047\u005d\u0020"
+		_cbb.logToWriter(_cbb.Output, _edf, format, args...)
 	}
 }
 
-// Notice logs notice message.
-func (_gg ConsoleLogger) Notice(format string, args ...interface{}) {
-	if _gg.LogLevel >= LogLevelNotice {
-		_efa := "\u005bN\u004f\u0054\u0049\u0043\u0045\u005d "
-		_gg.output(_gc.Stdout, _efa, format, args...)
+// Info logs info message.
+func (_gc ConsoleLogger) Info(format string, args ...interface{}) {
+	if _gc.LogLevel >= LogLevelInfo {
+		_afe := "\u005bI\u004e\u0046\u004f\u005d\u0020"
+		_gc.output(_cf.Stdout, _afe, format, args...)
 	}
-}
-func _ffc(_cdf _db.Writer, _da string, _bgb string, _ee ...interface{}) {
-	_, _ffe, _ebc, _cdc := _e.Caller(3)
-	if !_cdc {
-		_ffe = "\u003f\u003f\u003f"
-		_ebc = 0
-	} else {
-		_ffe = _d.Base(_ffe)
-	}
-	_fgd := _g.Sprintf("\u0025s\u0020\u0025\u0073\u003a\u0025\u0064 ", _da, _ffe, _ebc) + _bgb + "\u000a"
-	_g.Fprintf(_cdf, _fgd, _ee...)
 }
 
 // LogLevel is the verbosity level for logging.
 type LogLevel int
+
+// Notice logs notice message.
+func (_baa WriterLogger) Notice(format string, args ...interface{}) {
+	if _baa.LogLevel >= LogLevelNotice {
+		_ag := "\u005bN\u004f\u0054\u0049\u0043\u0045\u005d "
+		_baa.logToWriter(_baa.Output, _ag, format, args...)
+	}
+}

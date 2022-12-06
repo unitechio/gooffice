@@ -1,1291 +1,441 @@
 package common
 
 import (
-	_d "archive/zip"
-	_c "bytes"
-	_ctx "context"
-	_feb "encoding/xml"
-	_ff "errors"
-	_gd "fmt"
-	_ab "image"
+	_gf "archive/zip"
+	_eg "bytes"
+	_fg "encoding/xml"
+	_ea "errors"
+	_cf "fmt"
+	_ff "image"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
-	_bb "os"
+	_d "os"
 	_f "reflect"
-	_ad "regexp"
+	_db "regexp"
 	_gg "strconv"
-	_e "strings"
-	_cb "time"
+	_b "strings"
+	_dd "time"
 
-	_bc "bitbucket.org/shenghui0779/gooffice"
-	_http "bitbucket.org/shenghui0779/gooffice/common/http"
-	_aa "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ef "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_bg "bitbucket.org/shenghui0779/gooffice/common/tempstorage/diskstore"
-	_ag "bitbucket.org/shenghui0779/gooffice/measurement"
-	_fea "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_af "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/custom_properties"
-	_de "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/docPropsVTypes"
-	_bf "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/extended_properties"
-	_ge "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/content_types"
-	_dee "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/metadata/core_properties"
-	_dea "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_cf "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_cdc "bitbucket.org/shenghui0779/gooffice"
+	_cda "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_baa "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_ba "bitbucket.org/shenghui0779/gooffice/common/tempstorage/diskstore"
+	_ce "bitbucket.org/shenghui0779/gooffice/measurement"
+	_dg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_cd "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/custom_properties"
+	_dc "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/docPropsVTypes"
+	_bag "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/extended_properties"
+	_cb "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/content_types"
+	_gc "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/metadata/core_properties"
+	_bg "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_a "bitbucket.org/shenghui0779/gooffice/zippkg"
 )
 
-func (_bgb CustomProperties) SetPropertyAsUi4(name string, ui4 uint32) {
-	_fbdf := _bgb.getNewProperty(name)
-	_fbdf.Ui4 = &ui4
-	_bgb.setOrReplaceProperty(_fbdf)
+func (_gfde CustomProperties) SetPropertyAsError(name string, error string) {
+	_dcf := _gfde.getNewProperty(name)
+	_dcf.Error = &error
+	_gfde.setOrReplaceProperty(_dcf)
 }
 
-// SetContentStatus records the content status of the document.
-func (_gfe CoreProperties) SetContentStatus(s string) { _gfe._dca.ContentStatus = &s }
+// TableStyles contains document specific properties.
+type TableStyles struct{ _afa *_dg.TblStyleLst }
 
-// Description returns the description of the document
-func (_edd CoreProperties) Description() string {
-	if _edd._dca.Description != nil {
-		return string(_edd._dca.Description.Data)
-	}
-	return ""
+// Path returns the path to an image file, if any.
+func (_ffgc ImageRef) Path() string { return _ffgc._bace.Path }
+func (_ebf CustomProperties) SetPropertyAsLpwstr(name string, lpwstr string) {
+	_adb := _ebf.getNewProperty(name)
+	_adb.Lpwstr = &lpwstr
+	_ebf.setOrReplaceProperty(_adb)
 }
 
-// Target returns the target (path) of a relationship.
-func (_aebg Relationship) Target() string { return _aebg._dgc.TargetAttr }
-func (_cefc CustomProperties) SetPropertyAsI4(name string, i4 int32) {
-	_afb := _cefc.getNewProperty(name)
-	_afb.I4 = &i4
-	_cefc.setOrReplaceProperty(_afb)
+// RelativeWidth returns the relative width of an image given a fixed height.
+// This is used when setting image to a fixed height to calculate the width
+// required to keep the same image aspect ratio.
+func (_afg ImageRef) RelativeWidth(h _ce.Distance) _ce.Distance {
+	_cdae := float64(_afg.Size().X) / float64(_afg.Size().Y)
+	return h * _ce.Distance(_cdae)
 }
-
-// ImageRef is a reference to an image within a document.
-type ImageRef struct {
-	_eab  *DocBase
-	_efdd Relationships
-	_dba  Image
-	_abcc string
-	_fdf  string
-}
-
-// CopyOverride copies override content type for a given `path` and puts it with a path `newPath`.
-func (_gec ContentTypes) CopyOverride(path, newPath string) {
-	if !_e.HasPrefix(path, "\u002f") {
-		path = "\u002f" + path
-	}
-	if !_e.HasPrefix(newPath, "\u002f") {
-		newPath = "\u002f" + newPath
-	}
-	for _gggb := range _gec._bfd.Override {
-		if _gec._bfd.Override[_gggb].PartNameAttr == path {
-			_fba := *_gec._bfd.Override[_gggb]
-			_fba.PartNameAttr = newPath
-			_gec._bfd.Override = append(_gec._bfd.Override, &_fba)
-		}
-	}
-}
-
-// TableCol represents a column in a table.
-type TableCol struct{ _ebga *_fea.CT_TableCol }
-
-// X returns the inner wrapped XML type.
-func (_baa CoreProperties) X() *_dee.CoreProperties { return _baa._dca }
-func (_abad CustomProperties) SetPropertyAsCy(name string, cy string) {
-	_fge := _abad.getNewProperty(name)
-	_fge.Cy = &cy
-	_abad.setOrReplaceProperty(_fge)
-}
-
-// X returns the inner wrapped XML type.
-func (_gdaf TableStyles) X() *_fea.TblStyleLst                  { return _gdaf._edgc }
-func (_dae CustomProperties) setProperty(_bec *_af.CT_Property) { _dae.setPropertyHelper(_bec, false) }
-
-// CoreProperties contains document specific properties.
-type CoreProperties struct{ _dca *_dee.CoreProperties }
-
-// SetLinksUpToDate sets the links up to date flag.
-func (_cdd AppProperties) SetLinksUpToDate(v bool) { _cdd._deg.LinksUpToDate = _bc.Bool(v) }
-
-// SetOffsetY sets vertical offset of a table in distance units (see measurement package).
-func (_geba Table) SetOffsetY(offY float64) {
-	if _geba._bcgd.Off == nil {
-		_geba._bcgd.Off = _fea.NewCT_Point2D()
-		_acae := int64(0)
-		_geba._bcgd.Off.XAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_acae}
-	}
-	_aegfd := _ag.ToEMU(offY)
-	_geba._bcgd.Off.YAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_aegfd}
-}
-
-// SetCreated sets the time that the document was created.
-func (_bfa CoreProperties) SetCreated(t _cb.Time) {
-	_bfa._dca.Created = _eeb(t, "\u0064c\u0074e\u0072\u006d\u0073\u003a\u0063\u0072\u0065\u0061\u0074\u0065\u0064")
-}
-
-// X returns the inner wrapped XML type.
-func (_afc AppProperties) X() *_bf.Properties { return _afc._deg }
-
-// DefAttr returns the DefAttr property.
-func (_faa TableStyles) DefAttr() string { return _faa._edgc.DefAttr }
-
-// SetLanguage records the language of the document.
-func (_fbd CoreProperties) SetLanguage(s string) {
-	_fbd._dca.Language = &_bc.XSDAny{XMLName: _feb.Name{Local: "d\u0063\u003a\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
-	_fbd._dca.Language.Data = []byte(s)
-}
-
-var _efef = _ff.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u0074\u006fr\u0061\u0067\u0065")
-
-// SetTitle records the title of the document.
-func (_bae CoreProperties) SetTitle(s string) {
-	if _bae._dca.Title == nil {
-		_bae._dca.Title = &_bc.XSDAny{XMLName: _feb.Name{Local: "\u0064\u0063\u003a\u0074\u0069\u0074\u006c\u0065"}}
-	}
-	_bae._dca.Title.Data = []byte(s)
-}
-
-// GetImageBytesByTarget returns Image object with Data bytes read from its target.
-func (_edeg *DocBase) GetImageBytesByTarget(target string) (Image, error) {
-	if target != "" {
-		target = "\u0077\u006f\u0072d\u002f" + target
-		for _, _aea := range _edeg.Images {
-			if _aea.Target() == target {
-				return ImageFromStorage(_aea.Path())
-			}
-		}
-	}
-	return Image{}, _efef
-}
-
-const _afd = "2\u00300\u0036\u002d\u0030\u0031\u002d\u0030\u0032\u00541\u0035\u003a\u0030\u0034:0\u0035\u005a"
-
-// NewCoreProperties constructs a new CoreProperties.
-func NewCoreProperties() CoreProperties { return CoreProperties{_dca: _dee.NewCoreProperties()} }
-
-// Modified returns the time that the document was modified.
-func (_ggb CoreProperties) Modified() _cb.Time { return _ga(_ggb._dca.Modified) }
-
-// AddCol adds a column to a table.
-func (_dcf Table) AddCol() *TableCol {
-	_ebd := _fea.NewCT_TableCol()
-	_dcf._cege.TblGrid.GridCol = append(_dcf._cege.TblGrid.GridCol, _ebd)
-	for _, _dab := range _dcf._cege.Tr {
-		_bad := _fea.NewCT_TableCell()
-		_dab.Tc = append(_dab.Tc, _bad)
-	}
-	return &TableCol{_ebga: _ebd}
-}
-
-// Size returns the size of an image
-func (_ade ImageRef) Size() _ab.Point { return _ade._dba.Size }
-
-// SetCompany sets the name of the company that created the document.
-func (_cbb AppProperties) SetCompany(s string) { _cbb._deg.Company = &s }
-
-// ContentStatus returns the content status of the document (e.g. "Final", "Draft")
-func (_edb CoreProperties) ContentStatus() string {
-	if _edb._dca.ContentStatus != nil {
-		return *_edb._dca.ContentStatus
-	}
-	return ""
+func (_cbe CustomProperties) SetPropertyAsI2(name string, i2 int16) {
+	_eb := _cbe.getNewProperty(name)
+	_eb.I2 = &i2
+	_cbe.setOrReplaceProperty(_eb)
 }
 
 // RemoveOverrideByIndex removes an override given a path and override index.
-func (_bba ContentTypes) RemoveOverrideByIndex(path string, indexToFind int) error {
-	_acd := path[0 : len(path)-5]
-	if !_e.HasPrefix(_acd, "\u002f") {
-		_acd = "\u002f" + _acd
+func (_ffad ContentTypes) RemoveOverrideByIndex(path string, indexToFind int) error {
+	_ggae := path[0 : len(path)-5]
+	if !_b.HasPrefix(_ggae, "\u002f") {
+		_ggae = "\u002f" + _ggae
 	}
-	_eage, _afa := _ad.Compile(_acd + "\u0028\u005b\u0030-\u0039\u005d\u002b\u0029\u002e\u0078\u006d\u006c")
-	if _afa != nil {
-		return _afa
+	_gbc, _bgf := _db.Compile(_ggae + "\u0028\u005b\u0030-\u0039\u005d\u002b\u0029\u002e\u0078\u006d\u006c")
+	if _bgf != nil {
+		return _bgf
 	}
-	_ead := 0
-	_fd := -1
-	for _gdb, _afaf := range _bba._bfd.Override {
-		if _bbce := _eage.FindStringSubmatch(_afaf.PartNameAttr); len(_bbce) > 1 {
-			if _ead == indexToFind {
-				_fd = _gdb
-			} else if _ead > indexToFind {
-				_ccb, _ := _gg.Atoi(_bbce[1])
-				_ccb--
-				_afaf.PartNameAttr = _gd.Sprintf("\u0025\u0073\u0025\u0064\u002e\u0078\u006d\u006c", _acd, _ccb)
+	_gcc := 0
+	_bdf := -1
+	for _ffc, _cbd := range _ffad._gdb.Override {
+		if _egd := _gbc.FindStringSubmatch(_cbd.PartNameAttr); len(_egd) > 1 {
+			if _gcc == indexToFind {
+				_bdf = _ffc
+			} else if _gcc > indexToFind {
+				_gda, _ := _gg.Atoi(_egd[1])
+				_gda--
+				_cbd.PartNameAttr = _cf.Sprintf("\u0025\u0073\u0025\u0064\u002e\u0078\u006d\u006c", _ggae, _gda)
 			}
-			_ead++
+			_gcc++
 		}
 	}
-	if _fd > -1 {
-		copy(_bba._bfd.Override[_fd:], _bba._bfd.Override[_fd+1:])
-		_bba._bfd.Override = _bba._bfd.Override[0 : len(_bba._bfd.Override)-1]
+	if _bdf > -1 {
+		copy(_ffad._gdb.Override[_bdf:], _ffad._gdb.Override[_bdf+1:])
+		_ffad._gdb.Override = _ffad._gdb.Override[0 : len(_ffad._gdb.Override)-1]
+	}
+	return nil
+}
+func (_aedg CustomProperties) SetPropertyAsFiletime(name string, filetime _dd.Time) {
+	_ebd := _aedg.getNewProperty(name)
+	_ebd.Filetime = &filetime
+	_aedg.setOrReplaceProperty(_ebd)
+}
+
+// CoreProperties contains document specific properties.
+type CoreProperties struct{ _bfe *_gc.CoreProperties }
+
+func (_fcc CustomProperties) SetPropertyAsUi2(name string, ui2 uint16) {
+	_cac := _fcc.getNewProperty(name)
+	_cac.Ui2 = &ui2
+	_fcc.setOrReplaceProperty(_cac)
+}
+
+// SetContentStatus records the content status of the document.
+func (_debe CoreProperties) SetContentStatus(s string) { _debe._bfe.ContentStatus = &s }
+
+// AddImageToZip adds an image (either from bytes or from disk) and adds it to the zip file.
+func AddImageToZip(z *_gf.Writer, img ImageRef, imageNum int, dt _cdc.DocType) error {
+	_ebc := _cdc.AbsoluteImageFilename(dt, imageNum, _b.ToLower(img.Format()))
+	if img.Data() != nil && len(*img.Data()) > 0 {
+		if _bfgc := _a.AddFileFromBytes(z, _ebc, *img.Data()); _bfgc != nil {
+			return _bfgc
+		}
+	} else if img.Path() != "" {
+		if _abc := _a.AddFileFromDisk(z, _ebc, img.Path()); _abc != nil {
+			return _abc
+		}
+	} else {
+		return _cf.Errorf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0073\u006f\u0075\u0072\u0063\u0065\u003a %\u002b\u0076", img)
 	}
 	return nil
 }
 
-// IsEmpty returns true if there are no relationships.
-func (_egec Relationships) IsEmpty() bool {
-	return _egec._fbgf == nil || len(_egec._fbgf.Relationship) == 0
+// SetLastModifiedBy records the last person to modify the document.
+func (_aefb CoreProperties) SetLastModifiedBy(s string) { _aefb._bfe.LastModifiedBy = &s }
+func (_fde CustomProperties) SetPropertyAsBstr(name string, bstr string) {
+	_bcb := _fde.getNewProperty(name)
+	_bcb.Bstr = &bstr
+	_fde.setOrReplaceProperty(_bcb)
 }
 
-// NewRelationship constructs a new relationship.
-func NewRelationship() Relationship { return Relationship{_dgc: _dea.NewRelationship()} }
-func (_gef CustomProperties) SetPropertyAsArray(name string, array *_de.Array) {
-	_ddd := _gef.getNewProperty(name)
-	_ddd.Array = array
-	_gef.setOrReplaceProperty(_ddd)
-}
-
-// SetDescription records the description of the document.
-func (_aafd CoreProperties) SetDescription(s string) {
-	if _aafd._dca.Description == nil {
-		_aafd._dca.Description = &_bc.XSDAny{XMLName: _feb.Name{Local: "\u0064\u0063\u003a\u0064\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e"}}
+// EnsureOverride ensures that an override for the given path exists, adding it if necessary
+func (_cee ContentTypes) EnsureOverride(path, contentType string) {
+	for _, _bbdc := range _cee._gdb.Override {
+		if _bbdc.PartNameAttr == path {
+			if _b.HasPrefix(contentType, "\u0068\u0074\u0074\u0070") {
+				_cda.Log.Debug("\u0063\u006f\u006e\u0074\u0065\u006et\u0020\u0074\u0079p\u0065\u0020\u0027%\u0073\u0027\u0020\u0069\u0073\u0020\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u002c m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069\u0074\u0068\u0020\u0068\u0074\u0074\u0070", contentType)
+			}
+			_bbdc.ContentTypeAttr = contentType
+			return
+		}
 	}
-	_aafd._dca.Description.Data = []byte(s)
+	_cee.AddOverride(path, contentType)
+}
+func (_cfg CustomProperties) SetPropertyAsOstream(name string, ostream string) {
+	_aed := _cfg.getNewProperty(name)
+	_aed.Ostream = &ostream
+	_cfg.setOrReplaceProperty(_aed)
+}
+func (_cedd CustomProperties) SetPropertyAsUi1(name string, ui1 uint8) {
+	_eba := _cedd.getNewProperty(name)
+	_eba.Ui1 = &ui1
+	_cedd.setOrReplaceProperty(_eba)
 }
 
-// ContentTypes is the top level "[Content_Types].xml" in a zip package.
-type ContentTypes struct{ _bfd *_ge.Types }
+// RelID returns the relationship ID.
+func (_cag ImageRef) RelID() string { return _cag._eeb }
+func (_ega CustomProperties) SetPropertyAsArray(name string, array *_dc.Array) {
+	_dbe := _ega.getNewProperty(name)
+	_dbe.Array = array
+	_ega.setOrReplaceProperty(_dbe)
+}
+func (_fba CustomProperties) setOrReplaceProperty(_gfa *_cd.CT_Property) {
+	_fba.setPropertyHelper(_gfa, true)
+}
 
-// ApplicationVersion returns the version of the application that created the
-// document.
-func (_eag AppProperties) ApplicationVersion() string {
-	if _eag._deg.AppVersion != nil {
-		return *_eag._deg.AppVersion
+// NewTableStyles constructs a new TableStyles.
+func NewTableStyles() TableStyles { return TableStyles{_afa: _dg.NewTblStyleLst()} }
+
+// SetOffsetX sets horizontal offset of a table in distance units (see measurement package).
+func (_adg Table) SetOffsetX(offX float64) {
+	if _adg._bee.Off == nil {
+		_adg._bee.Off = _dg.NewCT_Point2D()
+		_gbaa := int64(0)
+		_adg._bee.Off.YAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_gbaa}
+	}
+	_cdbb := _ce.ToEMU(offX)
+	_adg._bee.Off.XAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_cdbb}
+}
+
+// RelativeHeight returns the relative height of an image given a fixed width.
+// This is used when setting image to a fixed width to calculate the height
+// required to keep the same image aspect ratio.
+func (_fced ImageRef) RelativeHeight(w _ce.Distance) _ce.Distance {
+	_gefg := float64(_fced.Size().Y) / float64(_fced.Size().X)
+	return w * _ce.Distance(_gefg)
+}
+
+// X returns the inner wrapped XML type.
+func (_fbae TableStyles) X() *_dg.TblStyleLst { return _fbae._afa }
+
+// SetStyle assigns TableStyle to a table.
+func (_fgbae Table) SetStyle(style *_dg.CT_TableStyle) {
+	if _fgbae._dega.TblPr == nil {
+		_fgbae._dega.TblPr = _dg.NewCT_TableProperties()
+	}
+	if _fgbae._dega.TblPr.Choice == nil {
+		_fgbae._dega.TblPr.Choice = _dg.NewCT_TablePropertiesChoice()
+	}
+	_fgbae._dega.TblPr.Choice.TableStyle = style
+}
+
+// ContentStatus returns the content status of the document (e.g. "Final", "Draft")
+func (_egg CoreProperties) ContentStatus() string {
+	if _egg._bfe.ContentStatus != nil {
+		return *_egg._bfe.ContentStatus
 	}
 	return ""
 }
 
-// ImageFromFile reads an image from a file on disk. It doesn't keep the image
-// in memory and only reads it to determine the format and size. You can also
-// construct an Image directly if the file and size are known.
-// NOTE: See also ImageFromStorage.
-func ImageFromFile(path string) (Image, error) {
-	_aac, _gaba := _bb.Open(path)
-	_dggf := Image{}
-	if _gaba != nil {
-		return _dggf, _gd.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _gaba)
+// WriteExtraFiles writes the extra files to the zip package.
+func (_effc *DocBase) WriteExtraFiles(z *_gf.Writer) error {
+	for _, _dab := range _effc.ExtraFiles {
+		if _cge := _a.AddFileFromDisk(z, _dab.ZipPath, _dab.DiskPath); _cge != nil {
+			return _cge
+		}
 	}
-	defer _aac.Close()
-	_bfge, _fffa, _gaba := _ab.Decode(_aac)
-	if _gaba != nil {
-		return _dggf, _gd.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _gaba)
-	}
-	_dggf.Path = path
-	_dggf.Format = _fffa
-	_dggf.Size = _bfge.Bounds().Size()
-	return _dggf, nil
+	return nil
 }
 
-// ImageFromURL reads an image from a url. It doesn't keep the image
-// in memory and only reads it to determine the format and size. You can also
-// construct an Image directly if the file and size are known.
-func ImageFromURL(url string) (Image, error) {
-	resp, err := _http.Get(_ctx.Background(), url)
-	img := Image{}
-	if err != nil {
-		return img, _gd.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", err)
-	}
-	defer resp.Body.Close()
-	_bfge, _fffa, err := _ab.Decode(resp.Body)
-	if err != nil {
-		return img, _gd.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", err)
-	}
-	img.URL = url
-	img.Format = _fffa
-	img.Size = _bfge.Bounds().Size()
-	return img, nil
-}
-
-// Image is a container for image information. It's used as we need format and
-// and size information to use images.
-// It contains either the filesystem path to the image, or the image itself.
-type Image struct {
-	Size   _ab.Point
-	Format string
-	Path   string
-	URL    string
-	Data   *[]byte
-}
-
-func (_fae CustomProperties) SetPropertyAsOblob(name, oblob string) {
-	_acg := _fae.getNewProperty(name)
-	_acg.Oblob = &oblob
-	_fae.setOrReplaceProperty(_acg)
-}
-
-// FindRIDForN returns the relationship ID for the i'th relationship of type t.
-func (_cga Relationships) FindRIDForN(i int, t string) string {
-	for _, _bfeg := range _cga._fbgf.CT_Relationships.Relationship {
-		if _bfeg.TypeAttr == t {
-			if i == 0 {
-				return _bfeg.IdAttr
-			}
-			i--
+// GetTargetByRelIdAndType returns a target path with the associated relation ID.
+func (_fcdd Relationships) GetTargetByRelIdAndType(idAttr string, typeAttr string) string {
+	for _, _befgg := range _fcdd._eag.Relationship {
+		if _befgg.IdAttr == idAttr && _befgg.TypeAttr == typeAttr {
+			return _befgg.TargetAttr
 		}
 	}
 	return ""
 }
 
+// SetCategory records the category of the document.
+func (_gac CoreProperties) SetCategory(s string) { _gac._bfe.Category = &s }
+
 // GetPropertyByName returns a custom property selected by it's name.
-func (_ffcf CustomProperties) GetPropertyByName(name string) CustomProperty {
-	_ecc := _ffcf._feaf.Property
-	for _, _ffcc := range _ecc {
-		if *_ffcc.NameAttr == name {
-			return CustomProperty{_gad: _ffcc}
+func (_gag CustomProperties) GetPropertyByName(name string) CustomProperty {
+	_fab := _gag._cea.Property
+	for _, _cad := range _fab {
+		if *_cad.NameAttr == name {
+			return CustomProperty{_eab: _cad}
 		}
 	}
 	return CustomProperty{}
-}
-
-const _bbfa = 30
-
-func (_eaf CustomProperties) SetPropertyAsUi1(name string, ui1 uint8) {
-	_degb := _eaf.getNewProperty(name)
-	_degb.Ui1 = &ui1
-	_eaf.setOrReplaceProperty(_degb)
-}
-
-// SetTarget set the target (path) of a relationship.
-func (_gbe Relationship) SetTarget(s string) { _gbe._dgc.TargetAttr = s }
-
-// NewTheme constructs a new theme.
-func NewTheme() Theme { return Theme{_fea.NewTheme()} }
-
-// WriteExtraFiles writes the extra files to the zip package.
-func (_fff *DocBase) WriteExtraFiles(z *_d.Writer) error {
-	for _, _face := range _fff.ExtraFiles {
-		if _gbgf := _cf.AddFileFromDisk(z, _face.ZipPath, _face.DiskPath); _gbgf != nil {
-			return _gbgf
-		}
-	}
-	return nil
 }
 
 // ImageFromStorage reads an image using the currently set
 // temporary storage mechanism (see tempstorage). You can also
 // construct an Image directly if the file and size are known.
 func ImageFromStorage(path string) (Image, error) {
-	_cdaa := Image{}
-	_gdd, _edg := _ef.Open(path)
-	if _edg != nil {
-		return _cdaa, _gd.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _edg)
+	_efc := Image{}
+	_ead, _aegf := _baa.Open(path)
+	if _aegf != nil {
+		return _efc, _cf.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _aegf)
 	}
-	defer _gdd.Close()
-	_efbf, _agg, _edg := _ab.Decode(_gdd)
-	if _edg != nil {
-		return _cdaa, _gd.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _edg)
+	defer _ead.Close()
+	_bagd, _abe, _aegf := _ff.Decode(_ead)
+	if _aegf != nil {
+		return _efc, _cf.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _aegf)
 	}
-	_cdaa.Path = path
-	_cdaa.Format = _agg
-	_cdaa.Size = _efbf.Bounds().Size()
-	return _cdaa, nil
+	_efc.Path = path
+	_efc.Format = _abe
+	_efc.Size = _bagd.Bounds().Size()
+	return _efc, nil
 }
 
-// Relationships represents a .rels file.
-type Relationships struct{ _fbgf *_dea.Relationships }
-
-func (_efd CustomProperties) SetPropertyAsLpwstr(name string, lpwstr string) {
-	_egf := _efd.getNewProperty(name)
-	_egf.Lpwstr = &lpwstr
-	_efd.setOrReplaceProperty(_egf)
+// Modified returns the time that the document was modified.
+func (_cgf CoreProperties) Modified() _dd.Time { return _gef(_cgf._bfe.Modified) }
+func _ecc(_ecb _dd.Time, _ggd string) *_cdc.XSDAny {
+	_dbce := &_cdc.XSDAny{XMLName: _fg.Name{Local: _ggd}}
+	_dbce.Attrs = append(_dbce.Attrs, _fg.Attr{Name: _fg.Name{Local: "\u0078\u0073\u0069\u003a\u0074\u0079\u0070\u0065"}, Value: "\u0064\u0063\u0074\u0065\u0072\u006d\u0073\u003a\u00573\u0043\u0044\u0054\u0046"})
+	_dbce.Attrs = append(_dbce.Attrs, _fg.Attr{Name: _fg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0073i"}, Value: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0077\u0077\u0077\u002e\u0077\u0033\u002e\u006f\u0072\u0067\u002f\u00320\u0030\u0031\u002f\u0058\u004d\u004c\u0053\u0063\u0068\u0065\u006d\u0061\u002d\u0069\u006e\u0073\u0074\u0061\u006e\u0063\u0065"})
+	_dbce.Attrs = append(_dbce.Attrs, _fg.Attr{Name: _fg.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063\u0074\u0065\u0072\u006d\u0073"}, Value: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/"})
+	_dbce.Data = []byte(_ecb.Format(_agg))
+	return _dbce
 }
-func (_feg CustomProperties) SetPropertyAsFiletime(name string, filetime _cb.Time) {
-	_fda := _feg.getNewProperty(name)
-	_fda.Filetime = &filetime
-	_feg.setOrReplaceProperty(_fda)
+func (_bcea *ImageRef) SetRelID(id string) { _bcea._eeb = id }
+func (_faeb CustomProperties) SetPropertyAsCy(name string, cy string) {
+	_aab := _faeb.getNewProperty(name)
+	_aab.Cy = &cy
+	_faeb.setOrReplaceProperty(_aab)
 }
 
-// TableStyles contains document specific properties.
-type TableStyles struct{ _edgc *_fea.TblStyleLst }
-
-func (_fbe CustomProperties) setPropertyHelper(_bce *_af.CT_Property, _gfcf bool) {
-	_ggfa := _fbe.GetPropertyByName(*_bce.NameAttr)
-	if (_ggfa == CustomProperty{}) {
-		_fbe._feaf.Property = append(_fbe._feaf.Property, _bce)
-	} else if _gfcf {
-		_bce.FmtidAttr = _ggfa._gad.FmtidAttr
-		if _ggfa._gad.PidAttr == 0 {
-			_bce.PidAttr = _ggfa._gad.PidAttr
+// AddOverride adds an override content type for a given path name.
+func (_ece ContentTypes) AddOverride(path, contentType string) {
+	if !_b.HasPrefix(path, "\u002f") {
+		path = "\u002f" + path
+	}
+	if _b.HasPrefix(contentType, "\u0068\u0074\u0074\u0070") {
+		_cda.Log.Debug("\u0063\u006f\u006e\u0074\u0065\u006et\u0020\u0074\u0079p\u0065\u0020\u0027%\u0073\u0027\u0020\u0069\u0073\u0020\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u002c m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069\u0074\u0068\u0020\u0068\u0074\u0074\u0070", contentType)
+	}
+	for _, _eff := range _ece._gdb.Override {
+		if _eff.PartNameAttr == path && _eff.ContentTypeAttr == contentType {
+			return
 		}
-		_bce.LinkTargetAttr = _ggfa._gad.LinkTargetAttr
-		*_ggfa._gad = *_bce
 	}
+	_befg := _cb.NewOverride()
+	_befg.PartNameAttr = path
+	_befg.ContentTypeAttr = contentType
+	_ece._gdb.Override = append(_ece._gdb.Override, _befg)
+}
+
+// AddExtraFileFromZip is used when reading an unsupported file from an OOXML
+// file. This ensures that unsupported file content will at least round-trip
+// correctly.
+func (_dea *DocBase) AddExtraFileFromZip(f *_gf.File) error {
+	_ceca, _gdc := _a.ExtractToDiskTmp(f, _dea.TmpPath)
+	if _gdc != nil {
+		return _cf.Errorf("\u0065\u0072r\u006f\u0072\u0020\u0065x\u0074\u0072a\u0063\u0074\u0069\u006e\u0067\u0020\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0073", _gdc)
+	}
+	_dea.ExtraFiles = append(_dea.ExtraFiles, ExtraFile{ZipPath: f.Name, DiskPath: _ceca})
+	return nil
+}
+
+const _cagd = 30
+
+// Application returns the name of the application that created the document.
+// For unioffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
+func (_bde AppProperties) Application() string {
+	if _bde._gca.Application != nil {
+		return *_bde._gca.Application
+	}
+	return ""
+}
+
+const _cdgg = 2022
+
+// Theme is a drawingml theme.
+type Theme struct{ _ffeg *_dg.Theme }
+
+// NewTableWithXfrm makes a new table with a pointer to its parent Xfrm for changing its offset and size.
+func NewTableWithXfrm(xfrm *_dg.CT_Transform2D) *Table {
+	_efed := _dg.NewTbl()
+	_efed.TblPr = _dg.NewCT_TableProperties()
+	return &Table{_dega: _efed, _bee: xfrm}
 }
 
 // CopyRelationship copies the relationship.
-func (_bfdf Relationships) CopyRelationship(idAttr string) (Relationship, bool) {
-	for _cdaab := range _bfdf._fbgf.Relationship {
-		if _bfdf._fbgf.Relationship[_cdaab].IdAttr == idAttr {
-			_gdfe := *_bfdf._fbgf.Relationship[_cdaab]
-			_ada := len(_bfdf._fbgf.Relationship) + 1
-			_eee := map[string]struct{}{}
-			for _, _dbb := range _bfdf._fbgf.Relationship {
-				_eee[_dbb.IdAttr] = struct{}{}
+func (_egb Relationships) CopyRelationship(idAttr string) (Relationship, bool) {
+	for _fga := range _egb._eag.Relationship {
+		if _egb._eag.Relationship[_fga].IdAttr == idAttr {
+			_bbdd := *_egb._eag.Relationship[_fga]
+			_ceeg := len(_egb._eag.Relationship) + 1
+			_bfbc := map[string]struct{}{}
+			for _, _bfge := range _egb._eag.Relationship {
+				_bfbc[_bfge.IdAttr] = struct{}{}
 			}
-			for _, _abee := _eee[_gd.Sprintf("\u0072\u0049\u0064%\u0064", _ada)]; _abee; _, _abee = _eee[_gd.Sprintf("\u0072\u0049\u0064%\u0064", _ada)] {
-				_ada++
+			for _, _ddb := _bfbc[_cf.Sprintf("\u0072\u0049\u0064%\u0064", _ceeg)]; _ddb; _, _ddb = _bfbc[_cf.Sprintf("\u0072\u0049\u0064%\u0064", _ceeg)] {
+				_ceeg++
 			}
-			_gdfe.IdAttr = _gd.Sprintf("\u0072\u0049\u0064%\u0064", _ada)
-			_bfdf._fbgf.Relationship = append(_bfdf._fbgf.Relationship, &_gdfe)
-			return Relationship{_dgc: &_gdfe}, true
+			_bbdd.IdAttr = _cf.Sprintf("\u0072\u0049\u0064%\u0064", _ceeg)
+			_egb._eag.Relationship = append(_egb._eag.Relationship, &_bbdd)
+			return Relationship{_cead: &_bbdd}, true
 		}
 	}
 	return Relationship{}, false
 }
 
-// Table represents a table in the document.
-type Table struct {
-	_cege *_fea.Tbl
-	_bcgd *_fea.CT_Transform2D
+const _gcfa = "\u0032\u0020\u004aan\u0075\u0061\u0072\u0079\u0020\u0032\u0030\u0030\u0036\u0020\u0061\u0074\u0020\u0031\u0035\u003a\u0030\u0034"
+
+func (_baad CustomProperties) SetPropertyAsR4(name string, r4 float32) {
+	_cgac := _baad.getNewProperty(name)
+	_cgac.R4 = &r4
+	_baad.setOrReplaceProperty(_cgac)
 }
-
-// TblStyle returns the TblStyle property.
-func (_gbed TableStyles) TblStyle() []*_fea.CT_TableStyle { return _gbed._edgc.TblStyle }
-func (_fac CustomProperties) SetPropertyAsUi8(name string, ui8 uint64) {
-	_gab := _fac.getNewProperty(name)
-	_gab.Ui8 = &ui8
-	_fac.setOrReplaceProperty(_gab)
-}
-
-// NewAppProperties constructs a new AppProperties.
-func NewAppProperties() AppProperties {
-	_abe := AppProperties{_deg: _bf.NewProperties()}
-	_abe.SetCompany("\u0046\u006f\u0078\u0079\u0055\u0074\u0069\u006c\u0073\u0020\u0065\u0068\u0066")
-	_abe.SetApplication("g\u0069\u0074\u0068\u0075\u0062\u002ec\u006f\u006d\u002f\u0075\u006e\u0069\u0064\u006f\u0063/\u0075\u006e\u0069o\u0066f\u0069\u0063\u0065")
-	_abe.SetDocSecurity(0)
-	_abe.SetLinksUpToDate(false)
-	var _ca, _gfc, _da int64
-	_gd.Sscanf(Version, "\u0025\u0064\u002e\u0025\u0064\u002e\u0025\u0064", &_ca, &_gfc, &_da)
-	_gdf := float64(_ca) + float64(_gfc)/10000.0
-	_abe.SetApplicationVersion(_gd.Sprintf("\u0025\u0030\u0037\u002e\u0034\u0066", _gdf))
-	return _abe
-}
-func (_aaa CustomProperties) SetPropertyAsI1(name string, i1 int8) {
-	_efc := _aaa.getNewProperty(name)
-	_efc.I1 = &i1
-	_aaa.setOrReplaceProperty(_efc)
-}
-
-// Hyperlink is just an appropriately configured relationship.
-type Hyperlink Relationship
-
-// Remove removes an existing relationship.
-func (_fbc Relationships) Remove(rel Relationship) bool {
-	for _afeg, _gff := range _fbc._fbgf.Relationship {
-		if _gff == rel._dgc {
-			copy(_fbc._fbgf.Relationship[_afeg:], _fbc._fbgf.Relationship[_afeg+1:])
-			_fbc._fbgf.Relationship = _fbc._fbgf.Relationship[0 : len(_fbc._fbgf.Relationship)-1]
-			return true
-		}
-	}
-	return false
-}
-
-// Clear removes any existing relationships.
-func (_gfec Relationships) Clear() { _gfec._fbgf.Relationship = nil }
-
-const _gfcd = "\u0032\u0020\u004aan\u0075\u0061\u0072\u0079\u0020\u0032\u0030\u0030\u0036\u0020\u0061\u0074\u0020\u0031\u0035\u003a\u0030\u0034"
-
-// EnsureOverride ensures that an override for the given path exists, adding it if necessary
-func (_abc ContentTypes) EnsureOverride(path, contentType string) {
-	for _, _cg := range _abc._bfd.Override {
-		if _cg.PartNameAttr == path {
-			if _e.HasPrefix(contentType, "\u0068\u0074\u0074\u0070") {
-				_aa.Log.Debug("\u0063\u006f\u006e\u0074\u0065\u006et\u0020\u0074\u0079p\u0065\u0020\u0027%\u0073\u0027\u0020\u0069\u0073\u0020\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u002c m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069\u0074\u0068\u0020\u0068\u0074\u0074\u0070", contentType)
-			}
-			_cg.ContentTypeAttr = contentType
-			return
-		}
-	}
-	_abc.AddOverride(path, contentType)
-}
-func (_dac CustomProperties) SetPropertyAsNull(name string) {
-	_dff := _dac.getNewProperty(name)
-	_dff.Null = _de.NewNull()
-	_dac.setOrReplaceProperty(_dff)
-}
-
-// NewTableStyles constructs a new TableStyles.
-func NewTableStyles() TableStyles { return TableStyles{_edgc: _fea.NewTblStyleLst()} }
-func (_bgg CustomProperties) SetPropertyAsInt(name string, i int) {
-	_bdd := _bgg.getNewProperty(name)
-	_edc := int32(i)
-	_bdd.Int = &_edc
-	_bgg.setOrReplaceProperty(_bdd)
-}
-func (_bbab CustomProperties) SetPropertyAsStorage(name string, storage string) {
-	_fbb := _bbab.getNewProperty(name)
-	_fbb.Storage = &storage
-	_bbab.setOrReplaceProperty(_fbb)
-}
-
-// Format returns the format of the underlying image
-func (_caa ImageRef) Format() string { return _caa._dba.Format }
-
-// AppProperties contains properties specific to the document and the
-// application that created it.
-type AppProperties struct{ _deg *_bf.Properties }
-
-func (_dg CustomProperties) SetPropertyAsI2(name string, i2 int16) {
-	_afe := _dg.getNewProperty(name)
-	_afe.I2 = &i2
-	_dg.setOrReplaceProperty(_afe)
-}
-
-// SetApplication sets the name of the application that created the document.
-func (_ebg AppProperties) SetApplication(s string) { _ebg._deg.Application = &s }
-
-// Append appends DocBase part of an office document to another DocBase.
-func (_cd DocBase) Append(docBase1 DocBase) DocBase {
-	_ee := docBase1.ContentTypes.X()
-	for _, _fc := range _ee.Default {
-		_cd.ContentTypes.AddDefault(_fc.ExtensionAttr, _fc.ContentTypeAttr)
-	}
-	for _, _ae := range _ee.Override {
-		_cd.ContentTypes.AddOverride(_ae.PartNameAttr, _ae.ContentTypeAttr)
-	}
-	_agf := _cd.AppProperties.X()
-	_dc := docBase1.AppProperties.X()
-	if _agf.Pages != nil {
-		if _dc.Pages != nil {
-			*_agf.Pages += *_dc.Pages
-		}
-	} else if _dc.Pages != nil {
-		_agf.Pages = _dc.Pages
-	}
-	if _agf.Words != nil {
-		if _dc.Words != nil {
-			*_agf.Words += *_dc.Words
-		}
-	} else if _dc.Words != nil {
-		_agf.Words = _dc.Words
-	}
-	if _agf.Characters != nil {
-		if _dc.Characters != nil {
-			*_agf.Characters += *_dc.Characters
-		}
-	} else if _dc.Characters != nil {
-		_agf.Characters = _dc.Characters
-	}
-	if _agf.Lines != nil {
-		if _dc.Lines != nil {
-			*_agf.Lines += *_dc.Lines
-		}
-	} else if _dc.Lines != nil {
-		_agf.Lines = _dc.Lines
-	}
-	if _agf.Paragraphs != nil {
-		if _dc.Paragraphs != nil {
-			*_agf.Paragraphs += *_dc.Paragraphs
-		}
-	} else if _dc.Paragraphs != nil {
-		_agf.Paragraphs = _dc.Paragraphs
-	}
-	if _agf.Notes != nil {
-		if _dc.Notes != nil {
-			*_agf.Notes += *_dc.Notes
-		}
-	} else if _dc.Notes != nil {
-		_agf.Notes = _dc.Notes
-	}
-	if _agf.HiddenSlides != nil {
-		if _dc.HiddenSlides != nil {
-			*_agf.HiddenSlides += *_dc.HiddenSlides
-		}
-	} else if _dc.HiddenSlides != nil {
-		_agf.HiddenSlides = _dc.HiddenSlides
-	}
-	if _agf.MMClips != nil {
-		if _dc.MMClips != nil {
-			*_agf.MMClips += *_dc.MMClips
-		}
-	} else if _dc.MMClips != nil {
-		_agf.MMClips = _dc.MMClips
-	}
-	if _agf.LinksUpToDate != nil {
-		if _dc.LinksUpToDate != nil {
-			*_agf.LinksUpToDate = *_agf.LinksUpToDate && *_dc.LinksUpToDate
-		}
-	} else if _dc.LinksUpToDate != nil {
-		_agf.LinksUpToDate = _dc.LinksUpToDate
-	}
-	if _agf.CharactersWithSpaces != nil {
-		if _dc.CharactersWithSpaces != nil {
-			*_agf.CharactersWithSpaces += *_dc.CharactersWithSpaces
-		}
-	} else if _dc.CharactersWithSpaces != nil {
-		_agf.CharactersWithSpaces = _dc.CharactersWithSpaces
-	}
-	if _agf.SharedDoc != nil {
-		if _dc.SharedDoc != nil {
-			*_agf.SharedDoc = *_agf.SharedDoc || *_dc.SharedDoc
-		}
-	} else if _dc.SharedDoc != nil {
-		_agf.SharedDoc = _dc.SharedDoc
-	}
-	if _agf.HyperlinksChanged != nil {
-		if _dc.HyperlinksChanged != nil {
-			*_agf.HyperlinksChanged = *_agf.HyperlinksChanged || *_dc.HyperlinksChanged
-		}
-	} else if _dc.HyperlinksChanged != nil {
-		_agf.HyperlinksChanged = _dc.HyperlinksChanged
-	}
-	_agf.DigSig = nil
-	if _agf.TitlesOfParts == nil && _dc.TitlesOfParts != nil {
-		_agf.TitlesOfParts = _dc.TitlesOfParts
-	}
-	if _agf.HeadingPairs != nil {
-		if _dc.HeadingPairs != nil {
-			_bgc := _agf.HeadingPairs.Vector
-			_eg := _dc.HeadingPairs.Vector
-			_ged := _bgc.Variant
-			_aeb := _eg.Variant
-			_aeg := []*_de.Variant{}
-			for _ea := 0; _ea < len(_aeb); _ea += 2 {
-				_cc := _aeb[_ea].Lpstr
-				_aag := false
-				for _efg := 0; _efg < len(_ged); _efg += 2 {
-					_bd := _ged[_efg].Lpstr
-					if _bd != nil && _cc != nil && *_bd == *_cc {
-						*_ged[_efg+1].I4 = *_ged[_efg+1].I4 + *_aeb[_ea+1].I4
-						_aag = true
-						break
-					}
-				}
-				if !_aag {
-					_aeg = append(_aeg, &_de.Variant{CT_Variant: _de.CT_Variant{Lpstr: _aeb[_ea].Lpstr}})
-					_aeg = append(_aeg, &_de.Variant{CT_Variant: _de.CT_Variant{I4: _aeb[_ea].I4}})
-				}
-			}
-			_ged = append(_ged, _aeg...)
-			_bgc.SizeAttr = uint32(len(_ged))
-		}
-	} else if _dc.HeadingPairs != nil {
-		_agf.HeadingPairs = _dc.HeadingPairs
-	}
-	if _agf.HLinks != nil {
-		if _dc.HLinks != nil {
-			_df := _agf.HLinks.Vector
-			_fa := _dc.HLinks.Vector
-			_gee := _df.Variant
-			_gc := _fa.Variant
-			for _, _efa := range _gc {
-				_db := true
-				for _, _dd := range _gee {
-					if _f.DeepEqual(_dd, _efa) {
-						_db = false
-						break
-					}
-				}
-				if _db {
-					_gee = append(_gee, _efa)
-					_df.SizeAttr++
-				}
-			}
-		}
-	} else if _dc.HLinks != nil {
-		_agf.HLinks = _dc.HLinks
-	}
-	_bfe := _cd.GetOrCreateCustomProperties()
-	_bbg := docBase1.GetOrCreateCustomProperties()
-	for _, _fcg := range _bbg.PropertiesList() {
-		_bfe.setProperty(_fcg)
-	}
-	_cd.CustomProperties = _bfe
-	_ggf := _cd.Rels.X().Relationship
-	for _, _bdf := range docBase1.Rels.X().Relationship {
-		_eb := true
-		for _, _gb := range _ggf {
-			if _gb.TargetAttr == _bdf.TargetAttr && _gb.TypeAttr == _bdf.TypeAttr {
-				_eb = false
-				break
-			}
-		}
-		if _eb {
-			_cd.Rels.AddRelationship(_bdf.TargetAttr, _bdf.TypeAttr)
-		}
-	}
-	for _, _ggg := range docBase1.ExtraFiles {
-		_ffc := _ggg.ZipPath
-		_bbc := true
-		for _, _gf := range _cd.ExtraFiles {
-			if _gf.ZipPath == _ffc {
-				_bbc = false
-				break
-			}
-		}
-		if _bbc {
-			_cd.ExtraFiles = append(_cd.ExtraFiles, _ggg)
-		}
-	}
-	return _cd
-}
-
-// Pages returns total number of pages which are saved by the text editor which produced the document.
-// For gooffice created documents, it is 0.
-func (_fb AppProperties) Pages() int32 {
-	if _fb._deg.Pages != nil {
-		return *_fb._deg.Pages
-	}
-	return 0
-}
-
-const Version = "\u0031\u002e\u0031\u0037\u002e\u0031"
-
-// AddOverride adds an override content type for a given path name.
-func (_ed ContentTypes) AddOverride(path, contentType string) {
-	if !_e.HasPrefix(path, "\u002f") {
-		path = "\u002f" + path
-	}
-	if _e.HasPrefix(contentType, "\u0068\u0074\u0074\u0070") {
-		_aa.Log.Debug("\u0063\u006f\u006e\u0074\u0065\u006et\u0020\u0074\u0079p\u0065\u0020\u0027%\u0073\u0027\u0020\u0069\u0073\u0020\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u002c m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069\u0074\u0068\u0020\u0068\u0074\u0074\u0070", contentType)
-	}
-	for _, _dbe := range _ed._bfd.Override {
-		if _dbe.PartNameAttr == path && _dbe.ContentTypeAttr == contentType {
-			return
-		}
-	}
-	_ba := _ge.NewOverride()
-	_ba.PartNameAttr = path
-	_ba.ContentTypeAttr = contentType
-	_ed._bfd.Override = append(_ed._bfd.Override, _ba)
-}
-
-// NewContentTypes returns a wrapper around a newly constructed content-types.
-func NewContentTypes() ContentTypes {
-	_fcd := ContentTypes{_bfd: _ge.NewTypes()}
-	_fcd.AddDefault("\u0078\u006d\u006c", "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c")
-	_fcd.AddDefault("\u0072\u0065\u006c\u0073", "\u0061\u0070\u0070\u006c\u0069\u0063a\u0074\u0069\u006fn\u002f\u0076\u006ed\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006fr\u006d\u0061\u0074\u0073\u002dpa\u0063\u006b\u0061\u0067\u0065\u002e\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002b\u0078\u006d\u006c")
-	_fcd.AddDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
-	_fcd.AddDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_fcd.AddDefault("\u006a\u0070\u0067", "\u0069m\u0061\u0067\u0065\u002f\u006a\u0070g")
-	_fcd.AddDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
-	_fcd.AddOverride("\u002fd\u006fc\u0050\u0072\u006f\u0070\u0073/\u0063\u006fr\u0065\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073-\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002e\u0063\u006f\u0072\u0065\u002dp\u0072\u006f\u0070\u0065\u0072\u0074i\u0065\u0073\u002bx\u006d\u006c")
-	_fcd.AddOverride("\u002f\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0061\u0070p\u002e\u0078\u006d\u006c", "a\u0070\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u002e\u0065\u0078\u0074\u0065\u006e\u0064\u0065\u0064\u002dp\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073\u002b\u0078m\u006c")
-	return _fcd
-}
-
-// NewRelationships creates a new relationship wrapper.
-func NewRelationships() Relationships { return Relationships{_fbgf: _dea.NewRelationships()} }
-
-// SetAuthor records the author of the document.
-func (_bfg CoreProperties) SetAuthor(s string) {
-	if _bfg._dca.Creator == nil {
-		_bfg._dca.Creator = &_bc.XSDAny{XMLName: _feb.Name{Local: "\u0064\u0063\u003a\u0063\u0072\u0065\u0061\u0074\u006f\u0072"}}
-	}
-	_bfg._dca.Creator.Data = []byte(s)
-}
-
-const _acfg = 2022
-
-func (_beg CustomProperties) SetPropertyAsBlob(name, blob string) {
-	_aab := _beg.getNewProperty(name)
-	_aab.Blob = &blob
-	_beg.setOrReplaceProperty(_aab)
-}
-
-// Company returns the name of the company that created the document.
-// For gooffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
-func (_dfc AppProperties) Company() string {
-	if _dfc._deg.Company != nil {
-		return *_dfc._deg.Company
-	}
-	return ""
-}
-
-// X returns the inner wrapped XML type.
-func (_cfb Relationship) X() *_dea.Relationship { return _cfb._dgc }
-
-// AddExtraFileFromZip is used when reading an unsupported file from an OOXML
-// file. This ensures that unsupported file content will at least round-trip
-// correctly.
-func (_egea *DocBase) AddExtraFileFromZip(f *_d.File) error {
-	_cgd, _ggfae := _cf.ExtractToDiskTmp(f, _egea.TmpPath)
-	if _ggfae != nil {
-		return _gd.Errorf("\u0065\u0072r\u006f\u0072\u0020\u0065x\u0074\u0072a\u0063\u0074\u0069\u006e\u0067\u0020\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0073", _ggfae)
-	}
-	_egea.ExtraFiles = append(_egea.ExtraFiles, ExtraFile{ZipPath: f.Name, DiskPath: _cgd})
-	return nil
-}
-
-// GetOrCreateCustomProperties returns the custom properties of the document (and if they not exist yet, creating them first).
-func (_fcc *DocBase) GetOrCreateCustomProperties() CustomProperties {
-	if _fcc.CustomProperties.X() == nil {
-		_fcc.CreateCustomProperties()
-	}
-	return _fcc.CustomProperties
-}
-
-// SetApplicationVersion sets the version of the application that created the
-// document.  Per MS, the verison string mut be in the form 'XX.YYYY'.
-func (_aaf AppProperties) SetApplicationVersion(s string) { _aaf._deg.AppVersion = &s }
 
 // Relationship is a relationship within a .rels file.
-type Relationship struct{ _dgc *_dea.Relationship }
+type Relationship struct{ _cead *_bg.Relationship }
 
-func (_ffgg CustomProperties) SetPropertyAsClsid(name string, clsid string) {
-	_eefe := _ffgg.getNewProperty(name)
-	_eefe.Clsid = &clsid
-	_ffgg.setOrReplaceProperty(_eefe)
+const Version = "\u0031\u002e\u0032\u0031\u002e\u0030"
+
+func (_gbcce CustomProperties) SetPropertyAsInt(name string, i int) {
+	_ecfb := _gbcce.getNewProperty(name)
+	_bdb := int32(i)
+	_ecfb.Int = &_bdb
+	_gbcce.setOrReplaceProperty(_ecfb)
 }
 
-// RelativeWidth returns the relative width of an image given a fixed height.
-// This is used when setting image to a fixed height to calculate the width
-// required to keep the same image aspect ratio.
-func (_bfgc ImageRef) RelativeWidth(h _ag.Distance) _ag.Distance {
-	_cgc := float64(_bfgc.Size().X) / float64(_bfgc.Size().Y)
-	return h * _ag.Distance(_cgc)
+// Target returns the target attrubute of the image reference (a path where the image file is located in the document structure).
+func (_ebg *ImageRef) Target() string { return _ebg._bbf }
+
+// X returns the inner wrapped XML type.
+func (_gga AppProperties) X() *_bag.Properties { return _gga._gca }
+func (_cfe Relationship) String() string {
+	return _cf.Sprintf("\u007b\u0049\u0044\u003a \u0025\u0073\u0020\u0054\u0061\u0072\u0067\u0065\u0074\u003a \u0025s\u0020\u0054\u0079\u0070\u0065\u003a\u0020%\u0073\u007d", _cfe.ID(), _cfe.Target(), _cfe.Type())
 }
 
-// Properties returns table properties.
-func (_fbeg Table) Properties() *_fea.CT_TableProperties { return _fbeg._cege.TblPr }
-func (_acf CustomProperties) SetPropertyAsUint(name string, ui uint) {
-	_bcee := _acf.getNewProperty(name)
-	_cfg := uint32(ui)
-	_bcee.Uint = &_cfg
-	_acf.setOrReplaceProperty(_bcee)
-}
-
-// ID returns the ID of a relationship.
-func (_abf Relationship) ID() string { return _abf._dgc.IdAttr }
-
-// DocBase is the type embedded in in the Document/Workbook/Presentation types
-// that contains members common to all.
-type DocBase struct {
-	ContentTypes     ContentTypes
-	AppProperties    AppProperties
-	Rels             Relationships
-	CoreProperties   CoreProperties
-	CustomProperties CustomProperties
-	Thumbnail        _ab.Image
-	Images           []ImageRef
-	ExtraFiles       []ExtraFile
-	TmpPath          string
-}
-
-// Relationships returns a slice of all of the relationships.
-func (_deeg Relationships) Relationships() []Relationship {
-	_fca := []Relationship{}
-	for _, _aad := range _deeg._fbgf.Relationship {
-		_fca = append(_fca, Relationship{_dgc: _aad})
-	}
-	return _fca
-}
-
-// CustomProperty contains document specific property.
-// Using of this type is deprecated.
-type CustomProperty struct{ _gad *_af.CT_Property }
-
-func (_cfcg CustomProperties) SetPropertyAsStream(name string, stream string) {
-	_cff := _cfcg.getNewProperty(name)
-	_cff.Stream = &stream
-	_cfcg.setOrReplaceProperty(_cff)
-}
-
-// Data returns the data of an image file, if any.
-func (_geb ImageRef) Data() *[]byte { return _geb._dba.Data }
-
-// GetTargetByRelId returns a target path with the associated relation ID.
-func (_acdb Relationships) GetTargetByRelId(idAttr string) string {
-	for _, _ddga := range _acdb._fbgf.Relationship {
-		if _ddga.IdAttr == idAttr {
-			return _ddga.TargetAttr
+// GetImageBytesByTarget returns Image object with Data bytes read from its target.
+func (_caf *DocBase) GetImageBytesByTarget(target string) (Image, error) {
+	if target != "" {
+		target = "\u0077\u006f\u0072d\u002f" + target
+		for _, _efe := range _caf.Images {
+			if _efe.Target() == target {
+				return ImageFromStorage(_efe.Path())
+			}
 		}
 	}
-	return ""
+	return Image{}, _egac
 }
-func (_ege CustomProperties) SetPropertyAsUi2(name string, ui2 uint16) {
-	_bbe := _ege.getNewProperty(name)
-	_bbe.Ui2 = &ui2
-	_ege.setOrReplaceProperty(_bbe)
+func (_afc CustomProperties) SetPropertyAsDate(name string, date _dd.Time) {
+	date = date.UTC()
+	_bfgb, _fcf, _cbed := date.Date()
+	_edde, _cecd, _fbe := date.Clock()
+	_bbb := _dd.Date(_bfgb, _fcf, _cbed, _edde, _cecd, _fbe, 0, _dd.UTC)
+	_cgb := _afc.getNewProperty(name)
+	_cgb.Filetime = &_bbb
+	_afc.setOrReplaceProperty(_cgb)
 }
+
+// Target returns the target (path) of a relationship.
+func (_eacg Relationship) Target() string { return _eacg._cead.TargetAttr }
 
 // MakeImageRef constructs an image reference which is a reference to a
 // particular image file inside a document.  The same image can be used multiple
 // times in a document by re-use the ImageRef.
 func MakeImageRef(img Image, d *DocBase, rels Relationships) ImageRef {
-	return ImageRef{_dba: img, _eab: d, _efdd: rels}
+	return ImageRef{_bace: img, _dbcc: d, _gce: rels}
 }
-func _ga(_bfc *_bc.XSDAny) _cb.Time {
-	if _bfc == nil {
-		return _cb.Time{}
-	}
-	_gfb, _be := _cb.Parse(_afd, string(_bfc.Data))
-	if _be != nil {
-		_aa.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0074\u0069\u006d\u0065 \u0066\u0072\u006f\u006d\u0020\u0025\u0073\u003a\u0020\u0025\u0073", string(_bfc.Data), _be)
-	}
-	return _gfb
+func (_gbe CustomProperties) SetPropertyAsUint(name string, ui uint) {
+	_edd := _gbe.getNewProperty(name)
+	_fce := uint32(ui)
+	_edd.Uint = &_fce
+	_gbe.setOrReplaceProperty(_edd)
 }
-func (_gae CustomProperties) SetPropertyAsEmpty(name string) {
-	_ggga := _gae.getNewProperty(name)
-	_ggga.Empty = _de.NewEmpty()
-	_gae.setOrReplaceProperty(_ggga)
-}
-
-// RelID returns the relationship ID.
-func (_gecc ImageRef) RelID() string { return _gecc._abcc }
-
-// X returns the underlying raw XML data.
-func (_aff Relationships) X() *_dea.Relationships { return _aff._fbgf }
-
-// Properties returns table properties.
-func (_gbea Table) Grid() *_fea.CT_TableGrid { return _gbea._cege.TblGrid }
-
-// SetModified sets the time that the document was modified.
-func (_ddg CoreProperties) SetModified(t _cb.Time) {
-	_ddg._dca.Modified = _eeb(t, "\u0064\u0063t\u0065\u0072\u006ds\u003a\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064")
-}
-
-// X returns the inner wrapped XML type of CustomProperty.
-func (_gge CustomProperty) X() *_af.CT_Property { return _gge._gad }
-
-// SetID set the ID of a relationship.
-func (_gcef Relationship) SetID(ID string) { _gcef._dgc.IdAttr = ID }
-
-// NewTable makes a new table.
-func NewTable() *Table {
-	_ffd := _fea.NewTbl()
-	_ffd.TblPr = _fea.NewCT_TableProperties()
-	return &Table{_cege: _ffd}
-}
-
-// SetStyle assigns TableStyle to a table.
-func (_cfd Table) SetStyle(style *_fea.CT_TableStyle) {
-	if _cfd._cege.TblPr == nil {
-		_cfd._cege.TblPr = _fea.NewCT_TableProperties()
-	}
-	if _cfd._cege.TblPr.Choice == nil {
-		_cfd._cege.TblPr.Choice = _fea.NewCT_TablePropertiesChoice()
-	}
-	_cfd._cege.TblPr.Choice.TableStyle = style
-}
-
-// PropertiesList returns the list of all custom properties of the document.
-func (_bda CustomProperties) PropertiesList() []*_af.CT_Property { return _bda._feaf.Property }
-
-// NewCustomProperties constructs a new CustomProperties.
-func NewCustomProperties() CustomProperties { return CustomProperties{_feaf: _af.NewProperties()} }
-
-// EnsureDefault esnures that an extension and default content type exist,
-// adding it if necessary.
-func (_cbd ContentTypes) EnsureDefault(ext, contentType string) {
-	ext = _e.ToLower(ext)
-	for _, _ce := range _cbd._bfd.Default {
-		if _ce.ExtensionAttr == ext {
-			_ce.ContentTypeAttr = contentType
-			return
-		}
-	}
-	_cbg := &_ge.Default{}
-	_cbg.ContentTypeAttr = contentType
-	_cbg.ExtensionAttr = ext
-	_cbd._bfd.Default = append(_cbd._bfd.Default, _cbg)
-}
-
-// AddHyperlink adds an external hyperlink relationship.
-func (_gcf Relationships) AddHyperlink(target string) Hyperlink {
-	_gda := _gcf.AddRelationship(target, _bc.HyperLinkType)
-	_gda._dgc.TargetModeAttr = _dea.ST_TargetModeExternal
-	return Hyperlink(_gda)
-}
-
-// X returns the inner wrapped XML type.
-func (_gfdf CustomProperties) X() *_af.Properties { return _gfdf._feaf }
-
-// AddImageToZip adds an image (either from bytes or from disk) and adds it to the zip file.
-func AddImageToZip(z *_d.Writer, img ImageRef, imageNum int, dt _bc.DocType) error {
-	_afaa := _bc.AbsoluteImageFilename(dt, imageNum, _e.ToLower(img.Format()))
-	if img.Data() != nil && len(*img.Data()) > 0 {
-		if _aagf := _cf.AddFileFromBytes(z, _afaa, *img.Data()); _aagf != nil {
-			return _aagf
-		}
-	} else if img.Path() != "" {
-		if _ggc := _cf.AddFileFromDisk(z, _afaa, img.Path()); _ggc != nil {
-			return _ggc
-		}
-	} else if img.URL() != "" {
-		if _ggc := _cf.AddFileFromURL(z, _afaa, img.URL()); _ggc != nil {
-			return _ggc
-		}
-	} else {
-		return _gd.Errorf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0073\u006f\u0075\u0072\u0063\u0065\u003a %\u002b\u0076", img)
-	}
-	return nil
-}
-
-// NewRelationshipsCopy creates a new relationships wrapper as a copy of passed in instance.
-func NewRelationshipsCopy(rels Relationships) Relationships {
-	_gbc := *rels._fbgf
-	return Relationships{_fbgf: &_gbc}
-}
-
-// Cells returns an array of row cells.
-func (_gfcb TableRow) Cells() []*_fea.CT_TableCell { return _gfcb._bdge.Tc }
-func (_ceg CustomProperties) SetPropertyAsVstream(name string, vstream *_de.Vstream) {
-	_bbf := _ceg.getNewProperty(name)
-	_bbf.Vstream = vstream
-	_ceg.setOrReplaceProperty(_bbf)
-}
-func (_ede CustomProperties) SetPropertyAsError(name string, error string) {
-	_edce := _ede.getNewProperty(name)
-	_edce.Error = &error
-	_ede.setOrReplaceProperty(_edce)
-}
-
-// TableRow represents a row in a table.
-type TableRow struct{ _bdge *_fea.CT_TableRow }
-
-func (_cfa Relationship) String() string {
-	return _gd.Sprintf("\u007b\u0049\u0044\u003a \u0025\u0073\u0020\u0054\u0061\u0072\u0067\u0065\u0074\u003a \u0025s\u0020\u0054\u0079\u0070\u0065\u003a\u0020%\u0073\u007d", _cfa.ID(), _cfa.Target(), _cfa.Type())
-}
-
-// RelativeHeight returns the relative height of an image given a fixed width.
-// This is used when setting image to a fixed width to calculate the height
-// required to keep the same image aspect ratio.
-func (_bfca ImageRef) RelativeHeight(w _ag.Distance) _ag.Distance {
-	_dgb := float64(_bfca.Size().Y) / float64(_bfca.Size().X)
-	return w * _ag.Distance(_dgb)
-}
-
-// X returns the inner wrapped XML type.
-func (_eae Table) X() *_fea.Tbl            { return _eae._cege }
-func (_fcdc *ImageRef) SetRelID(id string) { _fcdc._abcc = id }
-
-// SetLastModifiedBy records the last person to modify the document.
-func (_bab CoreProperties) SetLastModifiedBy(s string) { _bab._dca.LastModifiedBy = &s }
-
-// Path returns the path to an image file, if any.
-func (_fec ImageRef) Path() string { return _fec._dba.Path }
-
-// URL returns the url to an image file, if any.
-func (_fec ImageRef) URL() string { return _fec._dba.URL }
-
-// Category returns the category of the document
-func (_bdg CoreProperties) Category() string {
-	if _bdg._dca.Category != nil {
-		return *_bdg._dca.Category
-	}
-	return ""
-}
-
-// X returns the inner raw content types.
-func (_gdc ContentTypes) X() *_ge.Types { return _gdc._bfd }
-func _eeb(_fdd _cb.Time, _aec string) *_bc.XSDAny {
-	_gfd := &_bc.XSDAny{XMLName: _feb.Name{Local: _aec}}
-	_gfd.Attrs = append(_gfd.Attrs, _feb.Attr{Name: _feb.Name{Local: "\u0078\u0073\u0069\u003a\u0074\u0079\u0070\u0065"}, Value: "\u0064\u0063\u0074\u0065\u0072\u006d\u0073\u003a\u00573\u0043\u0044\u0054\u0046"})
-	_gfd.Attrs = append(_gfd.Attrs, _feb.Attr{Name: _feb.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0073i"}, Value: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0077\u0077\u0077\u002e\u0077\u0033\u002e\u006f\u0072\u0067\u002f\u00320\u0030\u0031\u002f\u0058\u004d\u004c\u0053\u0063\u0068\u0065\u006d\u0061\u002d\u0069\u006e\u0073\u0074\u0061\u006e\u0063\u0065"})
-	_gfd.Attrs = append(_gfd.Attrs, _feb.Attr{Name: _feb.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063\u0074\u0065\u0072\u006d\u0073"}, Value: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/"})
-	_gfd.Data = []byte(_fdd.Format(_afd))
-	return _gfd
-}
-
-// AddDefault registers a default content type for a given file extension.
-func (_ccf ContentTypes) AddDefault(fileExtension string, contentType string) {
-	fileExtension = _e.ToLower(fileExtension)
-	for _, _deb := range _ccf._bfd.Default {
-		if _deb.ExtensionAttr == fileExtension && _deb.ContentTypeAttr == contentType {
-			return
-		}
-	}
-	_aca := _ge.NewDefault()
-	_aca.ExtensionAttr = fileExtension
-	_aca.ContentTypeAttr = contentType
-	_ccf._bfd.Default = append(_ccf._bfd.Default, _aca)
-}
-
-// X returns the inner wrapped XML type.
-func (_agfb Theme) X() *_fea.Theme { return _agfb._bdca }
-
-// Target returns the target attrubute of the image reference (a path where the image file is located in the document structure).
-func (_cfe *ImageRef) Target() string { return _cfe._fdf }
 
 // AddCustomRelationships adds relationships related to custom properties to the document.
-func (_eccb *DocBase) AddCustomRelationships() {
-	_eccb.ContentTypes.AddOverride("/\u0064o\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063u\u0073\u0074\u006f\u006d.x\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063a\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065n\u0078\u006d\u006c\u0066\u006fr\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0063\u0075\u0073\u0074\u006f\u006d\u002d\u0070r\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073+\u0078\u006d\u006c")
-	_eccb.Rels.AddRelationship("\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c", _bc.CustomPropertiesType)
+func (_fge *DocBase) AddCustomRelationships() {
+	_fge.ContentTypes.AddOverride("/\u0064o\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063u\u0073\u0074\u006f\u006d.x\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063a\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065n\u0078\u006d\u006c\u0066\u006fr\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0063\u0075\u0073\u0074\u006f\u006d\u002d\u0070r\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073+\u0078\u006d\u006c")
+	_fge.Rels.AddRelationship("\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c", _cdc.CustomPropertiesType)
 }
-
-// AddRow adds a row to a table.
-func (_fab Table) AddRow() *TableRow {
-	_fbag := _fea.NewCT_TableRow()
-	for _ecd := 0; _ecd < len(_fab._cege.TblGrid.GridCol); _ecd++ {
-		_fbag.Tc = append(_fbag.Tc, _fea.NewCT_TableCell())
-	}
-	_fab._cege.Tr = append(_fab._cege.Tr, _fbag)
-	return &TableRow{_bdge: _fbag}
-}
-
-// CustomProperties contains document specific properties.
-type CustomProperties struct{ _feaf *_af.Properties }
-
-func (_efae CustomProperties) setOrReplaceProperty(_baea *_af.CT_Property) {
-	_efae.setPropertyHelper(_baea, true)
-}
-
-// Theme is a drawingml theme.
-type Theme struct{ _bdca *_fea.Theme }
-
-func (_fcdg CustomProperties) SetPropertyAsI8(name string, i8 int64) {
-	_bdc := _fcdg.getNewProperty(name)
-	_bdc.I8 = &i8
-	_fcdg.setOrReplaceProperty(_bdc)
-}
-
-// GetByRelId returns a relationship with the associated relation ID.
-func (_ddc Relationships) GetByRelId(idAttr string) Relationship {
-	for _, _beb := range _ddc._fbgf.Relationship {
-		if _beb.IdAttr == idAttr {
-			return Relationship{_dgc: _beb}
-		}
-	}
-	return Relationship{}
-}
-func (_aba CustomProperties) SetPropertyAsR8(name string, r8 float64) {
-	_agb := _aba.getNewProperty(name)
-	_agb.R8 = &r8
-	_aba.setOrReplaceProperty(_agb)
-}
-
-// CreateCustomProperties creates the custom properties of the document.
-func (_ffcb *DocBase) CreateCustomProperties() {
-	_ffcb.CustomProperties = NewCustomProperties()
-	_ffcb.AddCustomRelationships()
-}
-func init() { _bg.SetAsStorage() }
-func (_aaaf CustomProperties) SetPropertyAsDecimal(name string, decimal float64) {
-	_fdc := _aaaf.getNewProperty(name)
-	_fdc.Decimal = &decimal
-	_aaaf.setOrReplaceProperty(_fdc)
-}
-
-// SetTarget changes the target attribute of the image reference (e.g. in the case of the creation of the reference or if the image which the reference is related to was moved from one location to another).
-func (_ccd *ImageRef) SetTarget(target string) { _ccd._fdf = target }
-
-// Title returns the Title of the document
-func (_fdb CoreProperties) Title() string {
-	if _fdb._dca.Title != nil {
-		return string(_fdb._dca.Title.Data)
-	}
-	return ""
-}
-func UtcTimeFormat(t _cb.Time) string { return t.Format(_gfcd) + "\u0020\u0055\u0054\u0043" }
-
-// Type returns the type of a relationship.
-func (_ebe Relationship) Type() string { return _ebe._dgc.TypeAttr }
-func (_bdcg CustomProperties) SetPropertyAsR4(name string, r4 float32) {
-	_ccc := _bdcg.getNewProperty(name)
-	_ccc.R4 = &r4
-	_bdcg.setOrReplaceProperty(_ccc)
-}
-
-const _gadg = 5
-
-// SetCategory records the category of the document.
-func (_efb CoreProperties) SetCategory(s string) { _efb._dca.Category = &s }
-func (_afab CustomProperties) SetPropertyAsBstr(name string, bstr string) {
-	_bddc := _afab.getNewProperty(name)
-	_bddc.Bstr = &bstr
-	_afab.setOrReplaceProperty(_bddc)
-}
-
-// SetOffsetX sets horizontal offset of a table in distance units (see measurement package).
-func (_dacd Table) SetOffsetX(offX float64) {
-	if _dacd._bcgd.Off == nil {
-		_dacd._bcgd.Off = _fea.NewCT_Point2D()
-		_dfb := int64(0)
-		_dacd._bcgd.Off.YAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_dfb}
-	}
-	_aadc := _ag.ToEMU(offX)
-	_dacd._bcgd.Off.XAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_aadc}
-}
-func (_fbg CustomProperties) SetPropertyAsOstream(name string, ostream string) {
-	_ffg := _fbg.getNewProperty(name)
-	_ffg.Ostream = &ostream
-	_fbg.setOrReplaceProperty(_ffg)
-}
-
-const _faeg = 2
-const _dfd = 15
-
-// RemoveOverride removes an override given a path.
-func (_cag ContentTypes) RemoveOverride(path string) {
-	if !_e.HasPrefix(path, "\u002f") {
-		path = "\u002f" + path
-	}
-	for _bca, _dfa := range _cag._bfd.Override {
-		if _dfa.PartNameAttr == path {
-			copy(_cag._bfd.Override[_bca:], _cag._bfd.Override[_bca+1:])
-			_cag._bfd.Override = _cag._bfd.Override[0 : len(_cag._bfd.Override)-1]
-		}
-	}
-}
-
-// SetDocSecurity sets the document security flag.
-func (_gggc AppProperties) SetDocSecurity(v int32) { _gggc._deg.DocSecurity = _bc.Int32(v) }
-func (_bdce CustomProperties) SetPropertyAsBool(name string, b bool) {
-	_eed := _bdce.getNewProperty(name)
-	_eed.Bool = &b
-	_bdce.setOrReplaceProperty(_eed)
-}
-
-// Author returns the author of the document
-func (_ded CoreProperties) Author() string {
-	if _ded._dca.Creator != nil {
-		return string(_ded._dca.Creator.Data)
-	}
-	return ""
-}
-func (_gag CustomProperties) getNewProperty(_ccg string) *_af.CT_Property {
-	_cbbc := _gag._feaf.Property
-	_fg := int32(1)
-	for _, _gcb := range _cbbc {
-		if _gcb.PidAttr > _fg {
-			_fg = _gcb.PidAttr
-		}
-	}
-	_feaa := _af.NewCT_Property()
-	_feaa.NameAttr = &_ccg
-	_feaa.PidAttr = _fg + 1
-	_feaa.FmtidAttr = "\u007b\u0044\u0035\u0043\u0044\u0044\u0035\u0030\u0035\u002d\u0032\u0045\u0039\u0043\u002d\u0031\u0030\u0031\u0042\u002d\u0039\u0033\u0039\u0037-\u0030\u0038\u0030\u0030\u0032B\u0032\u0043F\u0039\u0041\u0045\u007d"
-	return _feaa
-}
-
-var ReleasedAt = _cb.Date(_acfg, _faeg, _gadg, _dfd, _bbfa, 0, 0, _cb.UTC)
-
-func (_dgg CustomProperties) SetPropertyAsOstorage(name string, ostorage string) {
-	_gbg := _dgg.getNewProperty(name)
-	_gbg.Ostorage = &ostorage
-	_dgg.setOrReplaceProperty(_gbg)
-}
-
-// NewTableWithXfrm makes a new table with a pointer to its parent Xfrm for changing its offset and size.
-func NewTableWithXfrm(xfrm *_fea.CT_Transform2D) *Table {
-	_fbdbe := _fea.NewTbl()
-	_fbdbe.TblPr = _fea.NewCT_TableProperties()
-	return &Table{_cege: _fbdbe, _bcgd: xfrm}
-}
-func (_ggbb CustomProperties) SetPropertyAsDate(name string, date _cb.Time) {
-	date = date.UTC()
-	_ebb, _cdde, _bcg := date.Date()
-	_acb, _fbdb, _gfea := date.Clock()
-	_bcb := _cb.Date(_ebb, _cdde, _bcg, _acb, _fbdb, _gfea, 0, _cb.UTC)
-	_edf := _ggbb.getNewProperty(name)
-	_edf.Filetime = &_bcb
-	_ggbb.setOrReplaceProperty(_edf)
-}
-
-// Application returns the name of the application that created the document.
-// For gooffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
-func (_fag AppProperties) Application() string {
-	if _fag._deg.Application != nil {
-		return *_fag._deg.Application
-	}
-	return ""
-}
-
-// SetWidth sets column width, see measurement package.
-func (_bef TableCol) SetWidth(m _ag.Distance) {
-	_dgd := _ag.ToEMU(float64(m))
-	_bef._ebga.WAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_dgd}
+func (_ffb CustomProperties) SetPropertyAsUi4(name string, ui4 uint32) {
+	_gcf := _ffb.getNewProperty(name)
+	_gcf.Ui4 = &ui4
+	_ffb.setOrReplaceProperty(_gcf)
 }
 
 // ExtraFile is an unsupported file type extracted from, or to be written to a
@@ -1295,87 +445,908 @@ type ExtraFile struct {
 	DiskPath string
 }
 
-func (_bdgf CustomProperties) SetPropertyAsVector(name string, vector *_de.Vector) {
-	_cda := _bdgf.getNewProperty(name)
-	_cda.Vector = vector
-	_bdgf.setOrReplaceProperty(_cda)
-}
-func (_cde CustomProperties) SetPropertyAsLpstr(name string, lpstr string) {
-	_gea := _cde.getNewProperty(name)
-	_gea.Lpstr = &lpstr
-	_cde.setOrReplaceProperty(_gea)
+func (_dcg CustomProperties) SetPropertyAsBool(name string, b bool) {
+	_gge := _dcg.getNewProperty(name)
+	_gge.Bool = &b
+	_dcg.setOrReplaceProperty(_gge)
 }
 
-// SetHeight sets row height, see measurement package.
-func (_dbc TableRow) SetHeight(m _ag.Distance) {
-	_ebed := _ag.ToEMU(float64(m))
-	_dbc._bdge.HAttr = _fea.ST_Coordinate{ST_CoordinateUnqualified: &_ebed}
+// Image is a container for image information. It's used as we need format and
+// and size information to use images.
+// It contains either the filesystem path to the image, or the image itself.
+type Image struct {
+	Size   _ff.Point
+	Format string
+	Path   string
+	Data   *[]byte
 }
 
-// AddRelationship adds a relationship.
-func (_cae Relationships) AddRelationship(target, ctype string) Relationship {
-	if !_e.HasPrefix(ctype, "\u0068t\u0074\u0070\u003a\u002f\u002f") {
-		_aa.Log.Debug("\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006es\u0068\u0069\u0070 t\u0079\u0070\u0065\u0020\u0025\u0073 \u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069t\u0068\u0020\u0027\u0068\u0074\u0074\u0070\u003a/\u002f\u0027", ctype)
-	}
-	_aegf := _dea.NewRelationship()
-	_fgf := len(_cae._fbgf.Relationship) + 1
-	_cba := map[string]struct{}{}
-	for _, _aabg := range _cae._fbgf.Relationship {
-		_cba[_aabg.IdAttr] = struct{}{}
-	}
-	for _, _fcb := _cba[_gd.Sprintf("\u0072\u0049\u0064%\u0064", _fgf)]; _fcb; _, _fcb = _cba[_gd.Sprintf("\u0072\u0049\u0064%\u0064", _fgf)] {
-		_fgf++
-	}
-	_aegf.IdAttr = _gd.Sprintf("\u0072\u0049\u0064%\u0064", _fgf)
-	_aegf.TargetAttr = target
-	_aegf.TypeAttr = ctype
-	_cae._fbgf.Relationship = append(_cae._fbgf.Relationship, _aegf)
-	return Relationship{_dgc: _aegf}
-}
+// DefAttr returns the DefAttr property.
+func (_aagg TableStyles) DefAttr() string { return _aagg._afa.DefAttr }
 
-// LastModifiedBy returns the name of the last person to modify the document
-func (_cdf CoreProperties) LastModifiedBy() string {
-	if _cdf._dca.LastModifiedBy != nil {
-		return *_cdf._dca.LastModifiedBy
+// X returns the inner wrapped XML type.
+func (_fefd Theme) X() *_dg.Theme { return _fefd._ffeg }
+
+// FindRIDForN returns the relationship ID for the i'th relationship of type t.
+func (_dgb Relationships) FindRIDForN(i int, t string) string {
+	for _, _eefc := range _dgb._eag.CT_Relationships.Relationship {
+		if _eefc.TypeAttr == t {
+			if i == 0 {
+				return _eefc.IdAttr
+			}
+			i--
+		}
 	}
 	return ""
 }
-func (_agfe TableRow) addCell() *_fea.CT_TableCell {
-	_cce := _fea.NewCT_TableCell()
-	_agfe._bdge.Tc = append(_agfe._bdge.Tc, _cce)
-	return _cce
+
+// ImageRef is a reference to an image within a document.
+type ImageRef struct {
+	_dbcc *DocBase
+	_gce  Relationships
+	_bace Image
+	_eeb  string
+	_bbf  string
+}
+
+// ApplicationVersion returns the version of the application that created the
+// document.
+func (_gb AppProperties) ApplicationVersion() string {
+	if _gb._gca.AppVersion != nil {
+		return *_gb._gca.AppVersion
+	}
+	return ""
+}
+func (_fbd CustomProperties) SetPropertyAsOblob(name, oblob string) {
+	_da := _fbd.getNewProperty(name)
+	_da.Oblob = &oblob
+	_fbd.setOrReplaceProperty(_da)
+}
+
+// Company returns the name of the company that created the document.
+// For unioffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
+func (_cbc AppProperties) Company() string {
+	if _cbc._gca.Company != nil {
+		return *_cbc._gca.Company
+	}
+	return ""
+}
+
+// Table represents a table in the document.
+type Table struct {
+	_dega *_dg.Tbl
+	_bee  *_dg.CT_Transform2D
+}
+
+// NewRelationshipsCopy creates a new relationships wrapper as a copy of passed in instance.
+func NewRelationshipsCopy(rels Relationships) Relationships {
+	_cc := *rels._eag
+	return Relationships{_eag: &_cc}
+}
+
+// NewCustomProperties constructs a new CustomProperties.
+func NewCustomProperties() CustomProperties { return CustomProperties{_cea: _cd.NewProperties()} }
+func (_aee CustomProperties) SetPropertyAsStream(name string, stream string) {
+	_aaa := _aee.getNewProperty(name)
+	_aaa.Stream = &stream
+	_aee.setOrReplaceProperty(_aaa)
+}
+
+const _agg = "2\u00300\u0036\u002d\u0030\u0031\u002d\u0030\u0032\u00541\u0035\u003a\u0030\u0034:0\u0035\u005a"
+
+// GetOrCreateCustomProperties returns the custom properties of the document (and if they not exist yet, creating them first).
+func (_gefd *DocBase) GetOrCreateCustomProperties() CustomProperties {
+	if _gefd.CustomProperties.X() == nil {
+		_gefd.CreateCustomProperties()
+	}
+	return _gefd.CustomProperties
+}
+
+// AddDefault registers a default content type for a given file extension.
+func (_aef ContentTypes) AddDefault(fileExtension string, contentType string) {
+	fileExtension = _b.ToLower(fileExtension)
+	for _, _ga := range _aef._gdb.Default {
+		if _ga.ExtensionAttr == fileExtension && _ga.ContentTypeAttr == contentType {
+			return
+		}
+	}
+	_bcd := _cb.NewDefault()
+	_bcd.ExtensionAttr = fileExtension
+	_bcd.ContentTypeAttr = contentType
+	_aef._gdb.Default = append(_aef._gdb.Default, _bcd)
+}
+
+// Description returns the description of the document
+func (_ffg CoreProperties) Description() string {
+	if _ffg._bfe.Description != nil {
+		return string(_ffg._bfe.Description.Data)
+	}
+	return ""
+}
+
+var _egac = _ea.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u0074\u006fr\u0061\u0067\u0065")
+
+// Title returns the Title of the document
+func (_gfcd CoreProperties) Title() string {
+	if _gfcd._bfe.Title != nil {
+		return string(_gfcd._bfe.Title.Data)
+	}
+	return ""
+}
+
+// AddHyperlink adds an external hyperlink relationship.
+func (_eed Relationships) AddHyperlink(target string) Hyperlink {
+	_dfb := _eed.AddRelationship(target, _cdc.HyperLinkType)
+	_dfb._cead.TargetModeAttr = _bg.ST_TargetModeExternal
+	return Hyperlink(_dfb)
+}
+
+// Created returns the time that the document was created.
+func (_fcd CoreProperties) Created() _dd.Time { return _gef(_fcd._bfe.Created) }
+
+// Relationships represents a .rels file.
+type Relationships struct{ _eag *_bg.Relationships }
+
+// Properties returns table properties.
+func (_cgeg Table) Grid() *_dg.CT_TableGrid { return _cgeg._dega.TblGrid }
+
+// Size returns the size of an image
+func (_cbf ImageRef) Size() _ff.Point { return _cbf._bace.Size }
+func (_gagb CustomProperties) getNewProperty(_ceg string) *_cd.CT_Property {
+	_bac := _gagb._cea.Property
+	_ced := int32(1)
+	for _, _dde := range _bac {
+		if _dde.PidAttr > _ced {
+			_ced = _dde.PidAttr
+		}
+	}
+	_gcgd := _cd.NewCT_Property()
+	_gcgd.NameAttr = &_ceg
+	_gcgd.PidAttr = _ced + 1
+	_gcgd.FmtidAttr = "\u007b\u0044\u0035\u0043\u0044\u0044\u0035\u0030\u0035\u002d\u0032\u0045\u0039\u0043\u002d\u0031\u0030\u0031\u0042\u002d\u0039\u0033\u0039\u0037-\u0030\u0038\u0030\u0030\u0032B\u0032\u0043F\u0039\u0041\u0045\u007d"
+	return _gcgd
+}
+
+// SetApplication sets the name of the application that created the document.
+func (_ag AppProperties) SetApplication(s string) { _ag._gca.Application = &s }
+
+// Pages returns total number of pages which are saved by the text editor which produced the document.
+// For unioffice created documents, it is 0.
+func (_affg AppProperties) Pages() int32 {
+	if _affg._gca.Pages != nil {
+		return *_affg._gca.Pages
+	}
+	return 0
+}
+
+// TblStyle returns the TblStyle property.
+func (_fgfg TableStyles) TblStyle() []*_dg.CT_TableStyle { return _fgfg._afa.TblStyle }
+
+const _gfdef = 15
+
+// AddAutoRelationship adds a relationship with an automatically generated
+// filename based off of the type. It should be preferred over AddRelationship
+// to ensure consistent filenames are maintained.
+func (_cgec Relationships) AddAutoRelationship(dt _cdc.DocType, src string, idx int, ctype string) Relationship {
+	return _cgec.AddRelationship(_cdc.RelativeFilename(dt, src, ctype, idx), ctype)
+}
+func (_cfd CustomProperties) SetPropertyAsI8(name string, i8 int64) {
+	_dda := _cfd.getNewProperty(name)
+	_dda.I8 = &i8
+	_cfd.setOrReplaceProperty(_dda)
+}
+
+// CreateCustomProperties creates the custom properties of the document.
+func (_dfe *DocBase) CreateCustomProperties() {
+	_dfe.CustomProperties = NewCustomProperties()
+	_dfe.AddCustomRelationships()
+}
+
+// Category returns the category of the document
+func (_ee CoreProperties) Category() string {
+	if _ee._bfe.Category != nil {
+		return *_ee._bfe.Category
+	}
+	return ""
+}
+
+// SetDescription records the description of the document.
+func (_cdg CoreProperties) SetDescription(s string) {
+	if _cdg._bfe.Description == nil {
+		_cdg._bfe.Description = &_cdc.XSDAny{XMLName: _fg.Name{Local: "\u0064\u0063\u003a\u0064\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e"}}
+	}
+	_cdg._bfe.Description.Data = []byte(s)
+}
+
+// X returns the inner wrapped XML type of CustomProperty.
+func (_ddc CustomProperty) X() *_cd.CT_Property { return _ddc._eab }
+
+// X returns the inner wrapped XML type.
+func (_gagbe Table) X() *_dg.Tbl { return _gagbe._dega }
+
+// SetTarget changes the target attribute of the image reference (e.g. in the case of the creation of the reference or if the image which the reference is related to was moved from one location to another).
+func (_dgf *ImageRef) SetTarget(target string) { _dgf._bbf = target }
+
+// SetDocSecurity sets the document security flag.
+func (_ffee AppProperties) SetDocSecurity(v int32) { _ffee._gca.DocSecurity = _cdc.Int32(v) }
+func (_ggaeg CustomProperties) SetPropertyAsOstorage(name string, ostorage string) {
+	_gaf := _ggaeg.getNewProperty(name)
+	_gaf.Ostorage = &ostorage
+	_ggaeg.setOrReplaceProperty(_gaf)
+}
+
+// RemoveOverride removes an override given a path.
+func (_fec ContentTypes) RemoveOverride(path string) {
+	if !_b.HasPrefix(path, "\u002f") {
+		path = "\u002f" + path
+	}
+	for _fgb, _cg := range _fec._gdb.Override {
+		if _cg.PartNameAttr == path {
+			copy(_fec._gdb.Override[_fgb:], _fec._gdb.Override[_fgb+1:])
+			_fec._gdb.Override = _fec._gdb.Override[0 : len(_fec._gdb.Override)-1]
+		}
+	}
+}
+func (_cec CustomProperties) SetPropertyAsUi8(name string, ui8 uint64) {
+	_cede := _cec.getNewProperty(name)
+	_cede.Ui8 = &ui8
+	_cec.setOrReplaceProperty(_cede)
+}
+
+// Data returns the data of an image file, if any.
+func (_fccc ImageRef) Data() *[]byte { return _fccc._bace.Data }
+
+// NewTheme constructs a new theme.
+func NewTheme() Theme { return Theme{_dg.NewTheme()} }
+func (_cbdf CustomProperties) SetPropertyAsVector(name string, vector *_dc.Vector) {
+	_gbcc := _cbdf.getNewProperty(name)
+	_gbcc.Vector = vector
+	_cbdf.setOrReplaceProperty(_gbcc)
+}
+
+// EnsureDefault esnures that an extension and default content type exist,
+// adding it if necessary.
+func (_fa ContentTypes) EnsureDefault(ext, contentType string) {
+	ext = _b.ToLower(ext)
+	for _, _bae := range _fa._gdb.Default {
+		if _bae.ExtensionAttr == ext {
+			_bae.ContentTypeAttr = contentType
+			return
+		}
+	}
+	_fb := &_cb.Default{}
+	_fb.ContentTypeAttr = contentType
+	_fb.ExtensionAttr = ext
+	_fa._gdb.Default = append(_fa._gdb.Default, _fb)
+}
+
+// PropertiesList returns the list of all custom properties of the document.
+func (_bfec CustomProperties) PropertiesList() []*_cd.CT_Property { return _bfec._cea.Property }
+
+// NewTable makes a new table.
+func NewTable() *Table {
+	_ded := _dg.NewTbl()
+	_ded.TblPr = _dg.NewCT_TableProperties()
+	return &Table{_dega: _ded}
+}
+
+// SetLanguage records the language of the document.
+func (_bfb CoreProperties) SetLanguage(s string) {
+	_bfb._bfe.Language = &_cdc.XSDAny{XMLName: _fg.Name{Local: "d\u0063\u003a\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
+	_bfb._bfe.Language.Data = []byte(s)
+}
+
+// SetHeight sets row height, see measurement package.
+func (_aaf TableRow) SetHeight(m _ce.Distance) {
+	_daa := _ce.ToEMU(float64(m))
+	_aaf._bcf.HAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_daa}
+}
+func (_acf CustomProperties) SetPropertyAsBlob(name, blob string) {
+	_cae := _acf.getNewProperty(name)
+	_cae.Blob = &blob
+	_acf.setOrReplaceProperty(_cae)
+}
+func (_ddea CustomProperties) SetPropertyAsVstream(name string, vstream *_dc.Vstream) {
+	_feca := _ddea.getNewProperty(name)
+	_feca.Vstream = vstream
+	_ddea.setOrReplaceProperty(_feca)
+}
+func _gef(_cga *_cdc.XSDAny) _dd.Time {
+	if _cga == nil {
+		return _dd.Time{}
+	}
+	_ged, _fgba := _dd.Parse(_agg, string(_cga.Data))
+	if _fgba != nil {
+		_cda.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0074\u0069\u006d\u0065 \u0066\u0072\u006f\u006d\u0020\u0025\u0073\u003a\u0020\u0025\u0073", string(_cga.Data), _fgba)
+	}
+	return _ged
+}
+
+// X returns the inner raw content types.
+func (_caa ContentTypes) X() *_cb.Types { return _caa._gdb }
+
+// CustomProperties contains document specific properties.
+type CustomProperties struct{ _cea *_cd.Properties }
+
+// DocBase is the type embedded in in the Document/Workbook/Presentation types
+// that contains members common to all.
+type DocBase struct {
+	ContentTypes     ContentTypes
+	AppProperties    AppProperties
+	Rels             Relationships
+	CoreProperties   CoreProperties
+	CustomProperties CustomProperties
+	Thumbnail        _ff.Image
+	Images           []ImageRef
+	ExtraFiles       []ExtraFile
+	TmpPath          string
+}
+
+// SetID set the ID of a relationship.
+func (_gdba Relationship) SetID(ID string) { _gdba._cead.IdAttr = ID }
+
+// Hyperlink is just an appropriately configured relationship.
+type Hyperlink Relationship
+
+// Type returns the type of a relationship.
+func (_cafb Relationship) Type() string { return _cafb._cead.TypeAttr }
+
+// SetModified sets the time that the document was modified.
+func (_dga CoreProperties) SetModified(t _dd.Time) {
+	_dga._bfe.Modified = _ecc(t, "\u0064\u0063t\u0065\u0072\u006ds\u003a\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064")
+}
+
+// ImageFromFile reads an image from a file on disk. It doesn't keep the image
+// in memory and only reads it to determine the format and size. You can also
+// construct an Image directly if the file and size are known.
+// NOTE: See also ImageFromStorage.
+func ImageFromFile(path string) (Image, error) {
+	_ggec, _caec := _d.Open(path)
+	_eac := Image{}
+	if _caec != nil {
+		return _eac, _cf.Errorf("\u0065\u0072\u0072or\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _caec)
+	}
+	defer _ggec.Close()
+	_dcb, _cfb, _caec := _ff.Decode(_ggec)
+	if _caec != nil {
+		return _eac, _cf.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _caec)
+	}
+	_eac.Path = path
+	_eac.Format = _cfb
+	_eac.Size = _dcb.Bounds().Size()
+	return _eac, nil
+}
+func (_efg CustomProperties) SetPropertyAsEmpty(name string) {
+	_fac := _efg.getNewProperty(name)
+	_fac.Empty = _dc.NewEmpty()
+	_efg.setOrReplaceProperty(_fac)
+}
+
+// Rows returns all table rows.
+func (_bcbf Table) Rows() []*TableRow {
+	_bced := _bcbf._dega.Tr
+	_fcg := []*TableRow{}
+	for _, _gfae := range _bced {
+		_fcg = append(_fcg, &TableRow{_bcf: _gfae})
+	}
+	return _fcg
+}
+
+const _afb = 8
+
+// Cells returns an array of row cells.
+func (_gbdf TableRow) Cells() []*_dg.CT_TableCell { return _gbdf._bcf.Tc }
+
+// Author returns the author of the document
+func (_egf CoreProperties) Author() string {
+	if _egf._bfe.Creator != nil {
+		return string(_egf._bfe.Creator.Data)
+	}
+	return ""
+}
+
+// IsEmpty returns true if there are no relationships.
+func (_aag Relationships) IsEmpty() bool { return _aag._eag == nil || len(_aag._eag.Relationship) == 0 }
+
+// GetTargetByRelId returns a target path with the associated relation ID.
+func (_acfg Relationships) GetTargetByRelId(idAttr string) string {
+	for _, _efd := range _acfg._eag.Relationship {
+		if _efd.IdAttr == idAttr {
+			return _efd.TargetAttr
+		}
+	}
+	return ""
+}
+
+// GetByRelId returns a relationship with the associated relation ID.
+func (_fcfc Relationships) GetByRelId(idAttr string) Relationship {
+	for _, _eefcb := range _fcfc._eag.Relationship {
+		if _eefcb.IdAttr == idAttr {
+			return Relationship{_cead: _eefcb}
+		}
+	}
+	return Relationship{}
+}
+
+const _gdgb = 31
+
+func (_bce CustomProperties) SetPropertyAsLpstr(name string, lpstr string) {
+	_faf := _bce.getNewProperty(name)
+	_faf.Lpstr = &lpstr
+	_bce.setOrReplaceProperty(_faf)
+}
+
+// SetTitle records the title of the document.
+func (_dfd CoreProperties) SetTitle(s string) {
+	if _dfd._bfe.Title == nil {
+		_dfd._bfe.Title = &_cdc.XSDAny{XMLName: _fg.Name{Local: "\u0064\u0063\u003a\u0074\u0069\u0074\u006c\u0065"}}
+	}
+	_dfd._bfe.Title.Data = []byte(s)
+}
+func (_fdc CustomProperties) setPropertyHelper(_efb *_cd.CT_Property, _gefe bool) {
+	_cdaf := _fdc.GetPropertyByName(*_efb.NameAttr)
+	if (_cdaf == CustomProperty{}) {
+		_fdc._cea.Property = append(_fdc._cea.Property, _efb)
+	} else if _gefe {
+		_efb.FmtidAttr = _cdaf._eab.FmtidAttr
+		if _cdaf._eab.PidAttr == 0 {
+			_efb.PidAttr = _cdaf._eab.PidAttr
+		}
+		_efb.LinkTargetAttr = _cdaf._eab.LinkTargetAttr
+		*_cdaf._eab = *_efb
+	}
+}
+func (_bfg CustomProperties) SetPropertyAsR8(name string, r8 float64) {
+	_bgc := _bfg.getNewProperty(name)
+	_bgc.R8 = &r8
+	_bfg.setOrReplaceProperty(_bgc)
+}
+
+// X returns the inner wrapped XML type.
+func (_feg Relationship) X() *_bg.Relationship { return _feg._cead }
+
+// SetTarget set the target (path) of a relationship.
+func (_affe Relationship) SetTarget(s string) { _affe._cead.TargetAttr = s }
+
+// LastModifiedBy returns the name of the last person to modify the document
+func (_bfeb CoreProperties) LastModifiedBy() string {
+	if _bfeb._bfe.LastModifiedBy != nil {
+		return *_bfeb._bfe.LastModifiedBy
+	}
+	return ""
+}
+
+// SetCreated sets the time that the document was created.
+func (_ffef CoreProperties) SetCreated(t _dd.Time) {
+	_ffef._bfe.Created = _ecc(t, "\u0064c\u0074e\u0072\u006d\u0073\u003a\u0063\u0072\u0065\u0061\u0074\u0065\u0064")
+}
+func (_aa CustomProperties) SetPropertyAsDecimal(name string, decimal float64) {
+	_acfe := _aa.getNewProperty(name)
+	_acfe.Decimal = &decimal
+	_aa.setOrReplaceProperty(_acfe)
+}
+
+// NewCoreProperties constructs a new CoreProperties.
+func NewCoreProperties() CoreProperties { return CoreProperties{_bfe: _gc.NewCoreProperties()} }
+func UtcTimeFormat(t _dd.Time) string   { return t.Format(_gcfa) + "\u0020\u0055\u0054\u0043" }
+
+// ContentTypes is the top level "[Content_Types].xml" in a zip package.
+type ContentTypes struct{ _gdb *_cb.Types }
+
+// TableCol represents a column in a table.
+type TableCol struct{ _eabb *_dg.CT_TableCol }
+
+// X returns the underlying raw XML data.
+func (_gee Relationships) X() *_bg.Relationships { return _gee._eag }
+func init()                                      { _ba.SetAsStorage() }
+
+// AddRelationship adds a relationship.
+func (_geeg Relationships) AddRelationship(target, ctype string) Relationship {
+	if !_b.HasPrefix(ctype, "\u0068t\u0074\u0070\u003a\u002f\u002f") {
+		_cda.Log.Debug("\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006es\u0068\u0069\u0070 t\u0079\u0070\u0065\u0020\u0025\u0073 \u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0077\u0069t\u0068\u0020\u0027\u0068\u0074\u0074\u0070\u003a/\u002f\u0027", ctype)
+	}
+	_ddf := _bg.NewRelationship()
+	_abg := len(_geeg._eag.Relationship) + 1
+	_fca := map[string]struct{}{}
+	for _, _efa := range _geeg._eag.Relationship {
+		_fca[_efa.IdAttr] = struct{}{}
+	}
+	for _, _bdfc := _fca[_cf.Sprintf("\u0072\u0049\u0064%\u0064", _abg)]; _bdfc; _, _bdfc = _fca[_cf.Sprintf("\u0072\u0049\u0064%\u0064", _abg)] {
+		_abg++
+	}
+	_ddf.IdAttr = _cf.Sprintf("\u0072\u0049\u0064%\u0064", _abg)
+	_ddf.TargetAttr = target
+	_ddf.TypeAttr = ctype
+	_geeg._eag.Relationship = append(_geeg._eag.Relationship, _ddf)
+	return Relationship{_cead: _ddf}
+}
+
+// NewRelationships creates a new relationship wrapper.
+func NewRelationships() Relationships { return Relationships{_eag: _bg.NewRelationships()} }
+
+var ReleasedAt = _dd.Date(_cdgg, _afb, _gdgb, _gfdef, _cagd, 0, 0, _dd.UTC)
+
+// Relationships returns a slice of all of the relationships.
+func (_ggg Relationships) Relationships() []Relationship {
+	_fcca := []Relationship{}
+	for _, _gccg := range _ggg._eag.Relationship {
+		_fcca = append(_fcca, Relationship{_cead: _gccg})
+	}
+	return _fcca
+}
+
+// SetOffsetY sets vertical offset of a table in distance units (see measurement package).
+func (_agb Table) SetOffsetY(offY float64) {
+	if _agb._bee.Off == nil {
+		_agb._bee.Off = _dg.NewCT_Point2D()
+		_cefe := int64(0)
+		_agb._bee.Off.XAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_cefe}
+	}
+	_ebde := _ce.ToEMU(offY)
+	_agb._bee.Off.YAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_ebde}
+}
+
+// Properties returns table properties.
+func (_cfde Table) Properties() *_dg.CT_TableProperties { return _cfde._dega.TblPr }
+
+// AddCol adds a column to a table.
+func (_abcc Table) AddCol() *TableCol {
+	_abeg := _dg.NewCT_TableCol()
+	_abcc._dega.TblGrid.GridCol = append(_abcc._dega.TblGrid.GridCol, _abeg)
+	for _, _fcaa := range _abcc._dega.Tr {
+		_fdg := _dg.NewCT_TableCell()
+		_fcaa.Tc = append(_fcaa.Tc, _fdg)
+	}
+	return &TableCol{_eabb: _abeg}
+}
+func (_ebe CustomProperties) SetPropertyAsClsid(name string, clsid string) {
+	_ggdb := _ebe.getNewProperty(name)
+	_ggdb.Clsid = &clsid
+	_ebe.setOrReplaceProperty(_ggdb)
+}
+
+// TableRow represents a row in a table.
+type TableRow struct{ _bcf *_dg.CT_TableRow }
+
+// SetLinksUpToDate sets the links up to date flag.
+func (_bba AppProperties) SetLinksUpToDate(v bool) { _bba._gca.LinksUpToDate = _cdc.Bool(v) }
+
+// NewContentTypes returns a wrapper around a newly constructed content-types.
+func NewContentTypes() ContentTypes {
+	_cdb := ContentTypes{_gdb: _cb.NewTypes()}
+	_cdb.AddDefault("\u0078\u006d\u006c", "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0078\u006d\u006c")
+	_cdb.AddDefault("\u0072\u0065\u006c\u0073", "\u0061\u0070\u0070\u006c\u0069\u0063a\u0074\u0069\u006fn\u002f\u0076\u006ed\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006fr\u006d\u0061\u0074\u0073\u002dpa\u0063\u006b\u0061\u0067\u0065\u002e\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002b\u0078\u006d\u006c")
+	_cdb.AddDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
+	_cdb.AddDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_cdb.AddDefault("\u006a\u0070\u0067", "\u0069m\u0061\u0067\u0065\u002f\u006a\u0070g")
+	_cdb.AddDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
+	_cdb.AddOverride("\u002fd\u006fc\u0050\u0072\u006f\u0070\u0073/\u0063\u006fr\u0065\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073-\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002e\u0063\u006f\u0072\u0065\u002dp\u0072\u006f\u0070\u0065\u0072\u0074i\u0065\u0073\u002bx\u006d\u006c")
+	_cdb.AddOverride("\u002f\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0061\u0070p\u002e\u0078\u006d\u006c", "a\u0070\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u002e\u0065\u0078\u0074\u0065\u006e\u0064\u0065\u0064\u002dp\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073\u002b\u0078m\u006c")
+	return _cdb
+}
+
+// SetAuthor records the author of the document.
+func (_aefc CoreProperties) SetAuthor(s string) {
+	if _aefc._bfe.Creator == nil {
+		_aefc._bfe.Creator = &_cdc.XSDAny{XMLName: _fg.Name{Local: "\u0064\u0063\u003a\u0063\u0072\u0065\u0061\u0074\u006f\u0072"}}
+	}
+	_aefc._bfe.Creator.Data = []byte(s)
+}
+
+// AddRow adds a row to a table.
+func (_ffeeg Table) AddRow() *TableRow {
+	_afeg := _dg.NewCT_TableRow()
+	for _dcd := 0; _dcd < len(_ffeeg._dega.TblGrid.GridCol); _dcd++ {
+		_afeg.Tc = append(_afeg.Tc, _dg.NewCT_TableCell())
+	}
+	_ffeeg._dega.Tr = append(_ffeeg._dega.Tr, _afeg)
+	return &TableRow{_bcf: _afeg}
+}
+func (_cef CustomProperties) setProperty(_edf *_cd.CT_Property) { _cef.setPropertyHelper(_edf, false) }
+func (_cefc CustomProperties) SetPropertyAsI1(name string, i1 int8) {
+	_dbcea := _cefc.getNewProperty(name)
+	_dbcea.I1 = &i1
+	_cefc.setOrReplaceProperty(_dbcea)
+}
+func (_dfc CustomProperties) SetPropertyAsStorage(name string, storage string) {
+	_eef := _dfc.getNewProperty(name)
+	_eef.Storage = &storage
+	_dfc.setOrReplaceProperty(_eef)
+}
+
+// X returns the inner wrapped XML type.
+func (_caae CustomProperties) X() *_cd.Properties { return _caae._cea }
+
+// NewAppProperties constructs a new AppProperties.
+func NewAppProperties() AppProperties {
+	_df := AppProperties{_gca: _bag.NewProperties()}
+	_df.SetCompany("\u0046\u006f\u0078\u0079\u0055\u0074\u0069\u006c\u0073\u0020\u0065\u0068\u0066")
+	_df.SetApplication("g\u0069\u0074\u0068\u0075\u0062\u002ec\u006f\u006d\u002f\u0075\u006e\u0069\u0064\u006f\u0063/\u0075\u006e\u0069o\u0066f\u0069\u0063\u0065")
+	_df.SetDocSecurity(0)
+	_df.SetLinksUpToDate(false)
+	var _bd, _bc, _ggf int64
+	_cf.Sscanf(Version, "\u0025\u0064\u002e\u0025\u0064\u002e\u0025\u0064", &_bd, &_bc, &_ggf)
+	_bgb := float64(_bd) + float64(_bc)/10000.0
+	_df.SetApplicationVersion(_cf.Sprintf("\u0025\u0030\u0037\u002e\u0034\u0066", _bgb))
+	return _df
+}
+
+// Append appends DocBase part of an office document to another DocBase.
+func (_ed DocBase) Append(docBase1 DocBase) DocBase {
+	_be := docBase1.ContentTypes.X()
+	for _, _cdf := range _be.Default {
+		_ed.ContentTypes.AddDefault(_cdf.ExtensionAttr, _cdf.ContentTypeAttr)
+	}
+	for _, _gfd := range _be.Override {
+		_ed.ContentTypes.AddOverride(_gfd.PartNameAttr, _gfd.ContentTypeAttr)
+	}
+	_bb := _ed.AppProperties.X()
+	_bef := docBase1.AppProperties.X()
+	if _bb.Pages != nil {
+		if _bef.Pages != nil {
+			*_bb.Pages += *_bef.Pages
+		}
+	} else if _bef.Pages != nil {
+		_bb.Pages = _bef.Pages
+	}
+	if _bb.Words != nil {
+		if _bef.Words != nil {
+			*_bb.Words += *_bef.Words
+		}
+	} else if _bef.Words != nil {
+		_bb.Words = _bef.Words
+	}
+	if _bb.Characters != nil {
+		if _bef.Characters != nil {
+			*_bb.Characters += *_bef.Characters
+		}
+	} else if _bef.Characters != nil {
+		_bb.Characters = _bef.Characters
+	}
+	if _bb.Lines != nil {
+		if _bef.Lines != nil {
+			*_bb.Lines += *_bef.Lines
+		}
+	} else if _bef.Lines != nil {
+		_bb.Lines = _bef.Lines
+	}
+	if _bb.Paragraphs != nil {
+		if _bef.Paragraphs != nil {
+			*_bb.Paragraphs += *_bef.Paragraphs
+		}
+	} else if _bef.Paragraphs != nil {
+		_bb.Paragraphs = _bef.Paragraphs
+	}
+	if _bb.Notes != nil {
+		if _bef.Notes != nil {
+			*_bb.Notes += *_bef.Notes
+		}
+	} else if _bef.Notes != nil {
+		_bb.Notes = _bef.Notes
+	}
+	if _bb.HiddenSlides != nil {
+		if _bef.HiddenSlides != nil {
+			*_bb.HiddenSlides += *_bef.HiddenSlides
+		}
+	} else if _bef.HiddenSlides != nil {
+		_bb.HiddenSlides = _bef.HiddenSlides
+	}
+	if _bb.MMClips != nil {
+		if _bef.MMClips != nil {
+			*_bb.MMClips += *_bef.MMClips
+		}
+	} else if _bef.MMClips != nil {
+		_bb.MMClips = _bef.MMClips
+	}
+	if _bb.LinksUpToDate != nil {
+		if _bef.LinksUpToDate != nil {
+			*_bb.LinksUpToDate = *_bb.LinksUpToDate && *_bef.LinksUpToDate
+		}
+	} else if _bef.LinksUpToDate != nil {
+		_bb.LinksUpToDate = _bef.LinksUpToDate
+	}
+	if _bb.CharactersWithSpaces != nil {
+		if _bef.CharactersWithSpaces != nil {
+			*_bb.CharactersWithSpaces += *_bef.CharactersWithSpaces
+		}
+	} else if _bef.CharactersWithSpaces != nil {
+		_bb.CharactersWithSpaces = _bef.CharactersWithSpaces
+	}
+	if _bb.SharedDoc != nil {
+		if _bef.SharedDoc != nil {
+			*_bb.SharedDoc = *_bb.SharedDoc || *_bef.SharedDoc
+		}
+	} else if _bef.SharedDoc != nil {
+		_bb.SharedDoc = _bef.SharedDoc
+	}
+	if _bb.HyperlinksChanged != nil {
+		if _bef.HyperlinksChanged != nil {
+			*_bb.HyperlinksChanged = *_bb.HyperlinksChanged || *_bef.HyperlinksChanged
+		}
+	} else if _bef.HyperlinksChanged != nil {
+		_bb.HyperlinksChanged = _bef.HyperlinksChanged
+	}
+	_bb.DigSig = nil
+	if _bb.TitlesOfParts == nil && _bef.TitlesOfParts != nil {
+		_bb.TitlesOfParts = _bef.TitlesOfParts
+	}
+	if _bb.HeadingPairs != nil {
+		if _bef.HeadingPairs != nil {
+			_gfc := _bb.HeadingPairs.Vector
+			_ffa := _bef.HeadingPairs.Vector
+			_dba := _gfc.Variant
+			_fe := _ffa.Variant
+			_ae := []*_dc.Variant{}
+			for _fgf := 0; _fgf < len(_fe); _fgf += 2 {
+				_edg := _fe[_fgf].Lpstr
+				_ge := false
+				for _fgd := 0; _fgd < len(_dba); _fgd += 2 {
+					_bbe := _dba[_fgd].Lpstr
+					if _bbe != nil && _edg != nil && *_bbe == *_edg {
+						*_dba[_fgd+1].I4 = *_dba[_fgd+1].I4 + *_fe[_fgf+1].I4
+						_ge = true
+						break
+					}
+				}
+				if !_ge {
+					_ae = append(_ae, &_dc.Variant{CT_Variant: _dc.CT_Variant{Lpstr: _fe[_fgf].Lpstr}})
+					_ae = append(_ae, &_dc.Variant{CT_Variant: _dc.CT_Variant{I4: _fe[_fgf].I4}})
+				}
+			}
+			_dba = append(_dba, _ae...)
+			_gfc.SizeAttr = uint32(len(_dba))
+		}
+	} else if _bef.HeadingPairs != nil {
+		_bb.HeadingPairs = _bef.HeadingPairs
+	}
+	if _bb.HLinks != nil {
+		if _bef.HLinks != nil {
+			_ab := _bb.HLinks.Vector
+			_fed := _bef.HLinks.Vector
+			_cfa := _ab.Variant
+			_bf := _fed.Variant
+			for _, _ca := range _bf {
+				_bbd := true
+				for _, _af := range _cfa {
+					if _f.DeepEqual(_af, _ca) {
+						_bbd = false
+						break
+					}
+				}
+				if _bbd {
+					_cfa = append(_cfa, _ca)
+					_ab.SizeAttr++
+				}
+			}
+		}
+	} else if _bef.HLinks != nil {
+		_bb.HLinks = _bef.HLinks
+	}
+	_ec := _ed.GetOrCreateCustomProperties()
+	_cde := docBase1.GetOrCreateCustomProperties()
+	for _, _de := range _cde.PropertiesList() {
+		_ec.setProperty(_de)
+	}
+	_ed.CustomProperties = _ec
+	_deb := _ed.Rels.X().Relationship
+	for _, _ecf := range docBase1.Rels.X().Relationship {
+		_cddb := true
+		for _, _aff := range _deb {
+			if _aff.TargetAttr == _ecf.TargetAttr && _aff.TypeAttr == _ecf.TypeAttr {
+				_cddb = false
+				break
+			}
+		}
+		if _cddb {
+			_ed.Rels.AddRelationship(_ecf.TargetAttr, _ecf.TypeAttr)
+		}
+	}
+	for _, _dee := range docBase1.ExtraFiles {
+		_dgc := _dee.ZipPath
+		_fef := true
+		for _, _ac := range _ed.ExtraFiles {
+			if _ac.ZipPath == _dgc {
+				_fef = false
+				break
+			}
+		}
+		if _fef {
+			_ed.ExtraFiles = append(_ed.ExtraFiles, _dee)
+		}
+	}
+	return _ed
+}
+
+// Format returns the format of the underlying image
+func (_cdgd ImageRef) Format() string { return _cdgd._bace.Format }
+
+// SetWidth sets column width, see measurement package.
+func (_gbdc TableCol) SetWidth(m _ce.Distance) {
+	_dca := _ce.ToEMU(float64(m))
+	_gbdc._eabb.WAttr = _dg.ST_Coordinate{ST_CoordinateUnqualified: &_dca}
 }
 
 // ImageFromBytes returns an Image struct for an in-memory image. You can also
 // construct an Image directly if the file and size are known.
 func ImageFromBytes(data []byte) (Image, error) {
-	_gac := Image{}
-	_ddge, _ccbf, _gce := _ab.Decode(_c.NewReader(data))
-	if _gce != nil {
-		return _gac, _gd.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _gce)
+	_gbcb := Image{}
+	_caea, _dec, _fgeg := _ff.Decode(_eg.NewReader(data))
+	if _fgeg != nil {
+		return _gbcb, _cf.Errorf("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020i\u006d\u0061\u0067\u0065\u003a\u0020\u0025s", _fgeg)
 	}
-	_gac.Data = &data
-	_gac.Format = _ccbf
-	_gac.Size = _ddge.Bounds().Size()
-	return _gac, nil
+	_gbcb.Data = &data
+	_gbcb.Format = _dec
+	_gbcb.Size = _caea.Bounds().Size()
+	return _gbcb, nil
+}
+func (_ddd CustomProperties) SetPropertyAsNull(name string) {
+	_edfd := _ddd.getNewProperty(name)
+	_edfd.Null = _dc.NewNull()
+	_ddd.setOrReplaceProperty(_edfd)
 }
 
-// AddAutoRelationship adds a relationship with an automatically generated
-// filename based off of the type. It should be preferred over AddRelationship
-// to ensure consistent filenames are maintained.
-func (_eca Relationships) AddAutoRelationship(dt _bc.DocType, src string, idx int, ctype string) Relationship {
-	return _eca.AddRelationship(_bc.RelativeFilename(dt, src, ctype, idx), ctype)
-}
+// CustomProperty contains document specific property.
+// Using of this type is deprecated.
+type CustomProperty struct{ _eab *_cd.CT_Property }
 
-// Created returns the time that the document was created.
-func (_bbgf CoreProperties) Created() _cb.Time { return _ga(_bbgf._dca.Created) }
+// NewRelationship constructs a new relationship.
+func NewRelationship() Relationship { return Relationship{_cead: _bg.NewRelationship()} }
 
-// Rows returns all table rows.
-func (_gdab Table) Rows() []*TableRow {
-	_gefb := _gdab._cege.Tr
-	_affe := []*TableRow{}
-	for _, _gecf := range _gefb {
-		_affe = append(_affe, &TableRow{_bdge: _gecf})
+// CopyOverride copies override content type for a given `path` and puts it with a path `newPath`.
+func (_gba ContentTypes) CopyOverride(path, newPath string) {
+	if !_b.HasPrefix(path, "\u002f") {
+		path = "\u002f" + path
 	}
-	return _affe
+	if !_b.HasPrefix(newPath, "\u002f") {
+		newPath = "\u002f" + newPath
+	}
+	for _dbc := range _gba._gdb.Override {
+		if _gba._gdb.Override[_dbc].PartNameAttr == path {
+			_fd := *_gba._gdb.Override[_dbc]
+			_fd.PartNameAttr = newPath
+			_gba._gdb.Override = append(_gba._gdb.Override, &_fd)
+		}
+	}
 }
+
+// ID returns the ID of a relationship.
+func (_cfbc Relationship) ID() string { return _cfbc._cead.IdAttr }
+
+// Clear removes any existing relationships.
+func (_fbg Relationships) Clear() { _fbg._eag.Relationship = nil }
+
+// SetCompany sets the name of the company that created the document.
+func (_afe AppProperties) SetCompany(s string) { _afe._gca.Company = &s }
+
+// X returns the inner wrapped XML type.
+func (_fc CoreProperties) X() *_gc.CoreProperties { return _fc._bfe }
+
+// AppProperties contains properties specific to the document and the
+// application that created it.
+type AppProperties struct{ _gca *_bag.Properties }
+
+// Remove removes an existing relationship.
+func (_fcdb Relationships) Remove(rel Relationship) bool {
+	for _ddec, _bga := range _fcdb._eag.Relationship {
+		if _bga == rel._cead {
+			copy(_fcdb._eag.Relationship[_ddec:], _fcdb._eag.Relationship[_ddec+1:])
+			_fcdb._eag.Relationship = _fcdb._eag.Relationship[0 : len(_fcdb._eag.Relationship)-1]
+			return true
+		}
+	}
+	return false
+}
+func (_aeae CustomProperties) SetPropertyAsI4(name string, i4 int32) {
+	_cgfe := _aeae.getNewProperty(name)
+	_cgfe.I4 = &i4
+	_aeae.setOrReplaceProperty(_cgfe)
+}
+func (_cgg TableRow) addCell() *_dg.CT_TableCell {
+	_fgdc := _dg.NewCT_TableCell()
+	_cgg._bcf.Tc = append(_cgg._bcf.Tc, _fgdc)
+	return _fgdc
+}
+
+// SetApplicationVersion sets the version of the application that created the
+// document.  Per MS, the verison string mut be in the form 'XX.YYYY'.
+func (_bagb AppProperties) SetApplicationVersion(s string) { _bagb._gca.AppVersion = &s }

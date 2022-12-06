@@ -1,438 +1,302 @@
 package presentation
 
 import (
-	_eae "archive/zip"
-	_ac "bytes"
-	_eg "encoding/xml"
-	_ca "errors"
-	_abg "fmt"
-	_c "image"
-	_ea "image/jpeg"
-	_b "io"
-	_dgd "math"
-	_ff "os"
-	_fd "path"
-	_cae "sort"
-	_ag "strconv"
-	_dg "strings"
+	_dg "archive/zip"
+	_fa "bytes"
+	_da "encoding/xml"
+	_fg "errors"
+	_bg "fmt"
+	_eg "image"
+	_gd "image/jpeg"
+	_ga "io"
+	_aed "math"
+	_fb "os"
+	_g "path"
+	_gb "sort"
+	_f "strconv"
+	_ad "strings"
 
-	_eb "bitbucket.org/shenghui0779/gooffice"
-	_da "bitbucket.org/shenghui0779/gooffice/common"
-	_e "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_f "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_de "bitbucket.org/shenghui0779/gooffice/drawing"
-	_dd "bitbucket.org/shenghui0779/gooffice/measurement"
-	_ge "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_a "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
-	_ae "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_ab "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_g "bitbucket.org/shenghui0779/gooffice/schema/soo/pml"
-	_agd "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_ba "bitbucket.org/shenghui0779/gooffice"
+	_c "bitbucket.org/shenghui0779/gooffice/common"
+	_d "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_b "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_ae "bitbucket.org/shenghui0779/gooffice/drawing"
+	_fc "bitbucket.org/shenghui0779/gooffice/measurement"
+	_ef "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_e "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_ab "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_ec "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_bd "bitbucket.org/shenghui0779/gooffice/schema/soo/pml"
+	_eb "bitbucket.org/shenghui0779/gooffice/zippkg"
 )
 
-func _dddb(_ebdf []*_g.CT_GroupShapeChoice) []*_g.CT_GroupShapeChoice {
-	var _ged []*_g.CT_GroupShapeChoice
-	for _, _gbce := range _ebdf {
-		if len(_gbce.Pic) == 0 {
-			_ged = append(_ged, _gbce)
+func (_cfae *Presentation) save(_ebc _ga.Writer, _egfe bool) error {
+	if _cca := _cfae._bag.Validate(); _cca != nil {
+		_d.Log.Debug("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073", _cca)
+	}
+	if _egfe {
+		_cfae.ContentTypes.RemoveOverride("\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+		_cfae.ContentTypes.EnsureOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+	} else {
+		_cfae.ContentTypes.RemoveOverride("\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+		_cfae.ContentTypes.EnsureOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+	}
+	_fgde := _ba.DocTypePresentation
+	_fgbe := _dg.NewWriter(_ebc)
+	defer _fgbe.Close()
+	if _aefae := _eb.MarshalXML(_fgbe, _ba.BaseRelsFilename, _cfae.Rels.X()); _aefae != nil {
+		return _aefae
+	}
+	if _beff := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.ExtendedPropertiesType, _cfae.AppProperties.X()); _beff != nil {
+		return _beff
+	}
+	if _addc := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.CorePropertiesType, _cfae.CoreProperties.X()); _addc != nil {
+		return _addc
+	}
+	if _agc := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.PresentationPropertiesType, _cfae._def.X()); _agc != nil {
+		return _agc
+	}
+	if _addf := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.ViewPropertiesType, _cfae._cfc.X()); _addf != nil {
+		return _addf
+	}
+	if _fggd := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.TableStylesType, _cfae._gbe.X()); _fggd != nil {
+		return _fggd
+	}
+	if _cfae.CustomProperties.X() != nil {
+		if _cdge := _eb.MarshalXMLByType(_fgbe, _fgde, _ba.CustomPropertiesType, _cfae.CustomProperties.X()); _cdge != nil {
+			return _cdge
 		}
 	}
-	return _ged
-}
-
-// AddParagraph adds a paragraph to the text box
-func (_dbd TextBox) AddParagraph() _de.Paragraph {
-	_fgee := _ge.NewCT_TextParagraph()
-	_dbd._eaaa.TxBody.P = append(_dbd._eaaa.TxBody.P, _fgee)
-	return _de.MakeParagraph(_fgee)
-}
-
-// X returns the inner wrapped XML type.
-func (_caa *SlideSize) X() *_g.CT_SlideSize { return _caa._cgfb }
-
-// Presentation returns a slide's presentation.
-func (_eefd Slide) Presentation() *Presentation { return _eefd._agf }
-
-// Index returns the placeholder index
-func (_bbe PlaceHolder) Index() uint32 {
-	if _bbe._gfe.NvSpPr.NvPr.Ph.IdxAttr == nil {
-		return 0
-	}
-	return *_bbe._gfe.NvSpPr.NvPr.Ph.IdxAttr
-}
-
-// SetOffsetY sets vertical offset of text box in distance units (see measurement package).
-func (_fdgd TextBox) SetOffsetY(offY float64) {
-	_gddff := _fdgd.getOff()
-	_dgaf := _dd.ToEMU(offY)
-	_gddff.YAttr = _ge.ST_Coordinate{ST_CoordinateUnqualified: &_dgaf}
-}
-func _fb(_dae *Presentation, _aeb []*_g.CT_GroupShapeChoice, _cgg []rectangle, _bg []*TextItem) []*TextItem {
-	for _, _aac := range _aeb {
-		_fcf := append([]rectangle{}, _cgg...)
-		for _, _gb := range _aac.Sp {
-			_bg = append(_bg, _cdg(_dae, _gb, nil, nil, _gb.SpPr.Xfrm, 0, _cgg, _gb.TxBody.P)...)
+	if _cfae.Thumbnail != nil {
+		_fge, _geeb := _fgbe.Create("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067")
+		if _geeb != nil {
+			return _geeb
 		}
-		for _, _daa := range _aac.GraphicFrame {
-			if _daa != nil && _daa.Graphic != nil && _daa.Graphic.GraphicData != nil {
-				_fdf := _daa.Xfrm
-				for _, _ebg := range _daa.Graphic.GraphicData.Any {
-					if _gbc, _cd := _ebg.(*_ge.Tbl); _cd {
-						_bge := &_gbc.CT_Table
-						_aec := 0
-						for _dec, _gdb := range _gbc.Tr {
-							for _bfg, _dgf := range _gdb.Tc {
-								_fa := &TableInfo{Table: _bge, Row: _gdb, Cell: _dgf, RowIndex: _dec, ColIndex: _bfg}
-								_bg = append(_bg, _cdg(_dae, nil, _daa, _fa, _fdf, _aec, _cgg, _dgf.TxBody.P)...)
-								_aec++
-							}
-						}
-					}
-				}
-			}
-		}
-		for _, _cdf := range _aac.GrpSp {
-			if _cdf.GrpSpPr != nil {
-				_fab := _cdf.GrpSpPr.Xfrm
-				var _gg, _bbc int64
-				if _fab.Off != nil {
-					_ded, _bbf := _fab.Off.XAttr.ST_CoordinateUnqualified, _fab.Off.YAttr.ST_CoordinateUnqualified
-					if _ded != nil && _bbf != nil {
-						if _ce := _fab.Ext; _ce != nil {
-							_gg, _bbc = _ce.CxAttr, _ce.CyAttr
-						}
-						_fcf = append(_fcf, rectangle{_fdb: *_ded, _fe: *_bbf, _agg: *_ded + _gg, _caf: *_bbf + _bbc})
-					}
-				}
-			}
-			_bg = _fb(_dae, _cdf.Choice, _fcf, _bg)
+		if _ggf := _gd.Encode(_fge, _cfae.Thumbnail, nil); _ggf != nil {
+			return _ggf
 		}
 	}
-	return _bg
-}
-
-// AddDefaultSlideWithLayout tries to replicate what PowerPoint does when
-// inserting a slide with a new style by clearing placeholder content and removing
-// some placeholders.  Use AddSlideWithLayout if you need more control.
-func (_bcdg *Presentation) AddDefaultSlideWithLayout(l SlideLayout) (Slide, error) {
-	_ffe, _aacd := _bcdg.AddSlideWithLayout(l)
-	for _, _fad := range _ffe.PlaceHolders() {
-		_fad.Clear()
-		switch _fad.Type() {
-		case _g.ST_PlaceholderTypeFtr, _g.ST_PlaceholderTypeDt, _g.ST_PlaceholderTypeSldNum:
-			_fad.Remove()
+	_cgd := _ba.AbsoluteFilename(_fgde, _ba.OfficeDocumentType, 0)
+	if _eeg := _eb.MarshalXML(_fgbe, _cgd, _cfae._bag); _eeg != nil {
+		return _eeg
+	}
+	if _cdd := _eb.MarshalXML(_fgbe, _eb.RelationsPathFor(_cgd), _cfae._bebf.X()); _cdd != nil {
+		return _cdd
+	}
+	for _fbfd, _edc := range _cfae._cce {
+		_deb := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideType, _fbfd+1)
+		_eb.MarshalXML(_fgbe, _deb, _edc)
+		if !_cfae._adda[_fbfd].IsEmpty() {
+			_geb := _eb.RelationsPathFor(_deb)
+			_eb.MarshalXML(_fgbe, _geb, _cfae._adda[_fbfd].X())
 		}
 	}
-	return _ffe, _aacd
-}
-
-// PlaceHolder is a place holder from a slide.
-type PlaceHolder struct {
-	_gfe *_g.CT_Shape
-	_dge *_g.Sld
-}
-type sort2d []*TextItem
-
-// GetTextBoxes returns a list of all text boxes from a slide.
-func (_fbb Slide) GetTextBoxes() []*TextBox {
-	_ccea := []*TextBox{}
-	_febg := _fbb._dad.CSld.SpTree.Choice
-	for _, _gde := range _febg {
-		for _, _ddba := range _gde.Sp {
-			if _ddba.NvSpPr.CNvSpPr.TxBoxAttr != nil && *_ddba.NvSpPr.CNvSpPr.TxBoxAttr {
-				_ccea = append(_ccea, &TextBox{_ddba})
-			}
+	for _eeb, _cba := range _cfae._dde {
+		_facf := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideMasterType, _eeb+1)
+		_eb.MarshalXML(_fgbe, _facf, _cba)
+		if !_cfae._fbcc[_eeb].IsEmpty() {
+			_gfbg := _eb.RelationsPathFor(_facf)
+			_eb.MarshalXML(_fgbe, _gfbg, _cfae._fbcc[_eeb].X())
 		}
 	}
-	return _ccea
-}
-
-// ShowCommentsAttr returns the WebPr property.
-func (_ggdd ViewProperties) ShowCommentsAttr() *bool { return _ggdd._bcabd.ShowCommentsAttr }
-
-var _gab = false
-
-// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
-func (_afg *Slide) GetColorBySchemeColor(schClr _ge.ST_SchemeColorVal) *_ge.CT_Color {
-	_afg.ensureClrMap()
-	_caec := _afg._gabe
-	if _caec == nil {
-		return nil
-	}
-	var _fbg _ge.ST_ColorSchemeIndex
-	switch schClr.String() {
-	case "\u0062\u0067\u0031":
-		_fbg = _caec.Bg1Attr
-	case "\u0062\u0067\u0032":
-		_fbg = _caec.Bg2Attr
-	case "\u0074\u0078\u0031":
-		_fbg = _caec.Tx1Attr
-	case "\u0074\u0078\u0032":
-		_fbg = _caec.Tx2Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
-		_fbg = _caec.Accent1Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
-		_fbg = _caec.Accent2Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
-		_fbg = _caec.Accent3Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
-		_fbg = _caec.Accent4Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
-		_fbg = _caec.Accent5Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
-		_fbg = _caec.Accent6Attr
-	case "\u0068\u006c\u0069n\u006b":
-		_fbg = _caec.HlinkAttr
-	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
-		_fbg = _caec.FolHlinkAttr
-	case "\u0064\u006b\u0031":
-		_fbg = _ge.ST_ColorSchemeIndexDk1
-	case "\u0064\u006b\u0032":
-		_fbg = _ge.ST_ColorSchemeIndexDk2
-	case "\u006c\u0074\u0031":
-		_fbg = _ge.ST_ColorSchemeIndexLt1
-	case "\u006c\u0074\u0032":
-		_fbg = _ge.ST_ColorSchemeIndexLt2
-	default:
-		_fbg = _ge.ST_ColorSchemeIndexUnset
-	}
-	_fege := _afg._agf._feg[0]
-	_fbde := _fege.ThemeElements
-	if _fbde == nil {
-		return nil
-	}
-	var _fce *_ge.CT_Color
-	_ggff := _fbde.ClrScheme
-	switch _fbg.String() {
-	case "\u0064\u006b\u0031":
-		_fce = _ggff.Dk1
-	case "\u0064\u006b\u0032":
-		_fce = _ggff.Dk2
-	case "\u006c\u0074\u0031":
-		_fce = _ggff.Lt1
-	case "\u006c\u0074\u0032":
-		_fce = _ggff.Lt2
-	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
-		_fce = _ggff.Accent1
-	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
-		_fce = _ggff.Accent2
-	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
-		_fce = _ggff.Accent3
-	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
-		_fce = _ggff.Accent4
-	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
-		_fce = _ggff.Accent5
-	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
-		_fce = _ggff.Accent6
-	case "\u0068\u006c\u0069n\u006b":
-		_fce = _ggff.Hlink
-	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
-		_fce = _ggff.FolHlink
-	default:
-		return nil
-	}
-	return _fce
-}
-
-// Text returns text from a presentation as one string separated with line breaks.
-func (_dce *PresentationText) Text() string {
-	_fcac := _ac.NewBuffer([]byte{})
-	for _, _deae := range _dce.Slides {
-		_fcac.WriteString(_deae.Text())
-	}
-	return _fcac.String()
-}
-
-// Type returns the placeholder type
-func (_ccg PlaceHolder) Type() _g.ST_PlaceholderType { return _ccg._gfe.NvSpPr.NvPr.Ph.TypeAttr }
-
-// Save writes the presentation out to a writer in the Zip package format
-func (_gcc *Presentation) Save(w _b.Writer) error { return _gcc.save(w, false) }
-
-// ShowPr returns the ShowPr property.
-func (_gce PresentationProperties) ShowPr() *_g.CT_ShowProperties { return _gce._cbg.ShowPr }
-func (_dab *chart) X() *_a.ChartSpace                             { return _dab._fg }
-
-// Remove removes a placeholder from a presentation.
-func (_edg PlaceHolder) Remove() error {
-	for _dac, _ddf := range _edg._dge.CSld.SpTree.Choice {
-		for _, _ddb := range _ddf.Sp {
-			if _ddb == _edg._gfe {
-				copy(_edg._dge.CSld.SpTree.Choice[_dac:], _edg._dge.CSld.SpTree.Choice[_dac+1:])
-				_edg._dge.CSld.SpTree.Choice = _edg._dge.CSld.SpTree.Choice[0 : len(_edg._dge.CSld.SpTree.Choice)-1]
-				return nil
-			}
+	for _fbd, _gef := range _cfae._ddcg {
+		_ccbf := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideLayoutType, _fbd+1)
+		_eb.MarshalXML(_fgbe, _ccbf, _gef)
+		if !_cfae._afg[_fbd].IsEmpty() {
+			_dfd := _eb.RelationsPathFor(_ccbf)
+			_eb.MarshalXML(_fgbe, _dfd, _cfae._afg[_fbd].X())
 		}
 	}
-	return _ca.New("\u0070\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065r\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u006c\u0069\u0064\u0065")
-}
-
-// SlideScreenSize represents the slide screen size as a 2 element array
-// representing the width and height in EMU units.
-type SlideScreenSize [2]int32
-
-// SlideText is an array of extracted text items which has some methods for representing extracted text from a slide.
-type SlideText struct{ Items []*TextItem }
-
-// SaveToFile writes the Presentation out to a file.
-func (_fbcf *Presentation) SaveToFile(path string) error { return _fbcf.saveToFile(path, false) }
-
-// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
-// slide.
-func (_dfd *Slide) GetChartSpaceByRelId(relId string) *_a.ChartSpace {
-	_ebcg := _dfd.getSlideRels()
-	if (_ebcg == _da.Relationships{}) {
-		return nil
-	}
-	_acea := _ebcg.GetTargetByRelId(relId)
-	for _, _bgcd := range _dfd._agf._bcd {
-		if _acea == _bgcd.Target() {
-			return _bgcd._fg
+	for _bfea, _dcb := range _cfae._aef {
+		_daag := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.ThemeType, _bfea+1)
+		_eb.MarshalXML(_fgbe, _daag, _dcb)
+		if !_cfae._ccc[_bfea].IsEmpty() {
+			_adef := _eb.RelationsPathFor(_daag)
+			_eb.MarshalXML(_fgbe, _adef, _cfae._ccc[_bfea].X())
 		}
+	}
+	for _cdda, _dfcb := range _cfae._ccec {
+		_fda := _ba.AbsoluteFilename(_fgde, _ba.ChartType, _cdda+1)
+		_eb.MarshalXML(_fgbe, _fda, _dfcb)
+	}
+	for _cadfb, _abcd := range _cfae._edf {
+		_ecb := _ba.AbsoluteFilename(_fgde, _ba.HandoutMasterType, _cadfb+1)
+		_eb.MarshalXML(_fgbe, _ecb, _abcd)
+	}
+	for _geg, _ggbg := range _cfae._dcag {
+		_gfa := _ba.AbsoluteFilename(_fgde, _ba.NotesMasterType, _geg+1)
+		_eb.MarshalXML(_fgbe, _gfa, _ggbg)
+	}
+	for _ecgb, _cbf := range _cfae._agg {
+		_ggea := _ba.AbsoluteFilename(_fgde, _ba.CustomXMLType, _ecgb+1)
+		_eb.MarshalXML(_fgbe, _ggea, _cbf)
+	}
+	for _cfce, _ded := range _cfae.Images {
+		if _cfb := _c.AddImageToZip(_fgbe, _ded, _cfce+1, _ba.DocTypePresentation); _cfb != nil {
+			return _cfb
+		}
+	}
+	_cfae.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
+	_cfae.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_cfae.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_cfae.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
+	if _bebg := _eb.MarshalXML(_fgbe, _ba.ContentTypesFilename, _cfae.ContentTypes.X()); _bebg != nil {
+		return _bebg
+	}
+	if _aaaga := _cfae.WriteExtraFiles(_fgbe); _aaaga != nil {
+		return _aaaga
 	}
 	return nil
 }
 
-var (
-	SlideScreenSize16x9 = SlideScreenSize{12192000, 6858000}
-	SlideScreenSize4x3  = SlideScreenSize{9144000, 6858000}
-	SlideScreenSizeA4   = SlideScreenSize{9906000, 6858000}
-)
+type sort2d []*TextItem
 
-func _cdg(_ege *Presentation, _geb *_g.CT_Shape, _eaed *_g.CT_GraphicalObjectFrame, _gbg *TableInfo, _ef *_ge.CT_Transform2D, _dea int, _cda []rectangle, _efb []*_ge.CT_TextParagraph) []*TextItem {
-	_dc := []*TextItem{}
-	var _agdf, _cec, _aeca, _gdd, _cab, _aad int64
-	_gfc := _ef == nil
-	_gc := 0
-	for _, _bfe := range _efb {
-		for _, _daeb := range _bfe.EG_TextRun {
-			if _agge := _daeb.R; _agge != nil {
-				if !_gfc {
-					if _ef.Off != nil {
-						if _gcf := _ef.Ext; _gcf != nil {
-							_cab, _aad = _gcf.CxAttr, _gcf.CyAttr
-						}
-						if _afc := _ef.Off.XAttr.ST_CoordinateUnqualified; _afc != nil {
-							_agdf = *_afc
-							_cec = _agdf + _cab
-							_gfc = true
-						}
-						if _cdae := _ef.Off.YAttr.ST_CoordinateUnqualified; _cdae != nil {
-							_aeca = *_cdae
-							_gdd = _aeca + _aad
-							_gfc = true
-						}
-					}
+func (_gbaa *Presentation) onNewRelationship(_eddb *_eb.DecodeMap, _fgeg, _acca string, _cdbe []*_dg.File, _fdeg *_ec.Relationship, _agaf _eb.Target) error {
+	_gfae := _ba.DocTypePresentation
+	switch _acca {
+	case _ba.OfficeDocumentType:
+		_gbaa._bag = _bd.NewPresentation()
+		_eddb.AddTarget(_fgeg, _gbaa._bag, _acca, 0)
+		_eddb.AddTarget(_eb.RelationsPathFor(_fgeg), _gbaa._bebf.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.CorePropertiesType:
+		_eddb.AddTarget(_fgeg, _gbaa.CoreProperties.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.CustomPropertiesType:
+		_eddb.AddTarget(_fgeg, _gbaa.CustomProperties.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.PresentationPropertiesType:
+		_eddb.AddTarget(_fgeg, _gbaa._def.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.ViewPropertiesType:
+		_eddb.AddTarget(_fgeg, _gbaa._cfc.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.TableStylesType:
+		_eddb.AddTarget(_fgeg, _gbaa._gbe.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.HyperLinkType:
+		_cfg := _ef.NewCT_Hyperlink()
+		_dgbg := uint32(len(_gbaa._abg))
+		_eddb.AddTarget(_fgeg, _cfg, _acca, _dgbg)
+		_gbaa._abg = append(_gbaa._abg, _cfg)
+	case _ba.CustomXMLType:
+		_daad := &_ba.XSDAny{}
+		_cgdb := uint32(len(_gbaa._agg))
+		_eddb.AddTarget(_fgeg, _daad, _acca, _cgdb)
+		_gbaa._agg = append(_gbaa._agg, _daad)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._agg))
+	case _ba.ChartType:
+		_egc := chart{_fgb: _e.NewChartSpace()}
+		_edcb := uint32(len(_gbaa._ccec))
+		_eddb.AddTarget(_fgeg, _egc._fgb, _acca, _edcb)
+		_gbaa._ccec = append(_gbaa._ccec, &_egc)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._ccec))
+		_egc._de = _fdeg.TargetAttr
+	case _ba.HandoutMasterType:
+		_abag := _bd.NewHandoutMaster()
+		_afe := uint32(len(_gbaa._edf))
+		_eddb.AddTarget(_fgeg, _abag, _acca, _afe)
+		_gbaa._edf = append(_gbaa._edf, _abag)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._edf))
+	case _ba.NotesMasterType:
+		_fce := _bd.NewNotesMaster()
+		_ddcb := uint32(len(_gbaa._dcag))
+		_eddb.AddTarget(_fgeg, _fce, _acca, _ddcb)
+		_gbaa._dcag = append(_gbaa._dcag, _fce)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._dcag))
+	case _ba.ExtendedPropertiesType:
+		_eddb.AddTarget(_fgeg, _gbaa.AppProperties.X(), _acca, 0)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, 0)
+	case _ba.SlideType:
+		_aaf := _bd.NewSld()
+		_gbaa._cce = append(_gbaa._cce, _aaf)
+		_eddb.AddTarget(_fgeg, _aaf, _acca, uint32(len(_gbaa._cce)))
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._cce))
+		_fbca := _c.NewRelationships()
+		_eddb.AddTarget(_eb.RelationsPathFor(_fgeg), _fbca.X(), _acca, 0)
+		_gbaa._adda = append(_gbaa._adda, _fbca)
+	case _ba.SlideMasterType:
+		_fbfc := _bd.NewSldMaster()
+		if !_eddb.AddTarget(_fgeg, _fbfc, _acca, uint32(len(_gbaa._dde)+1)) {
+			return nil
+		}
+		_gbaa._dde = append(_gbaa._dde, _fbfc)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._dde))
+		_eebd := _c.NewRelationships()
+		_eddb.AddTarget(_eb.RelationsPathFor(_fgeg), _eebd.X(), _acca, 0)
+		_gbaa._fbcc = append(_gbaa._fbcc, _eebd)
+	case _ba.SlideLayoutType:
+		_dabc := _bd.NewSldLayout()
+		if !_eddb.AddTarget(_fgeg, _dabc, _acca, uint32(len(_gbaa._ddcg)+1)) {
+			return nil
+		}
+		_gbaa._ddcg = append(_gbaa._ddcg, _dabc)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._ddcg))
+		_gcga := _c.NewRelationships()
+		_eddb.AddTarget(_eb.RelationsPathFor(_fgeg), _gcga.X(), _acca, 0)
+		_gbaa._afg = append(_gbaa._afg, _gcga)
+	case _ba.ThumbnailType:
+		for _gfda, _ecf := range _cdbe {
+			if _ecf == nil {
+				continue
+			}
+			if _ecf.Name == _fgeg {
+				_fe, _edcbf := _ecf.Open()
+				if _edcbf != nil {
+					return _bg.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _edcbf)
 				}
-				_acg := append([]rectangle{}, _cda...)
-				_acg = append(_acg, rectangle{_fdb: _agdf, _agg: _cec, _fe: _aeca, _caf: _gdd})
-				_dc = append(_dc, &TextItem{Presentation: _ege, Shape: _geb, GraphicFrame: _eaed, TableInfo: _gbg, Paragraph: _bfe, Run: _agge, Text: _agge.T, _fc: _acg, _cf: _dea, _fca: _gc})
-				_gc++
+				_gbaa.Thumbnail, _, _edcbf = _eg.Decode(_fe)
+				_fe.Close()
+				if _edcbf != nil {
+					return _bg.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _edcbf)
+				}
+				_cdbe[_gfda] = nil
 			}
 		}
-	}
-	return _dc
-}
-
-// PresentationText is an array of extracted text items which has some methods for representing extracted text.
-type PresentationText struct{ Slides []*SlideText }
-
-// AddImage adds an image to the document package, returning a reference that
-// can be used to add the image to a run and place it in the document contents.
-func (_afec *Presentation) AddImage(i _da.Image) (_da.ImageRef, error) {
-	_adac := _da.MakeImageRef(i, &_afec.DocBase, _afec._fbc)
-	if i.Data == nil && i.Path == "" && i.URL == "" {
-		return _adac, _ca.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
-	}
-	if i.Format == "" {
-		return _adac, _ca.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
-	}
-	if i.Size.X == 0 || i.Size.Y == 0 {
-		return _adac, _ca.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
-	}
-	if i.Path != "" {
-		_gca := _f.Add(i.Path)
-		if _gca != nil {
-			return _adac, _gca
+	case _ba.ThemeType:
+		_gdgb := _ef.NewTheme()
+		if !_eddb.AddTarget(_fgeg, _gdgb, _acca, uint32(len(_gbaa._aef)+1)) {
+			return nil
 		}
-	}
-	_afec.Images = append(_afec.Images, _adac)
-	_afec.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
-	_afec.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_afec.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_afec.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
-	_afec.ContentTypes.EnsureDefault(i.Format, "\u0069\u006d\u0061\u0067\u0065\u002f"+i.Format)
-	return _adac, nil
-}
-
-// SetHeight sets height of slide screen size with given value in EMU units.
-func (_ega *SlideScreenSize) SetHeight(val int32) { _ega[1] = val }
-
-// AddTable adds an empty table to a slide.
-func (_fcb Slide) AddTable() *_da.Table {
-	_eace := _g.NewCT_GroupShapeChoice()
-	_fcb._dad.CSld.SpTree.Choice = append(_fcb._dad.CSld.SpTree.Choice, _eace)
-	_aaaa := _g.NewCT_GraphicalObjectFrame()
-	_eace.GraphicFrame = append(_eace.GraphicFrame, _aaaa)
-	_aaaa.Xfrm.Off = _ge.NewCT_Point2D()
-	_babc := int64(1)
-	_aaaa.Xfrm.Off.XAttr = _ge.ST_Coordinate{ST_CoordinateUnqualified: &_babc}
-	_aaaa.Xfrm.Off.YAttr = _ge.ST_Coordinate{ST_CoordinateUnqualified: &_babc}
-	_bfaa := _aaaa.Graphic.CT_GraphicalObject.GraphicData
-	_bfaa.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065"
-	_gggb := _da.NewTableWithXfrm(_aaaa.Xfrm)
-	_bfaa.Any = append(_bfaa.Any, _gggb.X())
-	return _gggb
-}
-
-// ViewProperties contains presentation specific properties.
-type ViewProperties struct{ _bcabd *_g.ViewPr }
-
-// NotesTextViewPr returns the NotesTextViewPr property.
-func (_abef ViewProperties) NotesTextViewPr() *_g.CT_NotesTextViewProperties {
-	return _abef._bcabd.NotesTextViewPr
-}
-
-// GetImageByRelID returns an ImageRef with the associated relation ID in the
-// slide.
-func (_edcf *Slide) GetImageByRelID(relID string) (_da.ImageRef, bool) {
-	_dag := _edcf.getSlideRels()
-	if (_dag == _da.Relationships{}) {
-		return _da.ImageRef{}, false
-	}
-	var _dabf string
-	for _, _eaad := range _dag.X().Relationship {
-		if _eaad.IdAttr == relID {
-			_dabf = _eaad.TargetAttr
-			break
+		_gbaa._aef = append(_gbaa._aef, _gdgb)
+		_fdeg.TargetAttr = _ba.RelativeFilename(_gfae, _agaf.Typ, _acca, len(_gbaa._aef))
+		_aeef := _c.NewRelationships()
+		_eddb.AddTarget(_eb.RelationsPathFor(_fgeg), _aeef.X(), _acca, 0)
+		_gbaa._ccc = append(_gbaa._ccc, _aeef)
+	case _ba.ImageType:
+		_fgeg = _g.Clean(_fgeg)
+		if _ebg, _gbb := _gbaa._ggb[_fgeg]; _gbb {
+			_fdeg.TargetAttr = _ebg
+			return nil
 		}
-	}
-	for _, _dbbf := range _edcf._agf.Images {
-		if _dbbf.Target() == _dabf {
-			return _dbbf, true
+		_agcf := ""
+		for _agad, _cfac := range _cdbe {
+			if _cfac == nil {
+				continue
+			}
+			if _cfac.Name == _fgeg {
+				_afcf, _acde := _eb.ExtractToDiskTmp(_cfac, _gbaa.TmpPath)
+				if _acde != nil {
+					return _acde
+				}
+				_cdbeg, _acde := _c.ImageFromStorage(_afcf)
+				if _acde != nil {
+					return _acde
+				}
+				_agcf = _cdbeg.Format
+				_fdf := _c.MakeImageRef(_cdbeg, &_gbaa.DocBase, _gbaa._bebf)
+				_fdf.SetTarget("\u002e\u002e\u002f" + _fgeg[4:])
+				_gbaa.Images = append(_gbaa.Images, _fdf)
+				_cdbe[_agad] = nil
+				_eddb.RecordIndex(_fgeg, len(_gbaa.Images))
+				break
+			}
 		}
-	}
-	return _da.ImageRef{}, false
-}
-
-// X returns the inner wrapped XML type.
-func (_df PlaceHolder) X() *_g.CT_Shape { return _df._gfe }
-
-// TableInfo is used for keep information about a table, a row and a cell where the text is located.
-type TableInfo struct {
-	Table    *_ge.CT_Table
-	Row      *_ge.CT_TableRow
-	Cell     *_ge.CT_TableCell
-	RowIndex int
-	ColIndex int
-}
-
-// GetSlideLayout returns a slide layout related to the slide.
-func (_dece *Slide) GetSlideLayout() *_g.SldLayout {
-	for _geag, _eaee := range _dece._agf.Slides() {
-		if *_dece == _eaee {
-			return _dece._agf._aaf[len(_dece._agf.Slides())-_geag-1]
-		}
+		_bbe := _eddb.IndexFor(_fgeg)
+		_fdeg.TargetAttr = _ba.RelativeImageFilename(_gfae, _agaf.Typ, _acca, _bbe, _agcf)
+		_gbaa._ggb[_fgeg] = _fdeg.TargetAttr
+	default:
+		_d.Log.Debug("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073", _acca, _fgeg)
 	}
 	return nil
 }
@@ -441,642 +305,567 @@ func (_dece *Slide) GetSlideLayout() *_g.SldLayout {
 type TextItem struct {
 	Text         string
 	Presentation *Presentation
-	Shape        *_g.CT_Shape
-	GraphicFrame *_g.CT_GraphicalObjectFrame
-	Paragraph    *_ge.CT_TextParagraph
-	Run          *_ge.CT_RegularTextRun
+	Shape        *_bd.CT_Shape
+	GraphicFrame *_bd.CT_GraphicalObjectFrame
+	Paragraph    *_ef.CT_TextParagraph
+	Run          *_ef.CT_RegularTextRun
 	TableInfo    *TableInfo
-	_fc          []rectangle
-	_cf          int
-	_fca         int
+	_adf         []rectangle
+	_fga         int
+	_ff          int
 }
 
-// New initializes and reurns a new presentation
-func New() *Presentation {
-	_bgc := _dcda()
-	_bgc.ContentTypes.AddOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-	_bgc.Rels.AddRelationship("\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063\u006f\u0072e\u002e\u0078\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006ba\u0067\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065\u0074\u0061\u0064\u0061\u0074\u0061/\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073")
-	_bgc.Rels.AddRelationship("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c", "\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073.\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069p\u0073\u002f\u0065x\u0074\u0065\u006e\u0064\u0065d\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073")
-	_bgc.Rels.AddRelationship("p\u0070t\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074a\u0074\u0069\u006f\u006e.x\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072g\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006fc\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074")
-	_bgc.Rels.AddRelationship("\u0070\u0070\u0074\u002f\u0070\u0072\u0065\u0073\u0050\u0072\u006f\u0070s\u002e\u0078\u006d\u006c", "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0070\u0072\u0065\u0073\u0050\u0072\u006f\u0070\u0073")
-	_bgc.Rels.AddRelationship("\u0070\u0070\u0074\u002f\u0076\u0069\u0065\u0077\u0050\u0072\u006f\u0070s\u002e\u0078\u006d\u006c", "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0076\u0069\u0065\u0077\u0050\u0072\u006f\u0070\u0073")
-	_bgc.Rels.AddRelationship("\u0070\u0070\u0074\u002fta\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006cf\u006fr\u006d\u0061\u0074\u0073\u002e\u006fr\u0067\u002f\u006f\u0066\u0066\u0069\u0063e\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073\u002f\u0074\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006ce\u0073")
-	_bgc._ced.SldMasterIdLst = _g.NewCT_SlideMasterIdList()
-	_gfbb := _g.NewSldMaster()
-	_gfbb.ClrMap.Bg1Attr = _ge.ST_ColorSchemeIndexLt1
-	_gfbb.ClrMap.Bg2Attr = _ge.ST_ColorSchemeIndexLt2
-	_gfbb.ClrMap.Tx1Attr = _ge.ST_ColorSchemeIndexDk1
-	_gfbb.ClrMap.Tx2Attr = _ge.ST_ColorSchemeIndexDk2
-	_gfbb.ClrMap.Accent1Attr = _ge.ST_ColorSchemeIndexAccent1
-	_gfbb.ClrMap.Accent2Attr = _ge.ST_ColorSchemeIndexAccent2
-	_gfbb.ClrMap.Accent3Attr = _ge.ST_ColorSchemeIndexAccent3
-	_gfbb.ClrMap.Accent4Attr = _ge.ST_ColorSchemeIndexAccent4
-	_gfbb.ClrMap.Accent5Attr = _ge.ST_ColorSchemeIndexAccent5
-	_gfbb.ClrMap.Accent6Attr = _ge.ST_ColorSchemeIndexAccent6
-	_gfbb.ClrMap.HlinkAttr = _ge.ST_ColorSchemeIndexHlink
-	_gfbb.ClrMap.FolHlinkAttr = _ge.ST_ColorSchemeIndexFolHlink
-	_bgc._efe = append(_bgc._efe, _gfbb)
-	_cff := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideMasterType, 1)
-	_bgc.ContentTypes.AddOverride(_cff, _eb.SlideMasterContentType)
-	_ceb := _bgc._fbc.AddAutoRelationship(_eb.DocTypePresentation, _eb.OfficeDocumentType, 1, _eb.SlideMasterType)
-	_dde := _g.NewCT_SlideMasterIdListEntry()
-	_dde.IdAttr = _eb.Uint32(2147483648)
-	_dde.RIdAttr = _ceb.ID()
-	_bgc._ced.SldMasterIdLst.SldMasterId = append(_bgc._ced.SldMasterIdLst.SldMasterId, _dde)
-	_gfeg := _da.NewRelationships()
-	_bgc._abd = append(_bgc._abd, _gfeg)
-	_bcb := _g.NewSldLayout()
-	_cebf := _gfeg.AddAutoRelationship(_eb.DocTypePresentation, _eb.SlideMasterType, 1, _eb.SlideLayoutType)
-	_dfb := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideLayoutType, 1)
-	_bgc.ContentTypes.AddOverride(_dfb, _eb.SlideLayoutContentType)
-	_gfeg.AddAutoRelationship(_eb.DocTypePresentation, _eb.SlideMasterType, 1, _eb.ThemeType)
-	_bgc._aaf = append(_bgc._aaf, _bcb)
-	_gfbb.SldLayoutIdLst = _g.NewCT_SlideLayoutIdList()
-	_fda := _g.NewCT_SlideLayoutIdListEntry()
-	_fda.IdAttr = _eb.Uint32(2147483649)
-	_fda.RIdAttr = _cebf.ID()
-	_gfbb.SldLayoutIdLst.SldLayoutId = append(_gfbb.SldLayoutIdLst.SldLayoutId, _fda)
-	_fcca := _da.NewRelationships()
-	_bgc._gfb = append(_bgc._gfb, _fcca)
-	_fcca.AddAutoRelationship(_eb.DocTypePresentation, _eb.SlideType, 1, _eb.SlideMasterType)
-	_bgc._ced.NotesSz.CxAttr = 6858000
-	_bgc._ced.NotesSz.CyAttr = 9144000
-	_adeg := _ge.NewTheme()
-	_adeg.NameAttr = _eb.String("\u0075n\u0069o\u0066\u0066\u0069\u0063\u0065\u0020\u0054\u0068\u0065\u006d\u0065")
-	_adeg.ThemeElements.ClrScheme.NameAttr = "\u004f\u0066\u0066\u0069\u0063\u0065"
-	_adeg.ThemeElements.ClrScheme.Dk1.SysClr = _ge.NewCT_SystemColor()
-	_adeg.ThemeElements.ClrScheme.Dk1.SysClr.LastClrAttr = _eb.String("\u0030\u0030\u0030\u0030\u0030\u0030")
-	_adeg.ThemeElements.ClrScheme.Dk1.SysClr.ValAttr = _ge.ST_SystemColorValWindowText
-	_adeg.ThemeElements.ClrScheme.Lt1.SysClr = _ge.NewCT_SystemColor()
-	_adeg.ThemeElements.ClrScheme.Lt1.SysClr.LastClrAttr = _eb.String("\u0066\u0066\u0066\u0066\u0066\u0066")
-	_adeg.ThemeElements.ClrScheme.Lt1.SysClr.ValAttr = _ge.ST_SystemColorValWindow
-	_adeg.ThemeElements.ClrScheme.Dk2.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Dk2.SrgbClr.ValAttr = "\u0034\u0034\u0035\u0034\u0036\u0061"
-	_adeg.ThemeElements.ClrScheme.Lt2.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Lt2.SrgbClr.ValAttr = "\u0065\u0037\u0065\u0037\u0065\u0036"
-	_adeg.ThemeElements.ClrScheme.Accent1.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent1.SrgbClr.ValAttr = "\u0034\u0034\u0037\u0032\u0063\u0034"
-	_adeg.ThemeElements.ClrScheme.Accent2.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent2.SrgbClr.ValAttr = "\u0065\u0064\u0037\u0064\u0033\u0031"
-	_adeg.ThemeElements.ClrScheme.Accent3.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent3.SrgbClr.ValAttr = "\u0061\u0035\u0061\u0035\u0061\u0035"
-	_adeg.ThemeElements.ClrScheme.Accent4.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent4.SrgbClr.ValAttr = "\u0066\u0066\u0063\u0030\u0030\u0030"
-	_adeg.ThemeElements.ClrScheme.Accent5.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent5.SrgbClr.ValAttr = "\u0035\u0062\u0039\u0062\u0064\u0035"
-	_adeg.ThemeElements.ClrScheme.Accent6.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Accent6.SrgbClr.ValAttr = "\u0037\u0030\u0061\u0064\u0034\u0037"
-	_adeg.ThemeElements.ClrScheme.Hlink.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.Hlink.SrgbClr.ValAttr = "\u0030\u0035\u0036\u0033\u0063\u0031"
-	_adeg.ThemeElements.ClrScheme.FolHlink.SrgbClr = _ge.NewCT_SRgbColor()
-	_adeg.ThemeElements.ClrScheme.FolHlink.SrgbClr.ValAttr = "\u0039\u0035\u0034\u0066\u0037\u0032"
-	_adeg.ThemeElements.FontScheme.NameAttr = "\u004f\u0066\u0066\u0069\u0063\u0065"
-	_adeg.ThemeElements.FontScheme.MajorFont.Latin.TypefaceAttr = "\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0020\u004c\u0069\u0067\u0068\u0074"
-	_adeg.ThemeElements.FontScheme.MinorFont.Latin.TypefaceAttr = "\u0043a\u006c\u0069\u0062\u0072\u0069"
-	_adeg.ThemeElements.FmtScheme.NameAttr = _eb.String("\u004f\u0066\u0066\u0069\u0063\u0065")
-	_fgc := _ge.NewEG_FillProperties()
-	_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _fgc)
-	_fgc.SolidFill = &_ge.CT_SolidColorFillProperties{SchemeClr: &_ge.CT_SchemeColor{ValAttr: _ge.ST_SchemeColorValPhClr}}
-	_fgc = _ge.NewEG_FillProperties()
-	_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _fgc)
-	_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _fgc)
-	_fgc.GradFill = &_ge.CT_GradientFillProperties{RotWithShapeAttr: _eb.Bool(true), GsLst: &_ge.CT_GradientStopList{}, Lin: &_ge.CT_LinearShadeProperties{}}
-	_fgc.GradFill.Lin.AngAttr = _eb.Int32(5400000)
-	_fgc.GradFill.Lin.ScaledAttr = _eb.Bool(false)
-	_fdcb := _ge.NewCT_GradientStop()
-	_fdcb.PosAttr.ST_PositiveFixedPercentageDecimal = _eb.Int32(0)
-	_fdcb.SchemeClr = &_ge.CT_SchemeColor{ValAttr: _ge.ST_SchemeColorValPhClr}
-	_fgc.GradFill.GsLst.Gs = append(_fgc.GradFill.GsLst.Gs, _fdcb)
-	_fdcb = _ge.NewCT_GradientStop()
-	_fdcb.PosAttr.ST_PositiveFixedPercentageDecimal = _eb.Int32(50000)
-	_fdcb.SchemeClr = &_ge.CT_SchemeColor{ValAttr: _ge.ST_SchemeColorValPhClr}
-	_fgc.GradFill.GsLst.Gs = append(_fgc.GradFill.GsLst.Gs, _fdcb)
-	_adeg.ThemeElements.FmtScheme.LnStyleLst = _ge.NewCT_LineStyleList()
-	for _bgcc := 0; _bgcc < 3; _bgcc++ {
-		_ccga := _ge.NewCT_LineProperties()
-		_ccga.WAttr = _eb.Int32(int32(6350 * (_bgcc + 1)))
-		_ccga.CapAttr = _ge.ST_LineCapFlat
-		_ccga.CmpdAttr = _ge.ST_CompoundLineSng
-		_ccga.AlgnAttr = _ge.ST_PenAlignmentCtr
-		_adeg.ThemeElements.FmtScheme.LnStyleLst.Ln = append(_adeg.ThemeElements.FmtScheme.LnStyleLst.Ln, _ccga)
+func _cdb() *Presentation {
+	_gde := &Presentation{_bag: _bd.NewPresentation()}
+	_gde._bag.SldIdLst = _bd.NewCT_SlideIdList()
+	_gde._bag.ConformanceAttr = _ab.ST_ConformanceClassTransitional
+	_gde.AppProperties = _c.NewAppProperties()
+	_gde.CoreProperties = _c.NewCoreProperties()
+	_gde._gbe = _c.NewTableStyles()
+	_gde.ContentTypes = _c.NewContentTypes()
+	_gde.Rels = _c.NewRelationships()
+	_gde._bebf = _c.NewRelationships()
+	_gde._def = NewPresentationProperties()
+	_gde._cfc = NewViewProperties()
+	_gde._ggb = map[string]string{}
+	return _gde
+}
+
+// Read reads a document from an io.Reader.
+func Read(r _ga.ReaderAt, size int64) (*Presentation, error) {
+	_gdac := _cdb()
+	_gfba, _cdbed := _b.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078")
+	if _cdbed != nil {
+		return nil, _cdbed
 	}
-	_adeg.ThemeElements.FmtScheme.EffectStyleLst = _ge.NewCT_EffectStyleList()
-	for _bdg := 0; _bdg < 3; _bdg++ {
-		_cffb := _ge.NewCT_EffectStyleItem()
-		_cffb.EffectLst = _ge.NewCT_EffectList()
-		_adeg.ThemeElements.FmtScheme.EffectStyleLst.EffectStyle = append(_adeg.ThemeElements.FmtScheme.EffectStyleLst.EffectStyle, _cffb)
+	_gdac.TmpPath = _gfba
+	_gab, _cdbed := _dg.NewReader(r, size)
+	if _cdbed != nil {
+		return nil, _bg.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _cdbed)
 	}
-	_ggfc := _ge.NewEG_FillProperties()
-	_ggfc.SolidFill = &_ge.CT_SolidColorFillProperties{SchemeClr: &_ge.CT_SchemeColor{ValAttr: _ge.ST_SchemeColorValPhClr}}
-	_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _ggfc)
-	_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _ggfc)
-	_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_adeg.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _fgc)
-	_bgc._feg = append(_bgc._feg, _adeg)
-	_dcb := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.ThemeType, 1)
-	_bgc.ContentTypes.AddOverride(_dcb, _eb.ThemeContentType)
-	_bgc._fbc.AddAutoRelationship(_eb.DocTypePresentation, _eb.OfficeDocumentType, 1, _eb.ThemeType)
-	_eaf := _da.NewRelationships()
-	_bgc._ada = append(_bgc._ada, _eaf)
-	return _bgc
-}
-
-// Slides returns the slides in the presentation.
-func (_deac *Presentation) Slides() []Slide {
-	_dcgc := []Slide{}
-	for _cde, _baeg := range _deac._eaa {
-		_dcgc = append(_dcgc, Slide{_deac._ced.SldIdLst.SldId[_cde], _baeg, _deac, nil})
+	_gacf := []*_dg.File{}
+	_gacf = append(_gacf, _gab.File...)
+	_dfae := false
+	for _, _aadb := range _gacf {
+		if _aadb.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+			_dfae = true
+			break
+		}
 	}
-	return _dcgc
-}
-func (_ecb *Presentation) saveToFile(_defg string, _eag bool) error {
-	_ebed, _deb := _ff.Create(_defg)
-	if _deb != nil {
-		return _deb
+	if _dfae {
+		_gdac.CreateCustomProperties()
 	}
-	defer _ebed.Close()
-	return _ecb.save(_ebed, _eag)
+	_cfbg := _eb.DecodeMap{}
+	_cfbg.SetOnNewRelationshipFunc(_gdac.onNewRelationship)
+	_cfbg.AddTarget(_ba.ContentTypesFilename, _gdac.ContentTypes.X(), "", 0)
+	_cfbg.AddTarget(_ba.BaseRelsFilename, _gdac.Rels.X(), "", 0)
+	if _agac := _cfbg.Decode(_gacf); _agac != nil {
+		return nil, _agac
+	}
+	for _, _aaba := range _gacf {
+		if _aaba == nil {
+			continue
+		}
+		if _eabc := _gdac.AddExtraFileFromZip(_aaba); _eabc != nil {
+			return nil, _eabc
+		}
+	}
+	if _dfae {
+		_gdeg := false
+		for _, _afee := range _gdac.Rels.X().Relationship {
+			if _afee.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+				_gdeg = true
+				break
+			}
+		}
+		if !_gdeg {
+			_gdac.AddCustomRelationships()
+		}
+	}
+	return _gdac, nil
 }
 
-// SetSize sets the slide size, take argument of SlideScreenSize.
-func (_gada *SlideSize) SetSize(sz SlideScreenSize) {
-	_gada._cgfb.CxAttr = sz[0]
-	_gada._cgfb.CyAttr = sz[1]
+// Open opens and reads a document from a file (.pptx).
+func Open(filename string) (*Presentation, error) {
+	_fgg, _bc := _fb.Open(filename)
+	if _bc != nil {
+		return nil, _bg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _bc)
+	}
+	defer _fgg.Close()
+	_aaab, _bc := _fb.Stat(filename)
+	if _bc != nil {
+		return nil, _bg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _bc)
+	}
+	_ = _aaab
+	return Read(_fgg, _aaab.Size())
 }
 
-// AddImage adds an image textbox to a slide.
-func (_fag Slide) AddImage(img _da.ImageRef) Image {
-	_bdfe := _g.NewCT_GroupShapeChoice()
-	_fag._dad.CSld.SpTree.Choice = append(_fag._dad.CSld.SpTree.Choice, _bdfe)
-	_bbfb := _g.NewCT_Picture()
-	_bdfe.Pic = append(_bdfe.Pic, _bbfb)
-	_bbfb.NvPicPr.CNvPicPr = _ge.NewCT_NonVisualPictureProperties()
-	_bbfb.NvPicPr.CNvPicPr.PicLocks = _ge.NewCT_PictureLocking()
-	_bbfb.NvPicPr.CNvPicPr.PicLocks.NoChangeAspectAttr = _eb.Bool(true)
-	_bbfb.BlipFill = _ge.NewCT_BlipFillProperties()
-	_bbfb.BlipFill.Blip = _ge.NewCT_Blip()
-	_ecff := _fag.AddImageToRels(img)
-	_bbfb.BlipFill.Blip.EmbedAttr = _eb.String(_ecff)
-	_bbfb.BlipFill.Stretch = _ge.NewCT_StretchInfoProperties()
-	_bbfb.BlipFill.Stretch.FillRect = _ge.NewCT_RelativeRect()
-	_bbfb.SpPr = _ge.NewCT_ShapeProperties()
-	_bbfb.SpPr.PrstGeom = _ge.NewCT_PresetGeometry2D()
-	_bbfb.SpPr.PrstGeom.PrstAttr = _ge.ST_ShapeTypeRect
-	_bfd := Image{_bbfb}
-	_acd := img.Size()
-	_bfd.Properties().SetWidth(_dd.Distance(_acd.X) * _dd.Pixel72)
-	_bfd.Properties().SetHeight(_dd.Distance(_acd.Y) * _dd.Pixel72)
-	_bfd.Properties().SetPosition(0, 0)
-	return _bfd
+// ExtLst returns the ExtLst property.
+func (_bageb ViewProperties) ExtLst() *_bd.CT_ExtensionList { return _bageb._dccb.ExtLst }
+func _aa(_egb *Presentation, _be []*_bd.CT_GroupShapeChoice, _dd []rectangle, _fbg []*TextItem) []*TextItem {
+	for _, _ffcb := range _be {
+		_ffb := append([]rectangle{}, _dd...)
+		for _, _adb := range _ffcb.Sp {
+			_fbg = append(_fbg, _bec(_egb, _adb, nil, nil, _adb.SpPr.Xfrm, 0, _dd, _adb.TxBody.P)...)
+		}
+		for _, _abc := range _ffcb.GraphicFrame {
+			if _abc != nil && _abc.Graphic != nil && _abc.Graphic.GraphicData != nil {
+				_dfa := _abc.Xfrm
+				for _, _ge := range _abc.Graphic.GraphicData.Any {
+					if _cfd, _bef := _ge.(*_ef.Tbl); _bef {
+						_gae := &_cfd.CT_Table
+						_aaa := 0
+						for _aab, _ffbd := range _cfd.Tr {
+							for _cfde, _af := range _ffbd.Tc {
+								_abcg := &TableInfo{Table: _gae, Row: _ffbd, Cell: _af, RowIndex: _aab, ColIndex: _cfde}
+								_fbg = append(_fbg, _bec(_egb, nil, _abc, _abcg, _dfa, _aaa, _dd, _af.TxBody.P)...)
+								_aaa++
+							}
+						}
+					}
+				}
+			}
+		}
+		for _, _eac := range _ffcb.GrpSp {
+			if _eac.GrpSpPr != nil {
+				_ccd := _eac.GrpSpPr.Xfrm
+				var _fbfa, _cge int64
+				if _ccd.Off != nil {
+					_ddc, _ddf := _ccd.Off.XAttr.ST_CoordinateUnqualified, _ccd.Off.YAttr.ST_CoordinateUnqualified
+					if _ddc != nil && _ddf != nil {
+						if _efe := _ccd.Ext; _efe != nil {
+							_fbfa, _cge = _efe.CxAttr, _efe.CyAttr
+						}
+						_ffb = append(_ffb, rectangle{_ffc: *_ddc, _adfa: *_ddf, _gf: *_ddc + _fbfa, _aba: *_ddf + _cge})
+					}
+				}
+			}
+			_fbg = _aa(_egb, _eac.Choice, _ffb, _fbg)
+		}
+	}
+	return _fbg
 }
 
-// NewSlideScreenSize returns slide screen size with default MS PowerPoint slide screen size 16x9.
-func NewSlideScreenSize() SlideScreenSize {
-	return NewSlideScreenSizeWithValue(SlideScreenSize16x9[0], SlideScreenSize16x9[1])
-}
+// WebPr returns the WebPr property.
+func (_bbbc PresentationProperties) WebPr() *_bd.CT_WebProperties { return _bbbc._fdg.WebPr }
 
-// PrnPr returns the PrnPr property.
-func (_gdc PresentationProperties) PrnPr() *_g.CT_PrintProperties { return _gdc._cbg.PrnPr }
+// OpenTemplate opens a template file.
+func OpenTemplate(fn string) (*Presentation, error) {
+	_ebe, _bgb := Open(fn)
+	if _bgb != nil {
+		return nil, _bgb
+	}
+	return _ebe, nil
+}
 
 // Width returns slide screen size width in EMU units.
-func (_cgbb *SlideScreenSize) Width() int32 { return _cgbb[0] }
+func (_dfcea *SlideScreenSize) Width() int32 { return _dfcea[0] }
+func (_cc *chart) X() *_e.ChartSpace         { return _cc._fgb }
 
-// SaveToFileAsTemplate writes the Presentation out to a file as a template.
-func (_bcg *Presentation) SaveToFileAsTemplate(path string) error { return _bcg.saveToFile(path, true) }
-
-// Size returns slide size value as SlideScreenSize.
-func (_fgga *SlideSize) Size() SlideScreenSize {
-	return SlideScreenSize{_fgga._cgfb.CxAttr, _fgga._cgfb.CyAttr}
-}
-
-// ValidateWithPath validates the slide passing path informaton for a better
-// error message.
-func (_eaba Slide) ValidateWithPath(path string) error {
-	if _deaee := _eaba._dad.ValidateWithPath(path); _deaee != nil {
-		return _deaee
+// AddImage adds an image to the document package, returning a reference that
+// can be used to add the image to a run and place it in the document contents.
+func (_adfb *Presentation) AddImage(i _c.Image) (_c.ImageRef, error) {
+	_ada := _c.MakeImageRef(i, &_adfb.DocBase, _adfb._bebf)
+	if i.Data == nil && i.Path == "" {
+		return _ada, _fg.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
 	}
-	for _, _debf := range _eaba._dad.CSld.SpTree.Choice {
-		for _, _cdbc := range _debf.Sp {
-			if _cdbc.TxBody != nil {
-				if len(_cdbc.TxBody.P) == 0 {
-					return _ca.New(path + "\u0020\u003a \u0073\u006c\u0069\u0064\u0065 \u0073\u0068\u0061\u0070\u0065 \u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0074\u0078\u0062\u006f\u0064\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0073")
-				}
-			}
+	if i.Format == "" {
+		return _ada, _fg.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
+	}
+	if i.Size.X == 0 || i.Size.Y == 0 {
+		return _ada, _fg.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
+	}
+	if i.Path != "" {
+		_ffg := _b.Add(i.Path)
+		if _ffg != nil {
+			return _ada, _ffg
 		}
 	}
-	return nil
-}
-func (_geg sort2d) Len() int { return len(_geg) }
-
-// AddSlide adds a new slide to the presentation.
-func (_efed *Presentation) AddSlide() Slide {
-	_dcg := _g.NewCT_SlideIdListEntry()
-	_dcg.IdAttr = _efed.nextSlideID()
-	_efed._ced.SldIdLst.SldId = append(_efed._ced.SldIdLst.SldId, _dcg)
-	_cdc := _g.NewSld()
-	_cdc.CSld.SpTree.NvGrpSpPr.CNvPr.IdAttr = 1
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm = _ge.NewCT_GroupTransform2D()
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Off = _ge.NewCT_Point2D()
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _eb.Int64(0)
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _eb.Int64(0)
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Ext = _ge.NewCT_PositiveSize2D()
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Ext.CxAttr = int64(0 * _dd.Point)
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.Ext.CyAttr = int64(0 * _dd.Point)
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.ChOff = _cdc.CSld.SpTree.GrpSpPr.Xfrm.Off
-	_cdc.CSld.SpTree.GrpSpPr.Xfrm.ChExt = _cdc.CSld.SpTree.GrpSpPr.Xfrm.Ext
-	_efed._eaa = append(_efed._eaa, _cdc)
-	_ddd := _efed._fbc.AddAutoRelationship(_eb.DocTypePresentation, _eb.OfficeDocumentType, len(_efed._eaa), _eb.SlideType)
-	_dcg.RIdAttr = _ddd.ID()
-	_gfd := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideType, len(_efed._eaa))
-	_efed.ContentTypes.AddOverride(_gfd, _eb.SlideContentType)
-	_bfa := _da.NewRelationships()
-	_efed._ece = append(_efed._ece, _bfa)
-	_bfa.AddAutoRelationship(_eb.DocTypePresentation, _eb.SlideType, len(_efed._aaf), _eb.SlideLayoutType)
-	return Slide{_dcg, _cdc, _efed, nil}
-}
-
-// ExtractText returns text from a presentation as a PresentationText object.
-func (_db *Presentation) ExtractText() *PresentationText {
-	_gf := []*SlideText{}
-	for _, _cg := range _db.Slides() {
-		_ba := _cg.ExtractText()
-		if _ba != nil {
-			_gf = append(_gf, _ba)
-		}
-	}
-	return &PresentationText{Slides: _gf}
-}
-
-// ExtractText returns text from a slide as a SlideText object.
-func (_gd *Slide) ExtractText() *SlideText {
-	_ddc := _fb(_gd._agf, _gd._dad.CSld.SpTree.Choice, []rectangle{}, []*TextItem{})
-	_cae.Sort(sort2d(_ddc))
-	return &SlideText{Items: _ddc}
-}
-
-// RemoveSlide removes a slide from a presentation.
-func (_cgc *Presentation) RemoveSlide(s Slide) error {
-	_fcga := false
-	_ggdf := 0
-	for _ceca, _aacf := range _cgc._eaa {
-		if _aacf == s._dad {
-			if _cgc._ced.SldIdLst.SldId[_ceca] != s._dca {
-				return _ca.New("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074")
-			}
-			copy(_cgc._eaa[_ceca:], _cgc._eaa[_ceca+1:])
-			_cgc._eaa = _cgc._eaa[0 : len(_cgc._eaa)-1]
-			copy(_cgc._ece[_ceca:], _cgc._ece[_ceca+1:])
-			_cgc._ece = _cgc._ece[0 : len(_cgc._ece)-1]
-			copy(_cgc._ced.SldIdLst.SldId[_ceca:], _cgc._ced.SldIdLst.SldId[_ceca+1:])
-			_cgc._ced.SldIdLst.SldId = _cgc._ced.SldIdLst.SldId[0 : len(_cgc._ced.SldIdLst.SldId)-1]
-			_fcga = true
-			_ggdf = _ceca
-		}
-	}
-	if !_fcga {
-		return _ca.New("u\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0073li\u0064\u0065")
-	}
-	_cddg := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideType, 0)
-	return _cgc.ContentTypes.RemoveOverrideByIndex(_cddg, _ggdf)
-}
-func (_dbc *Presentation) Validate() error {
-	if _dedd := _dbc._ced.Validate(); _dedd != nil {
-		return _dedd
-	}
-	for _dfea, _bfab := range _dbc.Slides() {
-		if _ecbd := _bfab.ValidateWithPath(_abg.Sprintf("\u0053l\u0069\u0064\u0065\u005b\u0025\u0064]", _dfea)); _ecbd != nil {
-			return _ecbd
-		}
-	}
-	for _bdb, _dgae := range _dbc._efe {
-		if _dcf := _dgae.ValidateWithPath(_abg.Sprintf("\u0053l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u005b\u0025\u0064\u005d", _bdb)); _dcf != nil {
-			return _dcf
-		}
-	}
-	for _dcbe, _gaad := range _dbc._aaf {
-		if _eab := _gaad.ValidateWithPath(_abg.Sprintf("\u0053l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u005b\u0025\u0064\u005d", _dcbe)); _eab != nil {
-			return _eab
-		}
-	}
-	return nil
-}
-func (_fde *Presentation) nextSlideID() uint32 {
-	_agb := uint32(256)
-	for _, _gea := range _fde._ced.SldIdLst.SldId {
-		if _gea.IdAttr >= _agb {
-			_agb = _gea.IdAttr + 1
-		}
-	}
-	return _agb
-}
-func (_agdg TextBox) getOff() *_ge.CT_Point2D {
-	if _agdg._eaaa.SpPr == nil {
-		_agdg._eaaa.SpPr = _ge.NewCT_ShapeProperties()
-	}
-	if _agdg._eaaa.SpPr.Xfrm == nil {
-		_agdg._eaaa.SpPr.Xfrm = _ge.NewCT_Transform2D()
-	}
-	if _agdg._eaaa.SpPr.Xfrm.Off == nil {
-		_agdg._eaaa.SpPr.Xfrm.Off = _ge.NewCT_Point2D()
-	}
-	return _agdg._eaaa.SpPr.Xfrm.Off
-}
-
-// HtmlPubPr returns the HtmlPubPr property.
-func (_ddbd PresentationProperties) HtmlPubPr() *_g.CT_HtmlPublishProperties {
-	return _ddbd._cbg.HtmlPubPr
-}
-func (_ecc *chart) RelId() string { return _ecc._ec }
-
-// Clear clears the placeholder contents and adds a single empty paragraph.  The
-// empty paragrah is required by PowerPoint or it will report the file as being
-// invalid.
-func (_bbca PlaceHolder) Clear() {
-	_bbca.ClearAll()
-	_cfc := _ge.NewCT_TextParagraph()
-	_bbca._gfe.TxBody.P = []*_ge.CT_TextParagraph{_cfc}
-	_cfc.EndParaRPr = _ge.NewCT_TextCharacterProperties()
-	_cfc.EndParaRPr.LangAttr = _eb.String("\u0065\u006e\u002dU\u0053")
-}
-
-// NewViewProperties constructs a new ViewProperties.
-func NewViewProperties() ViewProperties { return ViewProperties{_bcabd: _g.NewViewPr()} }
-
-// GetLayoutByName retrieves a slide layout given a layout name.
-func (_debg *Presentation) GetLayoutByName(name string) (SlideLayout, error) {
-	for _, _aadb := range _debg._aaf {
-		if _aadb.CSld.NameAttr != nil && name == *_aadb.CSld.NameAttr {
-			return SlideLayout{_aadb}, nil
-		}
-	}
-	return SlideLayout{}, _ca.New("\u0075\u006eab\u006c\u0065\u0020t\u006f\u0020\u0066\u0069nd \u006cay\u006f\u0075\u0074\u0020\u0077\u0069\u0074h \u0074\u0068\u0061\u0074\u0020\u006e\u0061m\u0065")
-}
-
-// AddTextBox adds an empty textbox to a slide.
-func (_bbbd Slide) AddTextBox() TextBox {
-	_debfg := _g.NewCT_GroupShapeChoice()
-	_bbbd._dad.CSld.SpTree.Choice = append(_bbbd._dad.CSld.SpTree.Choice, _debfg)
-	_dabb := _g.NewCT_Shape()
-	_debfg.Sp = append(_debfg.Sp, _dabb)
-	_dabb.SpPr = _ge.NewCT_ShapeProperties()
-	_dabb.SpPr.Xfrm = _ge.NewCT_Transform2D()
-	_dabb.SpPr.PrstGeom = _ge.NewCT_PresetGeometry2D()
-	_dabb.SpPr.PrstGeom.PrstAttr = _ge.ST_ShapeTypeRect
-	_dabb.NvSpPr = _g.NewCT_ShapeNonVisual()
-	_dabb.NvSpPr.CNvSpPr = _ge.NewCT_NonVisualDrawingShapeProps()
-	_eafb := true
-	_dabb.NvSpPr.CNvSpPr.TxBoxAttr = &_eafb
-	_dabb.TxBody = _ge.NewCT_TextBody()
-	_dabb.TxBody.BodyPr = _ge.NewCT_TextBodyProperties()
-	_dabb.TxBody.BodyPr.WrapAttr = _ge.ST_TextWrappingTypeSquare
-	_dabb.TxBody.BodyPr.SpAutoFit = _ge.NewCT_TextShapeAutofit()
-	_egca := TextBox{_dabb}
-	_egca.Properties().SetWidth(3 * _dd.Inch)
-	_egca.Properties().SetHeight(1 * _dd.Inch)
-	_egca.Properties().SetPosition(0, 0)
-	return _egca
-}
-
-type chart struct {
-	_fg *_a.ChartSpace
-	_ec string
-	_bf string
-}
-
-// SlideMasters returns the slide masters defined in the presentation.
-func (_bgb *Presentation) SlideMasters() []SlideMaster {
-	_cbge := []SlideMaster{}
-	for _cfa, _adde := range _bgb._efe {
-		_cbge = append(_cbge, SlideMaster{_bgb, _bgb._abd[_cfa], _adde})
-	}
-	return _cbge
-}
-
-// SlideSize returns presentation slide size.
-func (_febe *Presentation) SlideSize() SlideSize {
-	if _febe._ced.SldSz == nil {
-		_febe._ced.SldSz = _g.NewCT_SlideSize()
-	}
-	return SlideSize{_febe._ced.SldSz, _febe}
-}
-func (_bed *Slide) getSlideRels() _da.Relationships {
-	_bcbc := _bed._agf
-	for _fged, _dcgcf := range _bcbc.Slides() {
-		if *_bed._dad == *_dcgcf._dad {
-			return _bcbc._ece[len(_bcbc._ece)-_fged-1]
-		}
-	}
-	return _da.Relationships{}
-}
-
-// GetPlaceholder returns a placeholder given its type.  If there are multiplace
-// placeholders of the same type, this method returns the first one.  You must use the
-// PlaceHolders() method to access the others.
-func (_ebc Slide) GetPlaceholder(t _g.ST_PlaceholderType) (PlaceHolder, error) {
-	for _, _eeaf := range _ebc._dad.CSld.SpTree.Choice {
-		for _, _edb := range _eeaf.Sp {
-			if _edb.NvSpPr != nil && _edb.NvSpPr.NvPr != nil && _edb.NvSpPr.NvPr.Ph != nil {
-				if _edb.NvSpPr.NvPr.Ph.TypeAttr == t {
-					return PlaceHolder{_edb, _ebc._dad}, nil
-				}
-			}
-		}
-	}
-	return PlaceHolder{}, _ca.New("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072")
-}
-
-// NotesViewPr returns the NotesViewPr property.
-func (_cega ViewProperties) NotesViewPr() *_g.CT_NotesViewProperties { return _cega._bcabd.NotesViewPr }
-
-// ExtLst returns the ExtLst property.
-func (_ebd PresentationProperties) ExtLst() *_g.CT_ExtensionList { return _ebd._cbg.ExtLst }
-
-// NormalViewPr returns the NormalViewPr property.
-func (_gegc ViewProperties) NormalViewPr() *_g.CT_NormalViewProperties {
-	return _gegc._bcabd.NormalViewPr
-}
-
-// X returns the inner wrapped XML type.
-func (_cgfa ViewProperties) X() *_g.ViewPr { return _cgfa._bcabd }
-
-// ExtLst returns the ExtLst property.
-func (_bbgc ViewProperties) ExtLst() *_g.CT_ExtensionList { return _bbgc._bcabd.ExtLst }
-
-// SaveAsTemplate writes the presentation out to a writer in the Zip package format as a template
-func (_bgf *Presentation) SaveAsTemplate(w _b.Writer) error { return _bgf.save(w, true) }
-
-// GetTableStyleById returns *dml.CT_TableStyle by its style id.
-func (_deag *Presentation) GetTableStyleById(id string) *_ge.CT_TableStyle {
-	_eac := _deag._ggda.TblStyle()
-	for _, _cfb := range _eac {
-		if _cfb.StyleIdAttr == id {
-			return _cfb
-		}
-	}
-	return nil
-}
-func (_aaa *chart) Target() string { return _aaa._bf }
-
-// Less is for implementing sorting of two locations. Symbols share the same location if they are in the same paragraph or table. One location is 'less' than another first by y coordinate, if y coordinates are equal or differ by less than yEpsilon, then x coordinates are compared, then if they are also equal, indexes of locations in the table are compared, then positions of locations in a paragraph.
-func (_cdb sort2d) Less(i, j int) bool {
-	_afb, _aed := _cdb[i], _cdb[j]
-	_bbce, _be := _afb._fc, _aed._fc
-	_feb, _fee := len(_bbce)-1, len(_be)-1
-	_ad, _gac := 0, 0
-	for {
-		_aag, _fed, _bd, _fbd, _fba, _bgd, _dbb, _cgd := _bbce[_ad]._fe, _be[_gac]._fe, _bbce[_ad]._caf, _be[_gac]._caf, _bbce[_ad]._fdb, _be[_gac]._fdb, _bbce[_ad]._agg, _be[_gac]._agg
-		if _aag == _fed || ((_dgd.Abs(float64(_aag)-float64(_fed)) < _gddf) && ((_aag >= _fed && _aag <= _fbd) || (_fed >= _aag && _fed <= _bd)) && (_dbb < _bgd || _fba > _cgd)) {
-			if _fba == _bgd {
-				if _ad < _feb && _gac < _fee {
-					_ad++
-					_gac++
-					continue
-				}
-				if _ad >= _feb && _gac >= _fee {
-					break
-				}
-				return _ad >= _feb
-			} else {
-				return _fba < _bgd
-			}
-		} else {
-			return _aag < _fed
-		}
-	}
-	_dead, _ace, _fbf, _efa := _afb._cf, _aed._cf, _afb._fca, _aed._fca
-	if _dead == _ace {
-		return _fbf <= _efa
-	}
-	return _dead < _ace
-}
-
-// X returns the inner wrapped XML type.
-func (_affd SlideLayout) X() *_g.SldLayout { return _affd._fdda }
-func (_bbge *Presentation) save(_bdf _b.Writer, _fdcf bool) error {
-	if _gbd := _bbge._ced.Validate(); _gbd != nil {
-		_e.Log.Debug("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073", _gbd)
-	}
-	if _fdcf {
-		_bbge.ContentTypes.RemoveOverride("\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-		_bbge.ContentTypes.EnsureOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-	} else {
-		_bbge.ContentTypes.RemoveOverride("\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-		_bbge.ContentTypes.EnsureOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-	}
-	_age := _eb.DocTypePresentation
-	_cad := _eae.NewWriter(_bdf)
-	defer _cad.Close()
-	if _ffb := _agd.MarshalXML(_cad, _eb.BaseRelsFilename, _bbge.Rels.X()); _ffb != nil {
-		return _ffb
-	}
-	if _dga := _agd.MarshalXMLByType(_cad, _age, _eb.ExtendedPropertiesType, _bbge.AppProperties.X()); _dga != nil {
-		return _dga
-	}
-	if _bba := _agd.MarshalXMLByType(_cad, _age, _eb.CorePropertiesType, _bbge.CoreProperties.X()); _bba != nil {
-		return _bba
-	}
-	if _bac := _agd.MarshalXMLByType(_cad, _age, _eb.PresentationPropertiesType, _bbge._fcc.X()); _bac != nil {
-		return _bac
-	}
-	if _agea := _agd.MarshalXMLByType(_cad, _age, _eb.ViewPropertiesType, _bbge._bbd.X()); _agea != nil {
-		return _agea
-	}
-	if _dfe := _agd.MarshalXMLByType(_cad, _age, _eb.TableStylesType, _bbge._ggda.X()); _dfe != nil {
-		return _dfe
-	}
-	if _bbge.CustomProperties.X() != nil {
-		if _gfcg := _agd.MarshalXMLByType(_cad, _age, _eb.CustomPropertiesType, _bbge.CustomProperties.X()); _gfcg != nil {
-			return _gfcg
-		}
-	}
-	if _bbge.Thumbnail != nil {
-		_cfg, _bdd := _cad.Create("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067")
-		if _bdd != nil {
-			return _bdd
-		}
-		if _bdgg := _ea.Encode(_cfg, _bbge.Thumbnail, nil); _bdgg != nil {
-			return _bdgg
-		}
-	}
-	_def := _eb.AbsoluteFilename(_age, _eb.OfficeDocumentType, 0)
-	if _add := _agd.MarshalXML(_cad, _def, _bbge._ced); _add != nil {
-		return _add
-	}
-	if _cfcf := _agd.MarshalXML(_cad, _agd.RelationsPathFor(_def), _bbge._fbc.X()); _cfcf != nil {
-		return _cfcf
-	}
-	for _efad, _bcf := range _bbge._eaa {
-		_aede := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideType, _efad+1)
-		_agd.MarshalXML(_cad, _aede, _bcf)
-		if !_bbge._ece[_efad].IsEmpty() {
-			_aafd := _agd.RelationsPathFor(_aede)
-			_agd.MarshalXML(_cad, _aafd, _bbge._ece[_efad].X())
-		}
-	}
-	for _aff, _gccb := range _bbge._efe {
-		_gcfb := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideMasterType, _aff+1)
-		_agd.MarshalXML(_cad, _gcfb, _gccb)
-		if !_bbge._abd[_aff].IsEmpty() {
-			_gceb := _agd.RelationsPathFor(_gcfb)
-			_agd.MarshalXML(_cad, _gceb, _bbge._abd[_aff].X())
-		}
-	}
-	for _eee, _afe := range _bbge._aaf {
-		_ecd := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideLayoutType, _eee+1)
-		_agd.MarshalXML(_cad, _ecd, _afe)
-		if !_bbge._gfb[_eee].IsEmpty() {
-			_dba := _agd.RelationsPathFor(_ecd)
-			_agd.MarshalXML(_cad, _dba, _bbge._gfb[_eee].X())
-		}
-	}
-	for _cgdc, _ede := range _bbge._feg {
-		_dfed := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.ThemeType, _cgdc+1)
-		_agd.MarshalXML(_cad, _dfed, _ede)
-		if !_bbge._ada[_cgdc].IsEmpty() {
-			_bcc := _agd.RelationsPathFor(_dfed)
-			_agd.MarshalXML(_cad, _bcc, _bbge._ada[_cgdc].X())
-		}
-	}
-	for _ffdc, _bfad := range _bbge._bcd {
-		_dff := _eb.AbsoluteFilename(_age, _eb.ChartType, _ffdc+1)
-		_agd.MarshalXML(_cad, _dff, _bfad)
-	}
-	for _cgdce, _gcb := range _bbge._bbda {
-		_efdd := _eb.AbsoluteFilename(_age, _eb.HandoutMasterType, _cgdce+1)
-		_agd.MarshalXML(_cad, _efdd, _gcb)
-	}
-	for _dbac, _dbg := range _bbge._gacg {
-		_adef := _eb.AbsoluteFilename(_age, _eb.NotesMasterType, _dbac+1)
-		_agd.MarshalXML(_cad, _adef, _dbg)
-	}
-	for _bbcg, _cafe := range _bbge._gfed {
-		_eef := _eb.AbsoluteFilename(_age, _eb.CustomXMLType, _bbcg+1)
-		_agd.MarshalXML(_cad, _eef, _cafe)
-	}
-	for _bcdge, _aadg := range _bbge.Images {
-		if _aafe := _da.AddImageToZip(_cad, _aadg, _bcdge+1, _eb.DocTypePresentation); _aafe != nil {
-			return _aafe
-		}
-	}
-	_bbge.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
-	_bbge.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_bbge.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_bbge.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
-	if _afd := _agd.MarshalXML(_cad, _eb.ContentTypesFilename, _bbge.ContentTypes.X()); _afd != nil {
-		return _afd
-	}
-	if _bdc := _bbge.WriteExtraFiles(_cad); _bdc != nil {
-		return _bdc
-	}
-	return nil
+	_adfb.Images = append(_adfb.Images, _ada)
+	_adfb.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
+	_adfb.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_adfb.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_adfb.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
+	_adfb.ContentTypes.EnsureDefault(i.Format, "\u0069\u006d\u0061\u0067\u0065\u002f"+i.Format)
+	return _ada, nil
 }
 
 // ClearAll completely clears a placeholder. To be useable, at least one
 // paragraph must be added after ClearAll via AddParagraph.
-func (_efg PlaceHolder) ClearAll() {
-	_efg._gfe.SpPr = _ge.NewCT_ShapeProperties()
-	_efg._gfe.TxBody = _ge.NewCT_TextBody()
-	_efg._gfe.TxBody.LstStyle = _ge.NewCT_TextListStyle()
+func (_ggd PlaceHolder) ClearAll() {
+	_ggd._dfab.SpPr = _ef.NewCT_ShapeProperties()
+	_ggd._dfab.TxBody = _ef.NewCT_TextBody()
+	_ggd._dfab.TxBody.LstStyle = _ef.NewCT_TextListStyle()
 }
+func (_ddd *Presentation) Validate() error {
+	if _dcf := _ddd._bag.Validate(); _dcf != nil {
+		return _dcf
+	}
+	for _cfdc, _agf := range _ddd.Slides() {
+		if _eggb := _agf.ValidateWithPath(_bg.Sprintf("\u0053l\u0069\u0064\u0065\u005b\u0025\u0064]", _cfdc)); _eggb != nil {
+			return _eggb
+		}
+	}
+	for _gdc, _dbc := range _ddd._dde {
+		if _gfdb := _dbc.ValidateWithPath(_bg.Sprintf("\u0053l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u005b\u0025\u0064\u005d", _gdc)); _gfdb != nil {
+			return _gfdb
+		}
+	}
+	for _cfbb, _gce := range _ddd._ddcg {
+		if _eeac := _gce.ValidateWithPath(_bg.Sprintf("\u0053l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u005b\u0025\u0064\u005d", _cfbb)); _eeac != nil {
+			return _eeac
+		}
+	}
+	return nil
+}
+
+// Close closes the presentation, removing any temporary files that might have been
+// created when opening a document.
+func (_gedg *Presentation) Close() error {
+	if _gedg.TmpPath != "" {
+		return _b.RemoveAll(_gedg.TmpPath)
+	}
+	return nil
+}
+
+// New initializes and reurns a new presentation
+func New() *Presentation {
+	_cag := _cdb()
+	_cag.ContentTypes.AddOverride("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+	_cag.Rels.AddRelationship("\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063\u006f\u0072e\u002e\u0078\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006ba\u0067\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065\u0074\u0061\u0064\u0061\u0074\u0061/\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073")
+	_cag.Rels.AddRelationship("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c", "\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073.\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069p\u0073\u002f\u0065x\u0074\u0065\u006e\u0064\u0065d\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073")
+	_cag.Rels.AddRelationship("p\u0070t\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074a\u0074\u0069\u006f\u006e.x\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072g\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006fc\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074")
+	_cag.Rels.AddRelationship("\u0070\u0070\u0074\u002f\u0070\u0072\u0065\u0073\u0050\u0072\u006f\u0070s\u002e\u0078\u006d\u006c", "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0070\u0072\u0065\u0073\u0050\u0072\u006f\u0070\u0073")
+	_cag.Rels.AddRelationship("\u0070\u0070\u0074\u002f\u0076\u0069\u0065\u0077\u0050\u0072\u006f\u0070s\u002e\u0078\u006d\u006c", "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0076\u0069\u0065\u0077\u0050\u0072\u006f\u0070\u0073")
+	_cag.Rels.AddRelationship("\u0070\u0070\u0074\u002fta\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", "\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006cf\u006fr\u006d\u0061\u0074\u0073\u002e\u006fr\u0067\u002f\u006f\u0066\u0066\u0069\u0063e\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073\u002f\u0074\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006ce\u0073")
+	_cag._bag.SldMasterIdLst = _bd.NewCT_SlideMasterIdList()
+	_aefa := _bd.NewSldMaster()
+	_aefa.ClrMap.Bg1Attr = _ef.ST_ColorSchemeIndexLt1
+	_aefa.ClrMap.Bg2Attr = _ef.ST_ColorSchemeIndexLt2
+	_aefa.ClrMap.Tx1Attr = _ef.ST_ColorSchemeIndexDk1
+	_aefa.ClrMap.Tx2Attr = _ef.ST_ColorSchemeIndexDk2
+	_aefa.ClrMap.Accent1Attr = _ef.ST_ColorSchemeIndexAccent1
+	_aefa.ClrMap.Accent2Attr = _ef.ST_ColorSchemeIndexAccent2
+	_aefa.ClrMap.Accent3Attr = _ef.ST_ColorSchemeIndexAccent3
+	_aefa.ClrMap.Accent4Attr = _ef.ST_ColorSchemeIndexAccent4
+	_aefa.ClrMap.Accent5Attr = _ef.ST_ColorSchemeIndexAccent5
+	_aefa.ClrMap.Accent6Attr = _ef.ST_ColorSchemeIndexAccent6
+	_aefa.ClrMap.HlinkAttr = _ef.ST_ColorSchemeIndexHlink
+	_aefa.ClrMap.FolHlinkAttr = _ef.ST_ColorSchemeIndexFolHlink
+	_cag._dde = append(_cag._dde, _aefa)
+	_aad := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideMasterType, 1)
+	_cag.ContentTypes.AddOverride(_aad, _ba.SlideMasterContentType)
+	_ccef := _cag._bebf.AddAutoRelationship(_ba.DocTypePresentation, _ba.OfficeDocumentType, 1, _ba.SlideMasterType)
+	_dcg := _bd.NewCT_SlideMasterIdListEntry()
+	_dcg.IdAttr = _ba.Uint32(2147483648)
+	_dcg.RIdAttr = _ccef.ID()
+	_cag._bag.SldMasterIdLst.SldMasterId = append(_cag._bag.SldMasterIdLst.SldMasterId, _dcg)
+	_fcbg := _c.NewRelationships()
+	_cag._fbcc = append(_cag._fbcc, _fcbg)
+	_ead := _bd.NewSldLayout()
+	_dfb := _fcbg.AddAutoRelationship(_ba.DocTypePresentation, _ba.SlideMasterType, 1, _ba.SlideLayoutType)
+	_fgd := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideLayoutType, 1)
+	_cag.ContentTypes.AddOverride(_fgd, _ba.SlideLayoutContentType)
+	_fcbg.AddAutoRelationship(_ba.DocTypePresentation, _ba.SlideMasterType, 1, _ba.ThemeType)
+	_cag._ddcg = append(_cag._ddcg, _ead)
+	_aefa.SldLayoutIdLst = _bd.NewCT_SlideLayoutIdList()
+	_daa := _bd.NewCT_SlideLayoutIdListEntry()
+	_daa.IdAttr = _ba.Uint32(2147483649)
+	_daa.RIdAttr = _dfb.ID()
+	_aefa.SldLayoutIdLst.SldLayoutId = append(_aefa.SldLayoutIdLst.SldLayoutId, _daa)
+	_fff := _c.NewRelationships()
+	_cag._afg = append(_cag._afg, _fff)
+	_fff.AddAutoRelationship(_ba.DocTypePresentation, _ba.SlideType, 1, _ba.SlideMasterType)
+	_cag._bag.NotesSz.CxAttr = 6858000
+	_cag._bag.NotesSz.CyAttr = 9144000
+	_bge := _ef.NewTheme()
+	_bge.NameAttr = _ba.String("\u0075n\u0069o\u0066\u0066\u0069\u0063\u0065\u0020\u0054\u0068\u0065\u006d\u0065")
+	_bge.ThemeElements.ClrScheme.NameAttr = "\u004f\u0066\u0066\u0069\u0063\u0065"
+	_bge.ThemeElements.ClrScheme.Dk1.SysClr = _ef.NewCT_SystemColor()
+	_bge.ThemeElements.ClrScheme.Dk1.SysClr.LastClrAttr = _ba.String("\u0030\u0030\u0030\u0030\u0030\u0030")
+	_bge.ThemeElements.ClrScheme.Dk1.SysClr.ValAttr = _ef.ST_SystemColorValWindowText
+	_bge.ThemeElements.ClrScheme.Lt1.SysClr = _ef.NewCT_SystemColor()
+	_bge.ThemeElements.ClrScheme.Lt1.SysClr.LastClrAttr = _ba.String("\u0066\u0066\u0066\u0066\u0066\u0066")
+	_bge.ThemeElements.ClrScheme.Lt1.SysClr.ValAttr = _ef.ST_SystemColorValWindow
+	_bge.ThemeElements.ClrScheme.Dk2.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Dk2.SrgbClr.ValAttr = "\u0034\u0034\u0035\u0034\u0036\u0061"
+	_bge.ThemeElements.ClrScheme.Lt2.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Lt2.SrgbClr.ValAttr = "\u0065\u0037\u0065\u0037\u0065\u0036"
+	_bge.ThemeElements.ClrScheme.Accent1.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent1.SrgbClr.ValAttr = "\u0034\u0034\u0037\u0032\u0063\u0034"
+	_bge.ThemeElements.ClrScheme.Accent2.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent2.SrgbClr.ValAttr = "\u0065\u0064\u0037\u0064\u0033\u0031"
+	_bge.ThemeElements.ClrScheme.Accent3.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent3.SrgbClr.ValAttr = "\u0061\u0035\u0061\u0035\u0061\u0035"
+	_bge.ThemeElements.ClrScheme.Accent4.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent4.SrgbClr.ValAttr = "\u0066\u0066\u0063\u0030\u0030\u0030"
+	_bge.ThemeElements.ClrScheme.Accent5.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent5.SrgbClr.ValAttr = "\u0035\u0062\u0039\u0062\u0064\u0035"
+	_bge.ThemeElements.ClrScheme.Accent6.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Accent6.SrgbClr.ValAttr = "\u0037\u0030\u0061\u0064\u0034\u0037"
+	_bge.ThemeElements.ClrScheme.Hlink.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.Hlink.SrgbClr.ValAttr = "\u0030\u0035\u0036\u0033\u0063\u0031"
+	_bge.ThemeElements.ClrScheme.FolHlink.SrgbClr = _ef.NewCT_SRgbColor()
+	_bge.ThemeElements.ClrScheme.FolHlink.SrgbClr.ValAttr = "\u0039\u0035\u0034\u0066\u0037\u0032"
+	_bge.ThemeElements.FontScheme.NameAttr = "\u004f\u0066\u0066\u0069\u0063\u0065"
+	_bge.ThemeElements.FontScheme.MajorFont.Latin.TypefaceAttr = "\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0020\u004c\u0069\u0067\u0068\u0074"
+	_bge.ThemeElements.FontScheme.MinorFont.Latin.TypefaceAttr = "\u0043a\u006c\u0069\u0062\u0072\u0069"
+	_bge.ThemeElements.FmtScheme.NameAttr = _ba.String("\u004f\u0066\u0066\u0069\u0063\u0065")
+	_dbe := _ef.NewEG_FillProperties()
+	_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _dbe)
+	_dbe.SolidFill = &_ef.CT_SolidColorFillProperties{SchemeClr: &_ef.CT_SchemeColor{ValAttr: _ef.ST_SchemeColorValPhClr}}
+	_dbe = _ef.NewEG_FillProperties()
+	_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _dbe)
+	_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.FillStyleLst.EG_FillProperties, _dbe)
+	_dbe.GradFill = &_ef.CT_GradientFillProperties{RotWithShapeAttr: _ba.Bool(true), GsLst: &_ef.CT_GradientStopList{}, Lin: &_ef.CT_LinearShadeProperties{}}
+	_dbe.GradFill.Lin.AngAttr = _ba.Int32(5400000)
+	_dbe.GradFill.Lin.ScaledAttr = _ba.Bool(false)
+	_fag := _ef.NewCT_GradientStop()
+	_fag.PosAttr.ST_PositiveFixedPercentageDecimal = _ba.Int32(0)
+	_fag.SchemeClr = &_ef.CT_SchemeColor{ValAttr: _ef.ST_SchemeColorValPhClr}
+	_dbe.GradFill.GsLst.Gs = append(_dbe.GradFill.GsLst.Gs, _fag)
+	_fag = _ef.NewCT_GradientStop()
+	_fag.PosAttr.ST_PositiveFixedPercentageDecimal = _ba.Int32(50000)
+	_fag.SchemeClr = &_ef.CT_SchemeColor{ValAttr: _ef.ST_SchemeColorValPhClr}
+	_dbe.GradFill.GsLst.Gs = append(_dbe.GradFill.GsLst.Gs, _fag)
+	_bge.ThemeElements.FmtScheme.LnStyleLst = _ef.NewCT_LineStyleList()
+	for _becf := 0; _becf < 3; _becf++ {
+		_fbfec := _ef.NewCT_LineProperties()
+		_fbfec.WAttr = _ba.Int32(int32(6350 * (_becf + 1)))
+		_fbfec.CapAttr = _ef.ST_LineCapFlat
+		_fbfec.CmpdAttr = _ef.ST_CompoundLineSng
+		_fbfec.AlgnAttr = _ef.ST_PenAlignmentCtr
+		_bge.ThemeElements.FmtScheme.LnStyleLst.Ln = append(_bge.ThemeElements.FmtScheme.LnStyleLst.Ln, _fbfec)
+	}
+	_bge.ThemeElements.FmtScheme.EffectStyleLst = _ef.NewCT_EffectStyleList()
+	for _fgaa := 0; _fgaa < 3; _fgaa++ {
+		_bebe := _ef.NewCT_EffectStyleItem()
+		_bebe.EffectLst = _ef.NewCT_EffectList()
+		_bge.ThemeElements.FmtScheme.EffectStyleLst.EffectStyle = append(_bge.ThemeElements.FmtScheme.EffectStyleLst.EffectStyle, _bebe)
+	}
+	_dfc := _ef.NewEG_FillProperties()
+	_dfc.SolidFill = &_ef.CT_SolidColorFillProperties{SchemeClr: &_ef.CT_SchemeColor{ValAttr: _ef.ST_SchemeColorValPhClr}}
+	_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _dfc)
+	_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _dfc)
+	_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties = append(_bge.ThemeElements.FmtScheme.BgFillStyleLst.EG_FillProperties, _dbe)
+	_cag._aef = append(_cag._aef, _bge)
+	_gdb := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.ThemeType, 1)
+	_cag.ContentTypes.AddOverride(_gdb, _ba.ThemeContentType)
+	_cag._bebf.AddAutoRelationship(_ba.DocTypePresentation, _ba.OfficeDocumentType, 1, _ba.ThemeType)
+	_bed := _c.NewRelationships()
+	_cag._ccc = append(_cag._ccc, _bed)
+	return _cag
+}
+
+// Paragraphs returns the paragraphs defined in the placeholder.
+func (_fbfe PlaceHolder) Paragraphs() []_ae.Paragraph {
+	_bee := []_ae.Paragraph{}
+	for _, _eea := range _fbfe._dfab.TxBody.P {
+		_bee = append(_bee, _ae.MakeParagraph(_eea))
+	}
+	return _bee
+}
+
+// RemoveSlide removes a slide from a presentation.
+func (_dcbf *Presentation) RemoveSlide(s Slide) error {
+	_fae := false
+	_ecd := 0
+	for _bbbd, _ecc := range _dcbf._cce {
+		if _ecc == s._agcb {
+			if _dcbf._bag.SldIdLst.SldId[_bbbd] != s._ggff {
+				return _fg.New("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074")
+			}
+			copy(_dcbf._cce[_bbbd:], _dcbf._cce[_bbbd+1:])
+			_dcbf._cce = _dcbf._cce[0 : len(_dcbf._cce)-1]
+			copy(_dcbf._adda[_bbbd:], _dcbf._adda[_bbbd+1:])
+			_dcbf._adda = _dcbf._adda[0 : len(_dcbf._adda)-1]
+			copy(_dcbf._bag.SldIdLst.SldId[_bbbd:], _dcbf._bag.SldIdLst.SldId[_bbbd+1:])
+			_dcbf._bag.SldIdLst.SldId = _dcbf._bag.SldIdLst.SldId[0 : len(_dcbf._bag.SldIdLst.SldId)-1]
+			_fae = true
+			_ecd = _bbbd
+		}
+	}
+	if !_fae {
+		return _fg.New("u\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0073li\u0064\u0065")
+	}
+	_fcbd := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideType, 0)
+	return _dcbf.ContentTypes.RemoveOverrideByIndex(_fcbd, _ecd)
+}
+func (_cggb *Slide) getSlideRels() _c.Relationships {
+	_adbc := _cggb._gggc
+	for _dfgc, _ebaa := range _adbc.Slides() {
+		if *_cggb._agcb == *_ebaa._agcb {
+			return _adbc._adda[len(_adbc._adda)-_dfgc-1]
+		}
+	}
+	return _c.Relationships{}
+}
+
+// Index returns the placeholder index
+func (_dae PlaceHolder) Index() uint32 {
+	if _dae._dfab.NvSpPr.NvPr.Ph.IdxAttr == nil {
+		return 0
+	}
+	return *_dae._dfab.NvSpPr.NvPr.Ph.IdxAttr
+}
+func _bec(_dgb *Presentation, _add *_bd.CT_Shape, _ggg *_bd.CT_GraphicalObjectFrame, _abf *TableInfo, _acf *_ef.CT_Transform2D, _gfg int, _aega []rectangle, _dgg []*_ef.CT_TextParagraph) []*TextItem {
+	_cgf := []*TextItem{}
+	var _gee, _cd, _ca, _dgc, _fd, _ed int64
+	_ecg := _acf == nil
+	_bbb := 0
+	for _, _fgc := range _dgg {
+		for _, _eae := range _fgc.EG_TextRun {
+			if _bf := _eae.R; _bf != nil {
+				if !_ecg {
+					if _acf.Off != nil {
+						if _ebd := _acf.Ext; _ebd != nil {
+							_fd, _ed = _ebd.CxAttr, _ebd.CyAttr
+						}
+						if _gbg := _acf.Off.XAttr.ST_CoordinateUnqualified; _gbg != nil {
+							_gee = *_gbg
+							_cd = _gee + _fd
+							_ecg = true
+						}
+						if _fdb := _acf.Off.YAttr.ST_CoordinateUnqualified; _fdb != nil {
+							_ca = *_fdb
+							_dgc = _ca + _ed
+							_ecg = true
+						}
+					}
+				}
+				_edd := append([]rectangle{}, _aega...)
+				_edd = append(_edd, rectangle{_ffc: _gee, _gf: _cd, _adfa: _ca, _aba: _dgc})
+				_cgf = append(_cgf, &TextItem{Presentation: _dgb, Shape: _add, GraphicFrame: _ggg, TableInfo: _abf, Paragraph: _fgc, Run: _bf, Text: _bf.T, _adf: _edd, _fga: _gfg, _ff: _bbb})
+				_bbb++
+			}
+		}
+	}
+	return _cgf
+}
+
+// SlideScreenSize represents the slide screen size as a 2 element array
+// representing the width and height in EMU units.
+type SlideScreenSize [2]int32
+
+// ExtractText returns text from a presentation as a PresentationText object.
+func (_bgd *Presentation) ExtractText() *PresentationText {
+	_aeg := []*SlideText{}
+	for _, _gg := range _bgd.Slides() {
+		_ea := _gg.ExtractText()
+		if _ea != nil {
+			_aeg = append(_aeg, _ea)
+		}
+	}
+	return &PresentationText{Slides: _aeg}
+}
+
+// Slide represents a slide of a presentation.
+type Slide struct {
+	_ggff *_bd.CT_SlideIdListEntry
+	_agcb *_bd.Sld
+	_gggc *Presentation
+	_acdb *_ef.CT_ColorMapping
+}
+
+func (_fbf *chart) Target() string { return _fbf._de }
+
+// X returns the inner wrapped XML type.
+func (_bcc SlideMaster) X() *_bd.SldMaster { return _bcc._ecgbe }
+
+// X returns the inner wrapped XML type.
+func (_bdc ViewProperties) X() *_bd.ViewPr { return _bdc._dccb }
+
+// SetOffsetX sets horizontal offset of text box in distance units (see measurement package).
+func (_ggfc TextBox) SetOffsetX(offX float64) {
+	_ecgg := _ggfc.getOff()
+	_bdga := _fc.ToEMU(offX)
+	_ecgg.XAttr = _ef.ST_Coordinate{ST_CoordinateUnqualified: &_bdga}
+}
+
+// Themes returns an array of presentation themes.
+func (_cgba *Presentation) Themes() []*_ef.Theme { return _cgba._aef }
+
+// SlideMasters returns the slide masters defined in the presentation.
+func (_fgad *Presentation) SlideMasters() []SlideMaster {
+	_eda := []SlideMaster{}
+	for _aee, _efa := range _fgad._dde {
+		_eda = append(_eda, SlideMaster{_fgad, _fgad._fbcc[_aee], _efa})
+	}
+	return _eda
+}
+
+// TextBox is a text box within a slide.
+type TextBox struct{ _abca *_bd.CT_Shape }
+
+// X returns the inner wrapped XML type.
+func (_cad PlaceHolder) X() *_bd.CT_Shape { return _cad._dfab }
+
+// X returns TextBox's underlying *pml.CT_Shape.
+func (_bfgf TextBox) X() *_bd.CT_Shape { return _bfgf._abca }
+
+var (
+	SlideScreenSize16x9 = SlideScreenSize{12192000, 6858000}
+	SlideScreenSize4x3  = SlideScreenSize{9144000, 6858000}
+	SlideScreenSizeA4   = SlideScreenSize{9906000, 6858000}
+)
+
+// Less is for implementing sorting of two locations. Symbols share the same location if they are in the same paragraph or table. One location is 'less' than another first by y coordinate, if y coordinates are equal or differ by less than yEpsilon, then x coordinates are compared, then if they are also equal, indexes of locations in the table are compared, then positions of locations in a paragraph.
+func (_ccb sort2d) Less(i, j int) bool {
+	_fdbb, _gfe := _ccb[i], _ccb[j]
+	_dc, _ade := _fdbb._adf, _gfe._adf
+	_cb, _bga := len(_dc)-1, len(_ade)-1
+	_fcb, _gba := 0, 0
+	for {
+		_gfea, _gbgd, _abe, _ee, _ddg, _gfd, _gff, _acd := _dc[_fcb]._adfa, _ade[_gba]._adfa, _dc[_fcb]._aba, _ade[_gba]._aba, _dc[_fcb]._ffc, _ade[_gba]._ffc, _dc[_fcb]._gf, _ade[_gba]._gf
+		if _gfea == _gbgd || ((_aed.Abs(float64(_gfea)-float64(_gbgd)) < _eff) && ((_gfea >= _gbgd && _gfea <= _ee) || (_gbgd >= _gfea && _gbgd <= _abe)) && (_gff < _gfd || _ddg > _acd)) {
+			if _ddg == _gfd {
+				if _fcb < _cb && _gba < _bga {
+					_fcb++
+					_gba++
+					continue
+				}
+				if _fcb >= _cb && _gba >= _bga {
+					break
+				}
+				return _fcb >= _cb
+			} else {
+				return _ddg < _gfd
+			}
+		} else {
+			return _gfea < _gbgd
+		}
+	}
+	_acfe, _cga, _abef, _gfb := _fdbb._fga, _gfe._fga, _fdbb._ff, _gfe._ff
+	if _acfe == _cga {
+		return _abef <= _gfb
+	}
+	return _acfe < _cga
+}
+
+// Size returns slide size value as SlideScreenSize.
+func (_efb *SlideSize) Size() SlideScreenSize {
+	return SlideScreenSize{_efb._gegg.CxAttr, _efb._gegg.CyAttr}
+}
+
+// GetSlideLayout returns a slide layout related to the slide.
+func (_abee *Slide) GetSlideLayout() *_bd.SldLayout {
+	for _dddf, _ffd := range _abee._gggc.Slides() {
+		if *_abee == _ffd {
+			return _abee._gggc._ddcg[len(_abee._gggc.Slides())-_dddf-1]
+		}
+	}
+	return nil
+}
+
+// Slides returns the slides in the presentation.
+func (_faa *Presentation) Slides() []Slide {
+	_acfc := []Slide{}
+	for _bgg, _dcgg := range _faa._cce {
+		_acfc = append(_acfc, Slide{_faa._bag.SldIdLst.SldId[_bgg], _dcgg, _faa, nil})
+	}
+	return _acfc
+}
+func (_aec sort2d) Len() int { return len(_aec) }
 
 // NewSlideScreenSizeWithValue returns slide screen size with given width and height.
 // Width and Height value is in EMU units, use our measurement.ToEMU to convert the -
@@ -1085,741 +874,950 @@ func NewSlideScreenSizeWithValue(width, height int32) SlideScreenSize {
 	return SlideScreenSize{width, height}
 }
 
-// SlideLayouts returns a slice of all layouts in SlideMaster.
-func (_dfde SlideMaster) SlideLayouts() []SlideLayout {
-	_ccef := map[string]int{}
-	_ccge := []SlideLayout{}
-	for _, _cded := range _dfde._fbcfa.Relationships() {
-		_ddcb := _dg.Replace(_cded.Target(), ".\u002e\u002f\u0073\u006c\u0069\u0064e\u004c\u0061\u0079\u006f\u0075\u0074\u0073\u002f\u0073l\u0069\u0064\u0065L\u0061y\u006f\u0075\u0074", "", -1)
-		_ddcb = _dg.Replace(_ddcb, "\u002e\u0078\u006d\u006c", "", -1)
-		if _dgdc, _egg := _ag.ParseInt(_ddcb, 10, 32); _egg == nil {
-			_ccef[_cded.ID()] = int(_dgdc)
-		}
-	}
-	for _, _agdc := range _dfde._dadf.SldLayoutIdLst.SldLayoutId {
-		if _cfcfb, _eaab := _ccef[_agdc.RIdAttr]; _eaab {
-			_ffee := _dfde._fea._aaf[_cfcfb-1]
-			_ccge = append(_ccge, SlideLayout{_ffee})
-		}
-	}
-	return _ccge
-}
+// ClrMru returns the ClrMru property.
+func (_acdf PresentationProperties) ClrMru() *_ef.CT_ColorMRU { return _acdf._fdg.ClrMru }
 
-// Image is an image within a slide.
-type Image struct{ _gaa *_g.CT_Picture }
+// X returns the inner wrapped XML type.
+func (_eca Slide) X() *_bd.Sld { return _eca._agcb }
 
-// Close closes the presentation, removing any temporary files that might have been
-// created when opening a document.
-func (_fcff *Presentation) Close() error {
-	if _fcff.TmpPath != "" {
-		return _f.RemoveAll(_fcff.TmpPath)
+// GetTableStyleById returns *dml.CT_TableStyle by its style id.
+func (_daf *Presentation) GetTableStyleById(id string) *_ef.CT_TableStyle {
+	_gafc := _daf._gbe.TblStyle()
+	for _, _eccc := range _gafc {
+		if _eccc.StyleIdAttr == id {
+			return _eccc
+		}
 	}
 	return nil
 }
+
+// X returns the inner wrapped XML type.
+func (_dab *Presentation) X() *_bd.Presentation { return _dab._bag }
 
 type rectangle struct {
-	_fdb int64
-	_fe  int64
-	_agg int64
-	_caf int64
+	_ffc  int64
+	_adfa int64
+	_gf   int64
+	_aba  int64
 }
 
-// ClrMru returns the ClrMru property.
-func (_cbe PresentationProperties) ClrMru() *_ge.CT_ColorMRU { return _cbe._cbg.ClrMru }
-
-// Slide represents a slide of a presentation.
-type Slide struct {
-	_dca  *_g.CT_SlideIdListEntry
-	_dad  *_g.Sld
-	_agf  *Presentation
-	_gabe *_ge.CT_ColorMapping
-}
-
-// PresentationProperties contains document specific properties.
-type PresentationProperties struct{ _cbg *_g.PresentationPr }
-
-// PlaceHolders returns all of the content place holders within a given slide.
-func (_effc Slide) PlaceHolders() []PlaceHolder {
-	_cca := []PlaceHolder{}
-	for _, _cgae := range _effc._dad.CSld.SpTree.Choice {
-		for _, _ceg := range _cgae.Sp {
-			if _ceg.NvSpPr != nil && _ceg.NvSpPr.NvPr != nil && _ceg.NvSpPr.NvPr.Ph != nil {
-				_cca = append(_cca, PlaceHolder{_ceg, _effc._dad})
-			}
-		}
-	}
-	return _cca
-}
-
-// NewPresentationProperties constructs a new PresentationProperties.
-func NewPresentationProperties() PresentationProperties {
-	return PresentationProperties{_cbg: _g.NewPresentationPr()}
-}
-
-const _gddf float64 = 500000
-
-// Paragraphs returns the paragraphs defined in the placeholder.
-func (_cgf PlaceHolder) Paragraphs() []_de.Paragraph {
-	_decd := []_de.Paragraph{}
-	for _, _ade := range _cgf._gfe.TxBody.P {
-		_decd = append(_decd, _de.MakeParagraph(_ade))
-	}
-	return _decd
-}
-
-// Name returns the name of the slide layout.
-func (_dabg SlideLayout) Name() string {
-	if _dabg._fdda.CSld != nil && _dabg._fdda.CSld.NameAttr != nil {
-		return *_dabg._fdda.CSld.NameAttr
-	}
-	return ""
-}
-
-// X returns TextBox's underlying *pml.CT_Shape.
-func (_cdgb TextBox) X() *_g.CT_Shape { return _cdgb._eaaa }
-
-// GetImageByRelID returns an ImageRef with the associated relation ID in the
-// document.
-func (_beg *Presentation) GetImageByRelID(relID string) (_da.ImageRef, bool) {
-	for _, _egb := range _beg.Images {
-		if _egb.RelID() == relID {
-			return _egb, true
-		}
-	}
-	return _da.ImageRef{}, false
-}
-
-// OutlineViewPr returns the OutlineViewPr property.
-func (_bfbb ViewProperties) OutlineViewPr() *_g.CT_OutlineViewProperties {
-	return _bfbb._bcabd.OutlineViewPr
-}
-
-// SlideLayout is a layout from which slides can be created.
-type SlideLayout struct{ _fdda *_g.SldLayout }
-
-// SetText sets the text of a placeholder for the initial paragraph. This is a
-// shortcut method that is useful for things like titles which only contain a
-// single paragraph.
-func (_gad PlaceHolder) SetText(text string) {
-	_gad.Clear()
-	_ggd := _ge.NewEG_TextRun()
-	_ggd.R = _ge.NewCT_RegularTextRun()
-	_ggd.R.T = text
-	if len(_gad._gfe.TxBody.P) == 0 {
-		_gad._gfe.TxBody.P = append(_gad._gfe.TxBody.P, _ge.NewCT_TextParagraph())
-	}
-	_gad._gfe.TxBody.P[0].EG_TextRun = nil
-	_gad._gfe.TxBody.P[0].EG_TextRun = append(_gad._gfe.TxBody.P[0].EG_TextRun, _ggd)
-}
-func (_fdc sort2d) Swap(i, j int) { _fdc[i], _fdc[j] = _fdc[j], _fdc[i] }
-
-// OpenTemplate opens a template file.
-func OpenTemplate(fn string) (*Presentation, error) {
-	_ffd, _dbbd := Open(fn)
-	if _dbbd != nil {
-		return nil, _dbbd
-	}
-	return _ffd, nil
-}
-
-// LastViewAttr returns the LastViewAttr property.
-func (_eeag ViewProperties) LastViewAttr() _g.ST_ViewType { return _eeag._bcabd.LastViewAttr }
-func (_bgfa *Presentation) onNewRelationship(_bce *_agd.DecodeMap, _abcg, _cgb string, _badg []*_eae.File, _fgd *_ab.Relationship, _fbe _agd.Target) error {
-	_dddd := _eb.DocTypePresentation
-	switch _cgb {
-	case _eb.OfficeDocumentType:
-		_bgfa._ced = _g.NewPresentation()
-		_bce.AddTarget(_abcg, _bgfa._ced, _cgb, 0)
-		_bce.AddTarget(_agd.RelationsPathFor(_abcg), _bgfa._fbc.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.CorePropertiesType:
-		_bce.AddTarget(_abcg, _bgfa.CoreProperties.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.CustomPropertiesType:
-		_bce.AddTarget(_abcg, _bgfa.CustomProperties.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.PresentationPropertiesType:
-		_bce.AddTarget(_abcg, _bgfa._fcc.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.ViewPropertiesType:
-		_bce.AddTarget(_abcg, _bgfa._bbd.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.TableStylesType:
-		_bce.AddTarget(_abcg, _bgfa._ggda.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.HyperLinkType:
-		_cee := _ge.NewCT_Hyperlink()
-		_aadd := uint32(len(_bgfa._aea))
-		_bce.AddTarget(_abcg, _cee, _cgb, _aadd)
-		_bgfa._aea = append(_bgfa._aea, _cee)
-	case _eb.CustomXMLType:
-		_fcgd := &_eb.XSDAny{}
-		_ecg := uint32(len(_bgfa._gfed))
-		_bce.AddTarget(_abcg, _fcgd, _cgb, _ecg)
-		_bgfa._gfed = append(_bgfa._gfed, _fcgd)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._gfed))
-	case _eb.ChartType:
-		_ffc := chart{_fg: _a.NewChartSpace()}
-		_deadd := uint32(len(_bgfa._bcd))
-		_bce.AddTarget(_abcg, _ffc._fg, _cgb, _deadd)
-		_bgfa._bcd = append(_bgfa._bcd, &_ffc)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._bcd))
-		_ffc._bf = _fgd.TargetAttr
-	case _eb.HandoutMasterType:
-		_fga := _g.NewHandoutMaster()
-		_cga := uint32(len(_bgfa._bbda))
-		_bce.AddTarget(_abcg, _fga, _cgb, _cga)
-		_bgfa._bbda = append(_bgfa._bbda, _fga)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._bbda))
-	case _eb.NotesMasterType:
-		_caef := _g.NewNotesMaster()
-		_eagc := uint32(len(_bgfa._gacg))
-		_bce.AddTarget(_abcg, _caef, _cgb, _eagc)
-		_bgfa._gacg = append(_bgfa._gacg, _caef)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._gacg))
-	case _eb.ExtendedPropertiesType:
-		_bce.AddTarget(_abcg, _bgfa.AppProperties.X(), _cgb, 0)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, 0)
-	case _eb.SlideType:
-		_fade := _g.NewSld()
-		_bgfa._eaa = append(_bgfa._eaa, _fade)
-		_bce.AddTarget(_abcg, _fade, _cgb, uint32(len(_bgfa._eaa)))
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._eaa))
-		_edea := _da.NewRelationships()
-		_bce.AddTarget(_agd.RelationsPathFor(_abcg), _edea.X(), _cgb, 0)
-		_bgfa._ece = append(_bgfa._ece, _edea)
-	case _eb.SlideMasterType:
-		_eca := _g.NewSldMaster()
-		if !_bce.AddTarget(_abcg, _eca, _cgb, uint32(len(_bgfa._efe)+1)) {
-			return nil
-		}
-		_bgfa._efe = append(_bgfa._efe, _eca)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._efe))
-		_ggfd := _da.NewRelationships()
-		_bce.AddTarget(_agd.RelationsPathFor(_abcg), _ggfd.X(), _cgb, 0)
-		_bgfa._abd = append(_bgfa._abd, _ggfd)
-	case _eb.SlideLayoutType:
-		_bca := _g.NewSldLayout()
-		if !_bce.AddTarget(_abcg, _bca, _cgb, uint32(len(_bgfa._aaf)+1)) {
-			return nil
-		}
-		_bgfa._aaf = append(_bgfa._aaf, _bca)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._aaf))
-		_eced := _da.NewRelationships()
-		_bce.AddTarget(_agd.RelationsPathFor(_abcg), _eced.X(), _cgb, 0)
-		_bgfa._gfb = append(_bgfa._gfb, _eced)
-	case _eb.ThumbnailType:
-		for _eabg, _eafa := range _badg {
-			if _eafa == nil {
-				continue
-			}
-			if _eafa.Name == _abcg {
-				_egc, _eff := _eafa.Open()
-				if _eff != nil {
-					return _abg.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _eff)
-				}
-				_bgfa.Thumbnail, _, _eff = _c.Decode(_egc)
-				_egc.Close()
-				if _eff != nil {
-					return _abg.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _eff)
-				}
-				_badg[_eabg] = nil
-			}
-		}
-	case _eb.ThemeType:
-		_aaff := _ge.NewTheme()
-		if !_bce.AddTarget(_abcg, _aaff, _cgb, uint32(len(_bgfa._feg)+1)) {
-			return nil
-		}
-		_bgfa._feg = append(_bgfa._feg, _aaff)
-		_fgd.TargetAttr = _eb.RelativeFilename(_dddd, _fbe.Typ, _cgb, len(_bgfa._feg))
-		_bcab := _da.NewRelationships()
-		_bce.AddTarget(_agd.RelationsPathFor(_abcg), _bcab.X(), _cgb, 0)
-		_bgfa._ada = append(_bgfa._ada, _bcab)
-	case _eb.ImageType:
-		_abcg = _fd.Clean(_abcg)
-		if _efgd, _afcd := _bgfa._febb[_abcg]; _afcd {
-			_fgd.TargetAttr = _efgd
-			return nil
-		}
-		_ceba := ""
-		for _febc, _ddee := range _badg {
-			if _ddee == nil {
-				continue
-			}
-			if _ddee.Name == _abcg {
-				_bdcd, _aca := _agd.ExtractToDiskTmp(_ddee, _bgfa.TmpPath)
-				if _aca != nil {
-					return _aca
-				}
-				_gdba, _aca := _da.ImageFromStorage(_bdcd)
-				if _aca != nil {
-					return _aca
-				}
-				_ceba = _gdba.Format
-				_bag := _da.MakeImageRef(_gdba, &_bgfa.DocBase, _bgfa._fbc)
-				_bag.SetTarget("\u002e\u002e\u002f" + _abcg[4:])
-				_bgfa.Images = append(_bgfa.Images, _bag)
-				_badg[_febc] = nil
-				_bce.RecordIndex(_abcg, len(_bgfa.Images))
-				break
-			}
-		}
-		_bab := _bce.IndexFor(_abcg)
-		_fgd.TargetAttr = _eb.RelativeImageFilename(_dddd, _fbe.Typ, _cgb, _bab, _ceba)
-		_bgfa._febb[_abcg] = _fgd.TargetAttr
-	default:
-		_e.Log.Debug("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073", _cgb, _abcg)
-	}
-	return nil
-}
-
-// TextBox is a text box within a slide.
-type TextBox struct{ _eaaa *_g.CT_Shape }
-
-func _dcda() *Presentation {
-	_aae := &Presentation{_ced: _g.NewPresentation()}
-	_aae._ced.SldIdLst = _g.NewCT_SlideIdList()
-	_aae._ced.ConformanceAttr = _ae.ST_ConformanceClassTransitional
-	_aae.AppProperties = _da.NewAppProperties()
-	_aae.CoreProperties = _da.NewCoreProperties()
-	_aae._ggda = _da.NewTableStyles()
-	_aae.ContentTypes = _da.NewContentTypes()
-	_aae.Rels = _da.NewRelationships()
-	_aae._fbc = _da.NewRelationships()
-	_aae._fcc = NewPresentationProperties()
-	_aae._bbd = NewViewProperties()
-	_aae._febb = map[string]string{}
-	return _aae
-}
-
-// Open opens and reads a document from a file (.pptx).
-func Open(filename string) (*Presentation, error) {
-	_ed, _gegf := _ff.Open(filename)
-	if _gegf != nil {
-		return nil, _abg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _gegf)
-	}
-	defer _ed.Close()
-	_aba, _gegf := _ff.Stat(filename)
-	if _gegf != nil {
-		return nil, _abg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _gegf)
-	}
-	_ = _aba
-	return Read(_ed, _aba.Size())
-}
-
-// SlideViewPr returns the SlideViewPr property.
-func (_eacef ViewProperties) SlideViewPr() *_g.CT_SlideViewProperties {
-	return _eacef._bcabd.SlideViewPr
-}
-
-// SetTextAnchor controls the text anchoring
-func (_efef TextBox) SetTextAnchor(a _ge.ST_TextAnchoringType) {
-	_efef._eaaa.TxBody.BodyPr = _ge.NewCT_TextBodyProperties()
-	_efef._eaaa.TxBody.BodyPr.AnchorAttr = a
-}
-
-// Themes returns an array of presentation themes.
-func (_cdag *Presentation) Themes() []*_ge.Theme { return _cdag._feg }
-
-// Text returns text from a slide as one string separated with line breaks.
-func (_bbb *SlideText) Text() string {
-	_eea := _ac.NewBuffer([]byte{})
-	for _, _fge := range _bbb.Items {
-		if _fge.Text != "" {
-			_eea.WriteString(_fge.Text)
-			_eea.WriteString("\u000a")
-		}
-	}
-	return _eea.String()
-}
-
-// WebPr returns the WebPr property.
-func (_fcg PresentationProperties) WebPr() *_g.CT_WebProperties { return _fcg._cbg.WebPr }
+// X returns the inner wrapped XML type.
+func (_ffcd PresentationProperties) X() *_bd.PresentationPr { return _ffcd._fdg }
 
 // GetPlaceholderByIndex returns a placeholder given its index.  If there are multiplace
 // placeholders of the same index, this method returns the first one.  You must use the
 // PlaceHolders() method to access the others.
-func (_daf Slide) GetPlaceholderByIndex(idx uint32) (PlaceHolder, error) {
-	for _, _egf := range _daf._dad.CSld.SpTree.Choice {
-		for _, _bgec := range _egf.Sp {
-			if _bgec.NvSpPr != nil && _bgec.NvSpPr.NvPr != nil && _bgec.NvSpPr.NvPr.Ph != nil {
-				if (idx == 0 && _bgec.NvSpPr.NvPr.Ph.IdxAttr == nil) || (_bgec.NvSpPr.NvPr.Ph.IdxAttr != nil && *_bgec.NvSpPr.NvPr.Ph.IdxAttr == idx) {
-					return PlaceHolder{_bgec, _daf._dad}, nil
+func (_cgab Slide) GetPlaceholderByIndex(idx uint32) (PlaceHolder, error) {
+	for _, _bfba := range _cgab._agcb.CSld.SpTree.Choice {
+		for _, _geff := range _bfba.Sp {
+			if _geff.NvSpPr != nil && _geff.NvSpPr.NvPr != nil && _geff.NvSpPr.NvPr.Ph != nil {
+				if (idx == 0 && _geff.NvSpPr.NvPr.Ph.IdxAttr == nil) || (_geff.NvSpPr.NvPr.Ph.IdxAttr != nil && *_geff.NvSpPr.NvPr.Ph.IdxAttr == idx) {
+					return PlaceHolder{_geff, _cgab._agcb}, nil
 				}
 			}
 		}
 	}
-	return PlaceHolder{}, _ca.New("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072")
+	return PlaceHolder{}, _fg.New("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072")
 }
 
-// SetWidth sets width of slide screen size with given value in EMU units.
-func (_fac *SlideScreenSize) SetWidth(val int32) { _fac[0] = val }
+// Text returns text from a slide as one string separated with line breaks.
+func (_cac *SlideText) Text() string {
+	_fde := _fa.NewBuffer([]byte{})
+	for _, _dfe := range _cac.Items {
+		if _dfe.Text != "" {
+			_fde.WriteString(_dfe.Text)
+			_fde.WriteString("\u000a")
+		}
+	}
+	return _fde.String()
+}
 
-// Read reads a document from an io.Reader.
-func Read(r _b.ReaderAt, size int64) (*Presentation, error) {
-	_dgg := _dcda()
-	_dffc, _badf := _f.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078")
-	if _badf != nil {
-		return nil, _badf
+// ExtractText returns text from a slide as a SlideText object.
+func (_df *Slide) ExtractText() *SlideText {
+	_egg := _aa(_df._gggc, _df._agcb.CSld.SpTree.Choice, []rectangle{}, []*TextItem{})
+	_gb.Sort(sort2d(_egg))
+	return &SlideText{Items: _egg}
+}
+
+// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
+func (_fgga *Slide) GetColorBySchemeColor(schClr _ef.ST_SchemeColorVal) *_ef.CT_Color {
+	_fgga.ensureClrMap()
+	_facc := _fgga._acdb
+	if _facc == nil {
+		return nil
 	}
-	_dgg.TmpPath = _dffc
-	_ecgg, _badf := _eae.NewReader(r, size)
-	if _badf != nil {
-		return nil, _abg.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _badf)
+	var _adaeg _ef.ST_ColorSchemeIndex
+	switch schClr.String() {
+	case "\u0062\u0067\u0031":
+		_adaeg = _facc.Bg1Attr
+	case "\u0062\u0067\u0032":
+		_adaeg = _facc.Bg2Attr
+	case "\u0074\u0078\u0031":
+		_adaeg = _facc.Tx1Attr
+	case "\u0074\u0078\u0032":
+		_adaeg = _facc.Tx2Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
+		_adaeg = _facc.Accent1Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
+		_adaeg = _facc.Accent2Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
+		_adaeg = _facc.Accent3Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
+		_adaeg = _facc.Accent4Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
+		_adaeg = _facc.Accent5Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
+		_adaeg = _facc.Accent6Attr
+	case "\u0068\u006c\u0069n\u006b":
+		_adaeg = _facc.HlinkAttr
+	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
+		_adaeg = _facc.FolHlinkAttr
+	case "\u0064\u006b\u0031":
+		_adaeg = _ef.ST_ColorSchemeIndexDk1
+	case "\u0064\u006b\u0032":
+		_adaeg = _ef.ST_ColorSchemeIndexDk2
+	case "\u006c\u0074\u0031":
+		_adaeg = _ef.ST_ColorSchemeIndexLt1
+	case "\u006c\u0074\u0032":
+		_adaeg = _ef.ST_ColorSchemeIndexLt2
+	default:
+		_adaeg = _ef.ST_ColorSchemeIndexUnset
 	}
-	_ebaf := []*_eae.File{}
-	_ebaf = append(_ebaf, _ecgg.File...)
-	_cdee := false
-	for _, _cgdf := range _ebaf {
-		if _cgdf.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-			_cdee = true
+	_fba := _fgga._gggc._aef[0]
+	_bede := _fba.ThemeElements
+	if _bede == nil {
+		return nil
+	}
+	var _bdad *_ef.CT_Color
+	_cdac := _bede.ClrScheme
+	switch _adaeg.String() {
+	case "\u0064\u006b\u0031":
+		_bdad = _cdac.Dk1
+	case "\u0064\u006b\u0032":
+		_bdad = _cdac.Dk2
+	case "\u006c\u0074\u0031":
+		_bdad = _cdac.Lt1
+	case "\u006c\u0074\u0032":
+		_bdad = _cdac.Lt2
+	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
+		_bdad = _cdac.Accent1
+	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
+		_bdad = _cdac.Accent2
+	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
+		_bdad = _cdac.Accent3
+	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
+		_bdad = _cdac.Accent4
+	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
+		_bdad = _cdac.Accent5
+	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
+		_bdad = _cdac.Accent6
+	case "\u0068\u006c\u0069n\u006b":
+		_bdad = _cdac.Hlink
+	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
+		_bdad = _cdac.FolHlink
+	default:
+		return nil
+	}
+	return _bdad
+}
+
+// Height returns slide screen size height in EMU units.
+func (_ffdd *SlideScreenSize) Height() int32 { return _ffdd[1] }
+
+// SaveToFileAsTemplate writes the Presentation out to a file as a template.
+func (_ccf *Presentation) SaveToFileAsTemplate(path string) error { return _ccf.saveToFile(path, true) }
+
+// X returns the inner wrapped XML type.
+func (_cae SlideLayout) X() *_bd.SldLayout { return _cae._ffba }
+
+// SetHeight sets height of slide screen size with given value in EMU units.
+func (_bgbd *SlideScreenSize) SetHeight(val int32) { _bgbd[1] = val }
+
+// AddImageToRels adds an image relationship to a slide without putting image on the slide.
+func (_ffgc Slide) AddImageToRels(img _c.ImageRef) string {
+	_afdb := 0
+	for _adeg, _cbfg := range _ffgc._gggc.Images {
+		if _cbfg == img {
+			_afdb = _adeg + 1
 			break
 		}
 	}
-	if _cdee {
-		_dgg.CreateCustomProperties()
-	}
-	_cbc := _agd.DecodeMap{}
-	_cbc.SetOnNewRelationshipFunc(_dgg.onNewRelationship)
-	_cbc.AddTarget(_eb.ContentTypesFilename, _dgg.ContentTypes.X(), "", 0)
-	_cbc.AddTarget(_eb.BaseRelsFilename, _dgg.Rels.X(), "", 0)
-	if _bfbd := _cbc.Decode(_ebaf); _bfbd != nil {
-		return nil, _bfbd
-	}
-	for _, _gfbe := range _ebaf {
-		if _gfbe == nil {
-			continue
-		}
-		if _gcd := _dgg.AddExtraFileFromZip(_gfbe); _gcd != nil {
-			return nil, _gcd
+	var _baf string
+	for _bebd, _fcda := range _ffgc._gggc.Slides() {
+		if _fcda._agcb == _ffgc._agcb {
+			_fbdg := _bg.Sprintf("\u002e\u002e\u002f\u006ded\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", _afdb, img.Format())
+			_ccdc := _ffgc._gggc._adda[_bebd].AddRelationship(_fbdg, _ba.ImageType)
+			_baf = _ccdc.ID()
 		}
 	}
-	if _cdee {
-		_aagg := false
-		for _, _faba := range _dgg.Rels.X().Relationship {
-			if _faba.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-				_aagg = true
-				break
-			}
+	return _baf
+}
+
+// GetImageByRelID returns an ImageRef with the associated relation ID in the
+// slide.
+func (_ecab *Slide) GetImageByRelID(relID string) (_c.ImageRef, bool) {
+	_bab := _ecab.getSlideRels()
+	if (_bab == _c.Relationships{}) {
+		return _c.ImageRef{}, false
+	}
+	var _cbbd string
+	for _, _agfa := range _bab.X().Relationship {
+		if _agfa.IdAttr == relID {
+			_cbbd = _agfa.TargetAttr
+			break
 		}
-		if !_aagg {
-			_dgg.AddCustomRelationships()
+	}
+	for _, _feg := range _ecab._gggc.Images {
+		if _feg.Target() == _cbbd {
+			return _feg, true
 		}
 	}
-	return _dgg, nil
+	return _c.ImageRef{}, false
 }
 
-// Properties returns the properties of the TextBox.
-func (_cce Image) Properties() _de.ShapeProperties {
-	if _cce._gaa.SpPr == nil {
-		_cce._gaa.SpPr = _ge.NewCT_ShapeProperties()
-	}
-	return _de.MakeShapeProperties(_cce._gaa.SpPr)
-}
+// ShowCommentsAttr returns the WebPr property.
+func (_abgf ViewProperties) ShowCommentsAttr() *bool { return _abgf._dccb.ShowCommentsAttr }
 
-// X returns the inner wrapped XML type.
-func (_agef SlideMaster) X() *_g.SldMaster { return _agef._dadf }
-
-// Properties returns the properties of the TextBox.
-func (_bfae TextBox) Properties() _de.ShapeProperties {
-	if _bfae._eaaa.SpPr == nil {
-		_bfae._eaaa.SpPr = _ge.NewCT_ShapeProperties()
-	}
-	return _de.MakeShapeProperties(_bfae._eaaa.SpPr)
+// SetSize sets the slide size, take argument of SlideScreenSize.
+func (_dda *SlideSize) SetSize(sz SlideScreenSize) {
+	_dda._gegg.CxAttr = sz[0]
+	_dda._gegg.CyAttr = sz[1]
 }
-
-// SetOffsetX sets horizontal offset of text box in distance units (see measurement package).
-func (_deaddf TextBox) SetOffsetX(offX float64) {
-	_fadc := _deaddf.getOff()
-	_dged := _dd.ToEMU(offX)
-	_fadc.XAttr = _ge.ST_Coordinate{ST_CoordinateUnqualified: &_dged}
-}
+func (_bda *chart) RelId() string { return _bda._fbc }
+func (_afb sort2d) Swap(i, j int) { _afb[i], _afb[j] = _afb[j], _afb[i] }
 
 // GridSpacing returns the GridSpacing property.
-func (_gag ViewProperties) GridSpacing() *_ge.CT_PositiveSize2D { return _gag._bcabd.GridSpacing }
+func (_afcd ViewProperties) GridSpacing() *_ef.CT_PositiveSize2D { return _afcd._dccb.GridSpacing }
 
-// X returns the inner wrapped XML type.
-func (_ebe *Presentation) X() *_g.Presentation { return _ebe._ced }
-
-// Height returns slide screen size height in EMU units.
-func (_gfa *SlideScreenSize) Height() int32 { return _gfa[1] }
-
-// SlideSize represents a slide size of a presentation.
-type SlideSize struct {
-	_cgfb *_g.CT_SlideSize
-	_gggc *Presentation
+// GetLayoutByName retrieves a slide layout given a layout name.
+func (_eccd *Presentation) GetLayoutByName(name string) (SlideLayout, error) {
+	for _, _ccdg := range _eccd._ddcg {
+		if _ccdg.CSld.NameAttr != nil && name == *_ccdg.CSld.NameAttr {
+			return SlideLayout{_ccdg}, nil
+		}
+	}
+	return SlideLayout{}, _fg.New("\u0075\u006eab\u006c\u0065\u0020t\u006f\u0020\u0066\u0069nd \u006cay\u006f\u0075\u0074\u0020\u0077\u0069\u0074h \u0074\u0068\u0061\u0074\u0020\u006e\u0061m\u0065")
 }
 
-func (_fgaa *Slide) ensureClrMap() {
-	if len(_fgaa._agf._efe) == 0 || len(_fgaa._agf._feg) == 0 {
+// NotesViewPr returns the NotesViewPr property.
+func (_ddgc ViewProperties) NotesViewPr() *_bd.CT_NotesViewProperties { return _ddgc._dccb.NotesViewPr }
+
+// PresentationProperties contains document specific properties.
+type PresentationProperties struct{ _fdg *_bd.PresentationPr }
+
+// Remove removes a placeholder from a presentation.
+func (_dbd PlaceHolder) Remove() error {
+	for _fgcd, _bbd := range _dbd._gaf.CSld.SpTree.Choice {
+		for _, _acc := range _bbd.Sp {
+			if _acc == _dbd._dfab {
+				copy(_dbd._gaf.CSld.SpTree.Choice[_fgcd:], _dbd._gaf.CSld.SpTree.Choice[_fgcd+1:])
+				_dbd._gaf.CSld.SpTree.Choice = _dbd._gaf.CSld.SpTree.Choice[0 : len(_dbd._gaf.CSld.SpTree.Choice)-1]
+				return nil
+			}
+		}
+	}
+	return _fg.New("\u0070\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065r\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u006c\u0069\u0064\u0065")
+}
+
+// AddTable adds an empty table to a slide.
+func (_accb Slide) AddTable() *_c.Table {
+	_agda := _bd.NewCT_GroupShapeChoice()
+	_accb._agcb.CSld.SpTree.Choice = append(_accb._agcb.CSld.SpTree.Choice, _agda)
+	_afba := _bd.NewCT_GraphicalObjectFrame()
+	_agda.GraphicFrame = append(_agda.GraphicFrame, _afba)
+	_afba.Xfrm.Off = _ef.NewCT_Point2D()
+	_ddb := int64(1)
+	_afba.Xfrm.Off.XAttr = _ef.ST_Coordinate{ST_CoordinateUnqualified: &_ddb}
+	_afba.Xfrm.Off.YAttr = _ef.ST_Coordinate{ST_CoordinateUnqualified: &_ddb}
+	_eaa := _afba.Graphic.CT_GraphicalObject.GraphicData
+	_eaa.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065"
+	_ecgc := _c.NewTableWithXfrm(_afba.Xfrm)
+	_eaa.Any = append(_eaa.Any, _ecgc.X())
+	return _ecgc
+}
+
+// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
+func (_edfc *Presentation) GetColorBySchemeColor(schClr _ef.ST_SchemeColorVal) *_ef.CT_Color {
+	if len(_edfc._dde) == 0 || len(_edfc._aef) == 0 {
+		return nil
+	}
+	var _afda _ef.ST_ColorSchemeIndex
+	_fad := _edfc._dde[0]
+	_dfg := _fad.ClrMap
+	switch schClr.String() {
+	case "\u0062\u0067\u0031":
+		_afda = _dfg.Bg1Attr
+	case "\u0062\u0067\u0032":
+		_afda = _dfg.Bg2Attr
+	case "\u0074\u0078\u0031":
+		_afda = _dfg.Tx1Attr
+	case "\u0074\u0078\u0032":
+		_afda = _dfg.Tx2Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
+		_afda = _dfg.Accent1Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
+		_afda = _dfg.Accent2Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
+		_afda = _dfg.Accent3Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
+		_afda = _dfg.Accent4Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
+		_afda = _dfg.Accent5Attr
+	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
+		_afda = _dfg.Accent6Attr
+	case "\u0068\u006c\u0069n\u006b":
+		_afda = _dfg.HlinkAttr
+	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
+		_afda = _dfg.FolHlinkAttr
+	case "\u0064\u006b\u0031":
+		_afda = _ef.ST_ColorSchemeIndexDk1
+	case "\u0064\u006b\u0032":
+		_afda = _ef.ST_ColorSchemeIndexDk2
+	case "\u006c\u0074\u0031":
+		_afda = _ef.ST_ColorSchemeIndexLt1
+	case "\u006c\u0074\u0032":
+		_afda = _ef.ST_ColorSchemeIndexLt2
+	default:
+		_afda = _ef.ST_ColorSchemeIndexUnset
+	}
+	_abfc := _edfc._aef[0]
+	_gdad := _abfc.ThemeElements
+	if _gdad == nil {
+		return nil
+	}
+	var _eaf *_ef.CT_Color
+	_gdbe := _gdad.ClrScheme
+	switch _afda.String() {
+	case "\u0064\u006b\u0031":
+		_eaf = _gdbe.Dk1
+	case "\u0064\u006b\u0032":
+		_eaf = _gdbe.Dk2
+	case "\u006c\u0074\u0031":
+		_eaf = _gdbe.Lt1
+	case "\u006c\u0074\u0032":
+		_eaf = _gdbe.Lt2
+	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
+		_eaf = _gdbe.Accent1
+	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
+		_eaf = _gdbe.Accent2
+	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
+		_eaf = _gdbe.Accent3
+	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
+		_eaf = _gdbe.Accent4
+	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
+		_eaf = _gdbe.Accent5
+	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
+		_eaf = _gdbe.Accent6
+	case "\u0068\u006c\u0069n\u006b":
+		_eaf = _gdbe.Hlink
+	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
+		_eaf = _gdbe.FolHlink
+	default:
+		return nil
+	}
+	return _eaf
+}
+
+// GetPlaceholder returns a placeholder given its type.  If there are multiplace
+// placeholders of the same type, this method returns the first one.  You must use the
+// PlaceHolders() method to access the others.
+func (_edcdf Slide) GetPlaceholder(t _bd.ST_PlaceholderType) (PlaceHolder, error) {
+	for _, _bgf := range _edcdf._agcb.CSld.SpTree.Choice {
+		for _, _bfeab := range _bgf.Sp {
+			if _bfeab.NvSpPr != nil && _bfeab.NvSpPr.NvPr != nil && _bfeab.NvSpPr.NvPr.Ph != nil {
+				if _bfeab.NvSpPr.NvPr.Ph.TypeAttr == t {
+					return PlaceHolder{_bfeab, _edcdf._agcb}, nil
+				}
+			}
+		}
+	}
+	return PlaceHolder{}, _fg.New("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072")
+}
+func (_ddeg *Slide) ensureClrMap() {
+	if len(_ddeg._gggc._dde) == 0 || len(_ddeg._gggc._aef) == 0 {
 		return
 	}
-	_bbdd := _fgaa._agf._efe[0]
-	_bcfb := _bbdd.ClrMap
-	if _agcd := _fgaa._dad.ClrMapOvr; _agcd != nil {
-		if _fcge := _agcd.Choice; _fcge != nil {
-			if _fcge.MasterClrMapping == nil {
-				if _ceed := _fcge.OverrideClrMapping; _ceed != nil {
-					if _ceed.Bg1Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Bg1Attr = _ceed.Bg1Attr
+	_bage := _ddeg._gggc._dde[0]
+	_dedc := _bage.ClrMap
+	if _cbd := _ddeg._agcb.ClrMapOvr; _cbd != nil {
+		if _dcbd := _cbd.Choice; _dcbd != nil {
+			if _dcbd.MasterClrMapping == nil {
+				if _abcgb := _dcbd.OverrideClrMapping; _abcgb != nil {
+					if _abcgb.Bg1Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Bg1Attr = _abcgb.Bg1Attr
 					}
-					if _ceed.Tx1Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Tx1Attr = _ceed.Tx1Attr
+					if _abcgb.Tx1Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Tx1Attr = _abcgb.Tx1Attr
 					}
-					if _ceed.Bg2Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Bg2Attr = _ceed.Bg2Attr
+					if _abcgb.Bg2Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Bg2Attr = _abcgb.Bg2Attr
 					}
-					if _ceed.Tx2Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Tx2Attr = _ceed.Tx2Attr
+					if _abcgb.Tx2Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Tx2Attr = _abcgb.Tx2Attr
 					}
-					if _ceed.Accent1Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent1Attr = _ceed.Accent1Attr
+					if _abcgb.Accent1Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent1Attr = _abcgb.Accent1Attr
 					}
-					if _ceed.Accent2Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent2Attr = _ceed.Accent2Attr
+					if _abcgb.Accent2Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent2Attr = _abcgb.Accent2Attr
 					}
-					if _ceed.Accent3Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent3Attr = _ceed.Accent3Attr
+					if _abcgb.Accent3Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent3Attr = _abcgb.Accent3Attr
 					}
-					if _ceed.Accent4Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent4Attr = _ceed.Accent4Attr
+					if _abcgb.Accent4Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent4Attr = _abcgb.Accent4Attr
 					}
-					if _ceed.Accent5Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent5Attr = _ceed.Accent5Attr
+					if _abcgb.Accent5Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent5Attr = _abcgb.Accent5Attr
 					}
-					if _ceed.Accent6Attr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.Accent6Attr = _ceed.Accent6Attr
+					if _abcgb.Accent6Attr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.Accent6Attr = _abcgb.Accent6Attr
 					}
-					if _ceed.HlinkAttr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.HlinkAttr = _ceed.HlinkAttr
+					if _abcgb.HlinkAttr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.HlinkAttr = _abcgb.HlinkAttr
 					}
-					if _ceed.FolHlinkAttr != _ge.ST_ColorSchemeIndexUnset {
-						_bcfb.FolHlinkAttr = _ceed.FolHlinkAttr
+					if _abcgb.FolHlinkAttr != _ef.ST_ColorSchemeIndexUnset {
+						_dedc.FolHlinkAttr = _abcgb.FolHlinkAttr
 					}
 				}
 			}
 		}
 	}
-	_fgaa._gabe = _bcfb
+	_ddeg._acdb = _dedc
+}
+func (_ebae TextBox) getOff() *_ef.CT_Point2D {
+	if _ebae._abca.SpPr == nil {
+		_ebae._abca.SpPr = _ef.NewCT_ShapeProperties()
+	}
+	if _ebae._abca.SpPr.Xfrm == nil {
+		_ebae._abca.SpPr.Xfrm = _ef.NewCT_Transform2D()
+	}
+	if _ebae._abca.SpPr.Xfrm.Off == nil {
+		_ebae._abca.SpPr.Xfrm.Off = _ef.NewCT_Point2D()
+	}
+	return _ebae._abca.SpPr.Xfrm.Off
+}
+
+// NewSlideScreenSize returns slide screen size with default MS PowerPoint slide screen size 16x9.
+func NewSlideScreenSize() SlideScreenSize {
+	return NewSlideScreenSizeWithValue(SlideScreenSize16x9[0], SlideScreenSize16x9[1])
+}
+
+// NotesTextViewPr returns the NotesTextViewPr property.
+func (_ggdg ViewProperties) NotesTextViewPr() *_bd.CT_NotesTextViewProperties {
+	return _ggdg._dccb.NotesTextViewPr
+}
+
+// GetTextBoxes returns a list of all text boxes from a slide.
+func (_gdaa Slide) GetTextBoxes() []*TextBox {
+	_gdd := []*TextBox{}
+	_gfdg := _gdaa._agcb.CSld.SpTree.Choice
+	for _, _gbf := range _gfdg {
+		for _, _fbe := range _gbf.Sp {
+			if _fbe.NvSpPr.CNvSpPr.TxBoxAttr != nil && *_fbe.NvSpPr.CNvSpPr.TxBoxAttr {
+				_gdd = append(_gdd, &TextBox{_fbe})
+			}
+		}
+	}
+	return _gdd
+}
+
+// SaveToFile writes the Presentation out to a file.
+func (_adea *Presentation) SaveToFile(path string) error { return _adea.saveToFile(path, false) }
+func (_fcd *Presentation) nextSlideID() uint32 {
+	_gfbd := uint32(256)
+	for _, _ffe := range _fcd._bag.SldIdLst.SldId {
+		if _ffe.IdAttr >= _gfbd {
+			_gfbd = _ffe.IdAttr + 1
+		}
+	}
+	return _gfbd
+}
+
+// SlideLayouts returns a slice of all layouts in SlideMaster.
+func (_aadc SlideMaster) SlideLayouts() []SlideLayout {
+	_gbc := map[string]int{}
+	_dabb := []SlideLayout{}
+	for _, _fadc := range _aadc._ffdg.Relationships() {
+		_bdg := _ad.Replace(_fadc.Target(), ".\u002e\u002f\u0073\u006c\u0069\u0064e\u004c\u0061\u0079\u006f\u0075\u0074\u0073\u002f\u0073l\u0069\u0064\u0065L\u0061y\u006f\u0075\u0074", "", -1)
+		_bdg = _ad.Replace(_bdg, "\u002e\u0078\u006d\u006c", "", -1)
+		if _dfdf, _eee := _f.ParseInt(_bdg, 10, 32); _eee == nil {
+			_gbc[_fadc.ID()] = int(_dfdf)
+		}
+	}
+	for _, _fbcac := range _aadc._ecgbe.SldLayoutIdLst.SldLayoutId {
+		if _gccc, _bfg := _gbc[_fbcac.RIdAttr]; _bfg {
+			_bca := _aadc._fbdf._ddcg[_gccc-1]
+			_dabb = append(_dabb, SlideLayout{_bca})
+		}
+	}
+	return _dabb
 }
 
 // Type returns the type of the slide layout.
-func (_adg SlideLayout) Type() _g.ST_SlideLayoutType { return _adg._fdda.TypeAttr }
+func (_eccca SlideLayout) Type() _bd.ST_SlideLayoutType { return _eccca._ffba.TypeAttr }
 
-// AddImageToRels adds an image relationship to a slide without putting image on the slide.
-func (_cdcc Slide) AddImageToRels(img _da.ImageRef) string {
-	_bced := 0
-	for _abe, _efadc := range _cdcc._agf.Images {
-		if _efadc == img {
-			_bced = _abe + 1
-			break
-		}
-	}
-	var _eeg string
-	for _ggc, _cebd := range _cdcc._agf.Slides() {
-		if _cebd._dad == _cdcc._dad {
-			_efff := _abg.Sprintf("\u002e\u002e\u002f\u006ded\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", _bced, img.Format())
-			_gaaa := _cdcc._agf._ece[_ggc].AddRelationship(_efff, _eb.ImageType)
-			_eeg = _gaaa.ID()
-		}
-	}
-	return _eeg
+// SetWidth sets width of slide screen size with given value in EMU units.
+func (_aafc *SlideScreenSize) SetWidth(val int32) { _aafc[0] = val }
+
+const _eff float64 = 500000
+
+// HtmlPubPr returns the HtmlPubPr property.
+func (_aaag PresentationProperties) HtmlPubPr() *_bd.CT_HtmlPublishProperties {
+	return _aaag._fdg.HtmlPubPr
 }
 
 // X returns the inner wrapped XML type.
-func (_cag PresentationProperties) X() *_g.PresentationPr { return _cag._cbg }
+func (_cgee *SlideSize) X() *_bd.CT_SlideSize { return _cgee._gegg }
 
-// SorterViewPr returns the SorterViewPr property.
-func (_dbfb ViewProperties) SorterViewPr() *_g.CT_SlideSorterViewProperties {
-	return _dbfb._bcabd.SorterViewPr
+// AddTextBox adds an empty textbox to a slide.
+func (_gfgg Slide) AddTextBox() TextBox {
+	_ggffd := _bd.NewCT_GroupShapeChoice()
+	_gfgg._agcb.CSld.SpTree.Choice = append(_gfgg._agcb.CSld.SpTree.Choice, _ggffd)
+	_bcf := _bd.NewCT_Shape()
+	_ggffd.Sp = append(_ggffd.Sp, _bcf)
+	_bcf.SpPr = _ef.NewCT_ShapeProperties()
+	_bcf.SpPr.Xfrm = _ef.NewCT_Transform2D()
+	_bcf.SpPr.PrstGeom = _ef.NewCT_PresetGeometry2D()
+	_bcf.SpPr.PrstGeom.PrstAttr = _ef.ST_ShapeTypeRect
+	_bcf.NvSpPr = _bd.NewCT_ShapeNonVisual()
+	_bcf.NvSpPr.CNvSpPr = _ef.NewCT_NonVisualDrawingShapeProps()
+	_adae := true
+	_bcf.NvSpPr.CNvSpPr.TxBoxAttr = &_adae
+	_bcf.TxBody = _ef.NewCT_TextBody()
+	_bcf.TxBody.BodyPr = _ef.NewCT_TextBodyProperties()
+	_bcf.TxBody.BodyPr.WrapAttr = _ef.ST_TextWrappingTypeSquare
+	_bcf.TxBody.BodyPr.SpAutoFit = _ef.NewCT_TextShapeAutofit()
+	_cbbg := TextBox{_bcf}
+	_cbbg.Properties().SetWidth(3 * _fc.Inch)
+	_cbbg.Properties().SetHeight(1 * _fc.Inch)
+	_cbbg.Properties().SetPosition(0, 0)
+	return _cbbg
+}
+
+// Name returns the name of the slide layout.
+func (_eabca SlideLayout) Name() string {
+	if _eabca._ffba.CSld != nil && _eabca._ffba.CSld.NameAttr != nil {
+		return *_eabca._ffba.CSld.NameAttr
+	}
+	return ""
+}
+func _fggg(_gdf []*_bd.CT_GroupShapeChoice) []*_bd.CT_GroupShapeChoice {
+	var _adec []*_bd.CT_GroupShapeChoice
+	for _, _dabd := range _gdf {
+		if len(_dabd.Pic) == 0 {
+			_adec = append(_adec, _dabd)
+		}
+	}
+	return _adec
+}
+
+// PlaceHolders returns all of the content place holders within a given slide.
+func (_dgbe Slide) PlaceHolders() []PlaceHolder {
+	_cbad := []PlaceHolder{}
+	for _, _dff := range _dgbe._agcb.CSld.SpTree.Choice {
+		for _, _gced := range _dff.Sp {
+			if _gced.NvSpPr != nil && _gced.NvSpPr.NvPr != nil && _gced.NvSpPr.NvPr.Ph != nil {
+				_cbad = append(_cbad, PlaceHolder{_gced, _dgbe._agcb})
+			}
+		}
+	}
+	return _cbad
+}
+
+// Save writes the presentation out to a writer in the Zip package format
+func (_fcg *Presentation) Save(w _ga.Writer) error { return _fcg.save(w, false) }
+
+// AddParagraph adds a paragraph to the text box
+func (_aeb TextBox) AddParagraph() _ae.Paragraph {
+	_ecbb := _ef.NewCT_TextParagraph()
+	_aeb._abca.TxBody.P = append(_aeb._abca.TxBody.P, _ecbb)
+	return _ae.MakeParagraph(_ecbb)
+}
+
+// SlideLayout is a layout from which slides can be created.
+type SlideLayout struct{ _ffba *_bd.SldLayout }
+
+// SlideSize represents a slide size of a presentation.
+type SlideSize struct {
+	_gegg *_bd.CT_SlideSize
+	_gfge *Presentation
+}
+
+// Presentation returns a slide's presentation.
+func (_cdbb Slide) Presentation() *Presentation { return _cdbb._gggc }
+
+// PlaceHolder is a place holder from a slide.
+type PlaceHolder struct {
+	_dfab *_bd.CT_Shape
+	_gaf  *_bd.Sld
+}
+type chart struct {
+	_fgb *_e.ChartSpace
+	_fbc string
+	_de  string
 }
 
 // AddSlideWithLayout adds a new slide with content copied from a layout.  Normally you should
 // use AddDefaultSlideWithLayout as it will do some post processing similar to PowerPoint to
 // clear place holder text, etc.
-func (_egd *Presentation) AddSlideWithLayout(l SlideLayout) (Slide, error) {
-	_edc := _g.NewCT_SlideIdListEntry()
-	_edc.IdAttr = 256
-	for _, _aee := range _egd._ced.SldIdLst.SldId {
-		if _aee.IdAttr >= _edc.IdAttr {
-			_edc.IdAttr = _aee.IdAttr + 1
+func (_cbc *Presentation) AddSlideWithLayout(l SlideLayout) (Slide, error) {
+	_agd := _bd.NewCT_SlideIdListEntry()
+	_agd.IdAttr = 256
+	for _, _aga := range _cbc._bag.SldIdLst.SldId {
+		if _aga.IdAttr >= _agd.IdAttr {
+			_agd.IdAttr = _aga.IdAttr + 1
 		}
 	}
-	_egd._ced.SldIdLst.SldId = append(_egd._ced.SldIdLst.SldId, _edc)
-	_abc := _g.NewSld()
-	_ccc := _ac.Buffer{}
-	_cge := _eg.NewEncoder(&_ccc)
-	_fdd := _eg.StartElement{Name: _eg.Name{Local: "\u0073\u006c\u0069d\u0065"}}
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"})
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0070"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"})
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0073\u0068"}, Value: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0068\u0061\u0072e\u0064\u0054\u0079\u0070\u0065\u0073"})
-	_fdd.Attr = append(_fdd.Attr, _eg.Attr{Name: _eg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	if _efd := l._fdda.CSld.MarshalXML(_cge, _fdd); _efd != nil {
-		return Slide{}, _efd
+	_cbc._bag.SldIdLst.SldId = append(_cbc._bag.SldIdLst.SldId, _agd)
+	_dea := _bd.NewSld()
+	_cbb := _fa.Buffer{}
+	_bagf := _da.NewEncoder(&_cbb)
+	_egf := _da.StartElement{Name: _da.Name{Local: "\u0073\u006c\u0069d\u0065"}}
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"})
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0070"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"})
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0073\u0068"}, Value: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0068\u0061\u0072e\u0064\u0054\u0079\u0070\u0065\u0073"})
+	_egf.Attr = append(_egf.Attr, _da.Attr{Name: _da.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	if _cadf := l._ffba.CSld.MarshalXML(_bagf, _egf); _cadf != nil {
+		return Slide{}, _cadf
 	}
-	_cge.Flush()
-	_ccdg := _eg.NewDecoder(&_ccc)
-	_abc.CSld = _g.NewCT_CommonSlideData()
-	if _cdd := _ccdg.Decode(_abc.CSld); _cdd != nil {
-		return Slide{}, _cdd
+	_bagf.Flush()
+	_aae := _da.NewDecoder(&_cbb)
+	_dea.CSld = _bd.NewCT_CommonSlideData()
+	if _abcgd := _aae.Decode(_dea.CSld); _abcgd != nil {
+		return Slide{}, _abcgd
 	}
-	_abc.CSld.NameAttr = nil
-	_abc.CSld.SpTree.Choice = _dddb(_abc.CSld.SpTree.Choice)
-	_egd._eaa = append(_egd._eaa, _abc)
-	_aggf := _egd._fbc.AddAutoRelationship(_eb.DocTypePresentation, _eb.OfficeDocumentType, len(_egd._eaa), _eb.SlideType)
-	_edc.RIdAttr = _aggf.ID()
-	_bde := _eb.AbsoluteFilename(_eb.DocTypePresentation, _eb.SlideType, len(_egd._eaa))
-	_egd.ContentTypes.AddOverride(_bde, _eb.SlideContentType)
-	_cddf := _da.NewRelationships()
-	_egd._ece = append(_egd._ece, _cddf)
-	_bbg := len(_egd._ece) - 1
-	for _bad, _fff := range _egd._aaf {
-		if _fff == l.X() {
-			_ccec := _egd._gfb[_bad]
-			for _, _cdcb := range _ccec.X().Relationship {
-				if _cdcb.TypeAttr != _eb.SlideMasterType {
-					_egd._ece[_bbg].X().Relationship = append(_egd._ece[_bbg].X().Relationship, _cdcb)
+	_dea.CSld.NameAttr = nil
+	_dea.CSld.SpTree.Choice = _fggg(_dea.CSld.SpTree.Choice)
+	_cbc._cce = append(_cbc._cce, _dea)
+	_eab := _cbc._bebf.AddAutoRelationship(_ba.DocTypePresentation, _ba.OfficeDocumentType, len(_cbc._cce), _ba.SlideType)
+	_agd.RIdAttr = _eab.ID()
+	_aggd := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideType, len(_cbc._cce))
+	_cbc.ContentTypes.AddOverride(_aggd, _ba.SlideContentType)
+	_gcg := _c.NewRelationships()
+	_cbc._adda = append(_cbc._adda, _gcg)
+	_dcgf := len(_cbc._adda) - 1
+	for _ebde, _gdg := range _cbc._ddcg {
+		if _gdg == l.X() {
+			_gedd := _cbc._afg[_ebde]
+			for _, _acg := range _gedd.X().Relationship {
+				if _acg.TypeAttr != _ba.SlideMasterType {
+					_cbc._adda[_dcgf].X().Relationship = append(_cbc._adda[_dcgf].X().Relationship, _acg)
 				}
 			}
-			_cddf.AddAutoRelationship(_eb.DocTypePresentation, _eb.SlideType, _bad+1, _eb.SlideLayoutType)
+			_gcg.AddAutoRelationship(_ba.DocTypePresentation, _ba.SlideType, _ebde+1, _ba.SlideLayoutType)
 		}
 	}
-	_eeb := Slide{_edc, _abc, _egd, nil}
-	return _eeb, nil
+	_ceb := Slide{_agd, _dea, _cbc, nil}
+	return _ceb, nil
+}
+
+// SlideLayouts returns the slide layouts defined in the presentation.
+func (_ggda *Presentation) SlideLayouts() []SlideLayout {
+	_ebf := []SlideLayout{}
+	for _, _bcb := range _ggda._ddcg {
+		_ebf = append(_ebf, SlideLayout{_bcb})
+	}
+	return _ebf
+}
+
+// Properties returns the properties of the TextBox.
+func (_cgg Image) Properties() _ae.ShapeProperties {
+	if _cgg._dgbd.SpPr == nil {
+		_cgg._dgbd.SpPr = _ef.NewCT_ShapeProperties()
+	}
+	return _ae.MakeShapeProperties(_cgg._dgbd.SpPr)
+}
+
+// OutlineViewPr returns the OutlineViewPr property.
+func (_adba ViewProperties) OutlineViewPr() *_bd.CT_OutlineViewProperties {
+	return _adba._dccb.OutlineViewPr
+}
+
+// TableInfo is used for keep information about a table, a row and a cell where the text is located.
+type TableInfo struct {
+	Table    *_ef.CT_Table
+	Row      *_ef.CT_TableRow
+	Cell     *_ef.CT_TableCell
+	RowIndex int
+	ColIndex int
+}
+
+// Properties returns the properties of the TextBox.
+func (_bce TextBox) Properties() _ae.ShapeProperties {
+	if _bce._abca.SpPr == nil {
+		_bce._abca.SpPr = _ef.NewCT_ShapeProperties()
+	}
+	return _ae.MakeShapeProperties(_bce._abca.SpPr)
+}
+
+// Text returns text from a presentation as one string separated with line breaks.
+func (_cfdec *PresentationText) Text() string {
+	_caf := _fa.NewBuffer([]byte{})
+	for _, _eba := range _cfdec.Slides {
+		_caf.WriteString(_eba.Text())
+	}
+	return _caf.String()
+}
+
+// Image is an image within a slide.
+type Image struct{ _dgbd *_bd.CT_Picture }
+
+// GetImageByRelID returns an ImageRef with the associated relation ID in the
+// document.
+func (_egcf *Presentation) GetImageByRelID(relID string) (_c.ImageRef, bool) {
+	for _, _gdee := range _egcf.Images {
+		if _gdee.RelID() == relID {
+			return _gdee, true
+		}
+	}
+	return _c.ImageRef{}, false
+}
+
+// SlideText is an array of extracted text items which has some methods for representing extracted text from a slide.
+type SlideText struct{ Items []*TextItem }
+
+// LastViewAttr returns the LastViewAttr property.
+func (_aadd ViewProperties) LastViewAttr() _bd.ST_ViewType { return _aadd._dccb.LastViewAttr }
+
+// AddImage adds an image textbox to a slide.
+func (_aggg Slide) AddImage(img _c.ImageRef) Image {
+	_cea := _bd.NewCT_GroupShapeChoice()
+	_aggg._agcb.CSld.SpTree.Choice = append(_aggg._agcb.CSld.SpTree.Choice, _cea)
+	_bdb := _bd.NewCT_Picture()
+	_cea.Pic = append(_cea.Pic, _bdb)
+	_bdb.NvPicPr.CNvPicPr = _ef.NewCT_NonVisualPictureProperties()
+	_bdb.NvPicPr.CNvPicPr.PicLocks = _ef.NewCT_PictureLocking()
+	_bdb.NvPicPr.CNvPicPr.PicLocks.NoChangeAspectAttr = _ba.Bool(true)
+	_bdb.BlipFill = _ef.NewCT_BlipFillProperties()
+	_bdb.BlipFill.Blip = _ef.NewCT_Blip()
+	_fgf := _aggg.AddImageToRels(img)
+	_bdb.BlipFill.Blip.EmbedAttr = _ba.String(_fgf)
+	_bdb.BlipFill.Stretch = _ef.NewCT_StretchInfoProperties()
+	_bdb.BlipFill.Stretch.FillRect = _ef.NewCT_RelativeRect()
+	_bdb.SpPr = _ef.NewCT_ShapeProperties()
+	_bdb.SpPr.PrstGeom = _ef.NewCT_PresetGeometry2D()
+	_bdb.SpPr.PrstGeom.PrstAttr = _ef.ST_ShapeTypeRect
+	_aff := Image{_bdb}
+	_faec := img.Size()
+	_aff.Properties().SetWidth(_fc.Distance(_faec.X) * _fc.Pixel72)
+	_aff.Properties().SetHeight(_fc.Distance(_faec.Y) * _fc.Pixel72)
+	_aff.Properties().SetPosition(0, 0)
+	return _aff
+}
+func (_gcc *Presentation) saveToFile(_abgc string, _bff bool) error {
+	_fdag, _deaf := _fb.Create(_abgc)
+	if _deaf != nil {
+		return _deaf
+	}
+	defer _fdag.Close()
+	return _gcc.save(_fdag, _bff)
+}
+
+var _dfce = false
+
+// SlideSize returns presentation slide size.
+func (_bgdd *Presentation) SlideSize() SlideSize {
+	if _bgdd._bag.SldSz == nil {
+		_bgdd._bag.SldSz = _bd.NewCT_SlideSize()
+	}
+	return SlideSize{_bgdd._bag.SldSz, _bgdd}
+}
+
+// SetText sets the text of a placeholder for the initial paragraph. This is a
+// shortcut method that is useful for things like titles which only contain a
+// single paragraph.
+func (_agb PlaceHolder) SetText(text string) {
+	_agb.Clear()
+	_fbb := _ef.NewEG_TextRun()
+	_fbb.R = _ef.NewCT_RegularTextRun()
+	_fbb.R.T = text
+	if len(_agb._dfab.TxBody.P) == 0 {
+		_agb._dfab.TxBody.P = append(_agb._dfab.TxBody.P, _ef.NewCT_TextParagraph())
+	}
+	_agb._dfab.TxBody.P[0].EG_TextRun = nil
+	_agb._dfab.TxBody.P[0].EG_TextRun = append(_agb._dfab.TxBody.P[0].EG_TextRun, _fbb)
 }
 
 // Presentation is the a presentation base document.
 type Presentation struct {
-	_da.DocBase
-	_ced  *_g.Presentation
-	_fbc  _da.Relationships
-	_eaa  []*_g.Sld
-	_ece  []_da.Relationships
-	_efe  []*_g.SldMaster
-	_abd  []_da.Relationships
-	_aaf  []*_g.SldLayout
-	_gfb  []_da.Relationships
-	_feg  []*_ge.Theme
-	_ada  []_da.Relationships
-	_ggda _da.TableStyles
-	_fcc  PresentationProperties
-	_bbd  ViewProperties
-	_aea  []*_ge.CT_Hyperlink
-	_bcd  []*chart
-	_bbda []*_g.HandoutMaster
-	_gacg []*_g.NotesMaster
-	_gfed []*_eb.XSDAny
-	_febb map[string]string
-	_dcd  string
+	_c.DocBase
+	_bag  *_bd.Presentation
+	_bebf _c.Relationships
+	_cce  []*_bd.Sld
+	_adda []_c.Relationships
+	_dde  []*_bd.SldMaster
+	_fbcc []_c.Relationships
+	_ddcg []*_bd.SldLayout
+	_afg  []_c.Relationships
+	_aef  []*_ef.Theme
+	_ccc  []_c.Relationships
+	_gbe  _c.TableStyles
+	_def  PresentationProperties
+	_cfc  ViewProperties
+	_abg  []*_ef.CT_Hyperlink
+	_ccec []*chart
+	_edf  []*_bd.HandoutMaster
+	_dcag []*_bd.NotesMaster
+	_agg  []*_ba.XSDAny
+	_ggb  map[string]string
+	_cgb  string
 }
 
-// SlideLayouts returns the slide layouts defined in the presentation.
-func (_gcbg *Presentation) SlideLayouts() []SlideLayout {
-	_gfg := []SlideLayout{}
-	for _, _ddfd := range _gcbg._aaf {
-		_gfg = append(_gfg, SlideLayout{_ddfd})
-	}
-	return _gfg
+// ExtLst returns the ExtLst property.
+func (_dca PresentationProperties) ExtLst() *_bd.CT_ExtensionList { return _dca._fdg.ExtLst }
+
+// SetOffsetY sets vertical offset of text box in distance units (see measurement package).
+func (_cbbf TextBox) SetOffsetY(offY float64) {
+	_ggec := _cbbf.getOff()
+	_ebcd := _fc.ToEMU(offY)
+	_ggec.YAttr = _ef.ST_Coordinate{ST_CoordinateUnqualified: &_ebcd}
 }
 
-// X returns the inner wrapped XML type.
-func (_cgac Slide) X() *_g.Sld { return _cgac._dad }
+// PrnPr returns the PrnPr property.
+func (_cafa PresentationProperties) PrnPr() *_bd.CT_PrintProperties { return _cafa._fdg.PrnPr }
 
-// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
-func (_efc *Presentation) GetColorBySchemeColor(schClr _ge.ST_SchemeColorVal) *_ge.CT_Color {
-	if len(_efc._efe) == 0 || len(_efc._feg) == 0 {
-		return nil
-	}
-	var _eba _ge.ST_ColorSchemeIndex
-	_eeba := _efc._efe[0]
-	_aafff := _eeba.ClrMap
-	switch schClr.String() {
-	case "\u0062\u0067\u0031":
-		_eba = _aafff.Bg1Attr
-	case "\u0062\u0067\u0032":
-		_eba = _aafff.Bg2Attr
-	case "\u0074\u0078\u0031":
-		_eba = _aafff.Tx1Attr
-	case "\u0074\u0078\u0032":
-		_eba = _aafff.Tx2Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
-		_eba = _aafff.Accent1Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
-		_eba = _aafff.Accent2Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
-		_eba = _aafff.Accent3Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
-		_eba = _aafff.Accent4Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
-		_eba = _aafff.Accent5Attr
-	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
-		_eba = _aafff.Accent6Attr
-	case "\u0068\u006c\u0069n\u006b":
-		_eba = _aafff.HlinkAttr
-	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
-		_eba = _aafff.FolHlinkAttr
-	case "\u0064\u006b\u0031":
-		_eba = _ge.ST_ColorSchemeIndexDk1
-	case "\u0064\u006b\u0032":
-		_eba = _ge.ST_ColorSchemeIndexDk2
-	case "\u006c\u0074\u0031":
-		_eba = _ge.ST_ColorSchemeIndexLt1
-	case "\u006c\u0074\u0032":
-		_eba = _ge.ST_ColorSchemeIndexLt2
-	default:
-		_eba = _ge.ST_ColorSchemeIndexUnset
-	}
-	_cgcb := _efc._feg[0]
-	_ecf := _cgcb.ThemeElements
-	if _ecf == nil {
-		return nil
-	}
-	var _adae *_ge.CT_Color
-	_cfcd := _ecf.ClrScheme
-	switch _eba.String() {
-	case "\u0064\u006b\u0031":
-		_adae = _cfcd.Dk1
-	case "\u0064\u006b\u0032":
-		_adae = _cfcd.Dk2
-	case "\u006c\u0074\u0031":
-		_adae = _cfcd.Lt1
-	case "\u006c\u0074\u0032":
-		_adae = _cfcd.Lt2
-	case "\u0061c\u0063\u0065\u006e\u0074\u0031":
-		_adae = _cfcd.Accent1
-	case "\u0061c\u0063\u0065\u006e\u0074\u0032":
-		_adae = _cfcd.Accent2
-	case "\u0061c\u0063\u0065\u006e\u0074\u0033":
-		_adae = _cfcd.Accent3
-	case "\u0061c\u0063\u0065\u006e\u0074\u0034":
-		_adae = _cfcd.Accent4
-	case "\u0061c\u0063\u0065\u006e\u0074\u0035":
-		_adae = _cfcd.Accent5
-	case "\u0061c\u0063\u0065\u006e\u0074\u0036":
-		_adae = _cfcd.Accent6
-	case "\u0068\u006c\u0069n\u006b":
-		_adae = _cfcd.Hlink
-	case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":
-		_adae = _cfcd.FolHlink
-	default:
-		return nil
-	}
-	return _adae
+// NormalViewPr returns the NormalViewPr property.
+func (_agcc ViewProperties) NormalViewPr() *_bd.CT_NormalViewProperties {
+	return _agcc._dccb.NormalViewPr
 }
+
+// ValidateWithPath validates the slide passing path informaton for a better
+// error message.
+func (_deda Slide) ValidateWithPath(path string) error {
+	if _cgbb := _deda._agcb.ValidateWithPath(path); _cgbb != nil {
+		return _cgbb
+	}
+	for _, _cfbbf := range _deda._agcb.CSld.SpTree.Choice {
+		for _, _gbge := range _cfbbf.Sp {
+			if _gbge.TxBody != nil {
+				if len(_gbge.TxBody.P) == 0 {
+					return _fg.New(path + "\u0020\u003a \u0073\u006c\u0069\u0064\u0065 \u0073\u0068\u0061\u0070\u0065 \u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0074\u0078\u0062\u006f\u0064\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0073")
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
+// slide.
+func (_gggcg *Slide) GetChartSpaceByRelId(relId string) *_e.ChartSpace {
+	_dgcc := _gggcg.getSlideRels()
+	if (_dgcc == _c.Relationships{}) {
+		return nil
+	}
+	_gec := _dgcc.GetTargetByRelId(relId)
+	for _, _cdc := range _gggcg._gggc._ccec {
+		if _gec == _cdc.Target() {
+			return _cdc._fgb
+		}
+	}
+	return nil
+}
+
+// ShowPr returns the ShowPr property.
+func (_dee PresentationProperties) ShowPr() *_bd.CT_ShowProperties { return _dee._fdg.ShowPr }
+
+// SaveAsTemplate writes the presentation out to a writer in the Zip package format as a template
+func (_gbd *Presentation) SaveAsTemplate(w _ga.Writer) error { return _gbd.save(w, true) }
+
+// ViewProperties contains presentation specific properties.
+type ViewProperties struct{ _dccb *_bd.ViewPr }
+
+// Clear clears the placeholder contents and adds a single empty paragraph.  The
+// empty paragrah is required by PowerPoint or it will report the file as being
+// invalid.
+func (_cfa PlaceHolder) Clear() {
+	_cfa.ClearAll()
+	_gaeg := _ef.NewCT_TextParagraph()
+	_cfa._dfab.TxBody.P = []*_ef.CT_TextParagraph{_gaeg}
+	_gaeg.EndParaRPr = _ef.NewCT_TextCharacterProperties()
+	_gaeg.EndParaRPr.LangAttr = _ba.String("\u0065\u006e\u002dU\u0053")
+}
+
+// PresentationText is an array of extracted text items which has some methods for representing extracted text.
+type PresentationText struct{ Slides []*SlideText }
+
+// Type returns the placeholder type
+func (_ged PlaceHolder) Type() _bd.ST_PlaceholderType { return _ged._dfab.NvSpPr.NvPr.Ph.TypeAttr }
 
 // AddParagraph adds a new paragraph to a placeholder.
-func (_eda PlaceHolder) AddParagraph() _de.Paragraph {
-	_aef := _de.MakeParagraph(_ge.NewCT_TextParagraph())
-	_eda._gfe.TxBody.P = append(_eda._gfe.TxBody.P, _aef.X())
-	return _aef
+func (_gac PlaceHolder) AddParagraph() _ae.Paragraph {
+	_bfe := _ae.MakeParagraph(_ef.NewCT_TextParagraph())
+	_gac._dfab.TxBody.P = append(_gac._dfab.TxBody.P, _bfe.X())
+	return _bfe
+}
+
+// SlideViewPr returns the SlideViewPr property.
+func (_agga ViewProperties) SlideViewPr() *_bd.CT_SlideViewProperties { return _agga._dccb.SlideViewPr }
+
+// SetTextAnchor controls the text anchoring
+func (_acdfg TextBox) SetTextAnchor(a _ef.ST_TextAnchoringType) {
+	_acdfg._abca.TxBody.BodyPr = _ef.NewCT_TextBodyProperties()
+	_acdfg._abca.TxBody.BodyPr.AnchorAttr = a
+}
+
+// AddDefaultSlideWithLayout tries to replicate what PowerPoint does when
+// inserting a slide with a new style by clearing placeholder content and removing
+// some placeholders.  Use AddSlideWithLayout if you need more control.
+func (_ccce *Presentation) AddDefaultSlideWithLayout(l SlideLayout) (Slide, error) {
+	_dgf, _fgba := _ccce.AddSlideWithLayout(l)
+	for _, _cdg := range _dgf.PlaceHolders() {
+		_cdg.Clear()
+		switch _cdg.Type() {
+		case _bd.ST_PlaceholderTypeFtr, _bd.ST_PlaceholderTypeDt, _bd.ST_PlaceholderTypeSldNum:
+			_cdg.Remove()
+		}
+	}
+	return _dgf, _fgba
+}
+
+// SorterViewPr returns the SorterViewPr property.
+func (_daba ViewProperties) SorterViewPr() *_bd.CT_SlideSorterViewProperties {
+	return _daba._dccb.SorterViewPr
 }
 
 // SlideMaster is the slide master for a presentation.
 type SlideMaster struct {
-	_fea   *Presentation
-	_fbcfa _da.Relationships
-	_dadf  *_g.SldMaster
+	_fbdf  *Presentation
+	_ffdg  _c.Relationships
+	_ecgbe *_bd.SldMaster
+}
+
+// NewViewProperties constructs a new ViewProperties.
+func NewViewProperties() ViewProperties { return ViewProperties{_dccb: _bd.NewViewPr()} }
+
+// AddSlide adds a new slide to the presentation.
+func (_dcc *Presentation) AddSlide() Slide {
+	_cda := _bd.NewCT_SlideIdListEntry()
+	_cda.IdAttr = _dcc.nextSlideID()
+	_dcc._bag.SldIdLst.SldId = append(_dcc._bag.SldIdLst.SldId, _cda)
+	_ce := _bd.NewSld()
+	_ce.CSld.SpTree.NvGrpSpPr.CNvPr.IdAttr = 1
+	_ce.CSld.SpTree.GrpSpPr.Xfrm = _ef.NewCT_GroupTransform2D()
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Off = _ef.NewCT_Point2D()
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _ba.Int64(0)
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _ba.Int64(0)
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Ext = _ef.NewCT_PositiveSize2D()
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Ext.CxAttr = int64(0 * _fc.Point)
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.Ext.CyAttr = int64(0 * _fc.Point)
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.ChOff = _ce.CSld.SpTree.GrpSpPr.Xfrm.Off
+	_ce.CSld.SpTree.GrpSpPr.Xfrm.ChExt = _ce.CSld.SpTree.GrpSpPr.Xfrm.Ext
+	_dcc._cce = append(_dcc._cce, _ce)
+	_bfc := _dcc._bebf.AddAutoRelationship(_ba.DocTypePresentation, _ba.OfficeDocumentType, len(_dcc._cce), _ba.SlideType)
+	_cda.RIdAttr = _bfc.ID()
+	_dcd := _ba.AbsoluteFilename(_ba.DocTypePresentation, _ba.SlideType, len(_dcc._cce))
+	_dcc.ContentTypes.AddOverride(_dcd, _ba.SlideContentType)
+	_ebee := _c.NewRelationships()
+	_dcc._adda = append(_dcc._adda, _ebee)
+	_ebee.AddAutoRelationship(_ba.DocTypePresentation, _ba.SlideType, len(_dcc._ddcg), _ba.SlideLayoutType)
+	return Slide{_cda, _ce, _dcc, nil}
+}
+
+// NewPresentationProperties constructs a new PresentationProperties.
+func NewPresentationProperties() PresentationProperties {
+	return PresentationProperties{_fdg: _bd.NewPresentationPr()}
 }

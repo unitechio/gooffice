@@ -2,111 +2,436 @@ package core_properties
 
 import (
 	_a "encoding/xml"
-	_aa "fmt"
-	_f "time"
+	_d "fmt"
+	_gg "time"
 
-	_ff "bitbucket.org/shenghui0779/gooffice"
-	_gc "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_c "bitbucket.org/shenghui0779/gooffice"
+	_e "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
-type CT_Keyword struct {
-	LangAttr *string
-	Content  string
-}
+// ValidateWithPath validates the CT_Keyword and its children, prefixing error messages with path
+func (_aed *CT_Keyword) ValidateWithPath(path string) error { return nil }
 
-func (_df *CT_CoreProperties) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
-_fef:
+// Validate validates the CT_CoreProperties and its children
+func (_ae *CT_CoreProperties) Validate() error {
+	return _ae.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073")
+}
+func (_fgb *CT_CoreProperties) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+_bb:
 	for {
-		_gbe, _be := d.Token()
-		if _be != nil {
-			return _be
+		_cg, _cfa := d.Token()
+		if _cfa != nil {
+			return _cfa
 		}
-		switch _dg := _gbe.(type) {
+		switch _ea := _cg.(type) {
 		case _a.StartElement:
-			switch _dg.Name {
+			switch _ea.Name {
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u0061\u0074\u0065\u0067\u006f\u0072\u0079"}:
-				_df.Category = new(string)
-				if _e := d.DecodeElement(_df.Category, &_dg); _e != nil {
-					return _e
+				_fgb.Category = new(string)
+				if _de := d.DecodeElement(_fgb.Category, &_ea); _de != nil {
+					return _de
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0053\u0074\u0061\u0074\u0075\u0073"}:
-				_df.ContentStatus = new(string)
-				if _db := d.DecodeElement(_df.ContentStatus, &_dg); _db != nil {
-					return _db
+				_fgb.ContentStatus = new(string)
+				if _eab := d.DecodeElement(_fgb.ContentStatus, &_ea); _eab != nil {
+					return _eab
 				}
 			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u0063r\u0065\u0061\u0074\u0065\u0064"}:
-				_df.Created = new(_ff.XSDAny)
-				if _fed := d.DecodeElement(_df.Created, &_dg); _fed != nil {
-					return _fed
+				_fgb.Created = new(_c.XSDAny)
+				if _ga := d.DecodeElement(_fgb.Created, &_ea); _ga != nil {
+					return _ga
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0063r\u0065\u0061\u0074\u006f\u0072"}:
-				_df.Creator = new(_ff.XSDAny)
-				if _gf := d.DecodeElement(_df.Creator, &_dg); _gf != nil {
-					return _gf
+				_fgb.Creator = new(_c.XSDAny)
+				if _bag := d.DecodeElement(_fgb.Creator, &_ea); _bag != nil {
+					return _bag
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "d\u0065\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e"}:
-				_df.Description = new(_ff.XSDAny)
-				if _dba := d.DecodeElement(_df.Description, &_dg); _dba != nil {
-					return _dba
+				_fgb.Description = new(_c.XSDAny)
+				if _gba := d.DecodeElement(_fgb.Description, &_ea); _gba != nil {
+					return _gba
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0069\u0064\u0065\u006e\u0074\u0069\u0066\u0069\u0065\u0072"}:
-				_df.Identifier = new(_ff.XSDAny)
-				if _gbb := d.DecodeElement(_df.Identifier, &_dg); _gbb != nil {
-					return _gbb
+				_fgb.Identifier = new(_c.XSDAny)
+				if _ec := d.DecodeElement(_fgb.Identifier, &_ea); _ec != nil {
+					return _ec
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"}:
-				_df.Keywords = NewCT_Keywords()
-				if _fc := d.DecodeElement(_df.Keywords, &_dg); _fc != nil {
-					return _fc
+				_fgb.Keywords = NewCT_Keywords()
+				if _bab := d.DecodeElement(_fgb.Keywords, &_ea); _bab != nil {
+					return _bab
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}:
-				_df.Language = new(_ff.XSDAny)
-				if _eb := d.DecodeElement(_df.Language, &_dg); _eb != nil {
-					return _eb
+				_fgb.Language = new(_c.XSDAny)
+				if _cfe := d.DecodeElement(_fgb.Language, &_ea); _cfe != nil {
+					return _cfe
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006c\u0061\u0073\u0074\u004d\u006f\u0064\u0069\u0066i\u0065\u0064\u0042\u0079"}:
-				_df.LastModifiedBy = new(string)
-				if _ce := d.DecodeElement(_df.LastModifiedBy, &_dg); _ce != nil {
-					return _ce
+				_fgb.LastModifiedBy = new(string)
+				if _ee := d.DecodeElement(_fgb.LastModifiedBy, &_ea); _ee != nil {
+					return _ee
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "l\u0061\u0073\u0074\u0050\u0072\u0069\u006e\u0074\u0065\u0064"}:
-				_df.LastPrinted = new(_f.Time)
-				if _ed := d.DecodeElement(_df.LastPrinted, &_dg); _ed != nil {
-					return _ed
+				_fgb.LastPrinted = new(_gg.Time)
+				if _bd := d.DecodeElement(_fgb.LastPrinted, &_ea); _bd != nil {
+					return _bd
 				}
 			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064"}:
-				_df.Modified = new(_ff.XSDAny)
-				if _dbaf := d.DecodeElement(_df.Modified, &_dg); _dbaf != nil {
-					return _dbaf
+				_fgb.Modified = new(_c.XSDAny)
+				if _db := d.DecodeElement(_fgb.Modified, &_ea); _db != nil {
+					return _db
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e"}:
-				_df.Revision = new(string)
-				if _dd := d.DecodeElement(_df.Revision, &_dg); _dd != nil {
-					return _dd
+				_fgb.Revision = new(string)
+				if _eed := d.DecodeElement(_fgb.Revision, &_ea); _eed != nil {
+					return _eed
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0073u\u0062\u006a\u0065\u0063\u0074"}:
-				_df.Subject = new(_ff.XSDAny)
-				if _aba := d.DecodeElement(_df.Subject, &_dg); _aba != nil {
-					return _aba
+				_fgb.Subject = new(_c.XSDAny)
+				if _ge := d.DecodeElement(_fgb.Subject, &_ea); _ge != nil {
+					return _ge
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0074\u0069\u0074l\u0065"}:
-				_df.Title = new(_ff.XSDAny)
-				if _cb := d.DecodeElement(_df.Title, &_dg); _cb != nil {
-					return _cb
+				_fgb.Title = new(_c.XSDAny)
+				if _da := d.DecodeElement(_fgb.Title, &_ea); _da != nil {
+					return _da
 				}
 			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0076e\u0072\u0073\u0069\u006f\u006e"}:
-				_df.Version = new(string)
-				if _feb := d.DecodeElement(_df.Version, &_dg); _feb != nil {
-					return _feb
+				_fgb.Version = new(string)
+				if _cbg := d.DecodeElement(_fgb.Version, &_ea); _cbg != nil {
+					return _cbg
 				}
 			default:
-				_gc.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073\u0020\u0025\u0076", _dg.Name)
-				if _dde := d.Skip(); _dde != nil {
-					return _dde
+				_e.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073\u0020\u0025\u0076", _ea.Name)
+				if _fgd := d.Skip(); _fgd != nil {
+					return _fgd
 				}
 			}
 		case _a.EndElement:
-			break _fef
+			break _bb
+		case _a.CharData:
+		}
+	}
+	return nil
+}
+func (_bdf *CT_Keywords) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	for _, _cfg := range start.Attr {
+		if _cfg.Name.Space == "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065" && _cfg.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_fag, _dga := _cfg.Value, error(nil)
+			if _dga != nil {
+				return _dga
+			}
+			_bdf.LangAttr = &_fag
+			continue
+		}
+	}
+_ca:
+	for {
+		_gbe, _bgg := d.Token()
+		if _bgg != nil {
+			return _bgg
+		}
+		switch _bdg := _gbe.(type) {
+		case _a.StartElement:
+			switch _bdg.Name {
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0076\u0061\u006cu\u0065"}:
+				_dfe := NewCT_Keyword()
+				if _bba := d.DecodeElement(_dfe, &_bdg); _bba != nil {
+					return _bba
+				}
+				_bdf.Value = append(_bdf.Value, _dfe)
+			default:
+				_e.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073\u0020\u0025\u0076", _bdg.Name)
+				if _abg := d.Skip(); _abg != nil {
+					return _abg
+				}
+			}
+		case _a.EndElement:
+			break _ca
+		case _a.CharData:
+		}
+	}
+	return nil
+}
+func (_ged *CoreProperties) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0063\u0070"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063\u0074\u0065\u0072\u006d\u0073"}, Value: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0063\u0070\u003a\u0063\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073"
+	return _ged.CT_CoreProperties.MarshalXML(e, start)
+}
+func (_gfa *CT_Keywords) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	if _gfa.LangAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u003a\u006c\u0061\u006e\u0067"}, Value: _d.Sprintf("\u0025\u0076", *_gfa.LangAttr)})
+	}
+	e.EncodeToken(start)
+	if _gfa.Value != nil {
+		_dg := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u0076\u0061\u006c\u0075\u0065"}}
+		for _, _eb := range _gfa.Value {
+			e.EncodeElement(_eb, _dg)
+		}
+	}
+	e.EncodeToken(_a.EndElement{Name: start.Name})
+	return nil
+}
+func NewCoreProperties() *CoreProperties {
+	_gabb := &CoreProperties{}
+	_gabb.CT_CoreProperties = *NewCT_CoreProperties()
+	return _gabb
+}
+func (_fa *CT_CoreProperties) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	e.EncodeToken(start)
+	if _fa.Category != nil {
+		_fg := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u0063\u0061\u0074\u0065\u0067\u006f\u0072\u0079"}}
+		_c.AddPreserveSpaceAttr(&_fg, *_fa.Category)
+		e.EncodeElement(_fa.Category, _fg)
+	}
+	if _fa.ContentStatus != nil {
+		_gb := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070:\u0063\u006f\u006et\u0065\u006e\u0074\u0053\u0074\u0061\u0074\u0075\u0073"}}
+		_c.AddPreserveSpaceAttr(&_gb, *_fa.ContentStatus)
+		e.EncodeElement(_fa.ContentStatus, _gb)
+	}
+	if _fa.Created != nil {
+		_cb := _a.StartElement{Name: _a.Name{Local: "\u0064c\u0074e\u0072\u006d\u0073\u003a\u0063\u0072\u0065\u0061\u0074\u0065\u0064"}}
+		e.EncodeElement(_fa.Created, _cb)
+	}
+	if _fa.Creator != nil {
+		_b := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0063\u0072\u0065\u0061\u0074\u006f\u0072"}}
+		e.EncodeElement(_fa.Creator, _b)
+	}
+	if _fa.Description != nil {
+		_cf := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0064\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e"}}
+		e.EncodeElement(_fa.Description, _cf)
+	}
+	if _fa.Identifier != nil {
+		_ff := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0069\u0064\u0065\u006e\u0074\u0069\u0066\u0069\u0065\u0072"}}
+		e.EncodeElement(_fa.Identifier, _ff)
+	}
+	if _fa.Keywords != nil {
+		_ab := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u006b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"}}
+		e.EncodeElement(_fa.Keywords, _ab)
+	}
+	if _fa.Language != nil {
+		_dc := _a.StartElement{Name: _a.Name{Local: "d\u0063\u003a\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
+		e.EncodeElement(_fa.Language, _dc)
+	}
+	if _fa.LastModifiedBy != nil {
+		_ef := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u006c\u0061\u0073\u0074\u004d\u006f\u0064\u0069\u0066i\u0065\u0064\u0042\u0079"}}
+		_c.AddPreserveSpaceAttr(&_ef, *_fa.LastModifiedBy)
+		e.EncodeElement(_fa.LastModifiedBy, _ef)
+	}
+	if _fa.LastPrinted != nil {
+		_bc := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u006c\u0061\u0073\u0074\u0050\u0072i\u006e\u0074\u0065\u0064"}}
+		e.EncodeElement(_fa.LastPrinted, _bc)
+	}
+	if _fa.Modified != nil {
+		_ba := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063t\u0065\u0072\u006ds\u003a\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064"}}
+		e.EncodeElement(_fa.Modified, _ba)
+	}
+	if _fa.Revision != nil {
+		_ed := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e"}}
+		_c.AddPreserveSpaceAttr(&_ed, *_fa.Revision)
+		e.EncodeElement(_fa.Revision, _ed)
+	}
+	if _fa.Subject != nil {
+		_gf := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0073\u0075\u0062\u006a\u0065\u0063\u0074"}}
+		e.EncodeElement(_fa.Subject, _gf)
+	}
+	if _fa.Title != nil {
+		_df := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0074\u0069\u0074\u006c\u0065"}}
+		e.EncodeElement(_fa.Title, _df)
+	}
+	if _fa.Version != nil {
+		_bf := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u0076\u0065\u0072\u0073\u0069\u006f\u006e"}}
+		_c.AddPreserveSpaceAttr(&_bf, *_fa.Version)
+		e.EncodeElement(_fa.Version, _bf)
+	}
+	e.EncodeToken(_a.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_CoreProperties() *CT_CoreProperties { _f := &CT_CoreProperties{}; return _f }
+
+type CT_CoreProperties struct {
+	Category       *string
+	ContentStatus  *string
+	Created        *_c.XSDAny
+	Creator        *_c.XSDAny
+	Description    *_c.XSDAny
+	Identifier     *_c.XSDAny
+	Keywords       *CT_Keywords
+	Language       *_c.XSDAny
+	LastModifiedBy *string
+	LastPrinted    *_gg.Time
+	Modified       *_c.XSDAny
+	Revision       *string
+	Subject        *_c.XSDAny
+	Title          *_c.XSDAny
+	Version        *string
+}
+
+// ValidateWithPath validates the CT_CoreProperties and its children, prefixing error messages with path
+func (_gab *CT_CoreProperties) ValidateWithPath(path string) error {
+	if _gab.Keywords != nil {
+		if _af := _gab.Keywords.ValidateWithPath(path + "\u002fK\u0065\u0079\u0077\u006f\u0072\u0064s"); _af != nil {
+			return _af
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CoreProperties and its children, prefixing error messages with path
+func (_fb *CoreProperties) ValidateWithPath(path string) error {
+	if _efc := _fb.CT_CoreProperties.ValidateWithPath(path); _efc != nil {
+		return _efc
+	}
+	return nil
+}
+func NewCT_Keyword() *CT_Keyword { _eede := &CT_Keyword{}; return _eede }
+
+type CT_Keywords struct {
+	LangAttr *string
+	Value    []*CT_Keyword
+}
+
+func NewCT_Keywords() *CT_Keywords { _fd := &CT_Keywords{}; return _fd }
+
+type CoreProperties struct{ CT_CoreProperties }
+
+// ValidateWithPath validates the CT_Keywords and its children, prefixing error messages with path
+func (_bfg *CT_Keywords) ValidateWithPath(path string) error {
+	for _gad, _adg := range _bfg.Value {
+		if _gga := _adg.ValidateWithPath(_d.Sprintf("\u0025\u0073\u002fV\u0061\u006c\u0075\u0065\u005b\u0025\u0064\u005d", path, _gad)); _gga != nil {
+			return _gga
+		}
+	}
+	return nil
+}
+
+// Validate validates the CoreProperties and its children
+func (_ffc *CoreProperties) Validate() error {
+	return _ffc.ValidateWithPath("\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073")
+}
+func (_afd *CT_Keyword) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	for _, _eca := range start.Attr {
+		if _eca.Name.Space == "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065" && _eca.Name.Local == "\u006c\u0061\u006e\u0067" {
+			_gc, _be := _eca.Value, error(nil)
+			if _be != nil {
+				return _be
+			}
+			_afd.LangAttr = &_gc
+			continue
+		}
+	}
+	for {
+		_gfc, _ad := d.Token()
+		if _ad != nil {
+			return _d.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u003a\u0020%\u0073", _ad)
+		}
+		if _ecf, _ffb := _gfc.(_a.CharData); _ffb {
+			_afd.Content = string(_ecf)
+		}
+		if _dbg, _ffa := _gfc.(_a.EndElement); _ffa && _dbg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_afdd *CoreProperties) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	_afdd.CT_CoreProperties = *NewCT_CoreProperties()
+_cc:
+	for {
+		_abgg, _ecc := d.Token()
+		if _ecc != nil {
+			return _ecc
+		}
+		switch _fad := _abgg.(type) {
+		case _a.StartElement:
+			switch _fad.Name {
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u0061\u0074\u0065\u0067\u006f\u0072\u0079"}:
+				_afdd.Category = new(string)
+				if _daf := d.DecodeElement(_afdd.Category, &_fad); _daf != nil {
+					return _daf
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0053\u0074\u0061\u0074\u0075\u0073"}:
+				_afdd.ContentStatus = new(string)
+				if _dd := d.DecodeElement(_afdd.ContentStatus, &_fad); _dd != nil {
+					return _dd
+				}
+			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u0063r\u0065\u0061\u0074\u0065\u0064"}:
+				_afdd.Created = new(_c.XSDAny)
+				if _adb := d.DecodeElement(_afdd.Created, &_fad); _adb != nil {
+					return _adb
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0063r\u0065\u0061\u0074\u006f\u0072"}:
+				_afdd.Creator = new(_c.XSDAny)
+				if _bgc := d.DecodeElement(_afdd.Creator, &_fad); _bgc != nil {
+					return _bgc
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "d\u0065\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e"}:
+				_afdd.Description = new(_c.XSDAny)
+				if _efg := d.DecodeElement(_afdd.Description, &_fad); _efg != nil {
+					return _efg
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0069\u0064\u0065\u006e\u0074\u0069\u0066\u0069\u0065\u0072"}:
+				_afdd.Identifier = new(_c.XSDAny)
+				if _ecaf := d.DecodeElement(_afdd.Identifier, &_fad); _ecaf != nil {
+					return _ecaf
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"}:
+				_afdd.Keywords = NewCT_Keywords()
+				if _fff := d.DecodeElement(_afdd.Keywords, &_fad); _fff != nil {
+					return _fff
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}:
+				_afdd.Language = new(_c.XSDAny)
+				if _gedg := d.DecodeElement(_afdd.Language, &_fad); _gedg != nil {
+					return _gedg
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006c\u0061\u0073\u0074\u004d\u006f\u0064\u0069\u0066i\u0065\u0064\u0042\u0079"}:
+				_afdd.LastModifiedBy = new(string)
+				if _faf := d.DecodeElement(_afdd.LastModifiedBy, &_fad); _faf != nil {
+					return _faf
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "l\u0061\u0073\u0074\u0050\u0072\u0069\u006e\u0074\u0065\u0064"}:
+				_afdd.LastPrinted = new(_gg.Time)
+				if _fgdc := d.DecodeElement(_afdd.LastPrinted, &_fad); _fgdc != nil {
+					return _fgdc
+				}
+			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064"}:
+				_afdd.Modified = new(_c.XSDAny)
+				if _abd := d.DecodeElement(_afdd.Modified, &_fad); _abd != nil {
+					return _abd
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e"}:
+				_afdd.Revision = new(string)
+				if _feg := d.DecodeElement(_afdd.Revision, &_fad); _feg != nil {
+					return _feg
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0073u\u0062\u006a\u0065\u0063\u0074"}:
+				_afdd.Subject = new(_c.XSDAny)
+				if _bee := d.DecodeElement(_afdd.Subject, &_fad); _bee != nil {
+					return _bee
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0074\u0069\u0074l\u0065"}:
+				_afdd.Title = new(_c.XSDAny)
+				if _cfgd := d.DecodeElement(_afdd.Title, &_fad); _cfgd != nil {
+					return _cfgd
+				}
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0076e\u0072\u0073\u0069\u006f\u006e"}:
+				_afdd.Version = new(string)
+				if _feb := d.DecodeElement(_afdd.Version, &_fad); _feb != nil {
+					return _feb
+				}
+			default:
+				_e.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065\u0072t\u0069e\u0073\u0020\u0025\u0076", _fad.Name)
+				if _gd := d.Skip(); _gd != nil {
+					return _gd
+				}
+			}
+		case _a.EndElement:
+			break _cc
 		case _a.CharData:
 		}
 	}
@@ -114,355 +439,30 @@ _fef:
 }
 
 // Validate validates the CT_Keyword and its children
-func (_ef *CT_Keyword) Validate() error {
-	return _ef.ValidateWithPath("\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064")
+func (_deb *CT_Keyword) Validate() error {
+	return _deb.ValidateWithPath("\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064")
 }
-func NewCoreProperties() *CoreProperties {
-	_egc := &CoreProperties{}
-	_egc.CT_CoreProperties = *NewCT_CoreProperties()
-	return _egc
-}
-
-// Validate validates the CT_CoreProperties and its children
-func (_gfc *CT_CoreProperties) Validate() error {
-	return _gfc.ValidateWithPath("\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073")
+func (_bg *CT_Keyword) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	if _bg.LangAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u003a\u006c\u0061\u006e\u0067"}, Value: _d.Sprintf("\u0025\u0076", *_bg.LangAttr)})
+	}
+	e.EncodeElement(_bg.Content, start)
+	e.EncodeToken(_a.EndElement{Name: start.Name})
+	return nil
 }
 
-type CoreProperties struct{ CT_CoreProperties }
+type CT_Keyword struct {
+	LangAttr *string
+	Content  string
+}
 
 // Validate validates the CT_Keywords and its children
-func (_ecdg *CT_Keywords) Validate() error {
-	return _ecdg.ValidateWithPath("C\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073")
-}
-
-type CT_Keywords struct {
-	LangAttr *string
-	Value    []*CT_Keyword
-}
-
-// ValidateWithPath validates the CT_Keyword and its children, prefixing error messages with path
-func (_ge *CT_Keyword) ValidateWithPath(path string) error { return nil }
-func NewCT_Keyword() *CT_Keyword                           { _cc := &CT_Keyword{}; return _cc }
-func (_bc *CT_Keyword) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
-	if _bc.LangAttr != nil {
-		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u003a\u006c\u0061\u006e\u0067"}, Value: _aa.Sprintf("\u0025\u0076", *_bc.LangAttr)})
-	}
-	e.EncodeElement(_bc.Content, start)
-	e.EncodeToken(_a.EndElement{Name: start.Name})
-	return nil
-}
-func (_ggfg *CoreProperties) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
-	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073"})
-	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0063\u0070"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073"})
-	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f"})
-	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0064\u0063\u0074\u0065\u0072\u006d\u0073"}, Value: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/"})
-	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0063\u0070\u003a\u0063\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073"
-	return _ggfg.CT_CoreProperties.MarshalXML(e, start)
-}
-func NewCT_CoreProperties() *CT_CoreProperties { _ag := &CT_CoreProperties{}; return _ag }
-func NewCT_Keywords() *CT_Keywords             { _eg := &CT_Keywords{}; return _eg }
-func (_de *CT_Keywords) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
-	for _, _gdg := range start.Attr {
-		if _gdg.Name.Space == "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065" && _gdg.Name.Local == "\u006c\u0061\u006e\u0067" {
-			_ggf, _ba := _gdg.Value, error(nil)
-			if _ba != nil {
-				return _ba
-			}
-			_de.LangAttr = &_ggf
-			continue
-		}
-	}
-_ae:
-	for {
-		_fac, _egf := d.Token()
-		if _egf != nil {
-			return _egf
-		}
-		switch _aea := _fac.(type) {
-		case _a.StartElement:
-			switch _aea.Name {
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0076\u0061\u006cu\u0065"}:
-				_eff := NewCT_Keyword()
-				if _cea := d.DecodeElement(_eff, &_aea); _cea != nil {
-					return _cea
-				}
-				_de.Value = append(_de.Value, _eff)
-			default:
-				_gc.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073\u0020\u0025\u0076", _aea.Name)
-				if _ceb := d.Skip(); _ceb != nil {
-					return _ceb
-				}
-			}
-		case _a.EndElement:
-			break _ae
-		case _a.CharData:
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_CoreProperties and its children, prefixing error messages with path
-func (_ec *CT_CoreProperties) ValidateWithPath(path string) error {
-	if _ec.Keywords != nil {
-		if _cg := _ec.Keywords.ValidateWithPath(path + "\u002fK\u0065\u0079\u0077\u006f\u0072\u0064s"); _cg != nil {
-			return _cg
-		}
-	}
-	return nil
-}
-func (_ee *CT_Keywords) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
-	if _ee.LangAttr != nil {
-		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u003a\u006c\u0061\u006e\u0067"}, Value: _aa.Sprintf("\u0025\u0076", *_ee.LangAttr)})
-	}
-	e.EncodeToken(start)
-	if _ee.Value != nil {
-		_eca := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u0076\u0061\u006c\u0075\u0065"}}
-		for _, _abef := range _ee.Value {
-			e.EncodeElement(_abef, _eca)
-		}
-	}
-	e.EncodeToken(_a.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CoreProperties and its children
-func (_dce *CoreProperties) Validate() error {
-	return _dce.ValidateWithPath("\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073")
-}
-
-// ValidateWithPath validates the CT_Keywords and its children, prefixing error messages with path
-func (_cbe *CT_Keywords) ValidateWithPath(path string) error {
-	for _aga, _dff := range _cbe.Value {
-		if _dbe := _dff.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002fV\u0061\u006c\u0075\u0065\u005b\u0025\u0064\u005d", path, _aga)); _dbe != nil {
-			return _dbe
-		}
-	}
-	return nil
-}
-
-type CT_CoreProperties struct {
-	Category       *string
-	ContentStatus  *string
-	Created        *_ff.XSDAny
-	Creator        *_ff.XSDAny
-	Description    *_ff.XSDAny
-	Identifier     *_ff.XSDAny
-	Keywords       *CT_Keywords
-	Language       *_ff.XSDAny
-	LastModifiedBy *string
-	LastPrinted    *_f.Time
-	Modified       *_ff.XSDAny
-	Revision       *string
-	Subject        *_ff.XSDAny
-	Title          *_ff.XSDAny
-	Version        *string
-}
-
-// ValidateWithPath validates the CoreProperties and its children, prefixing error messages with path
-func (_dafb *CoreProperties) ValidateWithPath(path string) error {
-	if _fbad := _dafb.CT_CoreProperties.ValidateWithPath(path); _fbad != nil {
-		return _fbad
-	}
-	return nil
-}
-func (_fe *CT_CoreProperties) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
-	e.EncodeToken(start)
-	if _fe.Category != nil {
-		_ffa := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u0063\u0061\u0074\u0065\u0067\u006f\u0072\u0079"}}
-		_ff.AddPreserveSpaceAttr(&_ffa, *_fe.Category)
-		e.EncodeElement(_fe.Category, _ffa)
-	}
-	if _fe.ContentStatus != nil {
-		_ab := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070:\u0063\u006f\u006et\u0065\u006e\u0074\u0053\u0074\u0061\u0074\u0075\u0073"}}
-		_ff.AddPreserveSpaceAttr(&_ab, *_fe.ContentStatus)
-		e.EncodeElement(_fe.ContentStatus, _ab)
-	}
-	if _fe.Created != nil {
-		_fg := _a.StartElement{Name: _a.Name{Local: "\u0064c\u0074e\u0072\u006d\u0073\u003a\u0063\u0072\u0065\u0061\u0074\u0065\u0064"}}
-		e.EncodeElement(_fe.Created, _fg)
-	}
-	if _fe.Creator != nil {
-		_fd := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0063\u0072\u0065\u0061\u0074\u006f\u0072"}}
-		e.EncodeElement(_fe.Creator, _fd)
-	}
-	if _fe.Description != nil {
-		_gb := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0064\u0065\u0073\u0063\u0072\u0069p\u0074\u0069\u006f\u006e"}}
-		e.EncodeElement(_fe.Description, _gb)
-	}
-	if _fe.Identifier != nil {
-		_c := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0069\u0064\u0065\u006e\u0074\u0069\u0066\u0069\u0065\u0072"}}
-		e.EncodeElement(_fe.Identifier, _c)
-	}
-	if _fe.Keywords != nil {
-		_abe := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u006b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"}}
-		e.EncodeElement(_fe.Keywords, _abe)
-	}
-	if _fe.Language != nil {
-		_gd := _a.StartElement{Name: _a.Name{Local: "d\u0063\u003a\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
-		e.EncodeElement(_fe.Language, _gd)
-	}
-	if _fe.LastModifiedBy != nil {
-		_ga := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u006c\u0061\u0073\u0074\u004d\u006f\u0064\u0069\u0066i\u0065\u0064\u0042\u0079"}}
-		_ff.AddPreserveSpaceAttr(&_ga, *_fe.LastModifiedBy)
-		e.EncodeElement(_fe.LastModifiedBy, _ga)
-	}
-	if _fe.LastPrinted != nil {
-		_b := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u006c\u0061\u0073\u0074\u0050\u0072i\u006e\u0074\u0065\u0064"}}
-		e.EncodeElement(_fe.LastPrinted, _b)
-	}
-	if _fe.Modified != nil {
-		_gdc := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063t\u0065\u0072\u006ds\u003a\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064"}}
-		e.EncodeElement(_fe.Modified, _gdc)
-	}
-	if _fe.Revision != nil {
-		_fa := _a.StartElement{Name: _a.Name{Local: "c\u0070\u003a\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e"}}
-		_ff.AddPreserveSpaceAttr(&_fa, *_fe.Revision)
-		e.EncodeElement(_fe.Revision, _fa)
-	}
-	if _fe.Subject != nil {
-		_cd := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0073\u0075\u0062\u006a\u0065\u0063\u0074"}}
-		e.EncodeElement(_fe.Subject, _cd)
-	}
-	if _fe.Title != nil {
-		_d := _a.StartElement{Name: _a.Name{Local: "\u0064\u0063\u003a\u0074\u0069\u0074\u006c\u0065"}}
-		e.EncodeElement(_fe.Title, _d)
-	}
-	if _fe.Version != nil {
-		_feg := _a.StartElement{Name: _a.Name{Local: "\u0063\u0070\u003a\u0076\u0065\u0072\u0073\u0069\u006f\u006e"}}
-		_ff.AddPreserveSpaceAttr(&_feg, *_fe.Version)
-		e.EncodeElement(_fe.Version, _feg)
-	}
-	e.EncodeToken(_a.EndElement{Name: start.Name})
-	return nil
-}
-func (_edf *CoreProperties) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
-	_edf.CT_CoreProperties = *NewCT_CoreProperties()
-_bf:
-	for {
-		_egd, _dfd := d.Token()
-		if _dfd != nil {
-			return _dfd
-		}
-		switch _bda := _egd.(type) {
-		case _a.StartElement:
-			switch _bda.Name {
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u0061\u0074\u0065\u0067\u006f\u0072\u0079"}:
-				_edf.Category = new(string)
-				if _fbe := d.DecodeElement(_edf.Category, &_bda); _fbe != nil {
-					return _fbe
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0053\u0074\u0061\u0074\u0075\u0073"}:
-				_edf.ContentStatus = new(string)
-				if _dc := d.DecodeElement(_edf.ContentStatus, &_bda); _dc != nil {
-					return _dc
-				}
-			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u0063r\u0065\u0061\u0074\u0065\u0064"}:
-				_edf.Created = new(_ff.XSDAny)
-				if _ecb := d.DecodeElement(_edf.Created, &_bda); _ecb != nil {
-					return _ecb
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0063r\u0065\u0061\u0074\u006f\u0072"}:
-				_edf.Creator = new(_ff.XSDAny)
-				if _egcd := d.DecodeElement(_edf.Creator, &_bda); _egcd != nil {
-					return _egcd
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "d\u0065\u0073\u0063\u0072\u0069\u0070\u0074\u0069\u006f\u006e"}:
-				_edf.Description = new(_ff.XSDAny)
-				if _fba := d.DecodeElement(_edf.Description, &_bda); _fba != nil {
-					return _fba
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0069\u0064\u0065\u006e\u0074\u0069\u0066\u0069\u0065\u0072"}:
-				_edf.Identifier = new(_ff.XSDAny)
-				if _daf := d.DecodeElement(_edf.Identifier, &_bda); _daf != nil {
-					return _daf
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"}:
-				_edf.Keywords = NewCT_Keywords()
-				if _dgd := d.DecodeElement(_edf.Keywords, &_bda); _dgd != nil {
-					return _dgd
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u006c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}:
-				_edf.Language = new(_ff.XSDAny)
-				if _eab := d.DecodeElement(_edf.Language, &_bda); _eab != nil {
-					return _eab
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u006c\u0061\u0073\u0074\u004d\u006f\u0064\u0069\u0066i\u0065\u0064\u0042\u0079"}:
-				_edf.LastModifiedBy = new(string)
-				if _dbf := d.DecodeElement(_edf.LastModifiedBy, &_bda); _dbf != nil {
-					return _dbf
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "l\u0061\u0073\u0074\u0050\u0072\u0069\u006e\u0074\u0065\u0064"}:
-				_edf.LastPrinted = new(_f.Time)
-				if _ecad := d.DecodeElement(_edf.LastPrinted, &_bda); _ecad != nil {
-					return _ecad
-				}
-			case _a.Name{Space: "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", Local: "\u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0064"}:
-				_edf.Modified = new(_ff.XSDAny)
-				if _ggc := d.DecodeElement(_edf.Modified, &_bda); _ggc != nil {
-					return _ggc
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e"}:
-				_edf.Revision = new(string)
-				if _fad := d.DecodeElement(_edf.Revision, &_bda); _fad != nil {
-					return _fad
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0073u\u0062\u006a\u0065\u0063\u0074"}:
-				_edf.Subject = new(_ff.XSDAny)
-				if _dfg := d.DecodeElement(_edf.Subject, &_bda); _dfg != nil {
-					return _dfg
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0074\u0069\u0074l\u0065"}:
-				_edf.Title = new(_ff.XSDAny)
-				if _edc := d.DecodeElement(_edf.Title, &_bda); _edc != nil {
-					return _edc
-				}
-			case _a.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", Local: "\u0076e\u0072\u0073\u0069\u006f\u006e"}:
-				_edf.Version = new(string)
-				if _agag := d.DecodeElement(_edf.Version, &_bda); _agag != nil {
-					return _agag
-				}
-			default:
-				_gc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065\u0072t\u0069e\u0073\u0020\u0025\u0076", _bda.Name)
-				if _fadd := d.Skip(); _fadd != nil {
-					return _fadd
-				}
-			}
-		case _a.EndElement:
-			break _bf
-		case _a.CharData:
-		}
-	}
-	return nil
-}
-func (_edd *CT_Keyword) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
-	for _, _gg := range start.Attr {
-		if _gg.Name.Space == "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065" && _gg.Name.Local == "\u006c\u0061\u006e\u0067" {
-			_ea, _ecd := _gg.Value, error(nil)
-			if _ecd != nil {
-				return _ecd
-			}
-			_edd.LangAttr = &_ea
-			continue
-		}
-	}
-	for {
-		_bd, _af := d.Token()
-		if _af != nil {
-			return _aa.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u003a\u0020%\u0073", _af)
-		}
-		if _bb, _cee := _bd.(_a.CharData); _cee {
-			_edd.Content = string(_bb)
-		}
-		if _fdf, _fb := _bd.(_a.EndElement); _fb && _fdf.Name == start.Name {
-			break
-		}
-	}
-	return nil
+func (_bae *CT_Keywords) Validate() error {
+	return _bae.ValidateWithPath("C\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073")
 }
 func init() {
-	_ff.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073", NewCT_CoreProperties)
-	_ff.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "C\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073", NewCT_Keywords)
-	_ff.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064", NewCT_Keyword)
-	_ff.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0063\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073", NewCoreProperties)
+	_c.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0043\u0054\u005f\u0043\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073", NewCT_CoreProperties)
+	_c.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "C\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073", NewCT_Keywords)
+	_c.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0043\u0054\u005f\u004b\u0065\u0079\u0077\u006f\u0072\u0064", NewCT_Keyword)
+	_c.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063h\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0070\u0061c\u006b\u0061g\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0065\u0074\u0061\u0064\u0061ta\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006fp\u0065\u0072\u0074\u0069\u0065\u0073", "\u0063\u006f\u0072\u0065\u0050\u0072\u006f\u0070\u0065r\u0074\u0069\u0065\u0073", NewCoreProperties)
 }

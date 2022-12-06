@@ -1,1334 +1,159 @@
 package document
 
 import (
-	_bb "archive/zip"
-	_g "bytes"
-	_ac "errors"
-	_fd "fmt"
-	_ae "image"
-	_cf "image/jpeg"
-	_be "io"
-	_b "math/rand"
-	_f "os"
+	_dg "archive/zip"
+	_ga "bytes"
+	_be "errors"
+	_bd "fmt"
+	_ca "image"
+	_dd "image/jpeg"
+	_ac "io"
+	_c "math/rand"
+	_a "os"
 	_p "path"
-	_d "path/filepath"
-	_e "regexp"
-	_c "strings"
-	_aa "unicode"
+	_gg "path/filepath"
+	_ce "regexp"
+	_b "strings"
+	_e "unicode"
 
-	_af "bitbucket.org/shenghui0779/gooffice"
-	_adb "bitbucket.org/shenghui0779/gooffice/color"
-	_ga "bitbucket.org/shenghui0779/gooffice/common"
+	_d "bitbucket.org/shenghui0779/gooffice"
+	_fe "bitbucket.org/shenghui0779/gooffice/color"
+	_ba "bitbucket.org/shenghui0779/gooffice/common"
 	_de "bitbucket.org/shenghui0779/gooffice/common/axcontrol"
-	_dec "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_bbb "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_ad "bitbucket.org/shenghui0779/gooffice/internal/formatutils"
-	_fc "bitbucket.org/shenghui0779/gooffice/measurement"
-	_fg "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
-	_cda "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_cdc "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
-	_cd "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/picture"
-	_cb "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_bf "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_bea "bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
-	_ce "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
-	_gag "bitbucket.org/shenghui0779/gooffice/vmldrawing"
-	_cg "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_da "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_df "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_f "bitbucket.org/shenghui0779/gooffice/internal/formatutils"
+	_ge "bitbucket.org/shenghui0779/gooffice/measurement"
+	_ee "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
+	_bg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_cf "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_cbc "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/picture"
+	_ff "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_gd "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_feg "bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
+	_dac "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
+	_cb "bitbucket.org/shenghui0779/gooffice/vmldrawing"
+	_ggb "bitbucket.org/shenghui0779/gooffice/zippkg"
 )
 
-// VerticalAlign returns the value of run vertical align.
-func (_effb RunProperties) VerticalAlignment() _cb.ST_VerticalAlignRun {
-	if _gdaac := _effb._gbdb.VertAlign; _gdaac != nil {
-		return _gdaac.ValAttr
-	}
-	return 0
-}
-
-// SetFirstRow controls the conditional formatting for the first row in a table.
-func (_deaff TableLook) SetFirstRow(on bool) {
-	if !on {
-		_deaff._abagf.FirstRowAttr = &_cb.ST_OnOff{}
-		_deaff._abagf.FirstRowAttr.ST_OnOff1 = _cb.ST_OnOff1Off
-	} else {
-		_deaff._abagf.FirstRowAttr = &_cb.ST_OnOff{}
-		_deaff._abagf.FirstRowAttr.ST_OnOff1 = _cb.ST_OnOff1On
-	}
-}
-func (_cfc *Document) insertNumberingFromStyleProperties(_gade Numbering, _gce ParagraphStyleProperties) {
-	_accg := _gce.NumId()
-	_ccgb := int64(-1)
-	if _accg > -1 {
-		for _, _fgfd := range _gade._cbag.Num {
-			if _fgfd.NumIdAttr == _accg {
-				if _fgfd.AbstractNumId != nil {
-					_ccgb = _fgfd.AbstractNumId.ValAttr
-					_cdcb := false
-					for _, _bbfa := range _cfc.Numbering._cbag.Num {
-						if _bbfa.NumIdAttr == _accg {
-							_cdcb = true
-							break
-						}
-					}
-					if !_cdcb {
-						_cfc.Numbering._cbag.Num = append(_cfc.Numbering._cbag.Num, _fgfd)
-					}
-					break
-				}
-			}
-		}
-		for _, _aggg := range _gade._cbag.AbstractNum {
-			if _aggg.AbstractNumIdAttr == _ccgb {
-				_eefa := false
-				for _, _gdce := range _cfc.Numbering._cbag.AbstractNum {
-					if _gdce.AbstractNumIdAttr == _ccgb {
-						_eefa = true
-						break
-					}
-				}
-				if !_eefa {
-					_cfc.Numbering._cbag.AbstractNum = append(_cfc.Numbering._cbag.AbstractNum, _aggg)
-				}
-				break
-			}
-		}
-	}
-}
-
-// AddImage adds an image to the document package, returning a reference that
-// can be used to add the image to a run and place it in the document contents.
-func (_cffgg Footer) AddImage(i _ga.Image) (_ga.ImageRef, error) {
-	var _cdec _ga.Relationships
-	for _dgbg, _dgcb := range _cffgg._aegg._aba {
-		if _dgcb == _cffgg._fcc {
-			_cdec = _cffgg._aegg._fdf[_dgbg]
-		}
-	}
-	_cfgea := _ga.MakeImageRef(i, &_cffgg._aegg.DocBase, _cdec)
-	if i.Data == nil && i.Path == "" && i.URL == "" {
-		return _cfgea, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
-	}
-	if i.Format == "" {
-		return _cfgea, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
-	}
-	if i.Size.X == 0 || i.Size.Y == 0 {
-		return _cfgea, _ac.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
-	}
-	_cffgg._aegg.Images = append(_cffgg._aegg.Images, _cfgea)
-	_bacd := _fd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_cffgg._aegg.Images), i.Format)
-	_cfdg := _cdec.AddRelationship(_bacd, _af.ImageType)
-	_cfgea.SetRelID(_cfdg.X().IdAttr)
-	return _cfgea, nil
-}
-func (_ebbf Endnote) content() []*_bea.EG_ContentBlockContent {
-	var _ecdb []*_bea.EG_ContentBlockContent
-	for _, _cgdgb := range _ebbf._fagg.EG_BlockLevelElts {
-		_ecdb = append(_ecdb, _cgdgb.EG_ContentBlockContent...)
-	}
-	return _ecdb
-}
-
-// SetInsideHorizontal sets the interior horizontal borders to a specified type, color and thickness.
-func (_fga CellBorders) SetInsideHorizontal(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_fga._gf.InsideH = _bea.NewCT_Border()
-	_feadc(_fga._gf.InsideH, t, c, thickness)
-}
-
-// AddHeader creates a header associated with the document, but doesn't add it
-// to the document for display.
-func (_abfe *Document) AddHeader() Header {
-	_fbd := _bea.NewHdr()
-	_abfe._geb = append(_abfe._geb, _fbd)
-	_gfdd := _fd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", len(_abfe._geb))
-	_abfe._dab.AddRelationship(_gfdd, _af.HeaderType)
-	_abfe.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_gfdd, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0068\u0065\u0061\u0064e\u0072\u002b\u0078\u006d\u006c")
-	_abfe._cbfd = append(_abfe._cbfd, _ga.NewRelationships())
-	return Header{_abfe, _fbd}
-}
-
-// Themes returns document's themes.
-func (_dgafg *Document) Themes() []*_cda.Theme { return _dgafg._ffbc }
-
-type listItemInfo struct {
-	FromStyle      *Style
-	FromParagraph  *Paragraph
-	AbstractNumId  *int64
-	NumberingLevel *NumberingLevel
-}
-
-// RowProperties are the properties for a row within a table
-type RowProperties struct{ _acgb *_bea.CT_TrPr }
-
-// FindNodeByText return node based on matched text and return a slice of node.
-func (_aega *Nodes) FindNodeByText(text string) []Node {
-	_gdcb := []Node{}
-	for _, _bdbag := range _aega._gabfc {
-		if _c.TrimSpace(_bdbag.Text()) == text {
-			_gdcb = append(_gdcb, _bdbag)
-		}
-		_aaff := Nodes{_gabfc: _bdbag.Children}
-		_gdcb = append(_gdcb, _aaff.FindNodeByText(text)...)
-	}
-	return _gdcb
-}
-func (_bba *Document) insertTable(_cgaa Paragraph, _gcc bool) Table {
-	_efe := _bba._gdf.Body
-	if _efe == nil {
-		return _bba.AddTable()
-	}
-	_cbd := _cgaa.X()
-	for _cfa, _efc := range _efe.EG_BlockLevelElts {
-		for _, _gdc := range _efc.EG_ContentBlockContent {
-			for _ege, _gac := range _gdc.P {
-				if _gac == _cbd {
-					_ada := _bea.NewCT_Tbl()
-					_agda := _bea.NewEG_BlockLevelElts()
-					_fbdg := _bea.NewEG_ContentBlockContent()
-					_agda.EG_ContentBlockContent = append(_agda.EG_ContentBlockContent, _fbdg)
-					_fbdg.Tbl = append(_fbdg.Tbl, _ada)
-					_efe.EG_BlockLevelElts = append(_efe.EG_BlockLevelElts, nil)
-					if _gcc {
-						copy(_efe.EG_BlockLevelElts[_cfa+1:], _efe.EG_BlockLevelElts[_cfa:])
-						_efe.EG_BlockLevelElts[_cfa] = _agda
-						if _ege != 0 {
-							_afg := _bea.NewEG_BlockLevelElts()
-							_bgg := _bea.NewEG_ContentBlockContent()
-							_afg.EG_ContentBlockContent = append(_afg.EG_ContentBlockContent, _bgg)
-							_bgg.P = _gdc.P[:_ege]
-							_efe.EG_BlockLevelElts = append(_efe.EG_BlockLevelElts, nil)
-							copy(_efe.EG_BlockLevelElts[_cfa+1:], _efe.EG_BlockLevelElts[_cfa:])
-							_efe.EG_BlockLevelElts[_cfa] = _afg
-						}
-						_gdc.P = _gdc.P[_ege:]
-					} else {
-						copy(_efe.EG_BlockLevelElts[_cfa+2:], _efe.EG_BlockLevelElts[_cfa+1:])
-						_efe.EG_BlockLevelElts[_cfa+1] = _agda
-						if _ege != len(_gdc.P)-1 {
-							_dfa := _bea.NewEG_BlockLevelElts()
-							_bde := _bea.NewEG_ContentBlockContent()
-							_dfa.EG_ContentBlockContent = append(_dfa.EG_ContentBlockContent, _bde)
-							_bde.P = _gdc.P[_ege+1:]
-							_efe.EG_BlockLevelElts = append(_efe.EG_BlockLevelElts, nil)
-							copy(_efe.EG_BlockLevelElts[_cfa+3:], _efe.EG_BlockLevelElts[_cfa+2:])
-							_efe.EG_BlockLevelElts[_cfa+2] = _dfa
-						}
-						_gdc.P = _gdc.P[:_ege+1]
-					}
-					return Table{_bba, _ada}
-				}
-			}
-			for _, _add := range _gdc.Tbl {
-				_fcb := _adaa(_add, _cbd, _gcc)
-				if _fcb != nil {
-					return Table{_bba, _fcb}
-				}
-			}
-		}
-	}
-	return _bba.AddTable()
-}
-
-// Clear clears the styes.
-func (_eccb Styles) Clear() {
-	_eccb._abca.DocDefaults = nil
-	_eccb._abca.LatentStyles = nil
-	_eccb._abca.Style = nil
-}
-
-// SetContextualSpacing controls whether to Ignore Spacing Above and Below When
-// Using Identical Styles
-func (_cfdgf ParagraphStyleProperties) SetContextualSpacing(b bool) {
-	if !b {
-		_cfdgf._gfee.ContextualSpacing = nil
-	} else {
-		_cfdgf._gfee.ContextualSpacing = _bea.NewCT_OnOff()
-	}
-}
-
-// Underline returns the type of run underline.
-func (_fdde RunProperties) Underline() _bea.ST_Underline {
-	if _febb := _fdde._gbdb.U; _febb != nil {
-		return _febb.ValAttr
-	}
-	return 0
-}
-
-// SetAfterLineSpacing sets spacing below paragraph in line units.
-func (_dfac Paragraph) SetAfterLineSpacing(d _fc.Distance) {
-	_dfac.ensurePPr()
-	if _dfac._eagd.PPr.Spacing == nil {
-		_dfac._eagd.PPr.Spacing = _bea.NewCT_Spacing()
-	}
-	_bcgf := _dfac._eagd.PPr.Spacing
-	_bcgf.AfterLinesAttr = _af.Int64(int64(d / _fc.Twips))
-}
-
-// AddParagraph adds a paragraph to the endnote.
-func (_bdeg Endnote) AddParagraph() Paragraph {
-	_gbbc := _bea.NewEG_ContentBlockContent()
-	_bcgag := len(_bdeg._fagg.EG_BlockLevelElts[0].EG_ContentBlockContent)
-	_bdeg._fagg.EG_BlockLevelElts[0].EG_ContentBlockContent = append(_bdeg._fagg.EG_BlockLevelElts[0].EG_ContentBlockContent, _gbbc)
-	_aea := _bea.NewCT_P()
-	var _dcgbb *_bea.CT_String
-	if _bcgag != 0 {
-		_bffga := len(_bdeg._fagg.EG_BlockLevelElts[0].EG_ContentBlockContent[_bcgag-1].P)
-		_dcgbb = _bdeg._fagg.EG_BlockLevelElts[0].EG_ContentBlockContent[_bcgag-1].P[_bffga-1].PPr.PStyle
-	} else {
-		_dcgbb = _bea.NewCT_String()
-		_dcgbb.ValAttr = "\u0045n\u0064\u006e\u006f\u0074\u0065"
-	}
-	_gbbc.P = append(_gbbc.P, _aea)
-	_agfgb := Paragraph{_bdeg._cceg, _aea}
-	_agfgb._eagd.PPr = _bea.NewCT_PPr()
-	_agfgb._eagd.PPr.PStyle = _dcgbb
-	_agfgb._eagd.PPr.RPr = _bea.NewCT_ParaRPr()
-	return _agfgb
-}
-
-// SetAfterSpacing sets spacing below paragraph.
-func (_cfdf Paragraph) SetAfterSpacing(d _fc.Distance) {
-	_cfdf.ensurePPr()
-	if _cfdf._eagd.PPr.Spacing == nil {
-		_cfdf._eagd.PPr.Spacing = _bea.NewCT_Spacing()
-	}
-	_bfbec := _cfdf._eagd.PPr.Spacing
-	_bfbec.AfterAttr = &_cb.ST_TwipsMeasure{}
-	_bfbec.AfterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(d / _fc.Twips))
-}
-
-// SetName sets the name of the style.
-func (_cgef Style) SetName(name string) {
-	_cgef._gaege.Name = _bea.NewCT_String()
-	_cgef._gaege.Name.ValAttr = name
-}
-
-// Font returns the name of run font family.
-func (_gaaee RunProperties) Font() string {
-	if _fccc := _gaaee._gbdb.RFonts; _fccc != nil {
-		if _fccc.AsciiAttr != nil {
-			return *_fccc.AsciiAttr
-		} else if _fccc.HAnsiAttr != nil {
-			return *_fccc.HAnsiAttr
-		} else if _fccc.CsAttr != nil {
-			return *_fccc.CsAttr
-		}
-	}
-	return ""
-}
-
-// SetColor sets a specific color or auto.
-func (_bag Color) SetColor(v _adb.Color) {
-	if v.IsAuto() {
-		_bag._ec.ValAttr.ST_HexColorAuto = _bea.ST_HexColorAutoAuto
-		_bag._ec.ValAttr.ST_HexColorRGB = nil
-	} else {
-		_bag._ec.ValAttr.ST_HexColorAuto = _bea.ST_HexColorAutoUnset
-		_bag._ec.ValAttr.ST_HexColorRGB = v.AsRGBString()
-	}
-}
+// RemoveMailMerge removes any mail merge settings
+func (_aaaf Settings) RemoveMailMerge() { _aaaf._bgcga.MailMerge = nil }
 
 // ParagraphProperties are the properties for a paragraph.
 type ParagraphProperties struct {
-	_aage *Document
-	_dfaf *_bea.CT_PPr
+	_aecg  *Document
+	_gegab *_feg.CT_PPr
 }
 
-// DocText is an array of extracted text items which has some methods for representing extracted text.
-type DocText struct {
-	Items []TextItem
-	_aefd []listItemInfo
-	_fddc map[int64]map[int64]int64
+// AnchorDrawWrapOptions is options to set
+// wrapPolygon for wrap text through and tight.
+type AnchorDrawWrapOptions struct {
+	_eaa bool
+	_ffd *_bg.CT_Point2D
+	_ec  []*_bg.CT_Point2D
 }
 
-// Settings controls the document settings.
-type Settings struct{ _cdbbf *_bea.Settings }
-
-// GetColor returns the color.Color object representing the run color.
-func (_abggf ParagraphProperties) GetColor() _adb.Color {
-	if _ddgg := _abggf._dfaf.RPr.Color; _ddgg != nil {
-		_gafbe := _ddgg.ValAttr
-		if _gafbe.ST_HexColorRGB != nil {
-			return _adb.FromHex(*_gafbe.ST_HexColorRGB)
+// Paragraphs returns the paragraphs defined in a footnote.
+func (_gffb Footnote) Paragraphs() []Paragraph {
+	_beeeg := []Paragraph{}
+	for _, _fdcc := range _gffb.content() {
+		for _, _dcdg := range _fdcc.P {
+			_beeeg = append(_beeeg, Paragraph{_gffb._ddgea, _dcdg})
 		}
 	}
-	return _adb.Color{}
+	return _beeeg
 }
 
-// read reads a document from an io.Reader.
-func Read(r _be.ReaderAt, size int64) (*Document, error) { return _fbee(r, size, "") }
-
-// SetName sets the name of the bookmark. This is the name that is used to
-// reference the bookmark from hyperlinks.
-func (_eecf Bookmark) SetName(name string) { _eecf._gc.NameAttr = name }
-
-// Runs returns all of the runs in a paragraph.
-func (_bgbac Paragraph) Runs() []Run {
-	_fgge := []Run{}
-	for _, _ebdge := range _bgbac._eagd.EG_PContent {
-		if _ebdge.Hyperlink != nil && _ebdge.Hyperlink.EG_ContentRunContent != nil {
-			for _, _dcggc := range _ebdge.Hyperlink.EG_ContentRunContent {
-				if _dcggc.R != nil {
-					_fgge = append(_fgge, Run{_bgbac._fagf, _dcggc.R})
-				}
-			}
-		}
-		for _, _abcf := range _ebdge.EG_ContentRunContent {
-			if _abcf.R != nil {
-				_fgge = append(_fgge, Run{_bgbac._fagf, _abcf.R})
-			}
-			if _abcf.Sdt != nil && _abcf.Sdt.SdtContent != nil {
-				for _, _bcec := range _abcf.Sdt.SdtContent.EG_ContentRunContent {
-					if _bcec.R != nil {
-						_fgge = append(_fgge, Run{_bgbac._fagf, _bcec.R})
-					}
-				}
-			}
-		}
+// SetLineSpacing sets the spacing between lines in a paragraph.
+func (_bcca ParagraphSpacing) SetLineSpacing(d _ge.Distance, rule _feg.ST_LineSpacingRule) {
+	if rule == _feg.ST_LineSpacingRuleUnset {
+		_bcca._babbe.LineRuleAttr = _feg.ST_LineSpacingRuleUnset
+		_bcca._babbe.LineAttr = nil
+	} else {
+		_bcca._babbe.LineRuleAttr = rule
+		_bcca._babbe.LineAttr = &_feg.ST_SignedTwipsMeasure{}
+		_bcca._babbe.LineAttr.Int64 = _d.Int64(int64(d / _ge.Twips))
 	}
-	return _fgge
 }
 
-// X returns the inner wrapped XML type.
-func (_dadad TableStyleProperties) X() *_bea.CT_TblPrBase { return _dadad._degc }
-
-// Bold returns true if paragraph font is bold.
-func (_dgcbb ParagraphProperties) Bold() bool {
-	_edfdb := _dgcbb._dfaf.RPr
-	return _cadf(_edfdb.B) || _cadf(_edfdb.BCs)
-}
-func (_eaag Paragraph) addEndFldChar() *_bea.CT_FldChar {
-	_fega := _eaag.addFldChar()
-	_fega.FldCharTypeAttr = _bea.ST_FldCharTypeEnd
-	return _fega
-}
-func (_bgf *Document) save(_bad _be.Writer, _dcc string) error {
-	const _baa = "\u0064o\u0063u\u006d\u0065\u006e\u0074\u003a\u0064\u002e\u0053\u0061\u0076\u0065"
-	if _gad := _bgf._gdf.Validate(); _gad != nil {
-		_dec.Log.Warning("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073", _gad)
+// Tables returns the tables defined in the footer.
+func (_ceade Footer) Tables() []Table {
+	_edea := []Table{}
+	if _ceade._fcab == nil {
+		return nil
 	}
-	_dbg := _af.DocTypeDocument
-	_dccg := _bb.NewWriter(_bad)
-	defer _dccg.Close()
-	if _cfe := _cg.MarshalXML(_dccg, _af.BaseRelsFilename, _bgf.Rels.X()); _cfe != nil {
-		return _cfe
+	for _, _gfcg := range _ceade._fcab.EG_ContentBlockContent {
+		_edea = append(_edea, _ceade._aefd.tables(_gfcg)...)
 	}
-	if _bbdg := _cg.MarshalXMLByType(_dccg, _dbg, _af.ExtendedPropertiesType, _bgf.AppProperties.X()); _bbdg != nil {
-		return _bbdg
-	}
-	if _caec := _cg.MarshalXMLByType(_dccg, _dbg, _af.CorePropertiesType, _bgf.CoreProperties.X()); _caec != nil {
-		return _caec
-	}
-	if _bgf.CustomProperties.X() != nil {
-		if _fbdb := _cg.MarshalXMLByType(_dccg, _dbg, _af.CustomPropertiesType, _bgf.CustomProperties.X()); _fbdb != nil {
-			return _fbdb
-		}
-	}
-	if _bgf.Thumbnail != nil {
-		_fce, _fea := _dccg.Create("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067")
-		if _fea != nil {
-			return _fea
-		}
-		if _fdc := _cf.Encode(_fce, _bgf.Thumbnail, nil); _fdc != nil {
-			return _fdc
-		}
-	}
-	if _bgd := _cg.MarshalXMLByType(_dccg, _dbg, _af.SettingsType, _bgf.Settings.X()); _bgd != nil {
-		return _bgd
-	}
-	_acde := _af.AbsoluteFilename(_dbg, _af.OfficeDocumentType, 0)
-	if _ecd := _cg.MarshalXML(_dccg, _acde, _bgf._gdf); _ecd != nil {
-		return _ecd
-	}
-	if _dada := _cg.MarshalXML(_dccg, _cg.RelationsPathFor(_acde), _bgf._dab.X()); _dada != nil {
-		return _dada
-	}
-	if _bgf.Numbering.X() != nil {
-		if _aeda := _cg.MarshalXMLByType(_dccg, _dbg, _af.NumberingType, _bgf.Numbering.X()); _aeda != nil {
-			return _aeda
-		}
-	}
-	if _gcf := _cg.MarshalXMLByType(_dccg, _dbg, _af.StylesType, _bgf.Styles.X()); _gcf != nil {
-		return _gcf
-	}
-	if _bgf._gbe != nil {
-		if _aeg := _cg.MarshalXMLByType(_dccg, _dbg, _af.WebSettingsType, _bgf._gbe); _aeg != nil {
-			return _aeg
-		}
-	}
-	if _bgf._eaa != nil {
-		if _fege := _cg.MarshalXMLByType(_dccg, _dbg, _af.FontTableType, _bgf._eaa); _fege != nil {
-			return _fege
-		}
-	}
-	if _bgf._ccb != nil {
-		if _cdag := _cg.MarshalXMLByType(_dccg, _dbg, _af.EndNotesType, _bgf._ccb); _cdag != nil {
-			return _cdag
-		}
-	}
-	if _bgf._beg != nil {
-		if _cegf := _cg.MarshalXMLByType(_dccg, _dbg, _af.FootNotesType, _bgf._beg); _cegf != nil {
-			return _cegf
-		}
-	}
-	for _gbbe, _efg := range _bgf._ffbc {
-		if _ffbb := _cg.MarshalXMLByTypeIndex(_dccg, _dbg, _af.ThemeType, _gbbe+1, _efg); _ffbb != nil {
-			return _ffbb
-		}
-	}
-	for _abad, _gcfb := range _bgf._gga {
-		_fead, _fee := _gcfb.ExportToByteArray()
-		if _fee != nil {
-			return _fee
-		}
-		_fgf := "\u0077\u006f\u0072d\u002f" + _gcfb.TargetAttr[:len(_gcfb.TargetAttr)-4] + "\u002e\u0062\u0069\u006e"
-		if _cdf := _cg.AddFileFromBytes(_dccg, _fgf, _fead); _cdf != nil {
-			return _cdf
-		}
-		if _ebf := _cg.MarshalXMLByTypeIndex(_dccg, _dbg, _af.ControlType, _abad+1, _gcfb.Ocx); _ebf != nil {
-			return _ebf
-		}
-	}
-	for _fdb, _aec := range _bgf._geb {
-		_dgcg := _af.AbsoluteFilename(_dbg, _af.HeaderType, _fdb+1)
-		if _bga := _cg.MarshalXML(_dccg, _dgcg, _aec); _bga != nil {
-			return _bga
-		}
-		if !_bgf._cbfd[_fdb].IsEmpty() {
-			_cg.MarshalXML(_dccg, _cg.RelationsPathFor(_dgcg), _bgf._cbfd[_fdb].X())
-		}
-	}
-	for _ade, _bff := range _bgf._aba {
-		_dgf := _af.AbsoluteFilename(_dbg, _af.FooterType, _ade+1)
-		if _fag := _cg.MarshalXMLByTypeIndex(_dccg, _dbg, _af.FooterType, _ade+1, _bff); _fag != nil {
-			return _fag
-		}
-		if !_bgf._fdf[_ade].IsEmpty() {
-			_cg.MarshalXML(_dccg, _cg.RelationsPathFor(_dgf), _bgf._fdf[_ade].X())
-		}
-	}
-	for _dda, _dbc := range _bgf.Images {
-		if _bca := _ga.AddImageToZip(_dccg, _dbc, _dda+1, _af.DocTypeDocument); _bca != nil {
-			return _bca
-		}
-	}
-	for _fdg, _cac := range _bgf._caf {
-		_ggc := _af.AbsoluteFilename(_dbg, _af.ChartType, _fdg+1)
-		_cg.MarshalXML(_dccg, _ggc, _cac._ffb)
-	}
-	if _bcc := _cg.MarshalXML(_dccg, _af.ContentTypesFilename, _bgf.ContentTypes.X()); _bcc != nil {
-		return _bcc
-	}
-	if _bbce := _bgf.WriteExtraFiles(_dccg); _bbce != nil {
-		return _bbce
-	}
-	return _dccg.Close()
+	return _edea
 }
 
-// Document is a text document that can be written out in the OOXML .docx
-// format. It can be opened from a file on disk and modified, or created from
-// scratch.
-type Document struct {
-	_ga.DocBase
-	_gdf      *_bea.Document
-	Settings  Settings
-	Numbering Numbering
-	Styles    Styles
-	_geb      []*_bea.Hdr
-	_cbfd     []_ga.Relationships
-	_aba      []*_bea.Ftr
-	_fdf      []_ga.Relationships
-	_dab      _ga.Relationships
-	_ffbc     []*_cda.Theme
-	_gbe      *_bea.WebSettings
-	_eaa      *_bea.Fonts
-	_ccb      *_bea.Endnotes
-	_beg      *_bea.Footnotes
-	_gga      []*_de.Control
-	_caf      []*chart
-	_feg      string
-}
-
-// NewAnchorDrawWrapOptions return anchor drawing options property.
-func NewAnchorDrawWrapOptions() *AnchorDrawWrapOptions {
-	_ba := &AnchorDrawWrapOptions{}
-	if !_ba._cef {
-		_gd, _bd := _afa()
-		_ba._dd = _gd
-		_ba._cbf = _bd
+// SetSize sets size attribute for a FormFieldTypeCheckBox in pt.
+func (_bebab FormField) SetSize(size uint64) {
+	size *= 2
+	if _bebab._cbed.CheckBox != nil {
+		_bebab._cbed.CheckBox.Choice = _feg.NewCT_FFCheckBoxChoice()
+		_bebab._cbed.CheckBox.Choice.Size = _feg.NewCT_HpsMeasure()
+		_bebab._cbed.CheckBox.Choice.Size.ValAttr = _feg.ST_HpsMeasure{ST_UnsignedDecimalNumber: &size}
 	}
-	return _ba
+}
+func (_fade FormFieldType) String() string {
+	if _fade >= FormFieldType(len(_ece)-1) {
+		return _bd.Sprintf("\u0046\u006f\u0072\u006d\u0046\u0069\u0065\u006c\u0064\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _fade)
+	}
+	return _acba[_ece[_fade]:_ece[_fade+1]]
 }
 
-// TextWithOptions extract text with options.
-func (_bgcb *DocText) TextWithOptions(options ExtractTextOptions) string {
-	_affc := make(map[int64]map[int64]int64, 0)
-	_fba := _g.NewBuffer([]byte{})
-	_bcaff := int64(0)
-	_egcg := int64(0)
-	_gacbf := int64(0)
-	for _bcdee, _feaa := range _bgcb.Items {
-		_eae := false
-		if _feaa.Text != "" {
-			if options.WithNumbering {
-				if _bcdee > 0 {
-					if _feaa.Paragraph != _bgcb.Items[_bcdee-1].Paragraph {
-						_eae = true
-					}
-				} else {
-					_eae = true
-				}
-				if _eae {
-					for _, _dedb := range _bgcb._aefd {
-						if _dedb.FromParagraph == nil {
+type chart struct {
+	_ceg *_cf.ChartSpace
+	_bdd string
+	_aae string
+}
+
+// ExtractFromHeader returns text from the document header as an array of TextItems.
+func ExtractFromHeader(header *_feg.Hdr) []TextItem { return _defa(header.EG_ContentBlockContent, nil) }
+func (_fegf *Document) InsertTableAfter(relativeTo Paragraph) Table {
+	return _fegf.insertTable(relativeTo, false)
+}
+
+// AddWatermarkPicture adds new watermark picture to document.
+func (_cabc *Document) AddWatermarkPicture(imageRef _ba.ImageRef) WatermarkPicture {
+	var _geddd []Header
+	if _gbfd, _aeac := _cabc.BodySection().GetHeader(_feg.ST_HdrFtrDefault); _aeac {
+		_geddd = append(_geddd, _gbfd)
+	}
+	if _ecde, _eacg := _cabc.BodySection().GetHeader(_feg.ST_HdrFtrEven); _eacg {
+		_geddd = append(_geddd, _ecde)
+	}
+	if _dcegd, _aeab := _cabc.BodySection().GetHeader(_feg.ST_HdrFtrFirst); _aeab {
+		_geddd = append(_geddd, _dcegd)
+	}
+	if len(_geddd) < 1 {
+		_gdbd := _cabc.AddHeader()
+		_cabc.BodySection().SetHeader(_gdbd, _feg.ST_HdrFtrDefault)
+		_geddd = append(_geddd, _gdbd)
+	}
+	var _dfee error
+	_dga := NewWatermarkPicture()
+	for _, _efad := range _geddd {
+		imageRef, _dfee = _efad.AddImageRef(imageRef)
+		if _dfee != nil {
+			return WatermarkPicture{}
+		}
+		_gagb := _efad.Paragraphs()
+		if len(_gagb) < 1 {
+			_dacf := _efad.AddParagraph()
+			_dacf.AddRun().AddText("")
+		}
+		for _, _ecad := range _efad.X().EG_ContentBlockContent {
+			for _, _fcfe := range _ecad.P {
+				for _, _gfaa := range _fcfe.EG_PContent {
+					for _, _faaa := range _gfaa.EG_ContentRunContent {
+						if _faaa.R == nil {
 							continue
 						}
-						if _dedb.FromParagraph.X() == _feaa.Paragraph {
-							if _bdegf := _dedb.NumberingLevel.X(); _bdegf != nil {
-								if _dedb.AbstractNumId != nil && _bgcb._fddc[*_dedb.AbstractNumId][_bdegf.IlvlAttr] > 0 {
-									if _, _aaegf := _affc[*_dedb.AbstractNumId]; _aaegf {
-										if _, _dfagd := _affc[*_dedb.AbstractNumId][_bdegf.IlvlAttr]; _dfagd {
-											_affc[*_dedb.AbstractNumId][_bdegf.IlvlAttr]++
-										} else {
-											_affc[*_dedb.AbstractNumId][_bdegf.IlvlAttr] = 1
-										}
-									} else {
-										_affc[*_dedb.AbstractNumId] = map[int64]int64{_bdegf.IlvlAttr: 1}
-									}
-									if _bcaff == _dedb.NumberingLevel.X().IlvlAttr && _bdegf.IlvlAttr > 0 {
-										_egcg++
-									} else {
-										_egcg = _affc[*_dedb.AbstractNumId][_bdegf.IlvlAttr]
-										if _bdegf.IlvlAttr > _bcaff && _gacbf == *_dedb.AbstractNumId {
-											_egcg = 1
-										}
-									}
-									_afbgb := ""
-									if _bdegf.LvlText.ValAttr != nil {
-										_afbgb = *_bdegf.LvlText.ValAttr
-									}
-									_face := _ad.FormatNumberingText(_egcg, _bdegf.IlvlAttr, _afbgb, _bdegf.NumFmt, _affc[*_dedb.AbstractNumId])
-									_fba.WriteString(_face)
-									_bgcb._fddc[*_dedb.AbstractNumId][_bdegf.IlvlAttr]--
-									_bcaff = _bdegf.IlvlAttr
-									_gacbf = *_dedb.AbstractNumId
-									if options.NumberingIndent != "" {
-										_fba.WriteString(options.NumberingIndent)
-									}
-								}
-							}
-							break
-						}
-					}
-				}
-			}
-			_fba.WriteString(_feaa.Text)
-			_fba.WriteString("\u000a")
-		}
-	}
-	return _fba.String()
-}
-
-// SetOrigin sets the origin of the image.  It defaults to ST_RelFromHPage and
-// ST_RelFromVPage
-func (_bg AnchoredDrawing) SetOrigin(h _bea.WdST_RelFromH, v _bea.WdST_RelFromV) {
-	_bg._dgc.PositionH.RelativeFromAttr = h
-	_bg._dgc.PositionV.RelativeFromAttr = v
-}
-
-// X return slice of node.
-func (_dfed *Nodes) X() []Node { return _dfed._gabfc }
-
-// NewTableWidth returns a newly intialized TableWidth
-func NewTableWidth() TableWidth { return TableWidth{_bea.NewCT_TblWidth()} }
-func (_efdg Paragraph) insertRun(_defd Run, _dbcb bool) Run {
-	for _, _fgggb := range _efdg._eagd.EG_PContent {
-		for _bbeb, _fgba := range _fgggb.EG_ContentRunContent {
-			if _fgba.R == _defd.X() {
-				_eafe := _bea.NewCT_R()
-				_fgggb.EG_ContentRunContent = append(_fgggb.EG_ContentRunContent, nil)
-				if _dbcb {
-					copy(_fgggb.EG_ContentRunContent[_bbeb+1:], _fgggb.EG_ContentRunContent[_bbeb:])
-					_fgggb.EG_ContentRunContent[_bbeb] = _bea.NewEG_ContentRunContent()
-					_fgggb.EG_ContentRunContent[_bbeb].R = _eafe
-				} else {
-					copy(_fgggb.EG_ContentRunContent[_bbeb+2:], _fgggb.EG_ContentRunContent[_bbeb+1:])
-					_fgggb.EG_ContentRunContent[_bbeb+1] = _bea.NewEG_ContentRunContent()
-					_fgggb.EG_ContentRunContent[_bbeb+1].R = _eafe
-				}
-				return Run{_efdg._fagf, _eafe}
-			}
-			if _fgba.Sdt != nil && _fgba.Sdt.SdtContent != nil {
-				for _, _eddb := range _fgba.Sdt.SdtContent.EG_ContentRunContent {
-					if _eddb.R == _defd.X() {
-						_bgfc := _bea.NewCT_R()
-						_fgba.Sdt.SdtContent.EG_ContentRunContent = append(_fgba.Sdt.SdtContent.EG_ContentRunContent, nil)
-						if _dbcb {
-							copy(_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb+1:], _fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb:])
-							_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb] = _bea.NewEG_ContentRunContent()
-							_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb].R = _bgfc
-						} else {
-							copy(_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb+2:], _fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb+1:])
-							_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb+1] = _bea.NewEG_ContentRunContent()
-							_fgba.Sdt.SdtContent.EG_ContentRunContent[_bbeb+1].R = _bgfc
-						}
-						return Run{_efdg._fagf, _bgfc}
-					}
-				}
-			}
-		}
-	}
-	return _efdg.AddRun()
-}
-
-// AddEndnote will create a new endnote and attach it to the Paragraph in the
-// location at the end of the previous run (endnotes create their own run within
-// the paragraph. The text given to the function is simply a convenience helper,
-// paragraphs and runs can always be added to the text of the endnote later.
-func (_aeff Paragraph) AddEndnote(text string) Endnote {
-	var _cegac int64
-	if _aeff._fagf.HasEndnotes() {
-		for _, _dbdf := range _aeff._fagf.Endnotes() {
-			if _dbdf.id() > _cegac {
-				_cegac = _dbdf.id()
-			}
-		}
-		_cegac++
-	} else {
-		_cegac = 0
-		_aeff._fagf._ccb = &_bea.Endnotes{}
-	}
-	_deca := _bea.NewCT_FtnEdn()
-	_bfge := _bea.NewCT_FtnEdnRef()
-	_bfge.IdAttr = _cegac
-	_aeff._fagf._ccb.CT_Endnotes.Endnote = append(_aeff._fagf._ccb.CT_Endnotes.Endnote, _deca)
-	_fecgec := _aeff.AddRun()
-	_eefac := _fecgec.Properties()
-	_eefac.SetStyle("\u0045\u006e\u0064\u006e\u006f\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072")
-	_fecgec._adaad.EG_RunInnerContent = []*_bea.EG_RunInnerContent{_bea.NewEG_RunInnerContent()}
-	_fecgec._adaad.EG_RunInnerContent[0].EndnoteReference = _bfge
-	_abbcgb := Endnote{_aeff._fagf, _deca}
-	_abbcgb._fagg.IdAttr = _cegac
-	_abbcgb._fagg.EG_BlockLevelElts = []*_bea.EG_BlockLevelElts{_bea.NewEG_BlockLevelElts()}
-	_dcfa := _abbcgb.AddParagraph()
-	_dcfa.Properties().SetStyle("\u0045n\u0064\u006e\u006f\u0074\u0065")
-	_dcfa._eagd.PPr.RPr = _bea.NewCT_ParaRPr()
-	_egfd := _dcfa.AddRun()
-	_egfd.AddTab()
-	_egfd.AddText(text)
-	return _abbcgb
-}
-
-// Rows returns the rows defined in the table.
-func (_dabcb Table) Rows() []Row {
-	_ebeac := []Row{}
-	for _, _abgcf := range _dabcb._dgca.EG_ContentRowContent {
-		for _, _baege := range _abgcf.Tr {
-			_ebeac = append(_ebeac, Row{_dabcb._ecea, _baege})
-		}
-		if _abgcf.Sdt != nil && _abgcf.Sdt.SdtContent != nil {
-			for _, _dfgb := range _abgcf.Sdt.SdtContent.Tr {
-				_ebeac = append(_ebeac, Row{_dabcb._ecea, _dfgb})
-			}
-		}
-	}
-	return _ebeac
-}
-
-// Paragraph is a paragraph within a document.
-type Paragraph struct {
-	_fagf *Document
-	_eagd *_bea.CT_P
-}
-
-// SetStartIndent controls the start indent of the paragraph.
-func (_afgaf ParagraphStyleProperties) SetStartIndent(m _fc.Distance) {
-	if _afgaf._gfee.Ind == nil {
-		_afgaf._gfee.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_afgaf._gfee.Ind.StartAttr = nil
-	} else {
-		_afgaf._gfee.Ind.StartAttr = &_bea.ST_SignedTwipsMeasure{}
-		_afgaf._gfee.Ind.StartAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// X return element of Node as interface, can be either *Paragraph, *Table and Run.
-func (_dcea *Node) X() interface{} { return _dcea._ggda }
-
-// Borders allows manipulation of the table borders.
-func (_cbgag TableStyleProperties) Borders() TableBorders {
-	if _cbgag._degc.TblBorders == nil {
-		_cbgag._degc.TblBorders = _bea.NewCT_TblBorders()
-	}
-	return TableBorders{_cbgag._degc.TblBorders}
-}
-
-// ReplaceTextByRegexp replace text inside node using regexp.
-func (_dbfe *Nodes) ReplaceTextByRegexp(expr *_e.Regexp, newText string) {
-	for _, _gaba := range _dbfe._gabfc {
-		_gaba.ReplaceTextByRegexp(expr, newText)
-	}
-}
-func _eeebf(_fcgg *_bea.CT_P, _dggd *_bea.CT_Hyperlink, _bdgf *TableInfo, _gfbc *DrawingInfo, _dcca []*_bea.EG_PContent) []TextItem {
-	if len(_dcca) == 0 {
-		return []TextItem{{Text: "", DrawingInfo: _gfbc, Paragraph: _fcgg, Hyperlink: _dggd, Run: nil, TableInfo: _bdgf}}
-	}
-	_fdbb := []TextItem{}
-	for _, _fbfb := range _dcca {
-		for _, _abcb := range _fbfb.FldSimple {
-			if _abcb != nil {
-				_fdbb = append(_fdbb, _eeebf(_fcgg, _dggd, _bdgf, _gfbc, _abcb.EG_PContent)...)
-			}
-		}
-		if _fffc := _fbfb.Hyperlink; _fffc != nil {
-			_fdbb = append(_fdbb, _bfafd(_fcgg, _fffc, _bdgf, _gfbc, _fffc.EG_ContentRunContent)...)
-		}
-		_fdbb = append(_fdbb, _bfafd(_fcgg, nil, _bdgf, _gfbc, _fbfb.EG_ContentRunContent)...)
-	}
-	return _fdbb
-}
-
-// AddField adds a field (automatically computed text) to the document.
-func (_accbc Run) AddField(code string) { _accbc.AddFieldWithFormatting(code, "", true) }
-
-// Append appends a document d0 to a document d1. All settings, headers and footers remain the same as in the document d0 if they exist there, otherwise they are taken from the d1.
-func (_beag *Document) Append(d1orig *Document) error {
-	_dcbgf, _bgcd := d1orig.Copy()
-	if _bgcd != nil {
-		return _bgcd
-	}
-	_beag.DocBase = _beag.DocBase.Append(_dcbgf.DocBase)
-	if _dcbgf._gdf.ConformanceAttr != _cb.ST_ConformanceClassStrict {
-		_beag._gdf.ConformanceAttr = _dcbgf._gdf.ConformanceAttr
-	}
-	_abfc := _beag._dab.X().Relationship
-	_cee := _dcbgf._dab.X().Relationship
-	_geed := _dcbgf._gdf.Body
-	_degb := map[string]string{}
-	_facf := map[int64]int64{}
-	_abdac := map[int64]int64{}
-	for _, _accd := range _cee {
-		_dagf := true
-		_daae := _accd.IdAttr
-		_bega := _accd.TargetAttr
-		_bgda := _accd.TypeAttr
-		_accf := _bgda == _af.ImageType
-		_bfdc := _bgda == _af.HyperLinkType
-		var _ddace string
-		for _, _daee := range _abfc {
-			if _daee.TypeAttr == _bgda && _daee.TargetAttr == _bega {
-				_dagf = false
-				_ddace = _daee.IdAttr
-				break
-			}
-		}
-		if _accf {
-			_dbfa := "\u0077\u006f\u0072d\u002f" + _bega
-			for _, _bafcc := range _dcbgf.DocBase.Images {
-				if _bafcc.Target() == _dbfa {
-					_abga, _cbbf := _ga.ImageFromStorage(_bafcc.Path())
-					if _cbbf != nil {
-						return _cbbf
-					}
-					_gccc, _cbbf := _beag.AddImage(_abga)
-					if _cbbf != nil {
-						return _cbbf
-					}
-					_ddace = _gccc.RelID()
-					break
-				}
-			}
-		} else if _dagf {
-			if _bfdc {
-				_adabb := _beag._dab.AddHyperlink(_bega)
-				_ddace = _ga.Relationship(_adabb).ID()
-			} else {
-				_dfbf := _beag._dab.AddRelationship(_bega, _bgda)
-				_ddace = _dfbf.X().IdAttr
-			}
-		}
-		if _daae != _ddace {
-			_degb[_daae] = _ddace
-		}
-	}
-	if _geed.SectPr != nil {
-		for _, _adba := range _geed.SectPr.EG_HdrFtrReferences {
-			if _adba.HeaderReference != nil {
-				if _fcae, _bggf := _degb[_adba.HeaderReference.IdAttr]; _bggf {
-					_adba.HeaderReference.IdAttr = _fcae
-					_beag._cbfd = append(_beag._cbfd, _ga.NewRelationships())
-				}
-			} else if _adba.FooterReference != nil {
-				if _dffd, _ebc := _degb[_adba.FooterReference.IdAttr]; _ebc {
-					_adba.FooterReference.IdAttr = _dffd
-					_beag._fdf = append(_beag._fdf, _ga.NewRelationships())
-				}
-			}
-		}
-	}
-	_dfe, _efdfb := _beag._ccb, _dcbgf._ccb
-	if _dfe != nil {
-		if _efdfb != nil {
-			if _dfe.Endnote != nil {
-				if _efdfb.Endnote != nil {
-					_bdfbc := int64(len(_dfe.Endnote) + 1)
-					for _, _abbb := range _efdfb.Endnote {
-						_abbcf := _abbb.IdAttr
-						if _abbcf > 0 {
-							_abbb.IdAttr = _bdfbc
-							_dfe.Endnote = append(_dfe.Endnote, _abbb)
-							_abdac[_abbcf] = _bdfbc
-							_bdfbc++
-						}
-					}
-				}
-			} else {
-				_dfe.Endnote = _efdfb.Endnote
-			}
-		}
-	} else if _efdfb != nil {
-		_dfe = _efdfb
-	}
-	_beag._ccb = _dfe
-	_abgg, _acdd := _beag._beg, _dcbgf._beg
-	if _abgg != nil {
-		if _acdd != nil {
-			if _abgg.Footnote != nil {
-				if _acdd.Footnote != nil {
-					_ebfg := int64(len(_abgg.Footnote) + 1)
-					for _, _gbada := range _acdd.Footnote {
-						_aeea := _gbada.IdAttr
-						if _aeea > 0 {
-							_gbada.IdAttr = _ebfg
-							_abgg.Footnote = append(_abgg.Footnote, _gbada)
-							_facf[_aeea] = _ebfg
-							_ebfg++
-						}
-					}
-				}
-			} else {
-				_abgg.Footnote = _acdd.Footnote
-			}
-		}
-	} else if _acdd != nil {
-		_abgg = _acdd
-	}
-	_beag._beg = _abgg
-	for _, _badd := range _geed.EG_BlockLevelElts {
-		for _, _eeec := range _badd.EG_ContentBlockContent {
-			for _, _bfgf := range _eeec.P {
-				_bfgge(_bfgf, _degb)
-				_cbdfg(_bfgf, _degb)
-				_bfgff(_bfgf, _facf, _abdac)
-			}
-			for _, _cbdg := range _eeec.Tbl {
-				_aefc(_cbdg, _degb)
-				_gcdg(_cbdg, _degb)
-				_eebg(_cbdg, _facf, _abdac)
-			}
-		}
-	}
-	_beag._gdf.Body.EG_BlockLevelElts = append(_beag._gdf.Body.EG_BlockLevelElts, _dcbgf._gdf.Body.EG_BlockLevelElts...)
-	if _beag._gdf.Body.SectPr == nil {
-		_beag._gdf.Body.SectPr = _dcbgf._gdf.Body.SectPr
-	} else {
-		var _afge, _bfbd bool
-		for _, _dgdg := range _beag._gdf.Body.SectPr.EG_HdrFtrReferences {
-			if _dgdg.HeaderReference != nil {
-				_afge = true
-			} else if _dgdg.FooterReference != nil {
-				_bfbd = true
-			}
-		}
-		if !_afge {
-			for _, _fdd := range _dcbgf._gdf.Body.SectPr.EG_HdrFtrReferences {
-				if _fdd.HeaderReference != nil {
-					_beag._gdf.Body.SectPr.EG_HdrFtrReferences = append(_beag._gdf.Body.SectPr.EG_HdrFtrReferences, _fdd)
-					break
-				}
-			}
-		}
-		if !_bfbd {
-			for _, _dbaef := range _dcbgf._gdf.Body.SectPr.EG_HdrFtrReferences {
-				if _dbaef.FooterReference != nil {
-					_beag._gdf.Body.SectPr.EG_HdrFtrReferences = append(_beag._gdf.Body.SectPr.EG_HdrFtrReferences, _dbaef)
-					break
-				}
-			}
-		}
-		if _beag._gdf.Body.SectPr.Cols == nil && _dcbgf._gdf.Body.SectPr.Cols != nil {
-			_beag._gdf.Body.SectPr.Cols = _dcbgf._gdf.Body.SectPr.Cols
-		}
-	}
-	_ceca := _beag.Numbering._cbag
-	_babd := _dcbgf.Numbering._cbag
-	if _ceca != nil {
-		if _babd != nil {
-			_ceca.NumPicBullet = append(_ceca.NumPicBullet, _babd.NumPicBullet...)
-			_ceca.AbstractNum = append(_ceca.AbstractNum, _babd.AbstractNum...)
-			_ceca.Num = append(_ceca.Num, _babd.Num...)
-		}
-	} else if _babd != nil {
-		_ceca = _babd
-	}
-	_beag.Numbering._cbag = _ceca
-	if _beag.Styles._abca == nil && _dcbgf.Styles._abca != nil {
-		_beag.Styles._abca = _dcbgf.Styles._abca
-	}
-	_beag._ffbc = append(_beag._ffbc, _dcbgf._ffbc...)
-	_beag._gga = append(_beag._gga, _dcbgf._gga...)
-	if len(_beag._geb) == 0 {
-		_beag._geb = _dcbgf._geb
-	}
-	if len(_beag._aba) == 0 {
-		_beag._aba = _dcbgf._aba
-	}
-	_efbd := _beag._gbe
-	_fded := _dcbgf._gbe
-	if _efbd != nil {
-		if _fded != nil {
-			if _efbd.Divs != nil {
-				if _fded.Divs != nil {
-					_efbd.Divs.Div = append(_efbd.Divs.Div, _fded.Divs.Div...)
-				}
-			} else {
-				_efbd.Divs = _fded.Divs
-			}
-		}
-		_efbd.Frameset = nil
-	} else if _fded != nil {
-		_efbd = _fded
-		_efbd.Frameset = nil
-	}
-	_beag._gbe = _efbd
-	_dacbf := _beag._eaa
-	_acbf := _dcbgf._eaa
-	if _dacbf != nil {
-		if _acbf != nil {
-			if _dacbf.Font != nil {
-				if _acbf.Font != nil {
-					for _, _gaed := range _acbf.Font {
-						_fgfg := true
-						for _, _caccf := range _dacbf.Font {
-							if _caccf.NameAttr == _gaed.NameAttr {
-								_fgfg = false
-								break
-							}
-						}
-						if _fgfg {
-							_dacbf.Font = append(_dacbf.Font, _gaed)
-						}
-					}
-				}
-			} else {
-				_dacbf.Font = _acbf.Font
-			}
-		}
-	} else if _acbf != nil {
-		_dacbf = _acbf
-	}
-	_beag._eaa = _dacbf
-	return nil
-}
-
-// SetCharacterSpacing sets the run's Character Spacing Adjustment.
-func (_egbf RunProperties) SetCharacterSpacing(size _fc.Distance) {
-	_egbf._gbdb.Spacing = _bea.NewCT_SignedTwipsMeasure()
-	_egbf._gbdb.Spacing.ValAttr.Int64 = _af.Int64(int64(size / _fc.Twips))
-}
-
-// AddImageRef add ImageRef to header as relationship, returning ImageRef
-// that can be used to be placed as header content.
-func (_gcab Header) AddImageRef(r _ga.ImageRef) (_ga.ImageRef, error) {
-	var _fcfg _ga.Relationships
-	for _daef, _gbbf := range _gcab._dbagd._geb {
-		if _gbbf == _gcab._deae {
-			_fcfg = _gcab._dbagd._cbfd[_daef]
-		}
-	}
-	_gcbb := _fcfg.AddRelationship(r.Target(), _af.ImageType)
-	r.SetRelID(_gcbb.X().IdAttr)
-	return r, nil
-}
-func (_eeb *Document) appendParagraph(_afdfa *Paragraph, _ecgb Paragraph, _dcbg bool) Paragraph {
-	_cdga := _bea.NewEG_BlockLevelElts()
-	_eeb._gdf.Body.EG_BlockLevelElts = append(_eeb._gdf.Body.EG_BlockLevelElts, _cdga)
-	_adfe := _bea.NewEG_ContentBlockContent()
-	_cdga.EG_ContentBlockContent = append(_cdga.EG_ContentBlockContent, _adfe)
-	if _afdfa != nil {
-		_bbec := _afdfa.X()
-		for _, _bafa := range _eeb._gdf.Body.EG_BlockLevelElts {
-			for _, _egda := range _bafa.EG_ContentBlockContent {
-				for _ede, _gfef := range _egda.P {
-					if _gfef == _bbec {
-						_fdcg := _ecgb.X()
-						_egda.P = append(_egda.P, nil)
-						if _dcbg {
-							copy(_egda.P[_ede+1:], _egda.P[_ede:])
-							_egda.P[_ede] = _fdcg
-						} else {
-							copy(_egda.P[_ede+2:], _egda.P[_ede+1:])
-							_egda.P[_ede+1] = _fdcg
-						}
-						break
-					}
-				}
-				for _, _ccba := range _egda.Tbl {
-					for _, _eea := range _ccba.EG_ContentRowContent {
-						for _, _cbcc := range _eea.Tr {
-							for _, _aedc := range _cbcc.EG_ContentCellContent {
-								for _, _edda := range _aedc.Tc {
-									for _, _ccac := range _edda.EG_BlockLevelElts {
-										for _, _eaaf := range _ccac.EG_ContentBlockContent {
-											for _fcfe, _beafc := range _eaaf.P {
-												if _beafc == _bbec {
-													_bbgd := _ecgb.X()
-													_eaaf.P = append(_eaaf.P, nil)
-													if _dcbg {
-														copy(_eaaf.P[_fcfe+1:], _eaaf.P[_fcfe:])
-														_eaaf.P[_fcfe] = _bbgd
-													} else {
-														copy(_eaaf.P[_fcfe+2:], _eaaf.P[_fcfe+1:])
-														_eaaf.P[_fcfe+1] = _bbgd
-													}
-													break
-												}
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				if _egda.Sdt != nil && _egda.Sdt.SdtContent != nil && _egda.Sdt.SdtContent.P != nil {
-					for _bge, _dcbe := range _egda.Sdt.SdtContent.P {
-						if _dcbe == _bbec {
-							_abd := _ecgb.X()
-							_egda.Sdt.SdtContent.P = append(_egda.Sdt.SdtContent.P, nil)
-							if _dcbg {
-								copy(_egda.Sdt.SdtContent.P[_bge+1:], _egda.Sdt.SdtContent.P[_bge:])
-								_egda.Sdt.SdtContent.P[_bge] = _abd
-							} else {
-								copy(_egda.Sdt.SdtContent.P[_bge+2:], _egda.Sdt.SdtContent.P[_bge+1:])
-								_egda.Sdt.SdtContent.P[_bge+1] = _abd
-							}
-							break
-						}
-					}
-				}
-			}
-		}
-	} else {
-		_adfe.P = append(_adfe.P, _ecgb.X())
-	}
-	_badg := _ecgb.Properties()
-	if _ddcd, _aga := _badg.Section(); _aga {
-		var (
-			_gfb  map[string]string
-			_gfac map[string]string
-		)
-		_egaa := _ddcd.X().EG_HdrFtrReferences
-		for _, _ddadf := range _egaa {
-			if _ddadf.HeaderReference != nil {
-				_gfb = map[string]string{_ddadf.HeaderReference.IdAttr: _ddcd._afafb._dab.GetTargetByRelId(_ddadf.HeaderReference.IdAttr)}
-			}
-			if _ddadf.FooterReference != nil {
-				_gfac = map[string]string{_ddadf.FooterReference.IdAttr: _ddcd._afafb._dab.GetTargetByRelId(_ddadf.FooterReference.IdAttr)}
-			}
-		}
-		var _dbcac map[int]_ga.ImageRef
-		for _, _gada := range _ddcd._afafb.Headers() {
-			for _bcde, _fbc := range _gfb {
-				_afab := _fd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", (_gada.Index() + 1))
-				if _afab == _fbc {
-					_gfeff := _fd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", _gada.Index())
-					_eeb._geb = append(_eeb._geb, _gada.X())
-					_cege := _eeb._dab.AddRelationship(_gfeff, _af.HeaderType)
-					_cege.SetID(_bcde)
-					_eeb.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_gfeff, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0068\u0065\u0061\u0064e\u0072\u002b\u0078\u006d\u006c")
-					_eeb._cbfd = append(_eeb._cbfd, _ga.NewRelationships())
-					_fbfe := _gada.Paragraphs()
-					for _, _ggdg := range _fbfe {
-						for _, _cfbd := range _ggdg.Runs() {
-							_fbfa := _cfbd.DrawingAnchored()
-							for _, _cagf := range _fbfa {
-								if _bbf, _efdf := _cagf.GetImage(); _efdf {
-									_dbcac = map[int]_ga.ImageRef{_gada.Index(): _bbf}
-								}
-							}
-							_agca := _cfbd.DrawingInline()
-							for _, _dacb := range _agca {
-								if _edge, _abac := _dacb.GetImage(); _abac {
-									_dbcac = map[int]_ga.ImageRef{_gada.Index(): _edge}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		for _fbdca, _efge := range _dbcac {
-			for _, _dfbg := range _eeb.Headers() {
-				if (_dfbg.Index() + 1) == _fbdca {
-					_abda, _ffd := _ga.ImageFromFile(_efge.Path())
-					if _ffd != nil {
-						_dec.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _ffd)
-					}
-					if _, _ffd = _dfbg.AddImage(_abda); _ffd != nil {
-						_dec.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _ffd)
-					}
-				}
-				for _, _fdcf := range _dfbg.Paragraphs() {
-					if _ddcg, _gcd := _ddcd._afafb.Styles.SearchStyleById(_fdcf.Style()); _gcd {
-						if _, _gbcbf := _eeb.Styles.SearchStyleById(_fdcf.Style()); !_gbcbf {
-							_eeb.Styles.InsertStyle(_ddcg)
-						}
-					}
-				}
-			}
-		}
-		var _eaad map[int]_ga.ImageRef
-		for _, _ggaa := range _ddcd._afafb.Footers() {
-			for _edeb, _fbfg := range _gfac {
-				_gff := _fd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", (_ggaa.Index() + 1))
-				if _gff == _fbfg {
-					_bdge := _fd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", _ggaa.Index())
-					_eeb._aba = append(_eeb._aba, _ggaa.X())
-					_gae := _eeb._dab.AddRelationship(_bdge, _af.FooterType)
-					_gae.SetID(_edeb)
-					_eeb.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_bdge, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0066\u006f\u006f\u0074e\u0072\u002b\u0078\u006d\u006c")
-					_eeb._fdf = append(_eeb._fdf, _ga.NewRelationships())
-					_dbcd := _ggaa.Paragraphs()
-					for _, _faac := range _dbcd {
-						for _, _dbf := range _faac.Runs() {
-							_cafd := _dbf.DrawingAnchored()
-							for _, _gcag := range _cafd {
-								if _bafe, _begee := _gcag.GetImage(); _begee {
-									_eaad = map[int]_ga.ImageRef{_ggaa.Index(): _bafe}
-								}
-							}
-							_fgcb := _dbf.DrawingInline()
-							for _, _gabe := range _fgcb {
-								if _bdgc, _ffbg := _gabe.GetImage(); _ffbg {
-									_eaad = map[int]_ga.ImageRef{_ggaa.Index(): _bdgc}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		for _gdb, _fab := range _eaad {
-			for _, _debd := range _eeb.Footers() {
-				if (_debd.Index() + 1) == _gdb {
-					_fbg, _gccb := _ga.ImageFromFile(_fab.Path())
-					if _gccb != nil {
-						_dec.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _gccb)
-					}
-					if _, _gccb = _debd.AddImage(_fbg); _gccb != nil {
-						_dec.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _gccb)
-					}
-				}
-				for _, _eee := range _debd.Paragraphs() {
-					if _bgfe, _aedf := _ddcd._afafb.Styles.SearchStyleById(_eee.Style()); _aedf {
-						if _, _aaada := _eeb.Styles.SearchStyleById(_eee.Style()); !_aaada {
-							_eeb.Styles.InsertStyle(_bgfe)
-						}
-					}
-				}
-			}
-		}
-	}
-	_dcf := _ecgb.Numbering()
-	_eeb.Numbering._cbag.AbstractNum = append(_eeb.Numbering._cbag.AbstractNum, _dcf._cbag.AbstractNum...)
-	_eeb.Numbering._cbag.Num = append(_eeb.Numbering._cbag.Num, _dcf._cbag.Num...)
-	return Paragraph{_eeb, _ecgb.X()}
-}
-
-// AddDefinition adds a new numbering definition.
-func (_aadf Numbering) AddDefinition() NumberingDefinition {
-	_cefbg := _bea.NewCT_Num()
-	_gfgea := int64(1)
-	for _, _deff := range _aadf.Definitions() {
-		if _deff.AbstractNumberID() >= _gfgea {
-			_gfgea = _deff.AbstractNumberID() + 1
-		}
-	}
-	_defg := int64(1)
-	for _, _faag := range _aadf.X().Num {
-		if _faag.NumIdAttr >= _defg {
-			_defg = _faag.NumIdAttr + 1
-		}
-	}
-	_cefbg.NumIdAttr = _defg
-	_cefbg.AbstractNumId = _bea.NewCT_DecimalNumber()
-	_cefbg.AbstractNumId.ValAttr = _gfgea
-	_adcg := _bea.NewCT_AbstractNum()
-	_adcg.AbstractNumIdAttr = _gfgea
-	_aadf._cbag.AbstractNum = append(_aadf._cbag.AbstractNum, _adcg)
-	_aadf._cbag.Num = append(_aadf._cbag.Num, _cefbg)
-	return NumberingDefinition{_adcg}
-}
-
-// AddParagraph adds a paragraph to the footnote.
-func (_abef Footnote) AddParagraph() Paragraph {
-	_fcdf := _bea.NewEG_ContentBlockContent()
-	_acbe := len(_abef._bgcda.EG_BlockLevelElts[0].EG_ContentBlockContent)
-	_abef._bgcda.EG_BlockLevelElts[0].EG_ContentBlockContent = append(_abef._bgcda.EG_BlockLevelElts[0].EG_ContentBlockContent, _fcdf)
-	_ffdf := _bea.NewCT_P()
-	var _gcba *_bea.CT_String
-	if _acbe != 0 {
-		_ebeg := len(_abef._bgcda.EG_BlockLevelElts[0].EG_ContentBlockContent[_acbe-1].P)
-		_gcba = _abef._bgcda.EG_BlockLevelElts[0].EG_ContentBlockContent[_acbe-1].P[_ebeg-1].PPr.PStyle
-	} else {
-		_gcba = _bea.NewCT_String()
-		_gcba.ValAttr = "\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065"
-	}
-	_fcdf.P = append(_fcdf.P, _ffdf)
-	_bcda := Paragraph{_abef._gffg, _ffdf}
-	_bcda._eagd.PPr = _bea.NewCT_PPr()
-	_bcda._eagd.PPr.PStyle = _gcba
-	_bcda._eagd.PPr.RPr = _bea.NewCT_ParaRPr()
-	return _bcda
-}
-
-// ItalicValue returns the precise nature of the italic setting (unset, off or on).
-func (_bbbf RunProperties) ItalicValue() OnOffValue { return _fgccb(_bbbf._gbdb.I) }
-
-// AddWatermarkText adds new watermark text to the document.
-func (_fbfc *Document) AddWatermarkText(text string) WatermarkText {
-	var _eaf []Header
-	if _ecc, _cfef := _fbfc.BodySection().GetHeader(_bea.ST_HdrFtrDefault); _cfef {
-		_eaf = append(_eaf, _ecc)
-	}
-	if _fcd, _bcf := _fbfc.BodySection().GetHeader(_bea.ST_HdrFtrEven); _bcf {
-		_eaf = append(_eaf, _fcd)
-	}
-	if _bcce, _ffcd := _fbfc.BodySection().GetHeader(_bea.ST_HdrFtrFirst); _ffcd {
-		_eaf = append(_eaf, _bcce)
-	}
-	if len(_eaf) < 1 {
-		_cgaff := _fbfc.AddHeader()
-		_fbfc.BodySection().SetHeader(_cgaff, _bea.ST_HdrFtrDefault)
-		_eaf = append(_eaf, _cgaff)
-	}
-	_eabg := NewWatermarkText()
-	for _, _gcbf := range _eaf {
-		_dfggg := _gcbf.Paragraphs()
-		if len(_dfggg) < 1 {
-			_bgfa := _gcbf.AddParagraph()
-			_bgfa.AddRun().AddText("")
-		}
-		for _, _gea := range _gcbf.X().EG_ContentBlockContent {
-			for _, _dcg := range _gea.P {
-				for _, _edde := range _dcg.EG_PContent {
-					for _, _gdaa := range _edde.EG_ContentRunContent {
-						if _gdaa.R == nil {
-							continue
-						}
-						for _, _dgae := range _gdaa.R.EG_RunInnerContent {
-							_dgae.Pict = _eabg._cegfa
+						for _, _bdgc := range _faaa.R.EG_RunInnerContent {
+							_bdgc.Pict = _dga._cagc
 							break
 						}
 					}
@@ -1336,887 +161,64 @@ func (_fbfc *Document) AddWatermarkText(text string) WatermarkText {
 			}
 		}
 	}
-	_eabg.SetText(text)
-	return _eabg
+	_dga.SetPicture(imageRef)
+	return _dga
 }
-
-// SetAll sets all of the borders to a given value.
-func (_eagb TableBorders) SetAll(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_eagb.SetBottom(t, c, thickness)
-	_eagb.SetLeft(t, c, thickness)
-	_eagb.SetRight(t, c, thickness)
-	_eagb.SetTop(t, c, thickness)
-	_eagb.SetInsideHorizontal(t, c, thickness)
-	_eagb.SetInsideVertical(t, c, thickness)
-}
-
-// Nodes contains slice of Node element.
-type Nodes struct{ _gabfc []Node }
-
-func _cbcf(_ccbg *Document, _ccbae Paragraph) listItemInfo {
-	if _ccbg.Numbering.X() == nil {
-		return listItemInfo{}
-	}
-	if len(_ccbg.Numbering.Definitions()) < 1 {
-		return listItemInfo{}
-	}
-	_efce := _bgcg(_ccbae)
-	if _efce == nil {
-		return listItemInfo{}
-	}
-	_gbafb := _ccbg.GetNumberingLevelByIds(_efce.NumId.ValAttr, _efce.Ilvl.ValAttr)
-	if _ffcdc := _gbafb.X(); _ffcdc == nil {
-		return listItemInfo{}
-	}
-	_aggb := int64(0)
-	for _, _bgca := range _ccbg.Numbering._cbag.Num {
-		if _bgca != nil && _bgca.NumIdAttr == _efce.NumId.ValAttr {
-			_aggb = _bgca.AbstractNumId.ValAttr
-		}
-	}
-	return listItemInfo{FromParagraph: &_ccbae, AbstractNumId: &_aggb, NumberingLevel: &_gbafb}
-}
-func (_ace *chart) X() *_cdc.ChartSpace { return _ace._ffb }
-func (_eedbd *WatermarkPicture) getShape() *_af.XSDAny {
-	return _eedbd.getInnerElement("\u0073\u0068\u0061p\u0065")
-}
-
-// WatermarkText is watermark text within the document.
-type WatermarkText struct {
-	_cegfa *_bea.CT_Picture
-	_edfdc *_gag.TextpathStyle
-	_bfbf  *_ce.Shape
-	_gafdb *_ce.Shapetype
-}
-
-// ParagraphSpacing controls the spacing for a paragraph and its lines.
-type ParagraphSpacing struct{ _ffede *_bea.CT_Spacing }
-
-// X returns the inner wrapped XML type.
-func (_eedc Numbering) X() *_bea.Numbering { return _eedc._cbag }
-func (_accb Footnote) id() int64           { return _accb._bgcda.IdAttr }
-
-// SetPictureSize set watermark picture size with given width and height.
-func (_gcafe *WatermarkPicture) SetPictureSize(width, height int64) {
-	if _gcafe._fdgfa != nil {
-		_ggffe := _gcafe.GetShapeStyle()
-		_ggffe.SetWidth(float64(width) * _fc.Point)
-		_ggffe.SetHeight(float64(height) * _fc.Point)
-		_gcafe.SetShapeStyle(_ggffe)
-	}
-}
-
-// AddTabStop adds a tab stop to the paragraph.  It controls the position of text when using Run.AddTab()
-func (_gefd ParagraphProperties) AddTabStop(position _fc.Distance, justificaton _bea.ST_TabJc, leader _bea.ST_TabTlc) {
-	if _gefd._dfaf.Tabs == nil {
-		_gefd._dfaf.Tabs = _bea.NewCT_Tabs()
-	}
-	_fceddc := _bea.NewCT_TabStop()
-	_fceddc.LeaderAttr = leader
-	_fceddc.ValAttr = justificaton
-	_fceddc.PosAttr.Int64 = _af.Int64(int64(position / _fc.Twips))
-	_gefd._dfaf.Tabs.Tab = append(_gefd._dfaf.Tabs.Tab, _fceddc)
-}
-
-// RemoveEndnote removes a endnote from both the paragraph and the document
-// the requested endnote must be anchored on the paragraph being referenced.
-func (_ffba Paragraph) RemoveEndnote(id int64) {
-	_ebefb := _ffba._fagf._ccb
-	var _dcee int
-	for _fggc, _dcbfc := range _ebefb.CT_Endnotes.Endnote {
-		if _dcbfc.IdAttr == id {
-			_dcee = _fggc
-		}
-	}
-	_dcee = 0
-	_ebefb.CT_Endnotes.Endnote[_dcee] = nil
-	_ebefb.CT_Endnotes.Endnote[_dcee] = _ebefb.CT_Endnotes.Endnote[len(_ebefb.CT_Endnotes.Endnote)-1]
-	_ebefb.CT_Endnotes.Endnote = _ebefb.CT_Endnotes.Endnote[:len(_ebefb.CT_Endnotes.Endnote)-1]
-	var _fged Run
-	for _, _ecfa := range _ffba.Runs() {
-		if _dgfgb, _faaf := _ecfa.IsEndnote(); _dgfgb {
-			if _faaf == id {
-				_fged = _ecfa
-			}
-		}
-	}
-	_ffba.RemoveRun(_fged)
-}
-
-// SetOutlineLevel sets the outline level of this style.
-func (_fecf ParagraphStyleProperties) SetOutlineLevel(lvl int) {
-	_fecf._gfee.OutlineLvl = _bea.NewCT_DecimalNumber()
-	_fecf._gfee.OutlineLvl.ValAttr = int64(lvl)
-}
-func (_dedg *Document) validateTableCells() error {
-	for _, _gbgc := range _dedg._gdf.Body.EG_BlockLevelElts {
-		for _, _baacb := range _gbgc.EG_ContentBlockContent {
-			for _, _edf := range _baacb.Tbl {
-				for _, _efff := range _edf.EG_ContentRowContent {
-					for _, _agef := range _efff.Tr {
-						_ggdb := false
-						for _, _cbga := range _agef.EG_ContentCellContent {
-							_dadb := false
-							for _, _eade := range _cbga.Tc {
-								_ggdb = true
-								for _, _caef := range _eade.EG_BlockLevelElts {
-									for _, _dfd := range _caef.EG_ContentBlockContent {
-										if len(_dfd.P) > 0 {
-											_dadb = true
-											break
-										}
-									}
-								}
-							}
-							if !_dadb {
-								return _ac.New("t\u0061\u0062\u006c\u0065\u0020\u0063e\u006c\u006c\u0020\u006d\u0075\u0073t\u0020\u0063\u006f\u006e\u0074\u0061\u0069n\u0020\u0061\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061p\u0068")
-							}
-						}
-						if !_ggdb {
-							return _ac.New("\u0074\u0061b\u006c\u0065\u0020\u0072\u006f\u0077\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0020ce\u006c\u006c")
-						}
-					}
-				}
-			}
+func (_cbfe *WatermarkPicture) getInnerElement(_addcf string) *_d.XSDAny {
+	for _, _dgbeb := range _cbfe._cagc.Any {
+		_bggb, _cbgb := _dgbeb.(*_d.XSDAny)
+		if _cbgb && (_bggb.XMLName.Local == _addcf || _bggb.XMLName.Local == "\u0076\u003a"+_addcf) {
+			return _bggb
 		}
 	}
 	return nil
 }
 
-// SetWidth sets the table with to a specified width.
-func (_ddfa TableProperties) SetWidth(d _fc.Distance) {
-	_ddfa._efag.TblW = _bea.NewCT_TblWidth()
-	_ddfa._efag.TblW.TypeAttr = _bea.ST_TblWidthDxa
-	_ddfa._efag.TblW.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_ddfa._efag.TblW.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_ddfa._efag.TblW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(d / _fc.Twips))
+// DrawingInfo is used for keep information about a drawing wrapping a textbox where the text is located.
+type DrawingInfo struct {
+	Drawing *_feg.CT_Drawing
+	Width   int64
+	Height  int64
 }
 
-// SetEastAsiaTheme sets the font East Asia Theme.
-func (_abe Fonts) SetEastAsiaTheme(t _bea.ST_Theme) { _abe._feae.EastAsiaThemeAttr = t }
-
-// AppendNode append node to document element.
-func (_gbfe *Document) AppendNode(node Node) {
-	_gbfe.insertImageFromNode(node)
-	_gbfe.insertStyleFromNode(node)
-	for _, _agae := range node.Children {
-		_gbfe.insertImageFromNode(_agae)
-		_gbfe.insertStyleFromNode(_agae)
-	}
-	switch _aaeg := node.X().(type) {
-	case *Paragraph:
-		_gbfe.appendParagraph(nil, *_aaeg, false)
-	case *Table:
-		_gbfe.appendTable(nil, *_aaeg, false)
-	}
-	if node._cdbd != nil {
-		if node._cdbd._ffbc != nil {
-			if _bdbf := _gbfe._dab.FindRIDForN(0, _af.ThemeType); _bdbf == "" {
-				if _bgdgd := node._cdbd._dab.FindRIDForN(0, _af.ThemeType); _bgdgd != "" {
-					_gbfe._ffbc = append(_gbfe._ffbc, node._cdbd._ffbc...)
-					_dbe := node._cdbd._dab.GetTargetByRelId(_bgdgd)
-					_gbfe.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_dbe, "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e/\u0076\u006e\u0064.\u006f\u0070e\u006e\u0078\u006d\u006c\u0066\u006fr\u006dat\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0074\u0068\u0065\u006d\u0065\u002b\u0078\u006d\u006c")
-					_gbfe._dab.AddRelationship(_dbe, _af.ThemeType)
-				}
-			}
-		}
-		_bgag := _gbfe._eaa
-		_cecae := node._cdbd._eaa
-		if _bgag != nil {
-			if _cecae != nil {
-				if _bgag.Font != nil {
-					if _cecae.Font != nil {
-						for _, _cfaaf := range _cecae.Font {
-							_daea := true
-							for _, _gdfbe := range _bgag.Font {
-								if _gdfbe.NameAttr == _cfaaf.NameAttr {
-									_daea = false
-									break
-								}
-							}
-							if _daea {
-								_bgag.Font = append(_bgag.Font, _cfaaf)
-							}
-						}
-					}
-				} else {
-					_bgag.Font = _cecae.Font
-				}
-			}
-		} else if _cecae != nil {
-			_bgag = _cecae
-		}
-		_gbfe._eaa = _bgag
-		if _gfdg := _gbfe._dab.FindRIDForN(0, _af.FontTableType); _gfdg == "" {
-			_gbfe.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072d/\u0066\u006f\u006e\u0074\u0054\u0061\u0062\u006c\u0065\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002f\u0076n\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u006d\u006c\u002e\u0066\u006f\u006e\u0074T\u0061\u0062\u006c\u0065\u002b\u0078m\u006c")
-			_gbfe._dab.AddRelationship("\u0066\u006f\u006e\u0074\u0054\u0061\u0062\u006c\u0065\u002e\u0078\u006d\u006c", _af.FontTableType)
-		}
-	}
-}
-
-// AddFieldWithFormatting adds a field (automatically computed text) to the
-// document with field specifc formatting.
-func (_dfad Run) AddFieldWithFormatting(code string, fmt string, isDirty bool) {
-	_fdfb := _dfad.newIC()
-	_fdfb.FldChar = _bea.NewCT_FldChar()
-	_fdfb.FldChar.FldCharTypeAttr = _bea.ST_FldCharTypeBegin
-	if isDirty {
-		_fdfb.FldChar.DirtyAttr = &_cb.ST_OnOff{}
-		_fdfb.FldChar.DirtyAttr.Bool = _af.Bool(true)
-	}
-	_fdfb = _dfad.newIC()
-	_fdfb.InstrText = _bea.NewCT_Text()
-	if fmt != "" {
-		_fdfb.InstrText.Content = code + "\u0020" + fmt
+// SetAlignment sets the paragraph alignment
+func (_fdbfa NumberingLevel) SetAlignment(j _feg.ST_Jc) {
+	if j == _feg.ST_JcUnset {
+		_fdbfa._fedb.LvlJc = nil
 	} else {
-		_fdfb.InstrText.Content = code
-	}
-	_fdfb = _dfad.newIC()
-	_fdfb.FldChar = _bea.NewCT_FldChar()
-	_fdfb.FldChar.FldCharTypeAttr = _bea.ST_FldCharTypeEnd
-}
-
-// Cells returns the cells defined in the table.
-func (_cffcb Row) Cells() []Cell {
-	_gcfe := []Cell{}
-	for _, _bgcac := range _cffcb._acdf.EG_ContentCellContent {
-		for _, _gdbge := range _bgcac.Tc {
-			_gcfe = append(_gcfe, Cell{_cffcb._egdbf, _gdbge})
-		}
-		if _bgcac.Sdt != nil && _bgcac.Sdt.SdtContent != nil {
-			for _, _ddef := range _bgcac.Sdt.SdtContent.Tc {
-				_gcfe = append(_gcfe, Cell{_cffcb._egdbf, _ddef})
-			}
-		}
-	}
-	return _gcfe
-}
-
-// Definitions returns the defined numbering definitions.
-func (_egged Numbering) Definitions() []NumberingDefinition {
-	_cbffa := []NumberingDefinition{}
-	if _egged._cbag != nil {
-		for _, _aefa := range _egged._cbag.AbstractNum {
-			_cbffa = append(_cbffa, NumberingDefinition{_aefa})
-		}
-	}
-	return _cbffa
-}
-
-// SetBefore sets the spacing that comes before the paragraph.
-func (_gcdae ParagraphSpacing) SetBefore(before _fc.Distance) {
-	_gcdae._ffede.BeforeAttr = &_cb.ST_TwipsMeasure{}
-	_gcdae._ffede.BeforeAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(before / _fc.Twips))
-}
-
-// X returns the inner wrapped XML type.
-func (_eeda TableProperties) X() *_bea.CT_TblPr { return _eeda._efag }
-
-// Close closes the document, removing any temporary files that might have been
-// created when opening a document.
-func (_beafg *Document) Close() error {
-	if _beafg.TmpPath != "" {
-		return _bbb.RemoveAll(_beafg.TmpPath)
-	}
-	return nil
-}
-
-// TableConditionalFormatting returns a conditional formatting object of a given
-// type.  Calling this method repeatedly will return the same object.
-func (_bbged Style) TableConditionalFormatting(typ _bea.ST_TblStyleOverrideType) TableConditionalFormatting {
-	for _, _gcbe := range _bbged._gaege.TblStylePr {
-		if _gcbe.TypeAttr == typ {
-			return TableConditionalFormatting{_gcbe}
-		}
-	}
-	_caded := _bea.NewCT_TblStylePr()
-	_caded.TypeAttr = typ
-	_bbged._gaege.TblStylePr = append(_bbged._gaege.TblStylePr, _caded)
-	return TableConditionalFormatting{_caded}
-}
-
-// SetSemiHidden controls if the style is hidden in the UI.
-func (_gagaa Style) SetSemiHidden(b bool) {
-	if b {
-		_gagaa._gaege.SemiHidden = _bea.NewCT_OnOff()
-	} else {
-		_gagaa._gaege.SemiHidden = nil
+		_fdbfa._fedb.LvlJc = _feg.NewCT_Jc()
+		_fdbfa._fedb.LvlJc.ValAttr = j
 	}
 }
 
-// GetImageObjByRelId returns a common.Image with the associated relation ID in the
-// document.
-func (_dadcc *Document) GetImageObjByRelId(relId string) (_ga.Image, error) {
-	_fbff := _dadcc._dab.GetTargetByRelId(relId)
-	return _dadcc.DocBase.GetImageBytesByTarget(_fbff)
-}
-
-// SetInsideVertical sets the interior vertical borders to a specified type, color and thickness.
-func (_dfb CellBorders) SetInsideVertical(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_dfb._gf.InsideV = _bea.NewCT_Border()
-	_feadc(_dfb._gf.InsideV, t, c, thickness)
-}
-
-// SetRowBandSize sets the number of Rows in the row band
-func (_cfbddf TableStyleProperties) SetRowBandSize(rows int64) {
-	_cfbddf._degc.TblStyleRowBandSize = _bea.NewCT_DecimalNumber()
-	_cfbddf._degc.TblStyleRowBandSize.ValAttr = rows
-}
-
-// Borders allows manipulation of the table borders.
-func (_dbfffd TableProperties) Borders() TableBorders {
-	if _dbfffd._efag.TblBorders == nil {
-		_dbfffd._efag.TblBorders = _bea.NewCT_TblBorders()
-	}
-	return TableBorders{_dbfffd._efag.TblBorders}
-}
-func _dfedg() *_ce.Path {
-	_efbc := _ce.NewPath()
-	_efbc.ExtrusionokAttr = _cb.ST_TrueFalseTrue
-	_efbc.GradientshapeokAttr = _cb.ST_TrueFalseTrue
-	_efbc.ConnecttypeAttr = _ce.OfcST_ConnectTypeRect
-	return _efbc
-}
-func (_caee *Document) InsertTableBefore(relativeTo Paragraph) Table {
-	return _caee.insertTable(relativeTo, true)
-}
-
-// SetDefaultValue sets the default value of a FormFieldTypeDropDown. For
-// FormFieldTypeDropDown, the value must be one of the fields possible values.
-func (_afgd FormField) SetDefaultValue(v string) {
-	if _afgd._cbde.DdList != nil {
-		for _bfea, _ebec := range _afgd.PossibleValues() {
-			if _ebec == v {
-				_afgd._cbde.DdList.Default = _bea.NewCT_DecimalNumber()
-				_afgd._cbde.DdList.Default.ValAttr = int64(_bfea)
-				break
-			}
-		}
-	}
-}
-
-// AddTextInput adds text input form field to the paragraph and returns it.
-func (_dgfb Paragraph) AddTextInput(name string) FormField {
-	_fddd := _dgfb.addFldCharsForField(name, "\u0046\u004f\u0052\u004d\u0054\u0045\u0058\u0054")
-	_fddd._cbde.TextInput = _bea.NewCT_FFTextInput()
-	return _fddd
-}
-func (_bcg *chart) RelId() string { return _bcg._fda }
-
-// SetLineSpacing controls the line spacing of the paragraph.
-func (_cccg ParagraphStyleProperties) SetLineSpacing(m _fc.Distance, rule _bea.ST_LineSpacingRule) {
-	if _cccg._gfee.Spacing == nil {
-		_cccg._gfee.Spacing = _bea.NewCT_Spacing()
-	}
-	if rule == _bea.ST_LineSpacingRuleUnset {
-		_cccg._gfee.Spacing.LineRuleAttr = _bea.ST_LineSpacingRuleUnset
-		_cccg._gfee.Spacing.LineAttr = nil
-	} else {
-		_cccg._gfee.Spacing.LineRuleAttr = rule
-		_cccg._gfee.Spacing.LineAttr = &_bea.ST_SignedTwipsMeasure{}
-		_cccg._gfee.Spacing.LineAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// SetCSTheme sets the font complex script theme.
-func (_eaca Fonts) SetCSTheme(t _bea.ST_Theme) { _eaca._feae.CsthemeAttr = t }
-func (_egad *WatermarkText) getShapeType() *_af.XSDAny {
-	return _egad.getInnerElement("\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e")
-}
-
-// SetTop sets the top border to a specified type, color and thickness.
-func (_bee CellBorders) SetTop(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_bee._gf.Top = _bea.NewCT_Border()
-	_feadc(_bee._gf.Top, t, c, thickness)
-}
-
-// SetTextWrapTight sets the text wrap to tight with a give wrap type.
-func (_fgc AnchoredDrawing) SetTextWrapTight(option *AnchorDrawWrapOptions) {
-	_fgc._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_fgc._dgc.Choice.WrapTight = _bea.NewWdCT_WrapTight()
-	_fgc._dgc.Choice.WrapTight.WrapTextAttr = _bea.WdST_WrapTextBothSides
-	_aae := false
-	_fgc._dgc.Choice.WrapTight.WrapPolygon.EditedAttr = &_aae
-	if option == nil {
-		option = NewAnchorDrawWrapOptions()
-	}
-	_fgc._dgc.Choice.WrapTight.WrapPolygon.LineTo = option.GetWrapPathLineTo()
-	_fgc._dgc.Choice.WrapTight.WrapPolygon.Start = option.GetWrapPathStart()
-	_fgc._dgc.LayoutInCellAttr = true
-	_fgc._dgc.AllowOverlapAttr = true
-}
-
-// SetStyle sets the style of a paragraph and is identical to setting it on the
-// paragraph's Properties()
-func (_acgca Paragraph) SetStyle(s string) {
-	_acgca.ensurePPr()
-	if s == "" {
-		_acgca._eagd.PPr.PStyle = nil
-	} else {
-		_acgca._eagd.PPr.PStyle = _bea.NewCT_String()
-		_acgca._eagd.PPr.PStyle.ValAttr = s
-	}
-}
-
-// EastAsiaFont returns the name of paragraph font family for East Asia.
-func (_agbe ParagraphProperties) EastAsiaFont() string {
-	if _efgdg := _agbe._dfaf.RPr.RFonts; _efgdg != nil {
-		if _efgdg.EastAsiaAttr != nil {
-			return *_efgdg.EastAsiaAttr
-		}
-	}
-	return ""
-}
-
-// DoubleStrike returns true if paragraph is double striked.
-func (_afec ParagraphProperties) DoubleStrike() bool { return _cadf(_afec._dfaf.RPr.Dstrike) }
-
-// ClearColor clears the text color.
-func (_abadc RunProperties) ClearColor() { _abadc._gbdb.Color = nil }
-
-// SearchStyleByName return style by its name.
-func (_gbgcad Styles) SearchStyleByName(name string) (Style, bool) {
-	for _, _eeccb := range _gbgcad._abca.Style {
-		if _eeccb.Name != nil {
-			if _eeccb.Name.ValAttr == name {
-				return Style{_eeccb}, true
+// SearchStylesById returns style by its id.
+func (_cgfe Styles) SearchStyleById(id string) (Style, bool) {
+	for _, _adfbef := range _cgfe._dgebg.Style {
+		if _adfbef.StyleIdAttr != nil {
+			if *_adfbef.StyleIdAttr == id {
+				return Style{_adfbef}, true
 			}
 		}
 	}
 	return Style{}, false
 }
 
-// SetHangingIndent controls special indent of paragraph.
-func (_eaeg Paragraph) SetHangingIndent(m _fc.Distance) {
-	_eaeg.ensurePPr()
-	_dbdd := _eaeg._eagd.PPr
-	if _dbdd.Ind == nil {
-		_dbdd.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_dbdd.Ind.HangingAttr = nil
-	} else {
-		_dbdd.Ind.HangingAttr = &_cb.ST_TwipsMeasure{}
-		_dbdd.Ind.HangingAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
-	}
-}
-
-// Clear clears all content within a header
-func (_gefg Header) Clear() { _gefg._deae.EG_ContentBlockContent = nil }
-
-// SetAlignment positions an anchored image via alignment.  Offset is
-// incompatible with SetOffset, whichever is called last is applied.
-func (_cfd AnchoredDrawing) SetAlignment(h _bea.WdST_AlignH, v _bea.WdST_AlignV) {
-	_cfd.SetHAlignment(h)
-	_cfd.SetVAlignment(v)
-}
-
-// X returns the inner wrapped XML type.
-func (_da AnchoredDrawing) X() *_bea.WdAnchor { return _da._dgc }
-
-// SetAfterAuto controls if spacing after a paragraph is automatically determined.
-func (_gdfc ParagraphSpacing) SetAfterAuto(b bool) {
-	if b {
-		_gdfc._ffede.AfterAutospacingAttr = &_cb.ST_OnOff{}
-		_gdfc._ffede.AfterAutospacingAttr.Bool = _af.Bool(true)
-	} else {
-		_gdfc._ffede.AfterAutospacingAttr = nil
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_dcgbe RunProperties) X() *_bea.CT_RPr { return _dcgbe._gbdb }
-
-// Strike returns true if run is striked.
-func (_aecd RunProperties) Strike() bool { return _cadf(_aecd._gbdb.Strike) }
-
-// SetFollowImageShape sets wrapPath to follow image shape,
-// if nil return wrapPath that follow image size.
-func (_egg AnchorDrawWrapOptions) SetFollowImageShape(val bool) {
-	_egg._cef = val
-	if !val {
-		_ebg, _fgec := _afa()
-		_egg._dd = _ebg
-		_egg._cbf = _fgec
-	}
-}
-
-// BodySection returns the default body section used for all preceding
-// paragraphs until the previous Section. If there is no previous sections, the
-// body section applies to the entire document.
-func (_bbc *Document) BodySection() Section {
-	if _bbc._gdf.Body.SectPr == nil {
-		_bbc._gdf.Body.SectPr = _bea.NewCT_SectPr()
-	}
-	return Section{_bbc, _bbc._gdf.Body.SectPr}
-}
-
-// X returns the inner wrapped XML type.
-func (_afff Color) X() *_bea.CT_Color { return _afff._ec }
-
-// SetTextWrapThrough sets the text wrap to through with a give wrap type.
-func (_ge AnchoredDrawing) SetTextWrapThrough(option *AnchorDrawWrapOptions) {
-	_ge._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_ge._dgc.Choice.WrapThrough = _bea.NewWdCT_WrapThrough()
-	_ge._dgc.Choice.WrapThrough.WrapTextAttr = _bea.WdST_WrapTextBothSides
-	_fb := false
-	_ge._dgc.Choice.WrapThrough.WrapPolygon.EditedAttr = &_fb
-	if option == nil {
-		option = NewAnchorDrawWrapOptions()
-	}
-	_ge._dgc.Choice.WrapThrough.WrapPolygon.Start = option.GetWrapPathStart()
-	_ge._dgc.Choice.WrapThrough.WrapPolygon.LineTo = option.GetWrapPathLineTo()
-	_ge._dgc.LayoutInCellAttr = true
-	_ge._dgc.AllowOverlapAttr = true
-}
-
-// SetCellSpacingPercent sets the cell spacing within a table to a percent width.
-func (_afbaf TableProperties) SetCellSpacingPercent(pct float64) {
-	_afbaf._efag.TblCellSpacing = _bea.NewCT_TblWidth()
-	_afbaf._efag.TblCellSpacing.TypeAttr = _bea.ST_TblWidthPct
-	_afbaf._efag.TblCellSpacing.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_afbaf._efag.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_afbaf._efag.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(pct * 50))
-}
-
-// SetBottomPct sets the cell bottom margin
-func (_geg CellMargins) SetBottomPct(pct float64) {
-	_geg._cdae.Bottom = _bea.NewCT_TblWidth()
-	_aff(_geg._cdae.Bottom, pct)
-}
-
-// X returns the inner wrapped XML type.
-func (_cbff CellProperties) X() *_bea.CT_TcPr { return _cbff._cgc }
-
-// AddFooter creates a Footer associated with the document, but doesn't add it
-// to the document for display.
-func (_aca *Document) AddFooter() Footer {
-	_dabf := _bea.NewFtr()
-	_aca._aba = append(_aca._aba, _dabf)
-	_abbc := _fd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", len(_aca._aba))
-	_aca._dab.AddRelationship(_abbc, _af.FooterType)
-	_aca.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_abbc, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0066\u006f\u006f\u0074e\u0072\u002b\u0078\u006d\u006c")
-	_aca._fdf = append(_aca._fdf, _ga.NewRelationships())
-	return Footer{_aca, _dabf}
-}
-
-// IgnoreSpaceBetweenParagraphOfSameStyle sets contextual spacing.
-func (_eebgf Paragraph) IgnoreSpaceBetweenParagraphOfSameStyle() {
-	_eebgf.ensurePPr()
-	if _eebgf._eagd.PPr.ContextualSpacing == nil {
-		_eebgf._eagd.PPr.ContextualSpacing = _bea.NewCT_OnOff()
-	}
-	_eebgf._eagd.PPr.ContextualSpacing.ValAttr = &_cb.ST_OnOff{ST_OnOff1: _cb.ST_OnOff1On}
-}
-
-// NewWatermarkText generates a new WatermarkText.
-func NewWatermarkText() WatermarkText {
-	_eeeae := _ce.NewShapetype()
-	_ebgee := _ce.NewEG_ShapeElements()
-	_ebgee.Formulas = _cgcae()
-	_ebgee.Path = _cegfac()
-	_ebgee.Textpath = _agefe()
-	_ebgee.Handles = _bdcf()
-	_ebgee.Lock = _gcad()
-	_eeeae.EG_ShapeElements = []*_ce.EG_ShapeElements{_ebgee}
-	var (
-		_adfc  = "_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0031\u0033\u0036"
-		_edfec = "2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030"
-		_gadee = float32(136.0)
-		_ddbf  = "\u0031\u0030\u00380\u0030"
-		_dcegf = "m\u0040\u0037\u002c\u006c\u0040\u0038,\u006d\u0040\u0035\u002c\u0032\u0031\u0036\u0030\u0030l\u0040\u0036\u002c2\u00316\u0030\u0030\u0065"
-	)
-	_eeeae.IdAttr = &_adfc
-	_eeeae.CoordsizeAttr = &_edfec
-	_eeeae.SptAttr = &_gadee
-	_eeeae.AdjAttr = &_ddbf
-	_eeeae.PathAttr = &_dcegf
-	_aead := _ce.NewShape()
-	_cefd := _ce.NewEG_ShapeElements()
-	_cefd.Textpath = _cdbee()
-	_aead.EG_ShapeElements = []*_ce.EG_ShapeElements{_cefd}
-	var (
-		_gacbfg = "\u0050\u006f\u0077\u0065\u0072\u0050l\u0075\u0073\u0057\u0061\u0074\u0065\u0072\u004d\u0061\u0072\u006b\u004f\u0062j\u0065\u0063\u0074\u0031\u0033\u0036\u00380\u0030\u0038\u0038\u0036"
-		_cfbg   = "\u005f\u0078\u00300\u0030\u0030\u005f\u0073\u0032\u0030\u0035\u0031"
-		_ddfaf  = "\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0031\u0033\u0036"
-		_adecd  = ""
-		_aedaa  = "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065f\u0074:\u0030\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074o\u0070\u003a\u0030\u003b\u0077\u0069\u0064\u0074\u0068\u003a\u0034\u0036\u0038\u0070\u0074;\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0032\u0033\u0034\u0070\u0074\u003b\u007a\u002d\u0069\u006ede\u0078\u003a\u002d\u0032\u0035\u0031\u0036\u0035\u0031\u0030\u0037\u0032\u003b\u006d\u0073\u006f\u002d\u0077\u0072\u0061\u0070\u002d\u0065\u0064\u0069\u0074\u0065\u0064\u003a\u0066\u003b\u006d\u0073\u006f\u002d\u0077\u0069\u0064\u0074\u0068\u002d\u0070\u0065\u0072\u0063\u0065\u006e\u0074\u003a\u0030\u003b\u006d\u0073\u006f\u002d\u0068\u0065\u0069\u0067h\u0074-p\u0065\u0072\u0063\u0065\u006et\u003a\u0030\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006fn\u0074\u0061\u006c\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070o\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065l\u0061\u0074\u0069\u0076\u0065:\u006d\u0061\u0072\u0067\u0069n\u003b\u006d\u0073o\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e-\u0076\u0065\u0072\u0074\u0069\u0063\u0061\u006c\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076\u0065r\u0074\u0069\u0063\u0061\u006c\u002d\u0072e\u006c\u0061\u0074i\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e\u003b\u006d\u0073\u006f\u002d\u0077\u0069\u0064\u0074\u0068\u002d\u0070\u0065\u0072\u0063e\u006e\u0074\u003a\u0030\u003b\u006d\u0073\u006f\u002dh\u0065\u0069\u0067\u0068t\u002dp\u0065\u0072\u0063\u0065\u006et\u003a0"
-		_bfac   = "\u0073\u0069\u006c\u0076\u0065\u0072"
-	)
-	_aead.IdAttr = &_gacbfg
-	_aead.SpidAttr = &_cfbg
-	_aead.TypeAttr = &_ddfaf
-	_aead.AltAttr = &_adecd
-	_aead.StyleAttr = &_aedaa
-	_aead.AllowincellAttr = _cb.ST_TrueFalseFalse
-	_aead.FillcolorAttr = &_bfac
-	_aead.StrokedAttr = _cb.ST_TrueFalseFalse
-	_aggbc := _bea.NewCT_Picture()
-	_aggbc.Any = []_af.Any{_eeeae, _aead}
-	return WatermarkText{_cegfa: _aggbc, _bfbf: _aead, _gafdb: _eeeae}
-}
-
-// X returns the inner wrapped XML type.
-func (_eeca NumberingLevel) X() *_bea.CT_Lvl { return _eeca._dagc }
-func (_cafg Document) mergeFields() []mergeFieldInfo {
-	_bbcc := []Paragraph{}
-	_cgff := []mergeFieldInfo{}
-	for _, _bccd := range _cafg.Tables() {
-		for _, _cece := range _bccd.Rows() {
-			for _, _aeae := range _cece.Cells() {
-				_bbcc = append(_bbcc, _aeae.Paragraphs()...)
-			}
-		}
-	}
-	_bbcc = append(_bbcc, _cafg.Paragraphs()...)
-	for _, _bcfe := range _bbcc {
-		_dggb := _bcfe.Runs()
-		_dgac := -1
-		_edca := -1
-		_bbde := -1
-		_dffb := mergeFieldInfo{}
-		for _, _dbaad := range _bcfe._eagd.EG_PContent {
-			for _, _bgdb := range _dbaad.FldSimple {
-				if _c.Contains(_bgdb.InstrAttr, "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044") {
-					_gcbcc := _cadg(_bgdb.InstrAttr)
-					_gcbcc._debdg = true
-					_gcbcc._abdbd = _bcfe
-					_gcbcc._ceaf = _dbaad
-					_cgff = append(_cgff, _gcbcc)
-				}
-			}
-		}
-		for _afgc := 0; _afgc < len(_dggb); _afgc++ {
-			_dbaf := _dggb[_afgc]
-			for _, _aegd := range _dbaf.X().EG_RunInnerContent {
-				if _aegd.FldChar != nil {
-					switch _aegd.FldChar.FldCharTypeAttr {
-					case _bea.ST_FldCharTypeBegin:
-						_dgac = _afgc
-					case _bea.ST_FldCharTypeSeparate:
-						_edca = _afgc
-					case _bea.ST_FldCharTypeEnd:
-						_bbde = _afgc
-						if _dffb._gdfge != "" {
-							_dffb._abdbd = _bcfe
-							_dffb._bbcb = _dgac
-							_dffb._gfaf = _bbde
-							_dffb._cdcbe = _edca
-							_cgff = append(_cgff, _dffb)
-						}
-						_dgac = -1
-						_edca = -1
-						_bbde = -1
-						_dffb = mergeFieldInfo{}
-					}
-				} else if _aegd.InstrText != nil && _c.Contains(_aegd.InstrText.Content, "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044") {
-					if _dgac != -1 && _bbde == -1 {
-						_dffb = _cadg(_aegd.InstrText.Content)
-					}
-				}
-			}
-		}
-	}
-	return _cgff
-}
-
-// SetFirstColumn controls the conditional formatting for the first column in a table.
-func (_ggac TableLook) SetFirstColumn(on bool) {
-	if !on {
-		_ggac._abagf.FirstColumnAttr = &_cb.ST_OnOff{}
-		_ggac._abagf.FirstColumnAttr.ST_OnOff1 = _cb.ST_OnOff1Off
-	} else {
-		_ggac._abagf.FirstColumnAttr = &_cb.ST_OnOff{}
-		_ggac._abagf.FirstColumnAttr.ST_OnOff1 = _cb.ST_OnOff1On
-	}
-}
-func (_efbf *Document) InsertTableAfter(relativeTo Paragraph) Table {
-	return _efbf.insertTable(relativeTo, false)
-}
-
-// SetSize sets size attribute for a FormFieldTypeCheckBox in pt.
-func (_caae FormField) SetSize(size uint64) {
-	size *= 2
-	if _caae._cbde.CheckBox != nil {
-		_caae._cbde.CheckBox.Choice = _bea.NewCT_FFCheckBoxChoice()
-		_caae._cbde.CheckBox.Choice.Size = _bea.NewCT_HpsMeasure()
-		_caae._cbde.CheckBox.Choice.Size.ValAttr = _bea.ST_HpsMeasure{ST_UnsignedDecimalNumber: &size}
-	}
-}
-
-// SetStyle sets the table style name.
-func (_bbgfc TableProperties) SetStyle(name string) {
-	if name == "" {
-		_bbgfc._efag.TblStyle = nil
-	} else {
-		_bbgfc._efag.TblStyle = _bea.NewCT_String()
-		_bbgfc._efag.TblStyle.ValAttr = name
-	}
-}
-
-// SetStyle sets style to the text in watermark.
-func (_ceed *WatermarkText) SetStyle(style _gag.TextpathStyle) {
-	_aedae := _ceed.getShape()
-	if _ceed._bfbf != nil {
-		_daagb := _ceed._bfbf.EG_ShapeElements
-		if len(_daagb) > 0 && _daagb[0].Textpath != nil {
-			var _bcba = style.String()
-			_daagb[0].Textpath.StyleAttr = &_bcba
-		}
-		return
-	}
-	_gaad := _ceed.findNode(_aedae, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
-	for _dfafe, _dfgd := range _gaad.Attrs {
-		if _dfgd.Name.Local == "\u0073\u0074\u0079l\u0065" {
-			_gaad.Attrs[_dfafe].Value = style.String()
-		}
-	}
-}
-
-// SetThemeColor sets the color from the theme.
-func (_gaae Color) SetThemeColor(t _bea.ST_ThemeColor) { _gaae._ec.ThemeColorAttr = t }
-func _dcbb(_agbd []*_bea.EG_ContentBlockContent, _ggba *TableInfo) []TextItem {
-	_fceg := []TextItem{}
-	for _, _eaac := range _agbd {
-		if _cdad := _eaac.Sdt; _cdad != nil {
-			if _ccga := _cdad.SdtContent; _ccga != nil {
-				_fceg = append(_fceg, _gdfd(_ccga.P, _ggba, nil)...)
-			}
-		}
-		_fceg = append(_fceg, _gdfd(_eaac.P, _ggba, nil)...)
-		for _, _cgda := range _eaac.Tbl {
-			for _fegb, _aacb := range _cgda.EG_ContentRowContent {
-				for _, _abacf := range _aacb.Tr {
-					for _abaa, _agea := range _abacf.EG_ContentCellContent {
-						for _, _bded := range _agea.Tc {
-							_egbd := &TableInfo{Table: _cgda, Row: _abacf, Cell: _bded, RowIndex: _fegb, ColIndex: _abaa}
-							for _, _ddaa := range _bded.EG_BlockLevelElts {
-								_fceg = append(_fceg, _dcbb(_ddaa.EG_ContentBlockContent, _egbd)...)
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return _fceg
-}
-
-// TextItem is used for keeping text with references to a paragraph and run or a table, a row and a cell where it is located.
-type TextItem struct {
-	Text        string
-	DrawingInfo *DrawingInfo
-	Paragraph   *_bea.CT_P
-	Hyperlink   *_bea.CT_Hyperlink
-	Run         *_bea.CT_R
-	TableInfo   *TableInfo
-}
-
-// Footnote returns the footnote based on the ID; this can be used nicely with
-// the run.IsFootnote() functionality.
-func (_gaf *Document) Footnote(id int64) Footnote {
-	for _, _dgd := range _gaf.Footnotes() {
-		if _dgd.id() == id {
-			return _dgd
-		}
-	}
-	return Footnote{}
-}
-
-// SetStyle sets the font size.
-func (_dagcd RunProperties) SetStyle(style string) {
-	if style == "" {
-		_dagcd._gbdb.RStyle = nil
-	} else {
-		_dagcd._gbdb.RStyle = _bea.NewCT_String()
-		_dagcd._gbdb.RStyle.ValAttr = style
-	}
-}
-func (_eada Endnote) id() int64 { return _eada._fagg.IdAttr }
-
-// BoldValue returns the precise nature of the bold setting (unset, off or on).
-func (_gaede RunProperties) BoldValue() OnOffValue { return _fgccb(_gaede._gbdb.B) }
-
-// SetBehindDoc sets the behindDoc attribute of anchor.
-func (_abc AnchoredDrawing) SetBehindDoc(val bool) { _abc._dgc.BehindDocAttr = val }
-
-// InsertRowBefore inserts a row before another row
-func (_ffeae Table) InsertRowBefore(r Row) Row {
-	for _dcccc, _becg := range _ffeae._dgca.EG_ContentRowContent {
-		if len(_becg.Tr) > 0 && r.X() == _becg.Tr[0] {
-			_bfddg := _bea.NewEG_ContentRowContent()
-			_ffeae._dgca.EG_ContentRowContent = append(_ffeae._dgca.EG_ContentRowContent, nil)
-			copy(_ffeae._dgca.EG_ContentRowContent[_dcccc+1:], _ffeae._dgca.EG_ContentRowContent[_dcccc:])
-			_ffeae._dgca.EG_ContentRowContent[_dcccc] = _bfddg
-			_aggea := _bea.NewCT_Row()
-			_bfddg.Tr = append(_bfddg.Tr, _aggea)
-			return Row{_ffeae._ecea, _aggea}
-		}
-	}
-	return _ffeae.AddRow()
-}
-
-// X returns the inner wrapped XML type.
-func (_df Bookmark) X() *_bea.CT_Bookmark { return _df._gc }
-
-// AddImage adds an image to the document package, returning a reference that
-// can be used to add the image to a run and place it in the document contents.
-func (_bbbd Header) AddImage(i _ga.Image) (_ga.ImageRef, error) {
-	var _deeba _ga.Relationships
-	for _eggde, _bbaa := range _bbbd._dbagd._geb {
-		if _bbaa == _bbbd._deae {
-			_deeba = _bbbd._dbagd._cbfd[_eggde]
-		}
-	}
-	_bbga := _ga.MakeImageRef(i, &_bbbd._dbagd.DocBase, _deeba)
-	if i.Data == nil && i.Path == "" && i.URL == "" {
-		return _bbga, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
-	}
-	if i.Format == "" {
-		return _bbga, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
-	}
-	if i.Size.X == 0 || i.Size.Y == 0 {
-		return _bbga, _ac.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
-	}
-	_bbbd._dbagd.Images = append(_bbbd._dbagd.Images, _bbga)
-	_bafg := _fd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_bbbd._dbagd.Images), i.Format)
-	_dbbg := _deeba.AddRelationship(_bafg, _af.ImageType)
-	_bbga.SetRelID(_dbbg.X().IdAttr)
-	return _bbga, nil
-}
-
-// CellBorders are the borders for an individual
-type CellBorders struct{ _gf *_bea.CT_TcBorders }
-
-// X returns the inner wrapped XML type.
-func (_egee InlineDrawing) X() *_bea.WdInline { return _egee._ecag }
-
-// CharacterSpacingMeasure returns paragraph characters spacing with its measure which can be mm, cm, in, pt, pc or pi.
-func (_aebecd ParagraphProperties) CharacterSpacingMeasure() string {
-	if _bced := _aebecd._dfaf.RPr.Spacing; _bced != nil {
-		_faeg := _bced.ValAttr
-		if _faeg.ST_UniversalMeasure != nil {
-			return *_faeg.ST_UniversalMeasure
-		}
-	}
-	return ""
-}
-func (_cgecg *WatermarkPicture) getShapeType() *_af.XSDAny {
-	return _cgecg.getInnerElement("\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e")
-}
+// AbstractNumberID returns the ID that is unique within all numbering
+// definitions that is used to assign the definition to a paragraph.
+func (_agdb NumberingDefinition) AbstractNumberID() int64 { return _agdb._fcgg.AbstractNumIdAttr }
 
 // Value returns the tring value of a FormFieldTypeText or FormFieldTypeDropDown.
-func (_bfbad FormField) Value() string {
-	if _bfbad._cbde.TextInput != nil && _bfbad._gcbd.T != nil {
-		return _bfbad._gcbd.T.Content
-	} else if _bfbad._cbde.DdList != nil && _bfbad._cbde.DdList.Result != nil {
-		_efaf := _bfbad.PossibleValues()
-		_acbfd := int(_bfbad._cbde.DdList.Result.ValAttr)
-		if _acbfd < len(_efaf) {
-			return _efaf[_acbfd]
+func (_bffad FormField) Value() string {
+	if _bffad._cbed.TextInput != nil && _bffad._agge.T != nil {
+		return _bffad._agge.T.Content
+	} else if _bffad._cbed.DdList != nil && _bffad._cbed.DdList.Result != nil {
+		_fbfab := _bffad.PossibleValues()
+		_bafc := int(_bffad._cbed.DdList.Result.ValAttr)
+		if _bafc < len(_fbfab) {
+			return _fbfab[_bafc]
 		}
-	} else if _bfbad._cbde.CheckBox != nil {
-		if _bfbad.IsChecked() {
+	} else if _bffad._cbed.CheckBox != nil {
+		if _bffad.IsChecked() {
 			return "\u0074\u0072\u0075\u0065"
 		}
 		return "\u0066\u0061\u006cs\u0065"
@@ -2224,2439 +226,272 @@ func (_bfbad FormField) Value() string {
 	return ""
 }
 
-// RunProperties controls run styling properties
-type RunProperties struct{ _gbdb *_bea.CT_RPr }
-
-// ParagraphBorders allows manipulation of borders on a paragraph.
-type ParagraphBorders struct {
-	_babda *Document
-	_fdge  *_bea.CT_PBdr
-}
-
-// FormFieldType is the type of the form field.
-//go:generate stringer -type=FormFieldType
-type FormFieldType byte
-
-// SetLayoutInCell sets the layoutInCell attribute of anchor.
-func (_eb AnchoredDrawing) SetLayoutInCell(val bool) { _eb._dgc.LayoutInCellAttr = val }
-
-// NewNumbering constructs a new numbering.
-func NewNumbering() Numbering { _ffed := _bea.NewNumbering(); return Numbering{_ffed} }
-
-// SetWidth sets the cell width to a specified width.
-func (_ggd CellProperties) SetWidth(d _fc.Distance) {
-	_ggd._cgc.TcW = _bea.NewCT_TblWidth()
-	_ggd._cgc.TcW.TypeAttr = _bea.ST_TblWidthDxa
-	_ggd._cgc.TcW.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_ggd._cgc.TcW.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_ggd._cgc.TcW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(d / _fc.Twips))
-}
-func (_ggdce *WatermarkPicture) getInnerElement(_agdgc string) *_af.XSDAny {
-	for _, _gaec := range _ggdce._cdff.Any {
-		_dcbc, _bdefg := _gaec.(*_af.XSDAny)
-		if _bdefg && (_dcbc.XMLName.Local == _agdgc || _dcbc.XMLName.Local == "\u0076\u003a"+_agdgc) {
-			return _dcbc
+// X returns the inner wrapped type
+func (_cgc CellBorders) X() *_feg.CT_TcBorders { return _cgc._bfb }
+func (_fccd *Document) appendTable(_gaefa *Paragraph, _bcb Table, _fce bool) Table {
+	_ebg := _fccd._edec.Body
+	_ceaa := _feg.NewEG_BlockLevelElts()
+	_fccd._edec.Body.EG_BlockLevelElts = append(_fccd._edec.Body.EG_BlockLevelElts, _ceaa)
+	_geb := _feg.NewEG_ContentBlockContent()
+	_ceaa.EG_ContentBlockContent = append(_ceaa.EG_ContentBlockContent, _geb)
+	if _gaefa != nil {
+		_cgce := _gaefa.X()
+		for _egdb, _ecdd := range _ebg.EG_BlockLevelElts {
+			for _, _dfgf := range _ecdd.EG_ContentBlockContent {
+				for _gga, _gbbf := range _geb.P {
+					if _gbbf == _cgce {
+						_ceaae := _bcb.X()
+						_cga := _feg.NewEG_BlockLevelElts()
+						_bbff := _feg.NewEG_ContentBlockContent()
+						_cga.EG_ContentBlockContent = append(_cga.EG_ContentBlockContent, _bbff)
+						_bbff.Tbl = append(_bbff.Tbl, _ceaae)
+						_ebg.EG_BlockLevelElts = append(_ebg.EG_BlockLevelElts, nil)
+						if _fce {
+							copy(_ebg.EG_BlockLevelElts[_egdb+1:], _ebg.EG_BlockLevelElts[_egdb:])
+							_ebg.EG_BlockLevelElts[_egdb] = _cga
+							if _gga != 0 {
+								_edb := _feg.NewEG_BlockLevelElts()
+								_gfde := _feg.NewEG_ContentBlockContent()
+								_edb.EG_ContentBlockContent = append(_edb.EG_ContentBlockContent, _gfde)
+								_gfde.P = _dfgf.P[:_gga]
+								_ebg.EG_BlockLevelElts = append(_ebg.EG_BlockLevelElts, nil)
+								copy(_ebg.EG_BlockLevelElts[_egdb+1:], _ebg.EG_BlockLevelElts[_egdb:])
+								_ebg.EG_BlockLevelElts[_egdb] = _edb
+							}
+							_dfgf.P = _dfgf.P[_gga:]
+						} else {
+							copy(_ebg.EG_BlockLevelElts[_egdb+2:], _ebg.EG_BlockLevelElts[_egdb+1:])
+							_ebg.EG_BlockLevelElts[_egdb+1] = _cga
+							if _gga != len(_dfgf.P)-1 {
+								_fca := _feg.NewEG_BlockLevelElts()
+								_gaa := _feg.NewEG_ContentBlockContent()
+								_fca.EG_ContentBlockContent = append(_fca.EG_ContentBlockContent, _gaa)
+								_gaa.P = _dfgf.P[_gga+1:]
+								_ebg.EG_BlockLevelElts = append(_ebg.EG_BlockLevelElts, nil)
+								copy(_ebg.EG_BlockLevelElts[_egdb+3:], _ebg.EG_BlockLevelElts[_egdb+2:])
+								_ebg.EG_BlockLevelElts[_egdb+2] = _fca
+							}
+							_dfgf.P = _dfgf.P[:_gga+1]
+						}
+						break
+					}
+				}
+				for _, _aeee := range _dfgf.Tbl {
+					_cgcdb := _egg(_aeee, _cgce, _fce)
+					if _cgcdb != nil {
+						break
+					}
+				}
+			}
 		}
-	}
-	return nil
-}
-
-// SetThemeShade sets the shade based off the theme color.
-func (_geda Color) SetThemeShade(s uint8) {
-	_aab := _fd.Sprintf("\u0025\u0030\u0032\u0078", s)
-	_geda._ec.ThemeShadeAttr = &_aab
-}
-
-// SetVAlignment sets the vertical alignment for an anchored image.
-func (_fge AnchoredDrawing) SetVAlignment(v _bea.WdST_AlignV) {
-	_fge._dgc.PositionV.Choice = &_bea.WdCT_PosVChoice{}
-	_fge._dgc.PositionV.Choice.Align = v
-}
-
-// SetASCIITheme sets the font ASCII Theme.
-func (_edfe Fonts) SetASCIITheme(t _bea.ST_Theme) { _edfe._feae.AsciiThemeAttr = t }
-
-// SetLineSpacing sets the spacing between lines in a paragraph.
-func (_gafdf Paragraph) SetLineSpacing(d _fc.Distance, rule _bea.ST_LineSpacingRule) {
-	_gafdf.ensurePPr()
-	if _gafdf._eagd.PPr.Spacing == nil {
-		_gafdf._eagd.PPr.Spacing = _bea.NewCT_Spacing()
-	}
-	_beeeb := _gafdf._eagd.PPr.Spacing
-	if rule == _bea.ST_LineSpacingRuleUnset {
-		_beeeb.LineRuleAttr = _bea.ST_LineSpacingRuleUnset
-		_beeeb.LineAttr = nil
 	} else {
-		_beeeb.LineRuleAttr = rule
-		_beeeb.LineAttr = &_bea.ST_SignedTwipsMeasure{}
-		_beeeb.LineAttr.Int64 = _af.Int64(int64(d / _fc.Twips))
+		_geb.Tbl = append(_geb.Tbl, _bcb.X())
 	}
+	return Table{_fccd, _bcb.X()}
 }
 
-// GetStyleByID returns Style by it's IdAttr.
-func (_ebdg *Document) GetStyleByID(id string) Style {
-	for _, _cbda := range _ebdg.Styles._abca.Style {
-		if _cbda.StyleIdAttr != nil && *_cbda.StyleIdAttr == id {
-			return Style{_cbda}
+// StructuredDocumentTags returns the structured document tags in the document
+// which are commonly used in document templates.
+func (_dgc *Document) StructuredDocumentTags() []StructuredDocumentTag {
+	_ddb := []StructuredDocumentTag{}
+	for _, _gcd := range _dgc._edec.Body.EG_BlockLevelElts {
+		for _, _bae := range _gcd.EG_ContentBlockContent {
+			if _bae.Sdt != nil {
+				_ddb = append(_ddb, StructuredDocumentTag{_dgc, _bae.Sdt})
+			}
 		}
 	}
-	return Style{}
+	return _ddb
 }
 
 // Endnote is an individual endnote reference within the document.
 type Endnote struct {
-	_cceg *Document
-	_fagg *_bea.CT_FtnEdn
+	_ddef  *Document
+	_fdbfe *_feg.CT_FtnEdn
 }
 
-// Borders allows controlling individual cell borders.
-func (_bbd CellProperties) Borders() CellBorders {
-	if _bbd._cgc.TcBorders == nil {
-		_bbd._cgc.TcBorders = _bea.NewCT_TcBorders()
+// Properties returns the cell properties.
+func (_gba Cell) Properties() CellProperties {
+	if _gba._fgc.TcPr == nil {
+		_gba._fgc.TcPr = _feg.NewCT_TcPr()
 	}
-	return CellBorders{_bbd._cgc.TcBorders}
+	return CellProperties{_gba._fgc.TcPr}
 }
-
-// Cell is a table cell within a document (not a spreadsheet)
-type Cell struct {
-	_dga *Document
-	_gge *_bea.CT_Tc
-}
-
-// Emboss returns true if paragraph emboss is on.
-func (_fbegd ParagraphProperties) Emboss() bool { return _cadf(_fbegd._dfaf.RPr.Emboss) }
-
-// Index returns the index of the footer within the document.  This is used to
-// form its zip packaged filename as well as to match it with its relationship
-// ID.
-func (_fgefc Footer) Index() int {
-	for _faed, _egfe := range _fgefc._aegg._aba {
-		if _egfe == _fgefc._fcc {
-			return _faed
-		}
-	}
-	return -1
-}
-
-// RemoveParagraph removes a paragraph from the endnote.
-func (_fagb Endnote) RemoveParagraph(p Paragraph) {
-	for _, _dced := range _fagb.content() {
-		for _bfgc, _fdgg := range _dced.P {
-			if _fdgg == p._eagd {
-				copy(_dced.P[_bfgc:], _dced.P[_bfgc+1:])
-				_dced.P = _dced.P[0 : len(_dced.P)-1]
-				return
-			}
-		}
-	}
-}
-
-// SetPossibleValues sets possible values for a FormFieldTypeDropDown.
-func (_beff FormField) SetPossibleValues(values []string) {
-	if _beff._cbde.DdList != nil {
-		for _, _ggbb := range values {
-			_gedac := _bea.NewCT_String()
-			_gedac.ValAttr = _ggbb
-			_beff._cbde.DdList.ListEntry = append(_beff._cbde.DdList.ListEntry, _gedac)
-		}
-	}
-}
-
-// RemoveParagraph removes a paragraph from a footer.
-func (_ccfa Footer) RemoveParagraph(p Paragraph) {
-	for _, _bdgec := range _ccfa._fcc.EG_ContentBlockContent {
-		for _fgbf, _cdfbf := range _bdgec.P {
-			if _cdfbf == p._eagd {
-				copy(_bdgec.P[_fgbf:], _bdgec.P[_fgbf+1:])
-				_bdgec.P = _bdgec.P[0 : len(_bdgec.P)-1]
-				return
-			}
-		}
-	}
-}
-
-// SetKerning sets the run's font kerning.
-func (_abfb RunProperties) SetKerning(size _fc.Distance) {
-	_abfb._gbdb.Kern = _bea.NewCT_HpsMeasure()
-	_abfb._gbdb.Kern.ValAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(size / _fc.HalfPoint))
-}
-
-// SetLeft sets the left border to a specified type, color and thickness.
-func (_adf CellBorders) SetLeft(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_adf._gf.Left = _bea.NewCT_Border()
-	_feadc(_adf._gf.Left, t, c, thickness)
-}
-func _bfafd(_eefg *_bea.CT_P, _ebdef *_bea.CT_Hyperlink, _bbdd *TableInfo, _eeab *DrawingInfo, _cagcf []*_bea.EG_ContentRunContent) []TextItem {
-	_dfcgb := []TextItem{}
-	for _, _deec := range _cagcf {
-		if _cadef := _deec.R; _cadef != nil {
-			_ggec := _g.NewBuffer([]byte{})
-			for _, _bfba := range _cadef.EG_RunInnerContent {
-				if _bfba.T != nil && _bfba.T.Content != "" {
-					_ggec.WriteString(_bfba.T.Content)
-				}
-			}
-			_dfcgb = append(_dfcgb, TextItem{Text: _ggec.String(), DrawingInfo: _eeab, Paragraph: _eefg, Hyperlink: _ebdef, Run: _cadef, TableInfo: _bbdd})
-			for _, _ffbe := range _cadef.Extra {
-				if _ffdc, _cgaeb := _ffbe.(*_bea.AlternateContentRun); _cgaeb {
-					_ddba := &DrawingInfo{Drawing: _ffdc.Choice.Drawing}
-					for _, _ffgba := range _ddba.Drawing.Anchor {
-						for _, _ffgd := range _ffgba.Graphic.GraphicData.Any {
-							if _addfg, _ggdc := _ffgd.(*_bea.WdWsp); _ggdc {
-								if _addfg.WChoice != nil {
-									if _gdec := _addfg.SpPr; _gdec != nil {
-										if _gcea := _gdec.Xfrm; _gcea != nil {
-											if _gfea := _gcea.Ext; _gfea != nil {
-												_ddba.Width = _gfea.CxAttr
-												_ddba.Height = _gfea.CyAttr
-											}
-										}
-									}
-									for _, _ecf := range _addfg.WChoice.Txbx.TxbxContent.EG_ContentBlockContent {
-										_dfcgb = append(_dfcgb, _gdfd(_ecf.P, _bbdd, _ddba)...)
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return _dfcgb
-}
-
-// TableConditionalFormatting controls the conditional formatting within a table
-// style.
-type TableConditionalFormatting struct{ _ecbge *_bea.CT_TblStylePr }
-
-// Endnotes returns the endnotes defined in the document.
-func (_cffd *Document) Endnotes() []Endnote {
-	_aebe := []Endnote{}
-	for _, _gbcbb := range _cffd._ccb.CT_Endnotes.Endnote {
-		_aebe = append(_aebe, Endnote{_cffd, _gbcbb})
-	}
-	return _aebe
-}
-
-// AddText adds tet to a run.
-func (_cfcb Run) AddText(s string) {
-	_fgga := _bea.NewEG_RunInnerContent()
-	_cfcb._adaad.EG_RunInnerContent = append(_cfcb._adaad.EG_RunInnerContent, _fgga)
-	_fgga.T = _bea.NewCT_Text()
-	if _af.NeedsSpacePreserve(s) {
-		_dacdg := "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"
-		_fgga.T.SpaceAttr = &_dacdg
-	}
-	_fgga.T.Content = s
-}
-
-// SetLeftIndent controls left indent of paragraph.
-func (_bdae Paragraph) SetLeftIndent(m _fc.Distance) {
-	_bdae.ensurePPr()
-	_bfcfd := _bdae._eagd.PPr
-	if _bfcfd.Ind == nil {
-		_bfcfd.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_bfcfd.Ind.LeftAttr = nil
-	} else {
-		_bfcfd.Ind.LeftAttr = &_bea.ST_SignedTwipsMeasure{}
-		_bfcfd.Ind.LeftAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// TableLook returns the table look, or conditional formatting applied to a table style.
-func (_ebba TableProperties) TableLook() TableLook {
-	if _ebba._efag.TblLook == nil {
-		_ebba._efag.TblLook = _bea.NewCT_TblLook()
-	}
-	return TableLook{_ebba._efag.TblLook}
-}
-
-// CellProperties are a table cells properties within a document.
-type CellProperties struct{ _cgc *_bea.CT_TcPr }
-
-// SizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
-func (_dadg RunProperties) SizeMeasure() string {
-	if _fbea := _dadg._gbdb.Sz; _fbea != nil {
-		_abeb := _fbea.ValAttr
-		if _abeb.ST_PositiveUniversalMeasure != nil {
-			return *_abeb.ST_PositiveUniversalMeasure
-		}
-	}
-	return ""
-}
-
-// ComplexSizeValue returns the value of run font size for complex fonts in points.
-func (_ggae RunProperties) ComplexSizeValue() float64 {
-	if _bfaa := _ggae._gbdb.SzCs; _bfaa != nil {
-		_fdfae := _bfaa.ValAttr
-		if _fdfae.ST_UnsignedDecimalNumber != nil {
-			return float64(*_fdfae.ST_UnsignedDecimalNumber) / 2
-		}
-	}
-	return 0.0
-}
-
-// Headers returns the headers defined in the document.
-func (_cab *Document) Headers() []Header {
-	_ega := []Header{}
-	for _, _gagf := range _cab._geb {
-		_ega = append(_ega, Header{_cab, _gagf})
-	}
-	return _ega
-}
-
-// AddBookmark adds a bookmark to a document that can then be used from a hyperlink. Name is a document
-// unique name that identifies the bookmark so it can be referenced from hyperlinks.
-func (_gdef Paragraph) AddBookmark(name string) Bookmark {
-	_acee := _bea.NewEG_PContent()
-	_acfgf := _bea.NewEG_ContentRunContent()
-	_acee.EG_ContentRunContent = append(_acee.EG_ContentRunContent, _acfgf)
-	_ecgad := _bea.NewEG_RunLevelElts()
-	_acfgf.EG_RunLevelElts = append(_acfgf.EG_RunLevelElts, _ecgad)
-	_bdcc := _bea.NewEG_RangeMarkupElements()
-	_daag := _bea.NewCT_Bookmark()
-	_bdcc.BookmarkStart = _daag
-	_ecgad.EG_RangeMarkupElements = append(_ecgad.EG_RangeMarkupElements, _bdcc)
-	_bdcc = _bea.NewEG_RangeMarkupElements()
-	_bdcc.BookmarkEnd = _bea.NewCT_MarkupRange()
-	_ecgad.EG_RangeMarkupElements = append(_ecgad.EG_RangeMarkupElements, _bdcc)
-	_gdef._eagd.EG_PContent = append(_gdef._eagd.EG_PContent, _acee)
-	_dfdg := Bookmark{_daag}
-	_dfdg.SetName(name)
-	return _dfdg
-}
-
-// InitializeDefault constructs the default styles.
-func (_caecc Styles) InitializeDefault() {
-	_caecc.initializeDocDefaults()
-	_caecc.initializeStyleDefaults()
-}
-
-// InsertRunBefore inserts a run in the paragraph before the relative run.
-func (_eegc Paragraph) InsertRunBefore(relativeTo Run) Run { return _eegc.insertRun(relativeTo, true) }
-
-// GetSize return the size of anchor on the page.
-func (_ffg AnchoredDrawing) GetSize() (_dc, _agd int64) {
-	return _ffg._dgc.Extent.CxAttr, _ffg._dgc.Extent.CyAttr
-}
-
-// TableProperties are the properties for a table within a document
-type TableProperties struct{ _efag *_bea.CT_TblPr }
 
 // Tables returns the tables defined in the document.
-func (_fgd *Document) Tables() []Table {
-	_baac := []Table{}
-	if _fgd._gdf.Body == nil {
+func (_adb *Document) Tables() []Table {
+	_gbd := []Table{}
+	if _adb._edec.Body == nil {
 		return nil
 	}
-	for _, _fffe := range _fgd._gdf.Body.EG_BlockLevelElts {
-		for _, _dae := range _fffe.EG_ContentBlockContent {
-			_baac = append(_baac, _fgd.tables(_dae)...)
+	for _, _deefg := range _adb._edec.Body.EG_BlockLevelElts {
+		for _, _gcea := range _deefg.EG_ContentBlockContent {
+			_gbd = append(_gbd, _adb.tables(_gcea)...)
 		}
 	}
-	return _baac
+	return _gbd
+}
+
+// SaveToFile writes the document out to a file.
+func (_agfg *Document) SaveToFile(filename string) error {
+	abspath, _cdgg := _gg.Abs(filename)
+
+	if _cdgg != nil {
+		return _cdgg
+	}
+
+	if _cdgg = _a.MkdirAll(_p.Dir(abspath), 0775); _cdgg != nil {
+		return _cdgg
+	}
+
+	_dacd, _cdgg := _a.OpenFile(abspath, _a.O_RDWR|_a.O_CREATE|_a.O_TRUNC, 0775)
+
+	if _cdgg != nil {
+		return _cdgg
+	}
+
+	defer _dacd.Close()
+
+	return _agfg.Save(_dacd)
 }
 
 // X returns the inner wrapped XML type.
-func (_eebgc Styles) X() *_bea.Styles { return _eebgc._abca }
-
-// ExtractTextOptions extraction text options.
-type ExtractTextOptions struct {
-	WithNumbering   bool
-	NumberingIndent string
-}
-
-// SetAllCaps sets the run to all caps.
-func (_dead RunProperties) SetAllCaps(b bool) {
-	if !b {
-		_dead._gbdb.Caps = nil
-	} else {
-		_dead._gbdb.Caps = _bea.NewCT_OnOff()
-	}
-}
-
-// RightToLeft returns true if paragraph text goes from right to left.
-func (_fggf ParagraphProperties) RightToLeft() bool { return _cadf(_fggf._dfaf.RPr.Rtl) }
-
-// GetTargetByRelId returns a target path with the associated relation ID in the
-// document.
-func (_dfde *Document) GetTargetByRelId(idAttr string) string {
-	return _dfde._dab.GetTargetByRelId(idAttr)
-}
-func (_gbea Footnote) content() []*_bea.EG_ContentBlockContent {
-	var _ccbag []*_bea.EG_ContentBlockContent
-	for _, _bgga := range _gbea._bgcda.EG_BlockLevelElts {
-		_ccbag = append(_ccbag, _bgga.EG_ContentBlockContent...)
-	}
-	return _ccbag
-}
-
-// X returns the inner wrapped XML type.
-func (_acae Footer) X() *_bea.Ftr { return _acae._fcc }
-
-// SetEffect sets a text effect on the run.
-func (_eeead RunProperties) SetEffect(e _bea.ST_TextEffect) {
-	if e == _bea.ST_TextEffectUnset {
-		_eeead._gbdb.Effect = nil
-	} else {
-		_eeead._gbdb.Effect = _bea.NewCT_TextEffect()
-		_eeead._gbdb.Effect.ValAttr = _bea.ST_TextEffectShimmer
-	}
-}
-
-// SetTargetBookmark sets the bookmark target of the hyperlink.
-func (_ccfe HyperLink) SetTargetBookmark(bm Bookmark) {
-	_ccfe._baaf.AnchorAttr = _af.String(bm.Name())
-	_ccfe._baaf.IdAttr = nil
-}
-
-// X returns the inner wrapped XML type.
-func (_cede HyperLink) X() *_bea.CT_Hyperlink { return _cede._baaf }
-
-// FindNodeByStyleName return slice of node base on style name.
-func (_cbbfg *Nodes) FindNodeByStyleName(styleName string) []Node {
-	_eedg := []Node{}
-	for _, _dfggb := range _cbbfg._gabfc {
-		switch _becf := _dfggb._ggda.(type) {
-		case *Paragraph:
-			if _becf != nil {
-				if _dbgad, _cfde := _dfggb._cdbd.Styles.SearchStyleByName(styleName); _cfde {
-					_bbbe := _becf.Style()
-					if _bbbe == _dbgad.StyleID() {
-						_eedg = append(_eedg, _dfggb)
-					}
-				}
-			}
-		case *Table:
-			if _becf != nil {
-				if _aecc, _dfea := _dfggb._cdbd.Styles.SearchStyleByName(styleName); _dfea {
-					_cdcf := _becf.Style()
-					if _cdcf == _aecc.StyleID() {
-						_eedg = append(_eedg, _dfggb)
-					}
-				}
-			}
-		}
-		_afde := Nodes{_gabfc: _dfggb.Children}
-		_eedg = append(_eedg, _afde.FindNodeByStyleName(styleName)...)
-	}
-	return _eedg
-}
-
-// SetLineSpacing sets the spacing between lines in a paragraph.
-func (_gcdb ParagraphSpacing) SetLineSpacing(d _fc.Distance, rule _bea.ST_LineSpacingRule) {
-	if rule == _bea.ST_LineSpacingRuleUnset {
-		_gcdb._ffede.LineRuleAttr = _bea.ST_LineSpacingRuleUnset
-		_gcdb._ffede.LineAttr = nil
-	} else {
-		_gcdb._ffede.LineRuleAttr = rule
-		_gcdb._ffede.LineAttr = &_bea.ST_SignedTwipsMeasure{}
-		_gcdb._ffede.LineAttr.Int64 = _af.Int64(int64(d / _fc.Twips))
-	}
-}
-
-// SetName sets the name of the image, visible in the properties of the image
-// within Word.
-func (_bc AnchoredDrawing) SetName(name string) {
-	_bc._dgc.DocPr.NameAttr = name
-	for _, _ff := range _bc._dgc.Graphic.GraphicData.Any {
-		if _ab, _db := _ff.(*_cd.Pic); _db {
-			_ab.NvPicPr.CNvPr.DescrAttr = _af.String(name)
-		}
-	}
-}
-
-// DrawingInfo is used for keep information about a drawing wrapping a textbox where the text is located.
-type DrawingInfo struct {
-	Drawing *_bea.CT_Drawing
-	Width   int64
-	Height  int64
-}
-
-// AddCell adds a cell to a row and returns it
-func (_dede Row) AddCell() Cell {
-	_efcg := _bea.NewEG_ContentCellContent()
-	_dede._acdf.EG_ContentCellContent = append(_dede._acdf.EG_ContentCellContent, _efcg)
-	_baddc := _bea.NewCT_Tc()
-	_efcg.Tc = append(_efcg.Tc, _baddc)
-	return Cell{_dede._egdbf, _baddc}
-}
-
-// SetHorizontalBanding controls the conditional formatting for horizontal banding.
-func (_ccgae TableLook) SetHorizontalBanding(on bool) {
-	if !on {
-		_ccgae._abagf.NoHBandAttr = &_cb.ST_OnOff{}
-		_ccgae._abagf.NoHBandAttr.ST_OnOff1 = _cb.ST_OnOff1On
-	} else {
-		_ccgae._abagf.NoHBandAttr = &_cb.ST_OnOff{}
-		_ccgae._abagf.NoHBandAttr.ST_OnOff1 = _cb.ST_OnOff1Off
-	}
-}
-
-// InlineDrawing is an inlined image within a run.
-type InlineDrawing struct {
-	_aaaa *Document
-	_ecag *_bea.WdInline
-}
-
-func _adaa(_ddg *_bea.CT_Tbl, _gab *_bea.CT_P, _bbef bool) *_bea.CT_Tbl {
-	for _, _faa := range _ddg.EG_ContentRowContent {
-		for _, _dgcd := range _faa.Tr {
-			for _, _baec := range _dgcd.EG_ContentCellContent {
-				for _, _egd := range _baec.Tc {
-					for _efgf, _ffc := range _egd.EG_BlockLevelElts {
-						for _, _gda := range _ffc.EG_ContentBlockContent {
-							for _gdd, _gfgf := range _gda.P {
-								if _gfgf == _gab {
-									_bgfd := _bea.NewEG_BlockLevelElts()
-									_acg := _bea.NewEG_ContentBlockContent()
-									_bgfd.EG_ContentBlockContent = append(_bgfd.EG_ContentBlockContent, _acg)
-									_bagd := _bea.NewCT_Tbl()
-									_acg.Tbl = append(_acg.Tbl, _bagd)
-									_egd.EG_BlockLevelElts = append(_egd.EG_BlockLevelElts, nil)
-									if _bbef {
-										copy(_egd.EG_BlockLevelElts[_efgf+1:], _egd.EG_BlockLevelElts[_efgf:])
-										_egd.EG_BlockLevelElts[_efgf] = _bgfd
-										if _gdd != 0 {
-											_dac := _bea.NewEG_BlockLevelElts()
-											_ggde := _bea.NewEG_ContentBlockContent()
-											_dac.EG_ContentBlockContent = append(_dac.EG_ContentBlockContent, _ggde)
-											_ggde.P = _gda.P[:_gdd]
-											_egd.EG_BlockLevelElts = append(_egd.EG_BlockLevelElts, nil)
-											copy(_egd.EG_BlockLevelElts[_efgf+1:], _egd.EG_BlockLevelElts[_efgf:])
-											_egd.EG_BlockLevelElts[_efgf] = _dac
-										}
-										_gda.P = _gda.P[_gdd:]
-									} else {
-										copy(_egd.EG_BlockLevelElts[_efgf+2:], _egd.EG_BlockLevelElts[_efgf+1:])
-										_egd.EG_BlockLevelElts[_efgf+1] = _bgfd
-										if _gdd != len(_gda.P)-1 {
-											_cdfe := _bea.NewEG_BlockLevelElts()
-											_caa := _bea.NewEG_ContentBlockContent()
-											_cdfe.EG_ContentBlockContent = append(_cdfe.EG_ContentBlockContent, _caa)
-											_caa.P = _gda.P[_gdd+1:]
-											_egd.EG_BlockLevelElts = append(_egd.EG_BlockLevelElts, nil)
-											copy(_egd.EG_BlockLevelElts[_efgf+3:], _egd.EG_BlockLevelElts[_efgf+2:])
-											_egd.EG_BlockLevelElts[_efgf+2] = _cdfe
-										} else {
-											_aac := _bea.NewEG_BlockLevelElts()
-											_dfg := _bea.NewEG_ContentBlockContent()
-											_aac.EG_ContentBlockContent = append(_aac.EG_ContentBlockContent, _dfg)
-											_dfg.P = []*_bea.CT_P{_bea.NewCT_P()}
-											_egd.EG_BlockLevelElts = append(_egd.EG_BlockLevelElts, nil)
-											copy(_egd.EG_BlockLevelElts[_efgf+3:], _egd.EG_BlockLevelElts[_efgf+2:])
-											_egd.EG_BlockLevelElts[_efgf+2] = _aac
-										}
-										_gda.P = _gda.P[:_gdd+1]
-									}
-									return _bagd
-								}
-							}
-							for _, _bcd := range _gda.Tbl {
-								_ddad := _adaa(_bcd, _gab, _bbef)
-								if _ddad != nil {
-									return _ddad
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return nil
-}
-
-// SetCellSpacing sets the cell spacing within a table.
-func (_efade TableProperties) SetCellSpacing(m _fc.Distance) {
-	_efade._efag.TblCellSpacing = _bea.NewCT_TblWidth()
-	_efade._efag.TblCellSpacing.TypeAttr = _bea.ST_TblWidthDxa
-	_efade._efag.TblCellSpacing.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_efade._efag.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_efade._efag.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(m / _fc.Dxa))
-}
-
-// Properties returns the run properties.
-func (_cfff Run) Properties() RunProperties {
-	if _cfff._adaad.RPr == nil {
-		_cfff._adaad.RPr = _bea.NewCT_RPr()
-	}
-	return RunProperties{_cfff._adaad.RPr}
-}
-
-// RemoveParagraph removes a paragraph from a document.
-func (_efgd *Document) RemoveParagraph(p Paragraph) {
-	if _efgd._gdf.Body == nil {
-		return
-	}
-	for _, _agg := range _efgd._gdf.Body.EG_BlockLevelElts {
-		for _, _cddf := range _agg.EG_ContentBlockContent {
-			for _deb, _cgde := range _cddf.P {
-				if _cgde == p._eagd {
-					copy(_cddf.P[_deb:], _cddf.P[_deb+1:])
-					_cddf.P = _cddf.P[0 : len(_cddf.P)-1]
-					return
-				}
-			}
-			if _cddf.Sdt != nil && _cddf.Sdt.SdtContent != nil && _cddf.Sdt.SdtContent.P != nil {
-				for _bgaf, _bfgb := range _cddf.Sdt.SdtContent.P {
-					if _bfgb == p._eagd {
-						copy(_cddf.P[_bgaf:], _cddf.P[_bgaf+1:])
-						_cddf.P = _cddf.P[0 : len(_cddf.P)-1]
-						return
-					}
-				}
-			}
-		}
-	}
-	for _, _eadd := range _efgd.Tables() {
-		for _, _dge := range _eadd.Rows() {
-			for _, _gdfb := range _dge.Cells() {
-				for _, _cfb := range _gdfb._gge.EG_BlockLevelElts {
-					for _, _fdag := range _cfb.EG_ContentBlockContent {
-						for _bce, _ggab := range _fdag.P {
-							if _ggab == p._eagd {
-								copy(_fdag.P[_bce:], _fdag.P[_bce+1:])
-								_fdag.P = _fdag.P[0 : len(_fdag.P)-1]
-								return
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	for _, _abcg := range _efgd.Headers() {
-		_abcg.RemoveParagraph(p)
-	}
-	for _, _gee := range _efgd.Footers() {
-		_gee.RemoveParagraph(p)
-	}
-}
-
-// Paragraphs returns the paragraphs within a structured document tag.
-func (_ecbb StructuredDocumentTag) Paragraphs() []Paragraph {
-	if _ecbb._afadb.SdtContent == nil {
-		return nil
-	}
-	_cabf := []Paragraph{}
-	for _, _gcfee := range _ecbb._afadb.SdtContent.P {
-		_cabf = append(_cabf, Paragraph{_ecbb._fdad, _gcfee})
-	}
-	return _cabf
-}
-
-// ClearContent clears any content in the run (text, tabs, breaks, etc.)
-func (_aadd Run) ClearContent() { _aadd._adaad.EG_RunInnerContent = nil }
-
-// X returns the inner wrapped XML type.
-func (_gfebg NumberingDefinition) X() *_bea.CT_AbstractNum { return _gfebg._agff }
-func _afa() (*_cda.CT_Point2D, []*_cda.CT_Point2D) {
-	var (
-		_fa  int64 = 0
-		_aag int64 = 21600
-	)
-	_fe := _cda.ST_Coordinate{ST_CoordinateUnqualified: &_fa, ST_UniversalMeasure: nil}
-	_agc := _cda.ST_Coordinate{ST_CoordinateUnqualified: &_aag, ST_UniversalMeasure: nil}
-	_afd := _cda.NewCT_Point2D()
-	_afd.XAttr = _fe
-	_afd.YAttr = _fe
-	_gef := []*_cda.CT_Point2D{{XAttr: _fe, YAttr: _agc}, {XAttr: _agc, YAttr: _agc}, {XAttr: _agc, YAttr: _fe}, _afd}
-	return _afd, _gef
-}
-
-// SetSpacing sets the spacing that comes before and after the paragraph.
-func (_ecbgd ParagraphStyleProperties) SetSpacing(before, after _fc.Distance) {
-	if _ecbgd._gfee.Spacing == nil {
-		_ecbgd._gfee.Spacing = _bea.NewCT_Spacing()
-	}
-	if before == _fc.Zero {
-		_ecbgd._gfee.Spacing.BeforeAttr = nil
-	} else {
-		_ecbgd._gfee.Spacing.BeforeAttr = &_cb.ST_TwipsMeasure{}
-		_ecbgd._gfee.Spacing.BeforeAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(before / _fc.Twips))
-	}
-	if after == _fc.Zero {
-		_ecbgd._gfee.Spacing.AfterAttr = nil
-	} else {
-		_ecbgd._gfee.Spacing.AfterAttr = &_cb.ST_TwipsMeasure{}
-		_ecbgd._gfee.Spacing.AfterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(after / _fc.Twips))
-	}
-}
-func (_gbcb *chart) Target() string { return _gbcb._cce }
-
-// Endnote returns the endnote based on the ID; this can be used nicely with
-// the run.IsEndnote() functionality.
-func (_eedb *Document) Endnote(id int64) Endnote {
-	for _, _cbcg := range _eedb.Endnotes() {
-		if _cbcg.id() == id {
-			return _cbcg
-		}
-	}
-	return Endnote{}
-}
-func _cdbee() *_ce.Textpath {
-	_aaaae := _ce.NewTextpath()
-	_gfcbg := "\u0066\u006f\u006e\u0074\u002d\u0066\u0061\u006d\u0069l\u0079\u003a\u0022\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0022\u003b\u0066\u006f\u006e\u0074\u002d\u0073\u0069\u007a\u0065\u003a\u00366\u0070\u0074;\u0066\u006fn\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003a\u0062\u006f\u006c\u0064;f\u006f\u006e\u0074\u002d\u0073\u0074\u0079\u006c\u0065:\u0069\u0074\u0061\u006c\u0069\u0063"
-	_aaaae.StyleAttr = &_gfcbg
-	_bbca := "\u0041\u0053\u0041\u0050"
-	_aaaae.StringAttr = &_bbca
-	return _aaaae
-}
-
-// AddHyperLink adds a new hyperlink to a parapgraph.
-func (_gageb Paragraph) AddHyperLink() HyperLink {
-	_eeebe := _bea.NewEG_PContent()
-	_gageb._eagd.EG_PContent = append(_gageb._eagd.EG_PContent, _eeebe)
-	_eeebe.Hyperlink = _bea.NewCT_Hyperlink()
-	return HyperLink{_gageb._fagf, _eeebe.Hyperlink}
-}
-
-// Index returns the index of the header within the document.  This is used to
-// form its zip packaged filename as well as to match it with its relationship
-// ID.
-func (_bgba Header) Index() int {
-	for _dbb, _gafc := range _bgba._dbagd._geb {
-		if _gafc == _bgba._deae {
-			return _dbb
-		}
-	}
-	return -1
-}
-
-// NewStyles constructs a new empty Styles
-func NewStyles() Styles { return Styles{_bea.NewStyles()} }
-func (_cdbg *Document) insertImageFromNode(_ceec Node) {
-	for _, _bdba := range _ceec.AnchoredDrawings {
-		if _gefb, _eegga := _bdba.GetImage(); _eegga {
-			_geae, _gaab := _ga.ImageFromFile(_gefb.Path())
-			if _gaab != nil {
-				_dec.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _gaab)
-			}
-			_dgaef, _gaab := _cdbg.AddImage(_geae)
-			if _gaab != nil {
-				_dec.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _gaab)
-			}
-			_gdcf := _cdbg._dab.GetByRelId(_dgaef.RelID())
-			_gdcf.SetID(_gefb.RelID())
-		}
-	}
-	for _, _agaf := range _ceec.InlineDrawings {
-		if _gded, _baab := _agaf.GetImage(); _baab {
-			_ffee, _gdeg := _ga.ImageFromFile(_gded.Path())
-			if _gdeg != nil {
-				_dec.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _gdeg)
-			}
-			_eafc, _gdeg := _cdbg.AddImage(_ffee)
-			if _gdeg != nil {
-				_dec.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _gdeg)
-			}
-			_addf := _cdbg._dab.GetByRelId(_eafc.RelID())
-			_addf.SetID(_gded.RelID())
-		}
-	}
-}
-
-// Name returns the name of the field.
-func (_dfge FormField) Name() string { return *_dfge._cbde.Name[0].ValAttr }
-
-// SetUpdateFieldsOnOpen controls if fields are recalculated upon opening the
-// document. This is useful for things like a table of contents as the library
-// only adds the field code and relies on Word/LibreOffice to actually compute
-// the content.
-func (_gcbg Settings) SetUpdateFieldsOnOpen(b bool) {
-	if !b {
-		_gcbg._cdbbf.UpdateFields = nil
-	} else {
-		_gcbg._cdbbf.UpdateFields = _bea.NewCT_OnOff()
-	}
-}
-func (_eeea Paragraph) addFldCharsForField(_ceaff, _agag string) FormField {
-	_feaccb := _eeea.addBeginFldChar(_ceaff)
-	_ffdfb := FormField{_cbde: _feaccb}
-	_cbge := _eeea._fagf.Bookmarks()
-	_gbcg := int64(len(_cbge))
-	if _ceaff != "" {
-		_eeea.addStartBookmark(_gbcg, _ceaff)
-	}
-	_eeea.addInstrText(_agag)
-	_eeea.addSeparateFldChar()
-	if _agag == "\u0046\u004f\u0052\u004d\u0054\u0045\u0058\u0054" {
-		_ecfc := _eeea.AddRun()
-		_ebbd := _bea.NewEG_RunInnerContent()
-		_ecfc._adaad.EG_RunInnerContent = []*_bea.EG_RunInnerContent{_ebbd}
-		_ffdfb._gcbd = _ebbd
-	}
-	_eeea.addEndFldChar()
-	if _ceaff != "" {
-		_eeea.addEndBookmark(_gbcg)
-	}
-	return _ffdfb
-}
-
-// X returns the inner wrapped XML type.
-func (_cedd TableWidth) X() *_bea.CT_TblWidth { return _cedd._egbb }
-
-// SetCellSpacingAuto sets the cell spacing within a table to automatic.
-func (_fbbad TableStyleProperties) SetCellSpacingAuto() {
-	_fbbad._degc.TblCellSpacing = _bea.NewCT_TblWidth()
-	_fbbad._degc.TblCellSpacing.TypeAttr = _bea.ST_TblWidthAuto
-}
-
-// SetPageBreakBefore controls if there is a page break before this paragraph.
-func (_dcbaa ParagraphProperties) SetPageBreakBefore(b bool) {
-	if !b {
-		_dcbaa._dfaf.PageBreakBefore = nil
-	} else {
-		_dcbaa._dfaf.PageBreakBefore = _bea.NewCT_OnOff()
-	}
-}
-
-// Bookmark is a bookmarked location within a document that can be referenced
-// with a hyperlink.
-type Bookmark struct{ _gc *_bea.CT_Bookmark }
-
-// ParagraphProperties returns the paragraph properties controlling text formatting within the table.
-func (_feda TableConditionalFormatting) ParagraphProperties() ParagraphStyleProperties {
-	if _feda._ecbge.PPr == nil {
-		_feda._ecbge.PPr = _bea.NewCT_PPrGeneral()
-	}
-	return ParagraphStyleProperties{_feda._ecbge.PPr}
-}
-
-// SetDoubleStrikeThrough sets the run to double strike-through.
-func (_ecfb RunProperties) SetDoubleStrikeThrough(b bool) {
-	if !b {
-		_ecfb._gbdb.Dstrike = nil
-	} else {
-		_ecfb._gbdb.Dstrike = _bea.NewCT_OnOff()
-	}
-}
-
-// Paragraphs returns the paragraphs defined in a footnote.
-func (_fbca Footnote) Paragraphs() []Paragraph {
-	_agbb := []Paragraph{}
-	for _, _bfbea := range _fbca.content() {
-		for _, _aaf := range _bfbea.P {
-			_agbb = append(_agbb, Paragraph{_fbca._gffg, _aaf})
-		}
-	}
-	return _agbb
-}
-
-// Validate validates the structure and in cases where it't possible, the ranges
-// of elements within a document. A validation error dones't mean that the
-// document won't work in MS Word or LibreOffice, but it's worth checking into.
-func (_geef *Document) Validate() error {
-	if _geef == nil || _geef._gdf == nil {
-		return _ac.New("\u0064o\u0063\u0075m\u0065\u006e\u0074\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065")
-	}
-	for _, _bbge := range []func() error{_geef.validateTableCells, _geef.validateBookmarks} {
-		if _bffb := _bbge(); _bffb != nil {
-			return _bffb
-		}
-	}
-	if _adef := _geef._gdf.Validate(); _adef != nil {
-		return _adef
-	}
-	return nil
-}
-func _aebg(_dfag *_bea.EG_ContentBlockContent) []Bookmark {
-	_cfea := []Bookmark{}
-	for _, _ggag := range _dfag.P {
-		for _, _fcgc := range _ggag.EG_PContent {
-			for _, _dcfc := range _fcgc.EG_ContentRunContent {
-				for _, _cdbb := range _dcfc.EG_RunLevelElts {
-					for _, _ggee := range _cdbb.EG_RangeMarkupElements {
-						if _ggee.BookmarkStart != nil {
-							_cfea = append(_cfea, Bookmark{_ggee.BookmarkStart})
-						}
-					}
-				}
-			}
-		}
-	}
-	for _, _dea := range _dfag.EG_RunLevelElts {
-		for _, _gefe := range _dea.EG_RangeMarkupElements {
-			if _gefe.BookmarkStart != nil {
-				_cfea = append(_cfea, Bookmark{_gefe.BookmarkStart})
-			}
-		}
-	}
-	for _, _cfbdb := range _dfag.Tbl {
-		for _, _dcba := range _cfbdb.EG_ContentRowContent {
-			for _, _bbag := range _dcba.Tr {
-				for _, _decfd := range _bbag.EG_ContentCellContent {
-					for _, _agdg := range _decfd.Tc {
-						for _, _daac := range _agdg.EG_BlockLevelElts {
-							for _, _dee := range _daac.EG_ContentBlockContent {
-								_cfea = append(_cfea, _aebg(_dee)...)
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return _cfea
-}
-
-// SetPageMargins sets the page margins for a section
-func (_efcc Section) SetPageMargins(top, right, bottom, left, header, footer, gutter _fc.Distance) {
-	_dfeag := _bea.NewCT_PageMar()
-	_dfeag.TopAttr.Int64 = _af.Int64(int64(top / _fc.Twips))
-	_dfeag.BottomAttr.Int64 = _af.Int64(int64(bottom / _fc.Twips))
-	_dfeag.RightAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(right / _fc.Twips))
-	_dfeag.LeftAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(left / _fc.Twips))
-	_dfeag.HeaderAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(header / _fc.Twips))
-	_dfeag.FooterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(footer / _fc.Twips))
-	_dfeag.GutterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(gutter / _fc.Twips))
-	_efcc._ddcag.PgMar = _dfeag
-}
-
-// Spacing returns the paragraph spacing settings.
-func (_facb ParagraphProperties) Spacing() ParagraphSpacing {
-	if _facb._dfaf.Spacing == nil {
-		_facb._dfaf.Spacing = _bea.NewCT_Spacing()
-	}
-	return ParagraphSpacing{_facb._dfaf.Spacing}
-}
-
-// Node is document element node,
-// contains Paragraph or Table element.
-type Node struct {
-	_cdbd            *Document
-	_ggda            interface{}
-	Style            Style
-	AnchoredDrawings []AnchoredDrawing
-	InlineDrawings   []InlineDrawing
-	Children         []Node
-}
-
-// SetSize sets the size of the displayed image on the page.
-func (_bbe AnchoredDrawing) SetSize(w, h _fc.Distance) {
-	_bbe._dgc.Extent.CxAttr = int64(float64(w*_fc.Pixel72) / _fc.EMU)
-	_bbe._dgc.Extent.CyAttr = int64(float64(h*_fc.Pixel72) / _fc.EMU)
-}
-
-// SetLeft sets the left border to a specified type, color and thickness.
-func (_faace ParagraphBorders) SetLeft(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_faace._fdge.Left = _bea.NewCT_Border()
-	_bbgf(_faace._fdge.Left, t, c, thickness)
-}
-
-// SetLayout controls the table layout. wml.ST_TblLayoutTypeAutofit corresponds
-// to "Automatically resize to fit contents" being checked, while
-// wml.ST_TblLayoutTypeFixed corresponds to it being unchecked.
-func (_cgbd TableProperties) SetLayout(l _bea.ST_TblLayoutType) {
-	if l == _bea.ST_TblLayoutTypeUnset || l == _bea.ST_TblLayoutTypeAutofit {
-		_cgbd._efag.TblLayout = nil
-	} else {
-		_cgbd._efag.TblLayout = _bea.NewCT_TblLayoutType()
-		_cgbd._efag.TblLayout.TypeAttr = l
-	}
-}
-
-type chart struct {
-	_ffb *_cdc.ChartSpace
-	_fda string
-	_cce string
-}
-
-// GetImage returns the ImageRef associated with an InlineDrawing.
-func (_adace InlineDrawing) GetImage() (_ga.ImageRef, bool) {
-	_cgdf := _adace._ecag.Graphic.GraphicData.Any
-	if len(_cgdf) > 0 {
-		_debg, _ffaf := _cgdf[0].(*_cd.Pic)
-		if _ffaf {
-			if _debg.BlipFill != nil && _debg.BlipFill.Blip != nil && _debg.BlipFill.Blip.EmbedAttr != nil {
-				return _adace._aaaa.GetImageByRelID(*_debg.BlipFill.Blip.EmbedAttr)
-			}
-		}
-	}
-	return _ga.ImageRef{}, false
-}
-
-// SetNumberingDefinition sets the numbering definition ID via a NumberingDefinition
-// defined in numbering.xml
-func (_feff Paragraph) SetNumberingDefinition(nd NumberingDefinition) {
-	_feff.ensurePPr()
-	if _feff._eagd.PPr.NumPr == nil {
-		_feff._eagd.PPr.NumPr = _bea.NewCT_NumPr()
-	}
-	_aaafg := _bea.NewCT_DecimalNumber()
-	_aebec := int64(-1)
-	for _, _acbef := range _feff._fagf.Numbering._cbag.Num {
-		if _acbef.AbstractNumId != nil && _acbef.AbstractNumId.ValAttr == nd.AbstractNumberID() {
-			_aebec = _acbef.NumIdAttr
-		}
-	}
-	if _aebec == -1 {
-		_ffec := _bea.NewCT_Num()
-		_feff._fagf.Numbering._cbag.Num = append(_feff._fagf.Numbering._cbag.Num, _ffec)
-		_ffec.NumIdAttr = int64(len(_feff._fagf.Numbering._cbag.Num))
-		_ffec.AbstractNumId = _bea.NewCT_DecimalNumber()
-		_ffec.AbstractNumId.ValAttr = nd.AbstractNumberID()
-	}
-	_aaafg.ValAttr = _aebec
-	_feff._eagd.PPr.NumPr.NumId = _aaafg
-}
-
-// GetText returns text in the watermark.
-func (_gcaad *WatermarkText) GetText() string {
-	_geedc := _gcaad.getShape()
-	if _gcaad._bfbf != nil {
-		_ffbee := _gcaad._bfbf.EG_ShapeElements
-		if len(_ffbee) > 0 && _ffbee[0].Textpath != nil {
-			return *_ffbee[0].Textpath.StringAttr
-		}
-	} else {
-		_ccab := _gcaad.findNode(_geedc, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
-		for _, _aced := range _ccab.Attrs {
-			if _aced.Name.Local == "\u0073\u0074\u0072\u0069\u006e\u0067" {
-				return _aced.Value
-			}
-		}
-	}
-	return ""
-}
-func (_cbcb Paragraph) addInstrText(_dcfb string) *_bea.CT_Text {
-	_gffd := _cbcb.AddRun()
-	_fgdg := _gffd.X()
-	_bgfef := _bea.NewEG_RunInnerContent()
-	_gbfa := _bea.NewCT_Text()
-	_egedb := "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"
-	_gbfa.SpaceAttr = &_egedb
-	_gbfa.Content = "\u0020" + _dcfb + "\u0020"
-	_bgfef.InstrText = _gbfa
-	_fgdg.EG_RunInnerContent = append(_fgdg.EG_RunInnerContent, _bgfef)
-	return _gbfa
-}
-
-// MultiLevelType returns the multilevel type, or ST_MultiLevelTypeUnset if not set.
-func (_dffed NumberingDefinition) MultiLevelType() _bea.ST_MultiLevelType {
-	if _dffed._agff.MultiLevelType != nil {
-		return _dffed._agff.MultiLevelType.ValAttr
-	} else {
-		return _bea.ST_MultiLevelTypeUnset
-	}
-}
-
-// DoubleStrike returns true if run is double striked.
-func (_fffeg RunProperties) DoubleStrike() bool { return _cadf(_fffeg._gbdb.Dstrike) }
-
-// IsBold returns true if the run has been set to bold.
-func (_gcaba RunProperties) IsBold() bool { return _gcaba.BoldValue() == OnOffValueOn }
-
-// FindNodeByStyleId return slice of node base on style id.
-func (_gddbb *Nodes) FindNodeByStyleId(styleId string) []Node {
-	_edbdd := []Node{}
-	for _, _ccfff := range _gddbb._gabfc {
-		switch _ccda := _ccfff._ggda.(type) {
-		case *Paragraph:
-			if _ccda != nil && _ccda.Style() == styleId {
-				_edbdd = append(_edbdd, _ccfff)
-			}
-		case *Table:
-			if _ccda != nil && _ccda.Style() == styleId {
-				_edbdd = append(_edbdd, _ccfff)
-			}
-		}
-		_fcbb := Nodes{_gabfc: _ccfff.Children}
-		_edbdd = append(_edbdd, _fcbb.FindNodeByStyleId(styleId)...)
-	}
-	return _edbdd
-}
-
-// SearchStylesById returns style by its id.
-func (_gacbae Styles) SearchStyleById(id string) (Style, bool) {
-	for _, _bbgg := range _gacbae._abca.Style {
-		if _bbgg.StyleIdAttr != nil {
-			if *_bbgg.StyleIdAttr == id {
-				return Style{_bbgg}, true
-			}
-		}
-	}
-	return Style{}, false
-}
-
-// SetHANSITheme sets the font H ANSI Theme.
-func (_gggb Fonts) SetHANSITheme(t _bea.ST_Theme) { _gggb._feae.HAnsiThemeAttr = t }
-
-// SetLeft sets the cell left margin
-func (_cff CellMargins) SetLeft(d _fc.Distance) {
-	_cff._cdae.Left = _bea.NewCT_TblWidth()
-	_age(_cff._cdae.Left, d)
-}
-
-// SetAlignment controls the paragraph alignment
-func (_fdbgc ParagraphStyleProperties) SetAlignment(align _bea.ST_Jc) {
-	if align == _bea.ST_JcUnset {
-		_fdbgc._gfee.Jc = nil
-	} else {
-		_fdbgc._gfee.Jc = _bea.NewCT_Jc()
-		_fdbgc._gfee.Jc.ValAttr = align
-	}
-}
-
-// SetFontFamily sets the Ascii & HAnsi fonly family for a run.
-func (_fcgcd RunProperties) SetFontFamily(family string) {
-	if _fcgcd._gbdb.RFonts == nil {
-		_fcgcd._gbdb.RFonts = _bea.NewCT_Fonts()
-	}
-	_fcgcd._gbdb.RFonts.AsciiAttr = _af.String(family)
-	_fcgcd._gbdb.RFonts.HAnsiAttr = _af.String(family)
-	_fcgcd._gbdb.RFonts.EastAsiaAttr = _af.String(family)
-}
-
-// RunProperties returns the RunProperties controlling numbering level font, etc.
-func (_afed NumberingLevel) RunProperties() RunProperties {
-	if _afed._dagc.RPr == nil {
-		_afed._dagc.RPr = _bea.NewCT_RPr()
-	}
-	return RunProperties{_afed._dagc.RPr}
-}
-func _bdcf() *_ce.Handles {
-	_bfbg := _ce.NewHandles()
-	_acdg := _ce.NewCT_H()
-	_afbd := "\u0023\u0030\u002c\u0062\u006f\u0074\u0074\u006f\u006dR\u0069\u0067\u0068\u0074"
-	_acdg.PositionAttr = &_afbd
-	_dfffd := "\u0036\u0036\u0032\u0039\u002c\u0031\u0034\u0039\u0037\u0031"
-	_acdg.XrangeAttr = &_dfffd
-	_bfbg.H = []*_ce.CT_H{_acdg}
-	return _bfbg
-}
-
-// HasEndnotes returns a bool based on the presence or abscence of endnotes within
-// the document.
-func (_dde *Document) HasEndnotes() bool { return _dde._ccb != nil }
-
-// AddDrawingAnchored adds an anchored (floating) drawing from an ImageRef.
-func (_ffacf Run) AddDrawingAnchored(img _ga.ImageRef) (AnchoredDrawing, error) {
-	_dcbae := _ffacf.newIC()
-	_dcbae.Drawing = _bea.NewCT_Drawing()
-	_gabdb := _bea.NewWdAnchor()
-	_eaaa := AnchoredDrawing{_ffacf._dbddf, _gabdb}
-	_gabdb.SimplePosAttr = _af.Bool(false)
-	_gabdb.AllowOverlapAttr = true
-	_gabdb.CNvGraphicFramePr = _cda.NewCT_NonVisualGraphicFrameProperties()
-	_dcbae.Drawing.Anchor = append(_dcbae.Drawing.Anchor, _gabdb)
-	_gabdb.Graphic = _cda.NewGraphic()
-	_gabdb.Graphic.GraphicData = _cda.NewCT_GraphicalObjectData()
-	_gabdb.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"
-	_gabdb.SimplePos.XAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_gabdb.SimplePos.YAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_gabdb.PositionH.RelativeFromAttr = _bea.WdST_RelFromHPage
-	_gabdb.PositionH.Choice = &_bea.WdCT_PosHChoice{}
-	_gabdb.PositionH.Choice.PosOffset = _af.Int32(0)
-	_gabdb.PositionV.RelativeFromAttr = _bea.WdST_RelFromVPage
-	_gabdb.PositionV.Choice = &_bea.WdCT_PosVChoice{}
-	_gabdb.PositionV.Choice.PosOffset = _af.Int32(0)
-	_gabdb.Extent.CxAttr = int64(float64(img.Size().X*_fc.Pixel72) / _fc.EMU)
-	_gabdb.Extent.CyAttr = int64(float64(img.Size().Y*_fc.Pixel72) / _fc.EMU)
-	_gabdb.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_gabdb.Choice.WrapSquare = _bea.NewWdCT_WrapSquare()
-	_gabdb.Choice.WrapSquare.WrapTextAttr = _bea.WdST_WrapTextBothSides
-	_edgeeb := 0x7FFFFFFF & _b.Uint32()
-	_gabdb.DocPr.IdAttr = _edgeeb
-	_efbad := _cd.NewPic()
-	_efbad.NvPicPr.CNvPr.IdAttr = _edgeeb
-	_abeec := img.RelID()
-	if _abeec == "" {
-		return _eaaa, _ac.New("\u0063\u006f\u0075\u006c\u0064\u006e\u0027\u0074\u0020\u0066\u0069\u006e\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065\u0020\u0074\u006f\u0020\u0069\u006d\u0061g\u0065\u0020\u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u0020\u0072\u0065l\u0061\u0074\u0069o\u006e\u0073")
-	}
-	_gabdb.Graphic.GraphicData.Any = append(_gabdb.Graphic.GraphicData.Any, _efbad)
-	_efbad.BlipFill = _cda.NewCT_BlipFillProperties()
-	_efbad.BlipFill.Blip = _cda.NewCT_Blip()
-	_efbad.BlipFill.Blip.EmbedAttr = &_abeec
-	_efbad.BlipFill.Stretch = _cda.NewCT_StretchInfoProperties()
-	_efbad.BlipFill.Stretch.FillRect = _cda.NewCT_RelativeRect()
-	_efbad.SpPr = _cda.NewCT_ShapeProperties()
-	_efbad.SpPr.Xfrm = _cda.NewCT_Transform2D()
-	_efbad.SpPr.Xfrm.Off = _cda.NewCT_Point2D()
-	_efbad.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_efbad.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_efbad.SpPr.Xfrm.Ext = _cda.NewCT_PositiveSize2D()
-	_efbad.SpPr.Xfrm.Ext.CxAttr = int64(img.Size().X * _fc.Point)
-	_efbad.SpPr.Xfrm.Ext.CyAttr = int64(img.Size().Y * _fc.Point)
-	_efbad.SpPr.PrstGeom = _cda.NewCT_PresetGeometry2D()
-	_efbad.SpPr.PrstGeom.PrstAttr = _cda.ST_ShapeTypeRect
-	return _eaaa, nil
-}
-
-// SetShapeStyle sets style to the element v:shape in watermark.
-func (_ggace *WatermarkPicture) SetShapeStyle(shapeStyle _gag.ShapeStyle) {
-	if _ggace._fdgfa != nil {
-		_acebg := shapeStyle.String()
-		_ggace._fdgfa.StyleAttr = &_acebg
-	}
-}
-
-// Text return node and its child text,
-func (_edfd *Node) Text() string {
-	_gbee := _g.NewBuffer([]byte{})
-	switch _aabg := _edfd.X().(type) {
-	case *Paragraph:
-		for _, _cfbdd := range _aabg.Runs() {
-			if _cfbdd.Text() != "" {
-				_gbee.WriteString(_cfbdd.Text())
-				_gbee.WriteString("\u000a")
-			}
-		}
-	}
-	for _, _bfdf := range _edfd.Children {
-		_gbee.WriteString(_bfdf.Text())
-	}
-	return _gbee.String()
-}
-
-// X returns the inner wrapped XML type.
-func (_fffa Paragraph) X() *_bea.CT_P { return _fffa._eagd }
-func _ecdc(_gbfg *Document, _bcab []*_bea.CT_P, _beeg *TableInfo, _abcbd *DrawingInfo) []Node {
-	_ggdf := []Node{}
-	for _, _dbagb := range _bcab {
-		_cgdc := Paragraph{_gbfg, _dbagb}
-		_aeebb := Node{_cdbd: _gbfg, _ggda: &_cgdc}
-		if _aeege, _baeb := _gbfg.Styles.SearchStyleById(_cgdc.Style()); _baeb {
-			_aeebb.Style = _aeege
-		}
-		for _, _eefd := range _cgdc.Runs() {
-			_aeebb.Children = append(_aeebb.Children, Node{_cdbd: _gbfg, _ggda: _eefd, AnchoredDrawings: _eefd.DrawingAnchored(), InlineDrawings: _eefd.DrawingInline()})
-		}
-		_ggdf = append(_ggdf, _aeebb)
-	}
-	return _ggdf
-}
-
-// ParagraphProperties returns the paragraph style properties.
-func (_eaff Style) ParagraphProperties() ParagraphStyleProperties {
-	if _eaff._gaege.PPr == nil {
-		_eaff._gaege.PPr = _bea.NewCT_PPrGeneral()
-	}
-	return ParagraphStyleProperties{_eaff._gaege.PPr}
-}
-
-// DrawingAnchored returns a slice of AnchoredDrawings.
-func (_gcaabe Run) DrawingAnchored() []AnchoredDrawing {
-	_affcg := []AnchoredDrawing{}
-	for _, _fcgd := range _gcaabe._adaad.EG_RunInnerContent {
-		if _fcgd.Drawing == nil {
-			continue
-		}
-		for _, _fdeeb := range _fcgd.Drawing.Anchor {
-			_affcg = append(_affcg, AnchoredDrawing{_gcaabe._dbddf, _fdeeb})
-		}
-	}
-	return _affcg
-}
-
-// InitializeDefault constructs a default numbering.
-func (_dccc Numbering) InitializeDefault() {
-	_gaeg := _bea.NewCT_AbstractNum()
-	_gaeg.MultiLevelType = _bea.NewCT_MultiLevelType()
-	_gaeg.MultiLevelType.ValAttr = _bea.ST_MultiLevelTypeHybridMultilevel
-	_dccc._cbag.AbstractNum = append(_dccc._cbag.AbstractNum, _gaeg)
-	_gaeg.AbstractNumIdAttr = 1
-	const _cded = 720
-	const _dfec = 720
-	const _acdef = 360
-	for _cbfe := 0; _cbfe < 9; _cbfe++ {
-		_ggcef := _bea.NewCT_Lvl()
-		_ggcef.IlvlAttr = int64(_cbfe)
-		_ggcef.Start = _bea.NewCT_DecimalNumber()
-		_ggcef.Start.ValAttr = 1
-		_ggcef.NumFmt = _bea.NewCT_NumFmt()
-		_ggcef.NumFmt.ValAttr = _bea.ST_NumberFormatBullet
-		_ggcef.Suff = _bea.NewCT_LevelSuffix()
-		_ggcef.Suff.ValAttr = _bea.ST_LevelSuffixNothing
-		_ggcef.LvlText = _bea.NewCT_LevelText()
-		_ggcef.LvlText.ValAttr = _af.String("\uf0b7")
-		_ggcef.LvlJc = _bea.NewCT_Jc()
-		_ggcef.LvlJc.ValAttr = _bea.ST_JcLeft
-		_ggcef.RPr = _bea.NewCT_RPr()
-		_ggcef.RPr.RFonts = _bea.NewCT_Fonts()
-		_ggcef.RPr.RFonts.AsciiAttr = _af.String("\u0053\u0079\u006d\u0062\u006f\u006c")
-		_ggcef.RPr.RFonts.HAnsiAttr = _af.String("\u0053\u0079\u006d\u0062\u006f\u006c")
-		_ggcef.RPr.RFonts.HintAttr = _bea.ST_HintDefault
-		_ggcef.PPr = _bea.NewCT_PPrGeneral()
-		_bcgg := int64(_cbfe*_dfec + _cded)
-		_ggcef.PPr.Ind = _bea.NewCT_Ind()
-		_ggcef.PPr.Ind.LeftAttr = &_bea.ST_SignedTwipsMeasure{}
-		_ggcef.PPr.Ind.LeftAttr.Int64 = _af.Int64(_bcgg)
-		_ggcef.PPr.Ind.HangingAttr = &_cb.ST_TwipsMeasure{}
-		_ggcef.PPr.Ind.HangingAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(_acdef))
-		_gaeg.Lvl = append(_gaeg.Lvl, _ggcef)
-	}
-	_bfbee := _bea.NewCT_Num()
-	_bfbee.NumIdAttr = 1
-	_bfbee.AbstractNumId = _bea.NewCT_DecimalNumber()
-	_bfbee.AbstractNumId.ValAttr = 1
-	_dccc._cbag.Num = append(_dccc._cbag.Num, _bfbee)
-}
-
-// Style return the table style.
-func (_abce Table) Style() string {
-	if _abce._dgca.TblPr != nil && _abce._dgca.TblPr.TblStyle != nil {
-		return _abce._dgca.TblPr.TblStyle.ValAttr
-	}
-	return ""
-}
-
-// WatermarkPicture is watermark picture within document.
-type WatermarkPicture struct {
-	_cdff  *_bea.CT_Picture
-	_gfedc *_gag.ShapeStyle
-	_fdgfa *_ce.Shape
-	_acbd  *_ce.Shapetype
-}
-
-func _acgc(_bdgad *_cda.CT_Blip, _gbaa map[string]string) {
-	if _bdgad.EmbedAttr != nil {
-		if _ggce, _ggcea := _gbaa[*_bdgad.EmbedAttr]; _ggcea {
-			*_bdgad.EmbedAttr = _ggce
-		}
-	}
-}
-
-// AddSection adds a new document section with an optional section break.  If t
-// is ST_SectionMarkUnset, then no break will be inserted.
-func (_caacg ParagraphProperties) AddSection(t _bea.ST_SectionMark) Section {
-	_caacg._dfaf.SectPr = _bea.NewCT_SectPr()
-	if t != _bea.ST_SectionMarkUnset {
-		_caacg._dfaf.SectPr.Type = _bea.NewCT_SectType()
-		_caacg._dfaf.SectPr.Type.ValAttr = t
-	}
-	return Section{_caacg._aage, _caacg._dfaf.SectPr}
-}
-
-// SetImprint sets the run to imprinted text.
-func (_adfac RunProperties) SetImprint(b bool) {
-	if !b {
-		_adfac._gbdb.Imprint = nil
-	} else {
-		_adfac._gbdb.Imprint = _bea.NewCT_OnOff()
-	}
-}
-
-// UnderlineColor returns the hex color value of paragraph underline.
-func (_eccf ParagraphProperties) UnderlineColor() string {
-	if _cggb := _eccf._dfaf.RPr.U; _cggb != nil {
-		_dceg := _cggb.ColorAttr
-		if _dceg != nil && _dceg.ST_HexColorRGB != nil {
-			return *_dceg.ST_HexColorRGB
-		}
-	}
-	return ""
-}
-
-// Section return paragraph properties section value.
-func (_ebaba ParagraphProperties) Section() (Section, bool) {
-	if _ebaba._dfaf.SectPr != nil {
-		return Section{_ebaba._aage, _ebaba._dfaf.SectPr}, true
-	}
-	return Section{}, false
-}
-
-// Paragraphs returns all of the paragraphs in the document body including tables.
-func (_adaf *Document) Paragraphs() []Paragraph {
-	_gbg := []Paragraph{}
-	if _adaf._gdf.Body == nil {
-		return nil
-	}
-	for _, _bgb := range _adaf._gdf.Body.EG_BlockLevelElts {
-		for _, _cge := range _bgb.EG_ContentBlockContent {
-			for _, _ccbb := range _cge.P {
-				_gbg = append(_gbg, Paragraph{_adaf, _ccbb})
-			}
-		}
-	}
-	for _, _cffa := range _adaf.Tables() {
-		for _, _dcbf := range _cffa.Rows() {
-			for _, _dbgf := range _dcbf.Cells() {
-				_gbg = append(_gbg, _dbgf.Paragraphs()...)
-			}
-		}
-	}
-	return _gbg
-}
-
-// Style is a style within the styles.xml file.
-type Style struct{ _gaege *_bea.CT_Style }
-
-// Emboss returns true if run emboss is on.
-func (_dcfcg RunProperties) Emboss() bool { return _cadf(_dcfcg._gbdb.Emboss) }
-func _eebg(_bedb *_bea.CT_Tbl, _dagfe, _fgecf map[int64]int64) {
-	for _, _edbg := range _bedb.EG_ContentRowContent {
-		for _, _ffac := range _edbg.Tr {
-			for _, _edag := range _ffac.EG_ContentCellContent {
-				for _, _cde := range _edag.Tc {
-					for _, _egcf := range _cde.EG_BlockLevelElts {
-						for _, _adde := range _egcf.EG_ContentBlockContent {
-							for _, _eegg := range _adde.P {
-								_bfgff(_eegg, _dagfe, _fgecf)
-							}
-							for _, _bgdg := range _adde.Tbl {
-								_eebg(_bgdg, _dagfe, _fgecf)
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-// CharacterSpacingValue returns the value of run's characters spacing in twips (1/20 of point).
-func (_dgfec RunProperties) CharacterSpacingValue() int64 {
-	if _beec := _dgfec._gbdb.Spacing; _beec != nil {
-		_gdeb := _beec.ValAttr
-		if _gdeb.Int64 != nil {
-			return *_gdeb.Int64
-		}
-	}
-	return int64(0)
-}
-
-// RightToLeft returns true if run text goes from right to left.
-func (_bcfg RunProperties) RightToLeft() bool { return _cadf(_bcfg._gbdb.Rtl) }
-
-// DrawingInline return a slice of InlineDrawings.
-func (_gbde Run) DrawingInline() []InlineDrawing {
-	_eced := []InlineDrawing{}
-	for _, _dddc := range _gbde._adaad.EG_RunInnerContent {
-		if _dddc.Drawing == nil {
-			continue
-		}
-		for _, _cafb := range _dddc.Drawing.Inline {
-			_eced = append(_eced, InlineDrawing{_gbde._dbddf, _cafb})
-		}
-	}
-	return _eced
-}
-
-// SetBottom sets the bottom border to a specified type, color and thickness.
-func (_gfd CellBorders) SetBottom(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_gfd._gf.Bottom = _bea.NewCT_Border()
-	_feadc(_gfd._gf.Bottom, t, c, thickness)
-}
-
-// RemoveParagraph removes a paragraph from a footer.
-func (_fafb Header) RemoveParagraph(p Paragraph) {
-	for _, _cdbe := range _fafb._deae.EG_ContentBlockContent {
-		for _babf, _aaage := range _cdbe.P {
-			if _aaage == p._eagd {
-				copy(_cdbe.P[_babf:], _cdbe.P[_babf+1:])
-				_cdbe.P = _cdbe.P[0 : len(_cdbe.P)-1]
-				return
-			}
-		}
-	}
-}
-
-// Underline returns the type of paragraph underline.
-func (_ddee ParagraphProperties) Underline() _bea.ST_Underline {
-	if _gfebb := _ddee._dfaf.RPr.U; _gfebb != nil {
-		return _gfebb.ValAttr
-	}
-	return 0
-}
-func (_afgdg Run) newIC() *_bea.EG_RunInnerContent {
-	_agcdg := _bea.NewEG_RunInnerContent()
-	_afgdg._adaad.EG_RunInnerContent = append(_afgdg._adaad.EG_RunInnerContent, _agcdg)
-	return _agcdg
-}
-
-// InsertStyle insert style to styles.
-func (_geefg Styles) InsertStyle(ss Style) { _geefg._abca.Style = append(_geefg._abca.Style, ss.X()) }
-
-// Nodes return the document's element as nodes.
-func (_gdgc *Document) Nodes() Nodes {
-	_ffgf := []Node{}
-	for _, _cgfe := range _gdgc._gdf.Body.EG_BlockLevelElts {
-		_ffgf = append(_ffgf, _beaea(_gdgc, _cgfe.EG_ContentBlockContent, nil)...)
-	}
-	if _gdgc._gdf.Body.SectPr != nil {
-		_ffgf = append(_ffgf, Node{_ggda: _gdgc._gdf.Body.SectPr})
-	}
-	_agecf := Nodes{_gabfc: _ffgf}
-	return _agecf
-}
-
-// Style returns the style for a paragraph, or an empty string if it is unset.
-func (_cgdeg ParagraphProperties) Style() string {
-	if _cgdeg._dfaf.PStyle != nil {
-		return _cgdeg._dfaf.PStyle.ValAttr
-	}
-	return ""
-}
-
-// SetFirstLineIndent controls the indentation of the first line in a paragraph.
-func (_gcbab Paragraph) SetFirstLineIndent(m _fc.Distance) {
-	_gcbab.ensurePPr()
-	_fedg := _gcbab._eagd.PPr
-	if _fedg.Ind == nil {
-		_fedg.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_fedg.Ind.FirstLineAttr = nil
-	} else {
-		_fedg.Ind.FirstLineAttr = &_cb.ST_TwipsMeasure{}
-		_fedg.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
-	}
-}
-
-// Name returns the name of the bookmark whcih is the document unique ID that
-// identifies the bookmark.
-func (_cbc Bookmark) Name() string { return _cbc._gc.NameAttr }
-func (_aedb *WatermarkText) getShape() *_af.XSDAny {
-	return _aedb.getInnerElement("\u0073\u0068\u0061p\u0065")
-}
-
-// Row is a row within a table within a document.
-type Row struct {
-	_egdbf *Document
-	_acdf  *_bea.CT_Row
-}
-
-func _bfgff(_cegeg *_bea.CT_P, _gde, _fced map[int64]int64) {
-	for _, _cffg := range _cegeg.EG_PContent {
-		for _, _beee := range _cffg.EG_ContentRunContent {
-			if _beee.R != nil {
-				for _, _fabg := range _beee.R.EG_RunInnerContent {
-					_edbe := _fabg.EndnoteReference
-					if _edbe != nil && _edbe.IdAttr > 0 {
-						if _cfed, _ffgb := _fced[_edbe.IdAttr]; _ffgb {
-							_edbe.IdAttr = _cfed
-						}
-					}
-					_beaeg := _fabg.FootnoteReference
-					if _beaeg != nil && _beaeg.IdAttr > 0 {
-						if _ceaa, _abbcg := _gde[_beaeg.IdAttr]; _abbcg {
-							_beaeg.IdAttr = _ceaa
-						}
-					}
-				}
-			}
-		}
-	}
-}
-func _agefe() *_ce.Textpath {
-	_bbdeg := _ce.NewTextpath()
-	_bbdeg.OnAttr = _cb.ST_TrueFalseTrue
-	_bbdeg.FitshapeAttr = _cb.ST_TrueFalseTrue
-	return _bbdeg
-}
-
-// Fonts allows manipulating a style or run's fonts.
-type Fonts struct{ _feae *_bea.CT_Fonts }
-
-// Properties returns the numbering level paragraph properties.
-func (_adae NumberingLevel) Properties() ParagraphStyleProperties {
-	if _adae._dagc.PPr == nil {
-		_adae._dagc.PPr = _bea.NewCT_PPrGeneral()
-	}
-	return ParagraphStyleProperties{_adae._dagc.PPr}
-}
-
-// Footnotes returns the footnotes defined in the document.
-func (_ddag *Document) Footnotes() []Footnote {
-	_faf := []Footnote{}
-	for _, _bdea := range _ddag._beg.CT_Footnotes.Footnote {
-		_faf = append(_faf, Footnote{_ddag, _bdea})
-	}
-	return _faf
-}
-
-// GetShapeStyle returns string style of the shape in watermark and format it to ShapeStyle.
-func (_cbea *WatermarkPicture) GetShapeStyle() _gag.ShapeStyle {
-	if _cbea._fdgfa != nil && _cbea._fdgfa.StyleAttr != nil {
-		return _gag.NewShapeStyle(*_cbea._fdgfa.StyleAttr)
-	}
-	return _gag.NewShapeStyle("")
-}
-
-// Outline returns true if paragraph outline is on.
-func (_cadgg ParagraphProperties) Outline() bool { return _cadf(_cadgg._dfaf.RPr.Outline) }
-
-// SetHangingIndent controls the indentation of the non-first lines in a paragraph.
-func (_ffbdg ParagraphProperties) SetHangingIndent(m _fc.Distance) {
-	if _ffbdg._dfaf.Ind == nil {
-		_ffbdg._dfaf.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_ffbdg._dfaf.Ind.HangingAttr = nil
-	} else {
-		_ffbdg._dfaf.Ind.HangingAttr = &_cb.ST_TwipsMeasure{}
-		_ffbdg._dfaf.Ind.HangingAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
-	}
-}
-
-// Pict returns the pict object.
-func (_cbgg *WatermarkText) Pict() *_bea.CT_Picture { return _cbgg._cegfa }
-func (_eeae Paragraph) ensurePPr() {
-	if _eeae._eagd.PPr == nil {
-		_eeae._eagd.PPr = _bea.NewCT_PPr()
-	}
-}
-func _gcad() *_ce.OfcLock {
-	_ebbff := _ce.NewOfcLock()
-	_ebbff.ExtAttr = _ce.ST_ExtEdit
-	_ebbff.TextAttr = _cb.ST_TrueFalseTrue
-	_ebbff.ShapetypeAttr = _cb.ST_TrueFalseTrue
-	return _ebbff
-}
-
-// SetVerticalAlignment controls the vertical alignment of the run, this is used
-// to control if text is superscript/subscript.
-func (_fedgf RunProperties) SetVerticalAlignment(v _cb.ST_VerticalAlignRun) {
-	if v == _cb.ST_VerticalAlignRunUnset {
-		_fedgf._gbdb.VertAlign = nil
-	} else {
-		_fedgf._gbdb.VertAlign = _bea.NewCT_VerticalAlignRun()
-		_fedgf._gbdb.VertAlign.ValAttr = v
-	}
-}
-
-// CharacterSpacingMeasure returns paragraph characters spacing with its measure which can be mm, cm, in, pt, pc or pi.
-func (_adcgf RunProperties) CharacterSpacingMeasure() string {
-	if _feeee := _adcgf._gbdb.Spacing; _feeee != nil {
-		_gagbb := _feeee.ValAttr
-		if _gagbb.ST_UniversalMeasure != nil {
-			return *_gagbb.ST_UniversalMeasure
-		}
-	}
-	return ""
-}
-func _cegfac() *_ce.Path {
-	_bdcd := _ce.NewPath()
-	_bdcd.TextpathokAttr = _cb.ST_TrueFalseTrue
-	_bdcd.ConnecttypeAttr = _ce.OfcST_ConnectTypeCustom
-	_cdagd := "\u0040\u0039\u002c0;\u0040\u0031\u0030\u002c\u0031\u0030\u0038\u0030\u0030;\u00401\u0031,\u00321\u0036\u0030\u0030\u003b\u0040\u0031\u0032\u002c\u0031\u0030\u0038\u0030\u0030"
-	_bdcd.ConnectlocsAttr = &_cdagd
-	_gaaaa := "\u0032\u0037\u0030,\u0031\u0038\u0030\u002c\u0039\u0030\u002c\u0030"
-	_bdcd.ConnectanglesAttr = &_gaaaa
-	return _bdcd
-}
-
-// SetBottom sets the cell bottom margin
-func (_aeeg CellMargins) SetBottom(d _fc.Distance) {
-	_aeeg._cdae.Bottom = _bea.NewCT_TblWidth()
-	_age(_aeeg._cdae.Bottom, d)
-}
-
-// SetCellSpacingPercent sets the cell spacing within a table to a percent width.
-func (_bccca TableStyleProperties) SetCellSpacingPercent(pct float64) {
-	_bccca._degc.TblCellSpacing = _bea.NewCT_TblWidth()
-	_bccca._degc.TblCellSpacing.TypeAttr = _bea.ST_TblWidthPct
-	_bccca._degc.TblCellSpacing.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_bccca._degc.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_bccca._degc.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(pct * 50))
-}
-
-// TableWidth controls width values in table settings.
-type TableWidth struct{ _egbb *_bea.CT_TblWidth }
-
-func (_ccge Paragraph) addStartBookmark(_adcb int64, _cffc string) *_bea.CT_Bookmark {
-	_gddc := _bea.NewEG_PContent()
-	_ccge._eagd.EG_PContent = append(_ccge._eagd.EG_PContent, _gddc)
-	_cccf := _bea.NewEG_ContentRunContent()
-	_eabga := _bea.NewEG_RunLevelElts()
-	_adad := _bea.NewEG_RangeMarkupElements()
-	_aebd := _bea.NewCT_Bookmark()
-	_aebd.NameAttr = _cffc
-	_aebd.IdAttr = _adcb
-	_adad.BookmarkStart = _aebd
-	_gddc.EG_ContentRunContent = append(_gddc.EG_ContentRunContent, _cccf)
-	_cccf.EG_RunLevelElts = append(_cccf.EG_RunLevelElts, _eabga)
-	_eabga.EG_RangeMarkupElements = append(_eabga.EG_RangeMarkupElements, _adad)
-	return _aebd
-}
-
-// NumberingLevel is the definition for numbering for a particular level within
-// a NumberingDefinition.
-type NumberingLevel struct{ _dagc *_bea.CT_Lvl }
-
-// AddTable adds a table to the table cell.
-func (_dgad Cell) AddTable() Table {
-	_bdg := _bea.NewEG_BlockLevelElts()
-	_dgad._gge.EG_BlockLevelElts = append(_dgad._gge.EG_BlockLevelElts, _bdg)
-	_bae := _bea.NewEG_ContentBlockContent()
-	_bdg.EG_ContentBlockContent = append(_bdg.EG_ContentBlockContent, _bae)
-	_cbb := _bea.NewCT_Tbl()
-	_bae.Tbl = append(_bae.Tbl, _cbb)
-	return Table{_dgad._dga, _cbb}
-}
-
-// IsFootnote returns a bool based on whether the run has a
-// footnote or not. Returns both a bool as to whether it has
-// a footnote as well as the ID of the footnote.
-func (_aggc Run) IsFootnote() (bool, int64) {
-	if _aggc._adaad.EG_RunInnerContent != nil {
-		if _aggc._adaad.EG_RunInnerContent[0].FootnoteReference != nil {
-			return true, _aggc._adaad.EG_RunInnerContent[0].FootnoteReference.IdAttr
-		}
-	}
-	return false, 0
-}
-
-// GetFooter gets a section Footer for given type
-func (_gaeac Section) GetFooter(t _bea.ST_HdrFtr) (Footer, bool) {
-	for _, _eebb := range _gaeac._ddcag.EG_HdrFtrReferences {
-		if _eebb.FooterReference.TypeAttr == t {
-			for _, _bgff := range _gaeac._afafb.Footers() {
-				_dgdga := _gaeac._afafb._dab.FindRIDForN(_bgff.Index(), _af.FooterType)
-				if _dgdga == _eebb.FooterReference.IdAttr {
-					return _bgff, true
-				}
-			}
-		}
-	}
-	return Footer{}, false
-}
-
-// SetAlignment sets the paragraph alignment
-func (_dfce NumberingLevel) SetAlignment(j _bea.ST_Jc) {
-	if j == _bea.ST_JcUnset {
-		_dfce._dagc.LvlJc = nil
-	} else {
-		_dfce._dagc.LvlJc = _bea.NewCT_Jc()
-		_dfce._dagc.LvlJc.ValAttr = j
-	}
-}
-
-// SetNumberingDefinitionByID sets the numbering definition ID directly, which must
-// match an ID defined in numbering.xml
-func (_bdeef Paragraph) SetNumberingDefinitionByID(abstractNumberID int64) {
-	_bdeef.ensurePPr()
-	if _bdeef._eagd.PPr.NumPr == nil {
-		_bdeef._eagd.PPr.NumPr = _bea.NewCT_NumPr()
-	}
-	_bfadf := _bea.NewCT_DecimalNumber()
-	_bfadf.ValAttr = int64(abstractNumberID)
-	_bdeef._eagd.PPr.NumPr.NumId = _bfadf
-}
-
-// HasFootnotes returns a bool based on the presence or abscence of footnotes within
-// the document.
-func (_ageb *Document) HasFootnotes() bool { return _ageb._beg != nil }
-
-// X returns the inner wrapped XML type.
-func (_ccagg TableConditionalFormatting) X() *_bea.CT_TblStylePr { return _ccagg._ecbge }
-
-// Paragraphs returns the paragraphs defined in a header.
-func (_befb Header) Paragraphs() []Paragraph {
-	_effa := []Paragraph{}
-	for _, _accgf := range _befb._deae.EG_ContentBlockContent {
-		for _, _abdb := range _accgf.P {
-			_effa = append(_effa, Paragraph{_befb._dbagd, _abdb})
-		}
-	}
-	for _, _dcgg := range _befb.Tables() {
-		for _, _gfcc := range _dcgg.Rows() {
-			for _, _eadbfe := range _gfcc.Cells() {
-				_effa = append(_effa, _eadbfe.Paragraphs()...)
-			}
-		}
-	}
-	return _effa
-}
-
-// ExtractText returns text from the document as a DocText object.
-func (_ecee *Document) ExtractText() *DocText {
-	_cfbf := []TextItem{}
-	for _, _eagg := range _ecee._gdf.Body.EG_BlockLevelElts {
-		_cfbf = append(_cfbf, _dcbb(_eagg.EG_ContentBlockContent, nil)...)
-	}
-	var _ebde []listItemInfo
-	_eccce := _ecee.Paragraphs()
-	for _, _dadcf := range _eccce {
-		_acf := _cbcf(_ecee, _dadcf)
-		_ebde = append(_ebde, _acf)
-	}
-	_gddd := _caac(_ecee)
-	return &DocText{Items: _cfbf, _aefd: _ebde, _fddc: _gddd}
-}
-
-// VerticalAlign returns the value of paragraph vertical align.
-func (_ggcbd ParagraphProperties) VerticalAlignment() _cb.ST_VerticalAlignRun {
-	if _afcf := _ggcbd._dfaf.RPr.VertAlign; _afcf != nil {
-		return _afcf.ValAttr
-	}
-	return 0
-}
+func (_cfcba NumberingLevel) X() *_feg.CT_Lvl { return _cfcba._fedb }
 
 // SetTextWrapSquare sets the text wrap to square with a given wrap type.
-func (_ed AnchoredDrawing) SetTextWrapSquare(t _bea.WdST_WrapText) {
-	_ed._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_ed._dgc.Choice.WrapSquare = _bea.NewWdCT_WrapSquare()
-	_ed._dgc.Choice.WrapSquare.WrapTextAttr = t
+func (_db AnchoredDrawing) SetTextWrapSquare(t _feg.WdST_WrapText) {
+	_db._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_db._cg.Choice.WrapSquare = _feg.NewWdCT_WrapSquare()
+	_db._cg.Choice.WrapSquare.WrapTextAttr = t
 }
 
-// Clear content of node element.
-func (_dgcbf *Node) Clear() { _dgcbf._ggda = nil }
-
-// X returns the inner wrapped XML type.
-func (_cfga ParagraphStyleProperties) X() *_bea.CT_PPrGeneral { return _cfga._gfee }
-
-// ReplaceTextByRegexp replace the text within node using regexp expression.
-func (_dfffe *Node) ReplaceTextByRegexp(rgx *_e.Regexp, newText string) {
-	switch _fbgc := _dfffe.X().(type) {
-	case *Paragraph:
-		for _, _caeg := range _fbgc.Runs() {
-			for _, _bbfd := range _caeg._adaad.EG_RunInnerContent {
-				if _bbfd.T != nil {
-					_faee := _bbfd.T.Content
-					_faee = rgx.ReplaceAllString(_faee, newText)
-					_bbfd.T.Content = _faee
-				}
-			}
-		}
-	}
-	for _, _gbef := range _dfffe.Children {
-		_gbef.ReplaceTextByRegexp(rgx, newText)
-	}
-}
-
-// SetBottom sets the bottom border to a specified type, color and thickness.
-func (_bacc TableBorders) SetBottom(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_bacc._gcdf.Bottom = _bea.NewCT_Border()
-	_feadc(_bacc._gcdf.Bottom, t, c, thickness)
-}
-
-// SetWidthAuto sets the the cell width to automatic.
-func (_bdf CellProperties) SetWidthAuto() {
-	_bdf._cgc.TcW = _bea.NewCT_TblWidth()
-	_bdf._cgc.TcW.TypeAttr = _bea.ST_TblWidthAuto
-}
-
-// Footer is a footer for a document section.
-type Footer struct {
-	_aegg *Document
-	_fcc  *_bea.Ftr
-}
-
-// Italic returns true if paragraph font is italic.
-func (_degbfa ParagraphProperties) Italic() bool {
-	_fgfa := _degbfa._dfaf.RPr
-	return _cadf(_fgfa.I) || _cadf(_fgfa.ICs)
-}
-
-// AddPageBreak adds a page break to a run.
-func (_fcaf Run) AddPageBreak() {
-	_eggee := _fcaf.newIC()
-	_eggee.Br = _bea.NewCT_Br()
-	_eggee.Br.TypeAttr = _bea.ST_BrTypePage
-}
-
-// AbstractNumberID returns the ID that is unique within all numbering
-// definitions that is used to assign the definition to a paragraph.
-func (_feacc NumberingDefinition) AbstractNumberID() int64 { return _feacc._agff.AbstractNumIdAttr }
-
-// SetBeforeAuto controls if spacing before a paragraph is automatically determined.
-func (_eecb ParagraphSpacing) SetBeforeAuto(b bool) {
-	if b {
-		_eecb._ffede.BeforeAutospacingAttr = &_cb.ST_OnOff{}
-		_eecb._ffede.BeforeAutospacingAttr.Bool = _af.Bool(true)
-	} else {
-		_eecb._ffede.BeforeAutospacingAttr = nil
-	}
-}
-
-// ReplaceText replace text inside node.
-func (_dbfcf *Nodes) ReplaceText(oldText, newText string) {
-	for _, _cecb := range _dbfcf._gabfc {
-		_cecb.ReplaceText(oldText, newText)
-	}
-}
-
-// Fonts returns the style's Fonts.
-func (_eccgdc RunProperties) Fonts() Fonts {
-	if _eccgdc._gbdb.RFonts == nil {
-		_eccgdc._gbdb.RFonts = _bea.NewCT_Fonts()
-	}
-	return Fonts{_eccgdc._gbdb.RFonts}
-}
-
-// TableInfo is used for keep information about a table, a row and a cell where the text is located.
-type TableInfo struct {
-	Table    *_bea.CT_Tbl
-	Row      *_bea.CT_Row
-	Cell     *_bea.CT_Tc
-	RowIndex int
-	ColIndex int
-}
-
-// CellProperties returns the cell properties.
-func (_cfeda TableConditionalFormatting) CellProperties() CellProperties {
-	if _cfeda._ecbge.TcPr == nil {
-		_cfeda._ecbge.TcPr = _bea.NewCT_TcPr()
-	}
-	return CellProperties{_cfeda._ecbge.TcPr}
-}
-func _aefc(_efdd *_bea.CT_Tbl, _bedgf map[string]string) {
-	for _, _agdgg := range _efdd.EG_ContentRowContent {
-		for _, _deaa := range _agdgg.Tr {
-			for _, _bdee := range _deaa.EG_ContentCellContent {
-				for _, _abab := range _bdee.Tc {
-					for _, _cfaa := range _abab.EG_BlockLevelElts {
-						for _, _deda := range _cfaa.EG_ContentBlockContent {
-							for _, _fad := range _deda.P {
-								_bfgge(_fad, _bedgf)
-							}
-							for _, _aegb := range _deda.Tbl {
-								_aefc(_aegb, _bedgf)
-							}
-						}
+// TextWithOptions extract text with options.
+func (_dbccf *DocText) TextWithOptions(options ExtractTextOptions) string {
+	_edeg := make(map[int64]map[int64]int64, 0)
+	_egaf := _ga.NewBuffer([]byte{})
+	_cedbb := int64(0)
+	_ceead := int64(0)
+	_gcda := int64(0)
+	for _gcec, _dagb := range _dbccf.Items {
+		_gdbda := false
+		if _dagb.Text != "" {
+			if options.WithNumbering {
+				if _gcec > 0 {
+					if _dagb.Paragraph != _dbccf.Items[_gcec-1].Paragraph {
+						_gdbda = true
 					}
+				} else {
+					_gdbda = true
 				}
-			}
-		}
-	}
-}
-
-// Text returns text from the document as one string separated with line breaks.
-func (_egf *DocText) Text() string {
-	_efad := _g.NewBuffer([]byte{})
-	for _, _aaae := range _egf.Items {
-		if _aaae.Text != "" {
-			_efad.WriteString(_aaae.Text)
-			_efad.WriteString("\u000a")
-		}
-	}
-	return _efad.String()
-}
-
-// ComplexSizeValue returns the value of paragraph font size for complex fonts in points.
-func (_cfce ParagraphProperties) ComplexSizeValue() float64 {
-	if _cfca := _cfce._dfaf.RPr.SzCs; _cfca != nil {
-		_cedee := _cfca.ValAttr
-		if _cedee.ST_UnsignedDecimalNumber != nil {
-			return float64(*_cedee.ST_UnsignedDecimalNumber) / 2
-		}
-	}
-	return 0.0
-}
-
-// ComplexSizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
-func (_fedf RunProperties) ComplexSizeMeasure() string {
-	if _ggdcg := _fedf._gbdb.SzCs; _ggdcg != nil {
-		_gaggg := _ggdcg.ValAttr
-		if _gaggg.ST_PositiveUniversalMeasure != nil {
-			return *_gaggg.ST_PositiveUniversalMeasure
-		}
-	}
-	return ""
-}
-
-// SetRight sets the right border to a specified type, color and thickness.
-func (_egaab ParagraphBorders) SetRight(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_egaab._fdge.Right = _bea.NewCT_Border()
-	_bbgf(_egaab._fdge.Right, t, c, thickness)
-}
-
-// Clear clears all content within a footer
-func (_dcadb Footer) Clear() { _dcadb._fcc.EG_ContentBlockContent = nil }
-
-// SetTextStyleItalic set text style of watermark to italic.
-func (_abfg *WatermarkText) SetTextStyleItalic(value bool) {
-	if _abfg._bfbf != nil {
-		_caaf := _abfg.GetStyle()
-		_caaf.SetItalic(value)
-		_abfg.SetStyle(_caaf)
-	}
-}
-
-// SetWidthPercent sets the cell to a width percentage.
-func (_gaa CellProperties) SetWidthPercent(pct float64) {
-	_gaa._cgc.TcW = _bea.NewCT_TblWidth()
-	_gaa._cgc.TcW.TypeAttr = _bea.ST_TblWidthPct
-	_gaa._cgc.TcW.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_gaa._cgc.TcW.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_gaa._cgc.TcW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(pct * 50))
-}
-
-// CharacterSpacingValue returns the value of characters spacing in twips (1/20 of point).
-func (_fdee ParagraphProperties) CharacterSpacingValue() int64 {
-	if _dfbgbd := _fdee._dfaf.RPr.Spacing; _dfbgbd != nil {
-		_deea := _dfbgbd.ValAttr
-		if _deea.Int64 != nil {
-			return *_deea.Int64
-		}
-	}
-	return int64(0)
-}
-
-// SetRightIndent controls right indent of paragraph.
-func (_dcge Paragraph) SetRightIndent(m _fc.Distance) {
-	_dcge.ensurePPr()
-	_bbefg := _dcge._eagd.PPr
-	if _bbefg.Ind == nil {
-		_bbefg.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_bbefg.Ind.RightAttr = nil
-	} else {
-		_bbefg.Ind.RightAttr = &_bea.ST_SignedTwipsMeasure{}
-		_bbefg.Ind.RightAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// Run is a run of text within a paragraph that shares the same formatting.
-type Run struct {
-	_dbddf *Document
-	_adaad *_bea.CT_R
-}
-
-// PutNodeAfter put node to position after relativeTo.
-func (_cfge *Document) PutNodeAfter(relativeTo, node Node) { _cfge.putNode(relativeTo, node, false) }
-
-// AddStyle adds a new empty style, if styleID is already exists, it will return the style.
-func (_dgaed Styles) AddStyle(styleID string, t _bea.ST_StyleType, isDefault bool) Style {
-	if _dfdf, _cbadd := _dgaed.SearchStyleById(styleID); _cbadd {
-		return _dfdf
-	}
-	_adead := _bea.NewCT_Style()
-	_adead.TypeAttr = t
-	if isDefault {
-		_adead.DefaultAttr = &_cb.ST_OnOff{}
-		_adead.DefaultAttr.Bool = _af.Bool(isDefault)
-	}
-	_adead.StyleIdAttr = _af.String(styleID)
-	_dgaed._abca.Style = append(_dgaed._abca.Style, _adead)
-	return Style{_adead}
-}
-
-// Styles returns all styles.
-func (_becfa Styles) Styles() []Style {
-	_gaeb := []Style{}
-	for _, _abdc := range _becfa._abca.Style {
-		_gaeb = append(_gaeb, Style{_abdc})
-	}
-	return _gaeb
-}
-
-// RemoveParagraph removes a paragraph from the footnote.
-func (_aedfb Footnote) RemoveParagraph(p Paragraph) {
-	for _, _deaf := range _aedfb.content() {
-		for _baffe, _cdfg := range _deaf.P {
-			if _cdfg == p._eagd {
-				copy(_deaf.P[_baffe:], _deaf.P[_baffe+1:])
-				_deaf.P = _deaf.P[0 : len(_deaf.P)-1]
-				return
-			}
-		}
-	}
-}
-func _bgcg(_abee Paragraph) *_bea.CT_NumPr {
-	_abee.ensurePPr()
-	if _abee._eagd.PPr.NumPr == nil {
-		return nil
-	}
-	return _abee._eagd.PPr.NumPr
-}
-
-// SetPageSizeAndOrientation sets the page size and orientation for a section.
-func (_cfdbb Section) SetPageSizeAndOrientation(w, h _fc.Distance, orientation _bea.ST_PageOrientation) {
-	if _cfdbb._ddcag.PgSz == nil {
-		_cfdbb._ddcag.PgSz = _bea.NewCT_PageSz()
-	}
-	_cfdbb._ddcag.PgSz.OrientAttr = orientation
-	if orientation == _bea.ST_PageOrientationLandscape {
-		_cfdbb._ddcag.PgSz.WAttr = &_cb.ST_TwipsMeasure{}
-		_cfdbb._ddcag.PgSz.WAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(h / _fc.Twips))
-		_cfdbb._ddcag.PgSz.HAttr = &_cb.ST_TwipsMeasure{}
-		_cfdbb._ddcag.PgSz.HAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(w / _fc.Twips))
-	} else {
-		_cfdbb._ddcag.PgSz.WAttr = &_cb.ST_TwipsMeasure{}
-		_cfdbb._ddcag.PgSz.WAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(w / _fc.Twips))
-		_cfdbb._ddcag.PgSz.HAttr = &_cb.ST_TwipsMeasure{}
-		_cfdbb._ddcag.PgSz.HAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(h / _fc.Twips))
-	}
-}
-
-// SetLeftIndent controls the left indent of the paragraph.
-func (_gdbd ParagraphStyleProperties) SetLeftIndent(m _fc.Distance) {
-	if _gdbd._gfee.Ind == nil {
-		_gdbd._gfee.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_gdbd._gfee.Ind.LeftAttr = nil
-	} else {
-		_gdbd._gfee.Ind.LeftAttr = &_bea.ST_SignedTwipsMeasure{}
-		_gdbd._gfee.Ind.LeftAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// FindNodeByText return node based on matched text and return a slice of node.
-func (_fgadf *Nodes) FindNodeByRegexp(r *_e.Regexp) []Node {
-	_gebe := []Node{}
-	for _, _gggba := range _fgadf._gabfc {
-		if r.MatchString(_gggba.Text()) {
-			_gebe = append(_gebe, _gggba)
-		}
-		_cadc := Nodes{_gabfc: _gggba.Children}
-		_gebe = append(_gebe, _cadc.FindNodeByRegexp(r)...)
-	}
-	return _gebe
-}
-
-// AddTab adds tab to a run and can be used with the the Paragraph's tab stops.
-func (_ffeb Run) AddTab() { _afbc := _ffeb.newIC(); _afbc.Tab = _bea.NewCT_Empty() }
-
-const (
-	OnOffValueUnset OnOffValue = iota
-	OnOffValueOff
-	OnOffValueOn
-)
-
-type mergeFieldInfo struct {
-	_gdfge               string
-	_cgec                string
-	_dfga                string
-	_dbfgc               bool
-	_fgaa                bool
-	_bddb                bool
-	_bcdae               bool
-	_abdbd               Paragraph
-	_bbcb, _cdcbe, _gfaf int
-	_ceaf                *_bea.EG_PContent
-	_debdg               bool
-}
-
-// GetHeader gets a section Header for given type t [ST_HdrFtrDefault, ST_HdrFtrEven, ST_HdrFtrFirst]
-func (_debf Section) GetHeader(t _bea.ST_HdrFtr) (Header, bool) {
-	for _, _dagfb := range _debf._ddcag.EG_HdrFtrReferences {
-		if _dagfb.HeaderReference.TypeAttr == t {
-			for _, _gagfd := range _debf._afafb.Headers() {
-				_cffaf := _debf._afafb._dab.FindRIDForN(_gagfd.Index(), _af.HeaderType)
-				if _cffaf == _dagfb.HeaderReference.IdAttr {
-					return _gagfd, true
-				}
-			}
-		}
-	}
-	return Header{}, false
-}
-func (_gaef *Document) insertStyleFromNode(_afbb Node) {
-	if _afbb.Style.X() != nil {
-		if _, _dfcb := _gaef.Styles.SearchStyleById(_afbb.Style.StyleID()); !_dfcb {
-			_gaef.Styles.InsertStyle(_afbb.Style)
-			_fdgc := _afbb.Style.ParagraphProperties()
-			_gaef.insertNumberingFromStyleProperties(_afbb._cdbd.Numbering, _fdgc)
-		}
-	}
-}
-
-// NumberingDefinition defines a numbering definition for a list of pragraphs.
-type NumberingDefinition struct{ _agff *_bea.CT_AbstractNum }
-
-// NumId return numbering numId that being use by style properties.
-func (_gadaa ParagraphStyleProperties) NumId() int64 {
-	if _gadaa._gfee.NumPr != nil {
-		if _gadaa._gfee.NumPr.NumId != nil {
-			return _gadaa._gfee.NumPr.NumId.ValAttr
-		}
-	}
-	return -1
-}
-
-// GetWrapPathStart return wrapPath start value.
-func (_ca AnchorDrawWrapOptions) GetWrapPathStart() *_cda.CT_Point2D { return _ca._dd }
-
-// Bookmarks returns all of the bookmarks defined in the document.
-func (_dag Document) Bookmarks() []Bookmark {
-	if _dag._gdf.Body == nil {
-		return nil
-	}
-	_bcga := []Bookmark{}
-	for _, _begeg := range _dag._gdf.Body.EG_BlockLevelElts {
-		for _, _gbac := range _begeg.EG_ContentBlockContent {
-			_bcga = append(_bcga, _aebg(_gbac)...)
-		}
-	}
-	return _bcga
-}
-
-// HyperLink is a link within a document.
-type HyperLink struct {
-	_acbfa *Document
-	_baaf  *_bea.CT_Hyperlink
-}
-
-// AddWatermarkPicture adds new watermark picture to document.
-func (_gbf *Document) AddWatermarkPicture(imageRef _ga.ImageRef) WatermarkPicture {
-	var _eef []Header
-	if _ggb, _ddd := _gbf.BodySection().GetHeader(_bea.ST_HdrFtrDefault); _ddd {
-		_eef = append(_eef, _ggb)
-	}
-	if _bef, _cdaf := _gbf.BodySection().GetHeader(_bea.ST_HdrFtrEven); _cdaf {
-		_eef = append(_eef, _bef)
-	}
-	if _agec, _dcabd := _gbf.BodySection().GetHeader(_bea.ST_HdrFtrFirst); _dcabd {
-		_eef = append(_eef, _agec)
-	}
-	if len(_eef) < 1 {
-		_agfgg := _gbf.AddHeader()
-		_gbf.BodySection().SetHeader(_agfgg, _bea.ST_HdrFtrDefault)
-		_eef = append(_eef, _agfgg)
-	}
-	var _cdfbe error
-	_fgca := NewWatermarkPicture()
-	for _, _gcaag := range _eef {
-		imageRef, _cdfbe = _gcaag.AddImageRef(imageRef)
-		if _cdfbe != nil {
-			return WatermarkPicture{}
-		}
-		_dbfga := _gcaag.Paragraphs()
-		if len(_dbfga) < 1 {
-			_egce := _gcaag.AddParagraph()
-			_egce.AddRun().AddText("")
-		}
-		for _, _afadc := range _gcaag.X().EG_ContentBlockContent {
-			for _, _faba := range _afadc.P {
-				for _, _egbg := range _faba.EG_PContent {
-					for _, _fabag := range _egbg.EG_ContentRunContent {
-						if _fabag.R == nil {
+				if _gdbda {
+					for _, _bbg := range _dbccf._ebab {
+						if _bbg.FromParagraph == nil {
 							continue
 						}
-						for _, _dbdbc := range _fabag.R.EG_RunInnerContent {
-							_dbdbc.Pict = _fgca._cdff
+						if _bbg.FromParagraph.X() == _dagb.Paragraph {
+							if _cgde := _bbg.NumberingLevel.X(); _cgde != nil {
+								if _bbg.AbstractNumId != nil && _dbccf._gefg[*_bbg.AbstractNumId][_cgde.IlvlAttr] > 0 {
+									if _, _ceddd := _edeg[*_bbg.AbstractNumId]; _ceddd {
+										if _, _affd := _edeg[*_bbg.AbstractNumId][_cgde.IlvlAttr]; _affd {
+											_edeg[*_bbg.AbstractNumId][_cgde.IlvlAttr]++
+										} else {
+											_edeg[*_bbg.AbstractNumId][_cgde.IlvlAttr] = 1
+										}
+									} else {
+										_edeg[*_bbg.AbstractNumId] = map[int64]int64{_cgde.IlvlAttr: 1}
+									}
+									if _cedbb == _bbg.NumberingLevel.X().IlvlAttr && _cgde.IlvlAttr > 0 {
+										_ceead++
+									} else {
+										_ceead = _edeg[*_bbg.AbstractNumId][_cgde.IlvlAttr]
+										if _cgde.IlvlAttr > _cedbb && _gcda == *_bbg.AbstractNumId {
+											_ceead = 1
+										}
+									}
+									_ddcfc := ""
+									if _cgde.LvlText.ValAttr != nil {
+										_ddcfc = *_cgde.LvlText.ValAttr
+									}
+									_acbe := _f.FormatNumberingText(_ceead, _cgde.IlvlAttr, _ddcfc, _cgde.NumFmt, _edeg[*_bbg.AbstractNumId])
+									_egaf.WriteString(_acbe)
+									_dbccf._gefg[*_bbg.AbstractNumId][_cgde.IlvlAttr]--
+									_cedbb = _cgde.IlvlAttr
+									_gcda = *_bbg.AbstractNumId
+									if options.NumberingIndent != "" {
+										_egaf.WriteString(options.NumberingIndent)
+									}
+								}
+							}
 							break
 						}
 					}
 				}
 			}
+			_egaf.WriteString(_dagb.Text)
+			_egaf.WriteString("\u000a")
 		}
 	}
-	_fgca.SetPicture(imageRef)
-	return _fgca
+	return _egaf.String()
 }
 
-var _cbfg = [...]uint8{0, 20, 37, 58, 79}
+// SetName sets the name of the bookmark. This is the name that is used to
+// reference the bookmark from hyperlinks.
+func (_dba Bookmark) SetName(name string) { _dba._bde.NameAttr = name }
 
-// Italic returns true if run font is italic.
-func (_gffc RunProperties) Italic() bool {
-	_aagba := _gffc._gbdb
-	return _cadf(_aagba.I) || _cadf(_aagba.ICs)
-}
-
-// ExtractFromHeader returns text from the document header as an array of TextItems.
-func ExtractFromHeader(header *_bea.Hdr) []TextItem { return _dcbb(header.EG_ContentBlockContent, nil) }
-
-// AnchoredDrawing is an absolutely positioned image within a document page.
-type AnchoredDrawing struct {
-	_dg  *Document
-	_dgc *_bea.WdAnchor
-}
-
-// SetEnabled marks a FormField as enabled or disabled.
-func (_eefae FormField) SetEnabled(enabled bool) {
-	_gegd := _bea.NewCT_OnOff()
-	_gegd.ValAttr = &_cb.ST_OnOff{Bool: &enabled}
-	_eefae._cbde.Enabled = []*_bea.CT_OnOff{_gegd}
-}
-
-// SetRight sets the right border to a specified type, color and thickness.
-func (_baf CellBorders) SetRight(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_baf._gf.Right = _bea.NewCT_Border()
-	_feadc(_baf._gf.Right, t, c, thickness)
-}
-
-// Numbering is the document wide numbering styles contained in numbering.xml.
-type Numbering struct{ _cbag *_bea.Numbering }
-
-// Properties returns the table properties.
-func (_eabd Table) Properties() TableProperties {
-	if _eabd._dgca.TblPr == nil {
-		_eabd._dgca.TblPr = _bea.NewCT_TblPr()
-	}
-	return TableProperties{_eabd._dgca.TblPr}
-}
-
-// TableBorders allows manipulation of borders on a table.
-type TableBorders struct{ _gcdf *_bea.CT_TblBorders }
-
-// SetPictureWashout set washout to watermark picture.
-func (_efffb *WatermarkPicture) SetPictureWashout(isWashout bool) {
-	if _efffb._fdgfa != nil {
-		_adaed := _efffb._fdgfa.EG_ShapeElements
-		if len(_adaed) > 0 && _adaed[0].Imagedata != nil {
-			if isWashout {
-				_cbfaf := "\u0031\u0039\u0036\u0036\u0031\u0066"
-				_ggfa := "\u0032\u0032\u0039\u0033\u0038\u0066"
-				_adaed[0].Imagedata.GainAttr = &_cbfaf
-				_adaed[0].Imagedata.BlacklevelAttr = &_ggfa
+// FormFields extracts all of the fields from a document.  They can then be
+// manipulated via the methods on the field and the document saved.
+func (_gcaa *Document) FormFields() []FormField {
+	_aafg := []FormField{}
+	for _, _acde := range _gcaa.Paragraphs() {
+		_dgggf := _acde.Runs()
+		for _dgae, _fccdd := range _dgggf {
+			for _, _gbaf := range _fccdd._ffdac.EG_RunInnerContent {
+				if _gbaf.FldChar == nil || _gbaf.FldChar.FfData == nil {
+					continue
+				}
+				if _gbaf.FldChar.FldCharTypeAttr == _feg.ST_FldCharTypeBegin {
+					if len(_gbaf.FldChar.FfData.Name) == 0 || _gbaf.FldChar.FfData.Name[0].ValAttr == nil {
+						continue
+					}
+					_cgd := FormField{_cbed: _gbaf.FldChar.FfData}
+					if _gbaf.FldChar.FfData.TextInput != nil {
+						for _beb := _dgae + 1; _beb < len(_dgggf)-1; _beb++ {
+							if len(_dgggf[_beb]._ffdac.EG_RunInnerContent) == 0 {
+								continue
+							}
+							_bbbd := _dgggf[_beb]._ffdac.EG_RunInnerContent[0]
+							if _bbbd.FldChar != nil && _bbbd.FldChar.FldCharTypeAttr == _feg.ST_FldCharTypeSeparate {
+								if len(_dgggf[_beb+1]._ffdac.EG_RunInnerContent) == 0 {
+									continue
+								}
+								if _dgggf[_beb+1]._ffdac.EG_RunInnerContent[0].FldChar == nil {
+									_cgd._agge = _dgggf[_beb+1]._ffdac.EG_RunInnerContent[0]
+									break
+								}
+							}
+						}
+					}
+					_aafg = append(_aafg, _cgd)
+				}
 			}
 		}
 	}
+	return _aafg
 }
 
-// RStyle returns the name of character style.
-// It is defined here http://officeopenxml.com/WPstyleCharStyles.php
-func (_gcae RunProperties) RStyle() string {
-	if _gcae._gbdb.RStyle != nil {
-		return _gcae._gbdb.RStyle.ValAttr
-	}
-	return ""
+// Header is a header for a document section.
+type Header struct {
+	_ceegf *Document
+	_cccfd *_feg.Hdr
 }
 
-// AddHyperlink adds a hyperlink to a document. Adding the hyperlink to a document
-// and setting it on a cell is more efficient than setting hyperlinks directly
-// on a cell.
-func (_fgbd Document) AddHyperlink(url string) _ga.Hyperlink { return _fgbd._dab.AddHyperlink(url) }
-func (_dcec FormFieldType) String() string {
-	if _dcec >= FormFieldType(len(_cbfg)-1) {
-		return _fd.Sprintf("\u0046\u006f\u0072\u006d\u0046\u0069\u0065\u006c\u0064\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _dcec)
-	}
-	return _bffd[_cbfg[_dcec]:_cbfg[_dcec+1]]
-}
-
-// SetFirstLineIndent controls the first line indent of the paragraph.
-func (_dbab ParagraphStyleProperties) SetFirstLineIndent(m _fc.Distance) {
-	if _dbab._gfee.Ind == nil {
-		_dbab._gfee.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_dbab._gfee.Ind.FirstLineAttr = nil
-	} else {
-		_dbab._gfee.Ind.FirstLineAttr = &_cb.ST_TwipsMeasure{}
-		_dbab._gfee.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
-	}
-}
-
-// IsEndnote returns a bool based on whether the run has a
-// footnote or not. Returns both a bool as to whether it has
-// a footnote as well as the ID of the footnote.
-func (_ffgfd Run) IsEndnote() (bool, int64) {
-	if _ffgfd._adaad.EG_RunInnerContent != nil {
-		if _ffgfd._adaad.EG_RunInnerContent[0].EndnoteReference != nil {
-			return true, _ffgfd._adaad.EG_RunInnerContent[0].EndnoteReference.IdAttr
-		}
-	}
-	return false, 0
-}
-
-// SetInsideHorizontal sets the interior horizontal borders to a specified type, color and thickness.
-func (_aaeb TableBorders) SetInsideHorizontal(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_aaeb._gcdf.InsideH = _bea.NewCT_Border()
-	_feadc(_aaeb._gcdf.InsideH, t, c, thickness)
-}
-
-// SetUnderline controls underline for a run style.
-func (_feggd RunProperties) SetUnderline(style _bea.ST_Underline, c _adb.Color) {
-	if style == _bea.ST_UnderlineUnset {
-		_feggd._gbdb.U = nil
-	} else {
-		_feggd._gbdb.U = _bea.NewCT_Underline()
-		_feggd._gbdb.U.ColorAttr = &_bea.ST_HexColor{}
-		_feggd._gbdb.U.ColorAttr.ST_HexColorRGB = c.AsRGBString()
-		_feggd._gbdb.U.ValAttr = style
-	}
-}
-
-// SetSpacing sets the spacing that comes before and after the paragraph.
-// Deprecated: See Spacing() instead which allows finer control.
-func (_fgea ParagraphProperties) SetSpacing(before, after _fc.Distance) {
-	if _fgea._dfaf.Spacing == nil {
-		_fgea._dfaf.Spacing = _bea.NewCT_Spacing()
-	}
-	_fgea._dfaf.Spacing.BeforeAttr = &_cb.ST_TwipsMeasure{}
-	_fgea._dfaf.Spacing.BeforeAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(before / _fc.Twips))
-	_fgea._dfaf.Spacing.AfterAttr = &_cb.ST_TwipsMeasure{}
-	_fgea._dfaf.Spacing.AfterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(after / _fc.Twips))
-}
-
-// SetFirstLineIndent controls the indentation of the first line in a paragraph.
-func (_ddabf ParagraphProperties) SetFirstLineIndent(m _fc.Distance) {
-	if _ddabf._dfaf.Ind == nil {
-		_ddabf._dfaf.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_ddabf._dfaf.Ind.FirstLineAttr = nil
-	} else {
-		_ddabf._dfaf.Ind.FirstLineAttr = &_cb.ST_TwipsMeasure{}
-		_ddabf._dfaf.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
-	}
-}
-
-var _eece = false
-
-// SetOutline sets the run to outlined text.
-func (_gffe RunProperties) SetOutline(b bool) {
-	if !b {
-		_gffe._gbdb.Outline = nil
-	} else {
-		_gffe._gbdb.Outline = _bea.NewCT_OnOff()
-	}
-}
-
-// TableLook is the conditional formatting associated with a table style that
-// has been assigned to a table.
-type TableLook struct{ _abagf *_bea.CT_TblLook }
-
-// IsItalic returns true if the run has been set to italics.
-func (_bebad RunProperties) IsItalic() bool { return _bebad.ItalicValue() == OnOffValueOn }
-
-// SetShading controls the cell shading.
-func (_dfc CellProperties) SetShading(shd _bea.ST_Shd, foreground, fill _adb.Color) {
-	if shd == _bea.ST_ShdUnset {
-		_dfc._cgc.Shd = nil
-	} else {
-		_dfc._cgc.Shd = _bea.NewCT_Shd()
-		_dfc._cgc.Shd.ValAttr = shd
-		_dfc._cgc.Shd.ColorAttr = &_bea.ST_HexColor{}
-		if foreground.IsAuto() {
-			_dfc._cgc.Shd.ColorAttr.ST_HexColorAuto = _bea.ST_HexColorAutoAuto
-		} else {
-			_dfc._cgc.Shd.ColorAttr.ST_HexColorRGB = foreground.AsRGBString()
-		}
-		_dfc._cgc.Shd.FillAttr = &_bea.ST_HexColor{}
-		if fill.IsAuto() {
-			_dfc._cgc.Shd.FillAttr.ST_HexColorAuto = _bea.ST_HexColorAutoAuto
-		} else {
-			_dfc._cgc.Shd.FillAttr.ST_HexColorRGB = fill.AsRGBString()
-		}
-	}
-}
-
-// AddRun adds a run to a paragraph.
-func (_cbdec Paragraph) AddRun() Run {
-	_eeece := _bea.NewEG_PContent()
-	_cbdec._eagd.EG_PContent = append(_cbdec._eagd.EG_PContent, _eeece)
-	_bfcf := _bea.NewEG_ContentRunContent()
-	_eeece.EG_ContentRunContent = append(_eeece.EG_ContentRunContent, _bfcf)
-	_edaf := _bea.NewCT_R()
-	_bfcf.R = _edaf
-	return Run{_cbdec._fagf, _edaf}
-}
-
-// Outline returns true if run outline is on.
-func (_ebac RunProperties) Outline() bool { return _cadf(_ebac._gbdb.Outline) }
-
-// SetTableIndent sets the Table Indent from the Leading Margin
-func (_dbec TableStyleProperties) SetTableIndent(ind _fc.Distance) {
-	_dbec._degc.TblInd = _bea.NewCT_TblWidth()
-	_dbec._degc.TblInd.TypeAttr = _bea.ST_TblWidthDxa
-	_dbec._degc.TblInd.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_dbec._degc.TblInd.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_dbec._degc.TblInd.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(ind / _fc.Dxa))
-}
-
-// X returns the inner wrapped XML type.
-func (_bcggd Row) X() *_bea.CT_Row { return _bcggd._acdf }
-
-// SetBold sets the run to bold.
-func (_faaceb RunProperties) SetBold(b bool) {
-	if !b {
-		_faaceb._gbdb.B = nil
-		_faaceb._gbdb.BCs = nil
-	} else {
-		_faaceb._gbdb.B = _bea.NewCT_OnOff()
-		_faaceb._gbdb.BCs = _bea.NewCT_OnOff()
-	}
+// SetWidth sets the cell width to a specified width.
+func (_dff CellProperties) SetWidth(d _ge.Distance) {
+	_dff._fge.TcW = _feg.NewCT_TblWidth()
+	_dff._fge.TcW.TypeAttr = _feg.ST_TblWidthDxa
+	_dff._fge.TcW.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_dff._fge.TcW.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_dff._fge.TcW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(d / _ge.Twips))
 }
 
 const (
@@ -4671,67 +506,761 @@ const (
 	FieldTOC           = "\u0054\u004f\u0043"
 )
 
-// SetAlignment sets the alignment of a table within the page.
-func (_fbdge TableProperties) SetAlignment(align _bea.ST_JcTable) {
-	if align == _bea.ST_JcTableUnset {
-		_fbdge._efag.Jc = nil
+// GetText returns text in the watermark.
+func (_fbccf *WatermarkText) GetText() string {
+	_bfffgd := _fbccf.getShape()
+	if _fbccf._bdca != nil {
+		_ecfdb := _fbccf._bdca.EG_ShapeElements
+		if len(_ecfdb) > 0 && _ecfdb[0].Textpath != nil {
+			return *_ecfdb[0].Textpath.StringAttr
+		}
 	} else {
-		_fbdge._efag.Jc = _bea.NewCT_JcTable()
-		_fbdge._efag.Jc.ValAttr = align
+		_acbbc := _fbccf.findNode(_bfffgd, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
+		for _, _bdcd := range _acbbc.Attrs {
+			if _bdcd.Name.Local == "\u0073\u0074\u0072\u0069\u006e\u0067" {
+				return _bdcd.Value
+			}
+		}
+	}
+	return ""
+}
+
+// NumberingDefinition defines a numbering definition for a list of pragraphs.
+type NumberingDefinition struct{ _fcgg *_feg.CT_AbstractNum }
+
+// SetAlignment set alignment of paragraph.
+func (_gcfb Paragraph) SetAlignment(alignment _feg.ST_Jc) {
+	_gcfb.ensurePPr()
+	if _gcfb._debbb.PPr.Jc == nil {
+		_gcfb._debbb.PPr.Jc = _feg.NewCT_Jc()
+	}
+	_gcfb._debbb.PPr.Jc.ValAttr = alignment
+}
+
+// Endnotes returns the endnotes defined in the document.
+func (_beaf *Document) Endnotes() []Endnote {
+	_ageg := []Endnote{}
+	for _, _ceddf := range _beaf._cfbf.CT_Endnotes.Endnote {
+		_ageg = append(_ageg, Endnote{_beaf, _ceddf})
+	}
+	return _ageg
+}
+
+// SetEnabled marks a FormField as enabled or disabled.
+func (_dfeef FormField) SetEnabled(enabled bool) {
+	_fbbg := _feg.NewCT_OnOff()
+	_fbbg.ValAttr = &_ff.ST_OnOff{Bool: &enabled}
+	_dfeef._cbed.Enabled = []*_feg.CT_OnOff{_fbbg}
+}
+func (_efgce *Document) insertNumberingFromStyleProperties(_abga Numbering, _dccg ParagraphStyleProperties) {
+	_adgd := _dccg.NumId()
+	_bacf := int64(-1)
+	if _adgd > -1 {
+		for _, _egad := range _abga._fdad.Num {
+			if _egad.NumIdAttr == _adgd {
+				if _egad.AbstractNumId != nil {
+					_bacf = _egad.AbstractNumId.ValAttr
+					_bcdafb := false
+					for _, _cabf := range _efgce.Numbering._fdad.Num {
+						if _cabf.NumIdAttr == _adgd {
+							_bcdafb = true
+							break
+						}
+					}
+					if !_bcdafb {
+						_efgce.Numbering._fdad.Num = append(_efgce.Numbering._fdad.Num, _egad)
+					}
+					break
+				}
+			}
+		}
+		for _, _cdca := range _abga._fdad.AbstractNum {
+			if _cdca.AbstractNumIdAttr == _bacf {
+				_cbae := false
+				for _, _geefc := range _efgce.Numbering._fdad.AbstractNum {
+					if _geefc.AbstractNumIdAttr == _bacf {
+						_cbae = true
+						break
+					}
+				}
+				if !_cbae {
+					_efgce.Numbering._fdad.AbstractNum = append(_efgce.Numbering._fdad.AbstractNum, _cdca)
+				}
+				break
+			}
+		}
 	}
 }
 
-// Type returns the type of the field.
-func (_cgba FormField) Type() FormFieldType {
-	if _cgba._cbde.TextInput != nil {
-		return FormFieldTypeText
-	} else if _cgba._cbde.CheckBox != nil {
-		return FormFieldTypeCheckBox
-	} else if _cgba._cbde.DdList != nil {
-		return FormFieldTypeDropDown
+// Text returns text from the document as one string separated with line breaks.
+func (_fedc *DocText) Text() string {
+	_gge := _ga.NewBuffer([]byte{})
+	for _, _acfc := range _fedc.Items {
+		if _acfc.Text != "" {
+			_gge.WriteString(_acfc.Text)
+			_gge.WriteString("\u000a")
+		}
 	}
-	return FormFieldTypeUnknown
+	return _gge.String()
 }
-func _gdfd(_feec []*_bea.CT_P, _cbfab *TableInfo, _aece *DrawingInfo) []TextItem {
-	_geea := []TextItem{}
-	for _, _aefg := range _feec {
-		_geea = append(_geea, _eeebf(_aefg, nil, _cbfab, _aece, _aefg.EG_PContent)...)
+func (_ccdc Paragraph) addInstrText(_eeaea string) *_feg.CT_Text {
+	_aegf := _ccdc.AddRun()
+	_efaf := _aegf.X()
+	_eggf := _feg.NewEG_RunInnerContent()
+	_ebcb := _feg.NewCT_Text()
+	_cdcd := "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"
+	_ebcb.SpaceAttr = &_cdcd
+	_ebcb.Content = "\u0020" + _eeaea + "\u0020"
+	_eggf.InstrText = _ebcb
+	_efaf.EG_RunInnerContent = append(_efaf.EG_RunInnerContent, _eggf)
+	return _ebcb
+}
+
+// SetHangingIndent controls the indentation of the non-first lines in a paragraph.
+func (_gfcac ParagraphProperties) SetHangingIndent(m _ge.Distance) {
+	if _gfcac._gegab.Ind == nil {
+		_gfcac._gegab.Ind = _feg.NewCT_Ind()
 	}
-	return _geea
+	if m == _ge.Zero {
+		_gfcac._gegab.Ind.HangingAttr = nil
+	} else {
+		_gfcac._gegab.Ind.HangingAttr = &_ff.ST_TwipsMeasure{}
+		_gfcac._gegab.Ind.HangingAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
+	}
+}
+
+// StructuredDocumentTag are a tagged bit of content in a document.
+type StructuredDocumentTag struct {
+	_deaf  *Document
+	_egfbd *_feg.CT_SdtBlock
+}
+
+// ExtractFromFooter returns text from the document footer as an array of TextItems.
+func ExtractFromFooter(footer *_feg.Ftr) []TextItem { return _defa(footer.EG_ContentBlockContent, nil) }
+
+// Caps returns true if paragraph font is capitalized.
+func (_begg ParagraphProperties) Caps() bool { return _bggab(_begg._gegab.RPr.Caps) }
+
+// Color returns the style's Color.
+func (_bfbf RunProperties) Color() Color {
+	if _bfbf._dbad.Color == nil {
+		_bfbf._dbad.Color = _feg.NewCT_Color()
+	}
+	return Color{_bfbf._dbad.Color}
+}
+func _ffde(_bgc *_feg.CT_TblWidth, _gfe _ge.Distance) {
+	_bgc.TypeAttr = _feg.ST_TblWidthDxa
+	_bgc.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_bgc.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_bgc.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(_gfe / _ge.Dxa))
+}
+func _bddd(_babf *_feg.CT_P, _afcd *_feg.CT_Hyperlink, _bgfb *TableInfo, _bfcd *DrawingInfo, _gbgaf []*_feg.EG_PContent) []TextItem {
+	if len(_gbgaf) == 0 {
+		return []TextItem{{Text: "", DrawingInfo: _bfcd, Paragraph: _babf, Hyperlink: _afcd, Run: nil, TableInfo: _bgfb}}
+	}
+	_ffef := []TextItem{}
+	for _, _feda := range _gbgaf {
+		for _, _dcbf := range _feda.FldSimple {
+			if _dcbf != nil {
+				_ffef = append(_ffef, _bddd(_babf, _afcd, _bgfb, _bfcd, _dcbf.EG_PContent)...)
+			}
+		}
+		if _cgbe := _feda.Hyperlink; _cgbe != nil {
+			_ffef = append(_ffef, _fcbcd(_babf, _cgbe, _bgfb, _bfcd, _cgbe.EG_ContentRunContent)...)
+		}
+		_ffef = append(_ffef, _fcbcd(_babf, nil, _bgfb, _bfcd, _feda.EG_ContentRunContent)...)
+	}
+	return _ffef
+}
+
+// IsChecked returns true if a FormFieldTypeCheckBox is checked.
+func (_fcaab FormField) IsChecked() bool {
+	if _fcaab._cbed.CheckBox == nil {
+		return false
+	}
+	if _fcaab._cbed.CheckBox.Checked != nil {
+		return true
+	}
+	return false
+}
+
+// FindNodeByText return node based on matched text and return a slice of node.
+func (_fefcd *Nodes) FindNodeByRegexp(r *_ce.Regexp) []Node {
+	_eaged := []Node{}
+	for _, _fceab := range _fefcd._dgabb {
+		if r.MatchString(_fceab.Text()) {
+			_eaged = append(_eaged, _fceab)
+		}
+		_afbg := Nodes{_dgabb: _fceab.Children}
+		_eaged = append(_eaged, _afbg.FindNodeByRegexp(r)...)
+	}
+	return _eaged
+}
+
+// AddRun adds a run to a paragraph.
+func (_cccg Paragraph) AddRun() Run {
+	_bbab := _feg.NewEG_PContent()
+	_cccg._debbb.EG_PContent = append(_cccg._debbb.EG_PContent, _bbab)
+	_fdec := _feg.NewEG_ContentRunContent()
+	_bbab.EG_ContentRunContent = append(_bbab.EG_ContentRunContent, _fdec)
+	_cede := _feg.NewCT_R()
+	_fdec.R = _cede
+	return Run{_cccg._caeacd, _cede}
+}
+
+// SetStyle sets the style of a paragraph and is identical to setting it on the
+// paragraph's Properties()
+func (_bebba Paragraph) SetStyle(s string) {
+	_bebba.ensurePPr()
+	if s == "" {
+		_bebba._debbb.PPr.PStyle = nil
+	} else {
+		_bebba._debbb.PPr.PStyle = _feg.NewCT_String()
+		_bebba._debbb.PPr.PStyle.ValAttr = s
+	}
+}
+
+// SetImprint sets the run to imprinted text.
+func (_gfgf RunProperties) SetImprint(b bool) {
+	if !b {
+		_gfgf._dbad.Imprint = nil
+	} else {
+		_gfgf._dbad.Imprint = _feg.NewCT_OnOff()
+	}
+}
+
+// Cell is a table cell within a document (not a spreadsheet)
+type Cell struct {
+	_dbcd *Document
+	_fgc  *_feg.CT_Tc
+}
+
+// SetStartIndent controls the start indent of the paragraph.
+func (_dadgg ParagraphStyleProperties) SetStartIndent(m _ge.Distance) {
+	if _dadgg._egcba.Ind == nil {
+		_dadgg._egcba.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_dadgg._egcba.Ind.StartAttr = nil
+	} else {
+		_dadgg._egcba.Ind.StartAttr = &_feg.ST_SignedTwipsMeasure{}
+		_dadgg._egcba.Ind.StartAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// SetCalcOnExit marks if a FormField should be CalcOnExit or not.
+func (_cfadc FormField) SetCalcOnExit(calcOnExit bool) {
+	_gdcb := _feg.NewCT_OnOff()
+	_gdcb.ValAttr = &_ff.ST_OnOff{Bool: &calcOnExit}
+	_cfadc._cbed.CalcOnExit = []*_feg.CT_OnOff{_gdcb}
+}
+
+// SetCSTheme sets the font complex script theme.
+func (_fcdc Fonts) SetCSTheme(t _feg.ST_Theme) { _fcdc._dbaf.CsthemeAttr = t }
+
+// TextItem is used for keeping text with references to a paragraph and run or a table, a row and a cell where it is located.
+type TextItem struct {
+	Text        string
+	DrawingInfo *DrawingInfo
+	Paragraph   *_feg.CT_P
+	Hyperlink   *_feg.CT_Hyperlink
+	Run         *_feg.CT_R
+	TableInfo   *TableInfo
+}
+
+// SetAfterLineSpacing sets spacing below paragraph in line units.
+func (_ecdb Paragraph) SetAfterLineSpacing(d _ge.Distance) {
+	_ecdb.ensurePPr()
+	if _ecdb._debbb.PPr.Spacing == nil {
+		_ecdb._debbb.PPr.Spacing = _feg.NewCT_Spacing()
+	}
+	_cebe := _ecdb._debbb.PPr.Spacing
+	_cebe.AfterLinesAttr = _d.Int64(int64(d / _ge.Twips))
+}
+
+// SetStartPct sets the cell start margin
+func (_gc CellMargins) SetStartPct(pct float64) {
+	_gc._fab.Start = _feg.NewCT_TblWidth()
+	_faf(_gc._fab.Start, pct)
+}
+
+// SetLineSpacing controls the line spacing of the paragraph.
+func (_bcceg ParagraphStyleProperties) SetLineSpacing(m _ge.Distance, rule _feg.ST_LineSpacingRule) {
+	if _bcceg._egcba.Spacing == nil {
+		_bcceg._egcba.Spacing = _feg.NewCT_Spacing()
+	}
+	if rule == _feg.ST_LineSpacingRuleUnset {
+		_bcceg._egcba.Spacing.LineRuleAttr = _feg.ST_LineSpacingRuleUnset
+		_bcceg._egcba.Spacing.LineAttr = nil
+	} else {
+		_bcceg._egcba.Spacing.LineRuleAttr = rule
+		_bcceg._egcba.Spacing.LineAttr = &_feg.ST_SignedTwipsMeasure{}
+		_bcceg._egcba.Spacing.LineAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// HyperLink is a link within a document.
+type HyperLink struct {
+	_cgdg  *Document
+	_gddbb *_feg.CT_Hyperlink
+}
+
+// Name returns the name of the field.
+func (_ddgb FormField) Name() string { return *_ddgb._cbed.Name[0].ValAttr }
+
+// read reads a document from an io.Reader.
+func Read(r _ac.ReaderAt, size int64) (*Document, error) { return _ada(r, size, "") }
+
+// SetFontFamily sets the Ascii & HAnsi fonly family for a run.
+func (_dgda RunProperties) SetFontFamily(family string) {
+	if _dgda._dbad.RFonts == nil {
+		_dgda._dbad.RFonts = _feg.NewCT_Fonts()
+	}
+	_dgda._dbad.RFonts.AsciiAttr = _d.String(family)
+	_dgda._dbad.RFonts.HAnsiAttr = _d.String(family)
+	_dgda._dbad.RFonts.EastAsiaAttr = _d.String(family)
+}
+
+// SetBetween sets the between border to a specified type, color and thickness between paragraph.
+func (_ddbd ParagraphBorders) SetBetween(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ddbd._dbbc.Between = _feg.NewCT_Border()
+	_faaab(_ddbd._dbbc.Between, t, c, thickness)
+}
+
+// SetStyle sets the style of a paragraph.
+func (_egdfc ParagraphProperties) SetStyle(s string) {
+	if s == "" {
+		_egdfc._gegab.PStyle = nil
+	} else {
+		_egdfc._gegab.PStyle = _feg.NewCT_String()
+		_egdfc._gegab.PStyle.ValAttr = s
+	}
 }
 
 // SetVerticalMerge controls the vertical merging of cells.
-func (_fed CellProperties) SetVerticalMerge(mergeVal _bea.ST_Merge) {
-	if mergeVal == _bea.ST_MergeUnset {
-		_fed._cgc.VMerge = nil
+func (_efgd CellProperties) SetVerticalMerge(mergeVal _feg.ST_Merge) {
+	if mergeVal == _feg.ST_MergeUnset {
+		_efgd._fge.VMerge = nil
 	} else {
-		_fed._cgc.VMerge = _bea.NewCT_VMerge()
-		_fed._cgc.VMerge.ValAttr = mergeVal
+		_efgd._fge.VMerge = _feg.NewCT_VMerge()
+		_efgd._fge.VMerge.ValAttr = mergeVal
 	}
 }
-func (_gage *Document) getWatermarkHeaderInnerContentPictures() []*_bea.CT_Picture {
-	var _eadbc []*_bea.CT_Picture
-	for _, _bcad := range _gage.Headers() {
-		for _, _abag := range _bcad.X().EG_ContentBlockContent {
-			for _, _egeaa := range _abag.P {
-				for _, _bbed := range _egeaa.EG_PContent {
-					for _, _eccc := range _bbed.EG_ContentRunContent {
-						if _eccc.R == nil {
+
+// ItalicValue returns the precise nature of the italic setting (unset, off or on).
+func (_cgfc RunProperties) ItalicValue() OnOffValue { return _eaeee(_cgfc._dbad.I) }
+
+// RemoveRun removes a child run from a paragraph.
+func (_bead Paragraph) RemoveRun(r Run) {
+	for _, _fccg := range _bead._debbb.EG_PContent {
+		for _baec, _bgaa := range _fccg.EG_ContentRunContent {
+			if _bgaa.R == r._ffdac {
+				copy(_fccg.EG_ContentRunContent[_baec:], _fccg.EG_ContentRunContent[_baec+1:])
+				_fccg.EG_ContentRunContent = _fccg.EG_ContentRunContent[0 : len(_fccg.EG_ContentRunContent)-1]
+			}
+			if _bgaa.Sdt != nil && _bgaa.Sdt.SdtContent != nil {
+				for _fbdf, _adcf := range _bgaa.Sdt.SdtContent.EG_ContentRunContent {
+					if _adcf.R == r._ffdac {
+						copy(_bgaa.Sdt.SdtContent.EG_ContentRunContent[_fbdf:], _bgaa.Sdt.SdtContent.EG_ContentRunContent[_fbdf+1:])
+						_bgaa.Sdt.SdtContent.EG_ContentRunContent = _bgaa.Sdt.SdtContent.EG_ContentRunContent[0 : len(_bgaa.Sdt.SdtContent.EG_ContentRunContent)-1]
+					}
+				}
+			}
+		}
+	}
+}
+func _faaab(_cddbga *_feg.CT_Border, _gbcdg _feg.ST_Border, _gaff _fe.Color, _dbdfc _ge.Distance) {
+	_cddbga.ValAttr = _gbcdg
+	_cddbga.ColorAttr = &_feg.ST_HexColor{}
+	if _gaff.IsAuto() {
+		_cddbga.ColorAttr.ST_HexColorAuto = _feg.ST_HexColorAutoAuto
+	} else {
+		_cddbga.ColorAttr.ST_HexColorRGB = _gaff.AsRGBString()
+	}
+	if _dbdfc != _ge.Zero {
+		_cddbga.SzAttr = _d.Uint64(uint64(_dbdfc / _ge.Point * 8))
+	}
+}
+
+// AddFieldWithFormatting adds a field (automatically computed text) to the
+// document with field specifc formatting.
+func (_ffgb Run) AddFieldWithFormatting(code string, fmt string, isDirty bool) {
+	_fedag := _ffgb.newIC()
+	_fedag.FldChar = _feg.NewCT_FldChar()
+	_fedag.FldChar.FldCharTypeAttr = _feg.ST_FldCharTypeBegin
+	if isDirty {
+		_fedag.FldChar.DirtyAttr = &_ff.ST_OnOff{}
+		_fedag.FldChar.DirtyAttr.Bool = _d.Bool(true)
+	}
+	_fedag = _ffgb.newIC()
+	_fedag.InstrText = _feg.NewCT_Text()
+	if fmt != "" {
+		_fedag.InstrText.Content = code + "\u0020" + fmt
+	} else {
+		_fedag.InstrText.Content = code
+	}
+	_fedag = _ffgb.newIC()
+	_fedag.FldChar = _feg.NewCT_FldChar()
+	_fedag.FldChar.FldCharTypeAttr = _feg.ST_FldCharTypeEnd
+}
+
+// SetPossibleValues sets possible values for a FormFieldTypeDropDown.
+func (_fffc FormField) SetPossibleValues(values []string) {
+	if _fffc._cbed.DdList != nil {
+		for _, _ebega := range values {
+			_dace := _feg.NewCT_String()
+			_dace.ValAttr = _ebega
+			_fffc._cbed.DdList.ListEntry = append(_fffc._cbed.DdList.ListEntry, _dace)
+		}
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_fadb Settings) X() *_feg.Settings { return _fadb._bgcga }
+
+// SetAllCaps sets the run to all caps.
+func (_ebfc RunProperties) SetAllCaps(b bool) {
+	if !b {
+		_ebfc._dbad.Caps = nil
+	} else {
+		_ebfc._dbad.Caps = _feg.NewCT_OnOff()
+	}
+}
+
+// SetXOffset sets the X offset for an image relative to the origin.
+func (_abe AnchoredDrawing) SetXOffset(x _ge.Distance) {
+	_abe._cg.PositionH.Choice = &_feg.WdCT_PosHChoice{}
+	_abe._cg.PositionH.Choice.PosOffset = _d.Int32(int32(x / _ge.EMU))
+}
+
+// SetNumberingDefinition sets the numbering definition ID via a NumberingDefinition
+// defined in numbering.xml
+func (_acee Paragraph) SetNumberingDefinition(nd NumberingDefinition) {
+	_acee.ensurePPr()
+	if _acee._debbb.PPr.NumPr == nil {
+		_acee._debbb.PPr.NumPr = _feg.NewCT_NumPr()
+	}
+	_gbdf := _feg.NewCT_DecimalNumber()
+	_beeb := int64(-1)
+	for _, _ecddf := range _acee._caeacd.Numbering._fdad.Num {
+		if _ecddf.AbstractNumId != nil && _ecddf.AbstractNumId.ValAttr == nd.AbstractNumberID() {
+			_beeb = _ecddf.NumIdAttr
+		}
+	}
+	if _beeb == -1 {
+		_gdgge := _feg.NewCT_Num()
+		_acee._caeacd.Numbering._fdad.Num = append(_acee._caeacd.Numbering._fdad.Num, _gdgge)
+		_gdgge.NumIdAttr = int64(len(_acee._caeacd.Numbering._fdad.Num))
+		_gdgge.AbstractNumId = _feg.NewCT_DecimalNumber()
+		_gdgge.AbstractNumId.ValAttr = nd.AbstractNumberID()
+	}
+	_gbdf.ValAttr = _beeb
+	_acee._debbb.PPr.NumPr.NumId = _gbdf
+}
+
+// SetInsideHorizontal sets the interior horizontal borders to a specified type, color and thickness.
+func (_dfa CellBorders) SetInsideHorizontal(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dfa._bfb.InsideH = _feg.NewCT_Border()
+	_dgdab(_dfa._bfb.InsideH, t, c, thickness)
+}
+
+// Emboss returns true if paragraph emboss is on.
+func (_gccf ParagraphProperties) Emboss() bool { return _bggab(_gccf._gegab.RPr.Emboss) }
+
+// PossibleValues returns the possible values for a FormFieldTypeDropDown.
+func (_aagdf FormField) PossibleValues() []string {
+	if _aagdf._cbed.DdList == nil {
+		return nil
+	}
+	_fdda := []string{}
+	for _, _abfe := range _aagdf._cbed.DdList.ListEntry {
+		if _abfe == nil {
+			continue
+		}
+		_fdda = append(_fdda, _abfe.ValAttr)
+	}
+	return _fdda
+}
+func (_fafd *Document) insertTable(_bbf Paragraph, _fdf bool) Table {
+	_cgbg := _fafd._edec.Body
+	if _cgbg == nil {
+		return _fafd.AddTable()
+	}
+	_daa := _bbf.X()
+	for _dfb, _fcb := range _cgbg.EG_BlockLevelElts {
+		for _, _fabg := range _fcb.EG_ContentBlockContent {
+			for _bfd, _cfeb := range _fabg.P {
+				if _cfeb == _daa {
+					_cabd := _feg.NewCT_Tbl()
+					_aecd := _feg.NewEG_BlockLevelElts()
+					_dag := _feg.NewEG_ContentBlockContent()
+					_aecd.EG_ContentBlockContent = append(_aecd.EG_ContentBlockContent, _dag)
+					_dag.Tbl = append(_dag.Tbl, _cabd)
+					_cgbg.EG_BlockLevelElts = append(_cgbg.EG_BlockLevelElts, nil)
+					if _fdf {
+						copy(_cgbg.EG_BlockLevelElts[_dfb+1:], _cgbg.EG_BlockLevelElts[_dfb:])
+						_cgbg.EG_BlockLevelElts[_dfb] = _aecd
+						if _bfd != 0 {
+							_cfca := _feg.NewEG_BlockLevelElts()
+							_dca := _feg.NewEG_ContentBlockContent()
+							_cfca.EG_ContentBlockContent = append(_cfca.EG_ContentBlockContent, _dca)
+							_dca.P = _fabg.P[:_bfd]
+							_cgbg.EG_BlockLevelElts = append(_cgbg.EG_BlockLevelElts, nil)
+							copy(_cgbg.EG_BlockLevelElts[_dfb+1:], _cgbg.EG_BlockLevelElts[_dfb:])
+							_cgbg.EG_BlockLevelElts[_dfb] = _cfca
+						}
+						_fabg.P = _fabg.P[_bfd:]
+					} else {
+						copy(_cgbg.EG_BlockLevelElts[_dfb+2:], _cgbg.EG_BlockLevelElts[_dfb+1:])
+						_cgbg.EG_BlockLevelElts[_dfb+1] = _aecd
+						if _bfd != len(_fabg.P)-1 {
+							_efa := _feg.NewEG_BlockLevelElts()
+							_aegb := _feg.NewEG_ContentBlockContent()
+							_efa.EG_ContentBlockContent = append(_efa.EG_ContentBlockContent, _aegb)
+							_aegb.P = _fabg.P[_bfd+1:]
+							_cgbg.EG_BlockLevelElts = append(_cgbg.EG_BlockLevelElts, nil)
+							copy(_cgbg.EG_BlockLevelElts[_dfb+3:], _cgbg.EG_BlockLevelElts[_dfb+2:])
+							_cgbg.EG_BlockLevelElts[_dfb+2] = _efa
+						}
+						_fabg.P = _fabg.P[:_bfd+1]
+					}
+					return Table{_fafd, _cabd}
+				}
+			}
+			for _, _abg := range _fabg.Tbl {
+				_bga := _egg(_abg, _daa, _fdf)
+				if _bga != nil {
+					return Table{_fafd, _bga}
+				}
+			}
+		}
+	}
+	return _fafd.AddTable()
+}
+
+// ReplaceText replace text inside node.
+func (_dddce *Nodes) ReplaceText(oldText, newText string) {
+	for _, _bbgd := range _dddce._dgabb {
+		_bbgd.ReplaceText(oldText, newText)
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_fbdga RunProperties) X() *_feg.CT_RPr { return _fbdga._dbad }
+
+// UnderlineColor returns the hex color value of run underline.
+func (_aeef RunProperties) UnderlineColor() string {
+	if _fgcg := _aeef._dbad.U; _fgcg != nil {
+		_acbb := _fgcg.ColorAttr
+		if _acbb != nil && _acbb.ST_HexColorRGB != nil {
+			return *_acbb.ST_HexColorRGB
+		}
+	}
+	return ""
+}
+
+// SetTargetBookmark sets the bookmark target of the hyperlink.
+func (_bagg HyperLink) SetTargetBookmark(bm Bookmark) {
+	_bagg._gddbb.AnchorAttr = _d.String(bm.Name())
+	_bagg._gddbb.IdAttr = nil
+}
+
+// Name returns the name of the style if set.
+func (_aad Style) Name() string {
+	if _aad._daagf.Name == nil {
+		return ""
+	}
+	return _aad._daagf.Name.ValAttr
+}
+
+// Footers returns the footers defined in the document.
+func (_fdc *Document) Footers() []Footer {
+	_cedd := []Footer{}
+	for _, _eeb := range _fdc._cfbe {
+		_cedd = append(_cedd, Footer{_fdc, _eeb})
+	}
+	return _cedd
+}
+
+// SetCantSplit set row properties for Can't Split value.
+func (_aeadd RowProperties) SetCantSplit(val bool) {
+	if !val {
+		_aeadd._ffebb.CantSplit = nil
+	} else {
+		_aeag := _feg.NewCT_OnOff()
+		_aeadd._ffebb.CantSplit = []*_feg.CT_OnOff{_aeag}
+	}
+}
+
+// SizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
+func (_baae ParagraphProperties) SizeMeasure() string {
+	if _fcdd := _baae._gegab.RPr.Sz; _fcdd != nil {
+		_cegcc := _fcdd.ValAttr
+		if _cegcc.ST_PositiveUniversalMeasure != nil {
+			return *_cegcc.ST_PositiveUniversalMeasure
+		}
+	}
+	return ""
+}
+func _ecec() *_dac.Formulas {
+	_aebf := _dac.NewFormulas()
+	_aebf.F = []*_dac.CT_F{_cb.CreateFormula("\u0069\u0066 \u006c\u0069\u006e\u0065\u0044\u0072\u0061\u0077\u006e\u0020\u0070\u0069\u0078\u0065\u006c\u004c\u0069\u006e\u0065\u0057\u0069\u0064th\u0020\u0030"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0030\u0020\u0031\u0020\u0030"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0030\u0020\u0030\u0020\u0040\u0031"), _cb.CreateFormula("p\u0072\u006f\u0064\u0020\u0040\u0032\u0020\u0031\u0020\u0032"), _cb.CreateFormula("\u0070r\u006f\u0064\u0020\u0040\u0033\u0020\u0032\u0031\u0036\u0030\u0030 \u0070\u0069\u0078\u0065\u006c\u0057\u0069\u0064\u0074\u0068"), _cb.CreateFormula("\u0070r\u006f\u0064\u0020\u00403\u0020\u0032\u0031\u0036\u00300\u0020p\u0069x\u0065\u006c\u0048\u0065\u0069\u0067\u0068t"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0030\u0020\u0030\u0020\u0031"), _cb.CreateFormula("p\u0072\u006f\u0064\u0020\u0040\u0036\u0020\u0031\u0020\u0032"), _cb.CreateFormula("\u0070r\u006f\u0064\u0020\u0040\u0037\u0020\u0032\u0031\u0036\u0030\u0030 \u0070\u0069\u0078\u0065\u006c\u0057\u0069\u0064\u0074\u0068"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0038\u0020\u0032\u00316\u0030\u0030\u0020\u0030"), _cb.CreateFormula("\u0070r\u006f\u0064\u0020\u00407\u0020\u0032\u0031\u0036\u00300\u0020p\u0069x\u0065\u006c\u0048\u0065\u0069\u0067\u0068t"), _cb.CreateFormula("\u0073u\u006d \u0040\u0031\u0030\u0020\u0032\u0031\u0036\u0030\u0030\u0020\u0030")}
+	return _aebf
+}
+
+// Font returns the name of paragraph font family.
+func (_eebc ParagraphProperties) Font() string {
+	if _ccgd := _eebc._gegab.RPr.RFonts; _ccgd != nil {
+		if _ccgd.AsciiAttr != nil {
+			return *_ccgd.AsciiAttr
+		} else if _ccgd.HAnsiAttr != nil {
+			return *_ccgd.HAnsiAttr
+		} else if _ccgd.CsAttr != nil {
+			return *_ccgd.CsAttr
+		}
+	}
+	return ""
+}
+
+// AddHyperlink adds a hyperlink to a document. Adding the hyperlink to a document
+// and setting it on a cell is more efficient than setting hyperlinks directly
+// on a cell.
+func (_adbc Document) AddHyperlink(url string) _ba.Hyperlink { return _adbc._ceea.AddHyperlink(url) }
+
+// Clear removes all of the content from within a run.
+func (_ddbca Run) Clear() { _ddbca._ffdac.EG_RunInnerContent = nil }
+
+// SetHorizontalBanding controls the conditional formatting for horizontal banding.
+func (_acbcg TableLook) SetHorizontalBanding(on bool) {
+	if !on {
+		_acbcg._cgfca.NoHBandAttr = &_ff.ST_OnOff{}
+		_acbcg._cgfca.NoHBandAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	} else {
+		_acbcg._cgfca.NoHBandAttr = &_ff.ST_OnOff{}
+		_acbcg._cgfca.NoHBandAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	}
+}
+func (_cadc Footnote) content() []*_feg.EG_ContentBlockContent {
+	var _caeg []*_feg.EG_ContentBlockContent
+	for _, _cdcgf := range _cadc._bcce.EG_BlockLevelElts {
+		_caeg = append(_caeg, _cdcgf.EG_ContentBlockContent...)
+	}
+	return _caeg
+}
+
+// SetRightPct sets the cell right margin
+func (_bfg CellMargins) SetRightPct(pct float64) {
+	_bfg._fab.Right = _feg.NewCT_TblWidth()
+	_faf(_bfg._fab.Right, pct)
+}
+
+// SetAfter sets the spacing that comes after the paragraph.
+func (_decd ParagraphSpacing) SetAfter(after _ge.Distance) {
+	_decd._babbe.AfterAttr = &_ff.ST_TwipsMeasure{}
+	_decd._babbe.AfterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(after / _ge.Twips))
+}
+
+// SetHeader sets a section header.
+func (_edgf Section) SetHeader(h Header, t _feg.ST_HdrFtr) {
+	_agfe := _feg.NewEG_HdrFtrReferences()
+	_edgf._dcbb.EG_HdrFtrReferences = append(_edgf._dcbb.EG_HdrFtrReferences, _agfe)
+	_agfe.HeaderReference = _feg.NewCT_HdrFtrRef()
+	_agfe.HeaderReference.TypeAttr = t
+	_bddcd := _edgf._dbdc._ceea.FindRIDForN(h.Index(), _d.HeaderType)
+	if _bddcd == "" {
+		_da.Log.Debug("\u0075\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u0068\u0065\u0061\u0064\u0065r \u0049\u0044")
+	}
+	_agfe.HeaderReference.IdAttr = _bddcd
+}
+
+// Paragraph is a paragraph within a document.
+type Paragraph struct {
+	_caeacd *Document
+	_debbb  *_feg.CT_P
+}
+
+// NewTableWidth returns a newly intialized TableWidth
+func NewTableWidth() TableWidth { return TableWidth{_feg.NewCT_TblWidth()} }
+func (_ebgda Paragraph) addFldChar() *_feg.CT_FldChar {
+	_bddba := _ebgda.AddRun()
+	_abbg := _bddba.X()
+	_dfgde := _feg.NewEG_RunInnerContent()
+	_bfab := _feg.NewCT_FldChar()
+	_dfgde.FldChar = _bfab
+	_abbg.EG_RunInnerContent = append(_abbg.EG_RunInnerContent, _dfgde)
+	return _bfab
+}
+
+// X return element of Node as interface, can be either *Paragraph, *Table and Run.
+func (_fgfd *Node) X() interface{} { return _fgfd._acagc }
+func _ebff(_agde *_feg.CT_P, _dfcb, _eggc map[int64]int64) {
+	for _, _accbe := range _agde.EG_PContent {
+		for _, _eeea := range _accbe.EG_ContentRunContent {
+			if _eeea.R != nil {
+				for _, _bffa := range _eeea.R.EG_RunInnerContent {
+					_fbac := _bffa.EndnoteReference
+					if _fbac != nil && _fbac.IdAttr > 0 {
+						if _ddfe, _fcdf := _eggc[_fbac.IdAttr]; _fcdf {
+							_fbac.IdAttr = _ddfe
+						}
+					}
+					_egddd := _bffa.FootnoteReference
+					if _egddd != nil && _egddd.IdAttr > 0 {
+						if _dcc, _dfgd := _dfcb[_egddd.IdAttr]; _dfgd {
+							_egddd.IdAttr = _dcc
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// RemoveParagraph removes a paragraph from the footnote.
+func (_ebaba Footnote) RemoveParagraph(p Paragraph) {
+	for _, _aacf := range _ebaba.content() {
+		for _bage, _fgbc := range _aacf.P {
+			if _fgbc == p._debbb {
+				copy(_aacf.P[_bage:], _aacf.P[_bage+1:])
+				_aacf.P = _aacf.P[0 : len(_aacf.P)-1]
+				return
+			}
+		}
+	}
+}
+func (_dadb *Document) validateBookmarks() error {
+	_aagde := make(map[string]struct{})
+	for _, _gffa := range _dadb.Bookmarks() {
+		if _, _cdg := _aagde[_gffa.Name()]; _cdg {
+			return _bd.Errorf("d\u0075\u0070\u006c\u0069\u0063\u0061t\u0065\u0020\u0062\u006f\u006f\u006b\u006d\u0061\u0072k\u0020\u0025\u0073 \u0066o\u0075\u006e\u0064", _gffa.Name())
+		}
+		_aagde[_gffa.Name()] = struct{}{}
+	}
+	return nil
+}
+func (_begb *Document) getWatermarkHeaderInnerContentPictures() []*_feg.CT_Picture {
+	var _efba []*_feg.CT_Picture
+	for _, _aebg := range _begb.Headers() {
+		for _, _febd := range _aebg.X().EG_ContentBlockContent {
+			for _, _aeace := range _febd.P {
+				for _, _aaag := range _aeace.EG_PContent {
+					for _, _bfac := range _aaag.EG_ContentRunContent {
+						if _bfac.R == nil {
 							continue
 						}
-						for _, _dce := range _eccc.R.EG_RunInnerContent {
-							if _dce.Pict == nil {
+						for _, _dabb := range _bfac.R.EG_RunInnerContent {
+							if _dabb.Pict == nil {
 								continue
 							}
-							_aggf := false
-							for _, _dgag := range _dce.Pict.Any {
-								_ccfd, _egdc := _dgag.(*_af.XSDAny)
-								if _egdc && _ccfd.XMLName.Local == "\u0073\u0068\u0061p\u0065" {
-									_aggf = true
+							_gfbfag := false
+							for _, _agae := range _dabb.Pict.Any {
+								_baee, _cedb := _agae.(*_d.XSDAny)
+								if _cedb && _baee.XMLName.Local == "\u0073\u0068\u0061p\u0065" {
+									_gfbfag = true
 								}
 							}
-							if _aggf {
-								_eadbc = append(_eadbc, _dce.Pict)
+							if _gfbfag {
+								_efba = append(_efba, _dabb.Pict)
 							}
 						}
 					}
@@ -4739,1342 +1268,4991 @@ func (_gage *Document) getWatermarkHeaderInnerContentPictures() []*_bea.CT_Pictu
 			}
 		}
 	}
-	return _eadbc
+	return _efba
 }
 
-// Properties returns the paragraph properties.
-func (_eege Paragraph) Properties() ParagraphProperties {
-	_eege.ensurePPr()
-	return ParagraphProperties{_eege._fagf, _eege._eagd.PPr}
+// SetEmboss sets the run to embossed text.
+func (_dbacd RunProperties) SetEmboss(b bool) {
+	if !b {
+		_dbacd._dbad.Emboss = nil
+	} else {
+		_dbacd._dbad.Emboss = _feg.NewCT_OnOff()
+	}
 }
 
-// RemoveMailMerge removes any mail merge settings
-func (_dbea Settings) RemoveMailMerge() { _dbea._cdbbf.MailMerge = nil }
-
-// Paragraphs returns the paragraphs defined in the cell.
-func (_abf Cell) Paragraphs() []Paragraph {
-	_dba := []Paragraph{}
-	for _, _aee := range _abf._gge.EG_BlockLevelElts {
-		for _, _cga := range _aee.EG_ContentBlockContent {
-			for _, _afdf := range _cga.P {
-				_dba = append(_dba, Paragraph{_abf._dga, _afdf})
-			}
+// IsEndnote returns a bool based on whether the run has a
+// footnote or not. Returns both a bool as to whether it has
+// a footnote as well as the ID of the footnote.
+func (_bbbc Run) IsEndnote() (bool, int64) {
+	if _bbbc._ffdac.EG_RunInnerContent != nil {
+		if _bbbc._ffdac.EG_RunInnerContent[0].EndnoteReference != nil {
+			return true, _bbbc._ffdac.EG_RunInnerContent[0].EndnoteReference.IdAttr
 		}
 	}
-	return _dba
-}
-
-// Paragraphs returns the paragraphs defined in a footer.
-func (_baga Footer) Paragraphs() []Paragraph {
-	_feace := []Paragraph{}
-	for _, _ebdc := range _baga._fcc.EG_ContentBlockContent {
-		for _, _dgba := range _ebdc.P {
-			_feace = append(_feace, Paragraph{_baga._aegg, _dgba})
-		}
-	}
-	for _, _bgbg := range _baga.Tables() {
-		for _, _eacg := range _bgbg.Rows() {
-			for _, _ceag := range _eacg.Cells() {
-				_feace = append(_feace, _ceag.Paragraphs()...)
-			}
-		}
-	}
-	return _feace
-}
-
-// SetTop sets the cell top margin
-func (_gbc CellMargins) SetTop(d _fc.Distance) {
-	_gbc._cdae.Top = _bea.NewCT_TblWidth()
-	_age(_gbc._cdae.Top, d)
-}
-func _age(_ddb *_bea.CT_TblWidth, _dad _fc.Distance) {
-	_ddb.TypeAttr = _bea.ST_TblWidthDxa
-	_ddb.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_ddb.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_ddb.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(_dad / _fc.Dxa))
+	return false, 0
 }
 
 // X returns the inner wrapped XML type.
-func (_bfcc Endnote) X() *_bea.CT_FtnEdn { return _bfcc._fagg }
+func (_dbga NumberingDefinition) X() *_feg.CT_AbstractNum { return _dbga._fcgg }
 
-// SetAll sets all of the borders to a given value.
-func (_gbdf ParagraphBorders) SetAll(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_gbdf.SetBottom(t, c, thickness)
-	_gbdf.SetLeft(t, c, thickness)
-	_gbdf.SetRight(t, c, thickness)
-	_gbdf.SetTop(t, c, thickness)
+// InsertRunBefore inserts a run in the paragraph before the relative run.
+func (_ffbag Paragraph) InsertRunBefore(relativeTo Run) Run {
+	return _ffbag.insertRun(relativeTo, true)
 }
 
-// SetTextWrapTopAndBottom sets the text wrap to top and bottom.
-func (_cc AnchoredDrawing) SetTextWrapTopAndBottom() {
-	_cc._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_cc._dgc.Choice.WrapTopAndBottom = _bea.NewWdCT_WrapTopBottom()
-	_cc._dgc.LayoutInCellAttr = true
-	_cc._dgc.AllowOverlapAttr = true
+// NumberingLevel is the definition for numbering for a particular level within
+// a NumberingDefinition.
+type NumberingLevel struct{ _fedb *_feg.CT_Lvl }
+
+// TableBorders allows manipulation of borders on a table.
+type TableBorders struct{ _ggfd *_feg.CT_TblBorders }
+
+// AddParagraph adds a paragraph to the header.
+func (_aacb Header) AddParagraph() Paragraph {
+	_bdbe := _feg.NewEG_ContentBlockContent()
+	_aacb._cccfd.EG_ContentBlockContent = append(_aacb._cccfd.EG_ContentBlockContent, _bdbe)
+	_ebba := _feg.NewCT_P()
+	_bdbe.P = append(_bdbe.P, _ebba)
+	return Paragraph{_aacb._ceegf, _ebba}
+}
+
+// X returns the inner wrapped XML type.
+func (_fgae Endnote) X() *_feg.CT_FtnEdn { return _fgae._fdbfe }
+
+// CharacterSpacingMeasure returns paragraph characters spacing with its measure which can be mm, cm, in, pt, pc or pi.
+func (_bbca ParagraphProperties) CharacterSpacingMeasure() string {
+	if _dgage := _bbca._gegab.RPr.Spacing; _dgage != nil {
+		_eggcf := _dgage.ValAttr
+		if _eggcf.ST_UniversalMeasure != nil {
+			return *_eggcf.ST_UniversalMeasure
+		}
+	}
+	return ""
+}
+
+// Validate validates the structure and in cases where it't possible, the ranges
+// of elements within a document. A validation error dones't mean that the
+// document won't work in MS Word or LibreOffice, but it's worth checking into.
+func (_fbdg *Document) Validate() error {
+	if _fbdg == nil || _fbdg._edec == nil {
+		return _be.New("\u0064o\u0063\u0075m\u0065\u006e\u0074\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065")
+	}
+	for _, _ebad := range []func() error{_fbdg.validateTableCells, _fbdg.validateBookmarks} {
+		if _ddfd := _ebad(); _ddfd != nil {
+			return _ddfd
+		}
+	}
+	if _dead := _fbdg._edec.Validate(); _dead != nil {
+		return _dead
+	}
+	return nil
+}
+
+// SetBottom sets the bottom border to a specified type, color and thickness.
+func (_ad CellBorders) SetBottom(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ad._bfb.Bottom = _feg.NewCT_Border()
+	_dgdab(_ad._bfb.Bottom, t, c, thickness)
+}
+
+// Headers returns the headers defined in the document.
+func (_caee *Document) Headers() []Header {
+	_dbd := []Header{}
+	for _, _edg := range _caee._cge {
+		_dbd = append(_dbd, Header{_caee, _edg})
+	}
+	return _dbd
+}
+
+// AddFooter creates a Footer associated with the document, but doesn't add it
+// to the document for display.
+func (_agb *Document) AddFooter() Footer {
+	_dbce := _feg.NewFtr()
+	_agb._cfbe = append(_agb._cfbe, _dbce)
+	_bgb := _bd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", len(_agb._cfbe))
+	_agb._ceea.AddRelationship(_bgb, _d.FooterType)
+	_agb.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_bgb, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0066\u006f\u006f\u0074e\u0072\u002b\u0078\u006d\u006c")
+	_agb._fef = append(_agb._fef, _ba.NewRelationships())
+	return Footer{_agb, _dbce}
+}
+
+// SetShading controls the cell shading.
+func (_bge CellProperties) SetShading(shd _feg.ST_Shd, foreground, fill _fe.Color) {
+	if shd == _feg.ST_ShdUnset {
+		_bge._fge.Shd = nil
+	} else {
+		_bge._fge.Shd = _feg.NewCT_Shd()
+		_bge._fge.Shd.ValAttr = shd
+		_bge._fge.Shd.ColorAttr = &_feg.ST_HexColor{}
+		if foreground.IsAuto() {
+			_bge._fge.Shd.ColorAttr.ST_HexColorAuto = _feg.ST_HexColorAutoAuto
+		} else {
+			_bge._fge.Shd.ColorAttr.ST_HexColorRGB = foreground.AsRGBString()
+		}
+		_bge._fge.Shd.FillAttr = &_feg.ST_HexColor{}
+		if fill.IsAuto() {
+			_bge._fge.Shd.FillAttr.ST_HexColorAuto = _feg.ST_HexColorAutoAuto
+		} else {
+			_bge._fge.Shd.FillAttr.ST_HexColorRGB = fill.AsRGBString()
+		}
+	}
+}
+
+const (
+	OnOffValueUnset OnOffValue = iota
+	OnOffValueOff
+	OnOffValueOn
+)
+
+// IgnoreSpaceBetweenParagraphOfSameStyle sets contextual spacing.
+func (_fbceb Paragraph) IgnoreSpaceBetweenParagraphOfSameStyle() {
+	_fbceb.ensurePPr()
+	if _fbceb._debbb.PPr.ContextualSpacing == nil {
+		_fbceb._debbb.PPr.ContextualSpacing = _feg.NewCT_OnOff()
+	}
+	_fbceb._debbb.PPr.ContextualSpacing.ValAttr = &_ff.ST_OnOff{ST_OnOff1: _ff.ST_OnOff1On}
+}
+
+// SetLinkedStyle sets the style that this style is linked to.
+func (_fgbeg Style) SetLinkedStyle(name string) {
+	if name == "" {
+		_fgbeg._daagf.Link = nil
+	} else {
+		_fgbeg._daagf.Link = _feg.NewCT_String()
+		_fgbeg._daagf.Link.ValAttr = name
+	}
+}
+
+// AnchoredDrawing is an absolutely positioned image within a document page.
+type AnchoredDrawing struct {
+	_cee *Document
+	_cg  *_feg.WdAnchor
+}
+
+func (_fcdab *WatermarkPicture) getShapeType() *_d.XSDAny {
+	return _fcdab.getInnerElement("\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e")
+}
+
+// SetLeft sets the cell left margin
+func (_dbf CellMargins) SetLeft(d _ge.Distance) {
+	_dbf._fab.Left = _feg.NewCT_TblWidth()
+	_ffde(_dbf._fab.Left, d)
+}
+func _gede(_baaf *Document, _fbabf Paragraph) listItemInfo {
+	if _baaf.Numbering.X() == nil {
+		return listItemInfo{}
+	}
+	if len(_baaf.Numbering.Definitions()) < 1 {
+		return listItemInfo{}
+	}
+	_gfcae := _fbec(_fbabf)
+	if _gfcae == nil {
+		return listItemInfo{}
+	}
+	_caad := _baaf.GetNumberingLevelByIds(_gfcae.NumId.ValAttr, _gfcae.Ilvl.ValAttr)
+	if _dbfd := _caad.X(); _dbfd == nil {
+		return listItemInfo{}
+	}
+	_egabb := int64(0)
+	for _, _ebbb := range _baaf.Numbering._fdad.Num {
+		if _ebbb != nil && _ebbb.NumIdAttr == _gfcae.NumId.ValAttr {
+			_egabb = _ebbb.AbstractNumId.ValAttr
+		}
+	}
+	return listItemInfo{FromParagraph: &_fbabf, AbstractNumId: &_egabb, NumberingLevel: &_caad}
+}
+func _cfdac() *_dac.Handles {
+	_eeab := _dac.NewHandles()
+	_beff := _dac.NewCT_H()
+	_aadd := "\u0023\u0030\u002c\u0062\u006f\u0074\u0074\u006f\u006dR\u0069\u0067\u0068\u0074"
+	_beff.PositionAttr = &_aadd
+	_dbagg := "\u0036\u0036\u0032\u0039\u002c\u0031\u0034\u0039\u0037\u0031"
+	_beff.XrangeAttr = &_dbagg
+	_eeab.H = []*_dac.CT_H{_beff}
+	return _eeab
+}
+
+// SetSize sets the font size for a run.
+func (_gedb RunProperties) SetSize(size _ge.Distance) {
+	_gedb._dbad.Sz = _feg.NewCT_HpsMeasure()
+	_gedb._dbad.Sz.ValAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(size / _ge.HalfPoint))
+	_gedb._dbad.SzCs = _feg.NewCT_HpsMeasure()
+	_gedb._dbad.SzCs.ValAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(size / _ge.HalfPoint))
+}
+
+// RemoveParagraph removes a paragraph from a document.
+func (_fbe *Document) RemoveParagraph(p Paragraph) {
+	if _fbe._edec.Body == nil {
+		return
+	}
+	for _, _adce := range _fbe._edec.Body.EG_BlockLevelElts {
+		for _, _baf := range _adce.EG_ContentBlockContent {
+			for _agf, _cagd := range _baf.P {
+				if _cagd == p._debbb {
+					copy(_baf.P[_agf:], _baf.P[_agf+1:])
+					_baf.P = _baf.P[0 : len(_baf.P)-1]
+					return
+				}
+			}
+			if _baf.Sdt != nil && _baf.Sdt.SdtContent != nil && _baf.Sdt.SdtContent.P != nil {
+				for _cfea, _dfe := range _baf.Sdt.SdtContent.P {
+					if _dfe == p._debbb {
+						copy(_baf.P[_cfea:], _baf.P[_cfea+1:])
+						_baf.P = _baf.P[0 : len(_baf.P)-1]
+						return
+					}
+				}
+			}
+		}
+	}
+	for _, _bfec := range _fbe.Tables() {
+		for _, _gefa := range _bfec.Rows() {
+			for _, _bdee := range _gefa.Cells() {
+				for _, _bdde := range _bdee._fgc.EG_BlockLevelElts {
+					for _, _dceg := range _bdde.EG_ContentBlockContent {
+						for _ffb, _caec := range _dceg.P {
+							if _caec == p._debbb {
+								copy(_dceg.P[_ffb:], _dceg.P[_ffb+1:])
+								_dceg.P = _dceg.P[0 : len(_dceg.P)-1]
+								return
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	for _, _ccbc := range _fbe.Headers() {
+		_ccbc.RemoveParagraph(p)
+	}
+	for _, _gfa := range _fbe.Footers() {
+		_gfa.RemoveParagraph(p)
+	}
+}
+
+// AddImage adds an image to the document package, returning a reference that
+// can be used to add the image to a run and place it in the document contents.
+func (_cebg Header) AddImage(i _ba.Image) (_ba.ImageRef, error) {
+	var _ecef _ba.Relationships
+	for _bccga, _fddf := range _cebg._ceegf._cge {
+		if _fddf == _cebg._cccfd {
+			_ecef = _cebg._ceegf._dc[_bccga]
+		}
+	}
+	_gbeg := _ba.MakeImageRef(i, &_cebg._ceegf.DocBase, _ecef)
+	if i.Data == nil && i.Path == "" {
+		return _gbeg, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
+	}
+	if i.Format == "" {
+		return _gbeg, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
+	}
+	if i.Size.X == 0 || i.Size.Y == 0 {
+		return _gbeg, _be.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
+	}
+	_cebg._ceegf.Images = append(_cebg._ceegf.Images, _gbeg)
+	_dffg := _bd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_cebg._ceegf.Images), i.Format)
+	_gbegc := _ecef.AddRelationship(_dffg, _d.ImageType)
+	_gbeg.SetRelID(_gbegc.X().IdAttr)
+	return _gbeg, nil
+}
+
+// X returns the inner wrapped XML type.
+func (_ae AnchoredDrawing) X() *_feg.WdAnchor { return _ae._cg }
+func (_gadc Paragraph) ensurePPr() {
+	if _gadc._debbb.PPr == nil {
+		_gadc._debbb.PPr = _feg.NewCT_PPr()
+	}
+}
+
+// SetEffect sets a text effect on the run.
+func (_cfdfb RunProperties) SetEffect(e _feg.ST_TextEffect) {
+	if e == _feg.ST_TextEffectUnset {
+		_cfdfb._dbad.Effect = nil
+	} else {
+		_cfdfb._dbad.Effect = _feg.NewCT_TextEffect()
+		_cfdfb._dbad.Effect.ValAttr = _feg.ST_TextEffectShimmer
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_ecadd Paragraph) X() *_feg.CT_P { return _ecadd._debbb }
+
+// Cells returns the cells defined in the table.
+func (_bgeg Row) Cells() []Cell {
+	_adfbe := []Cell{}
+	for _, _badbg := range _bgeg._befd.EG_ContentCellContent {
+		for _, _agcd := range _badbg.Tc {
+			_adfbe = append(_adfbe, Cell{_bgeg._efgdc, _agcd})
+		}
+		if _badbg.Sdt != nil && _badbg.Sdt.SdtContent != nil {
+			for _, _fbbe := range _badbg.Sdt.SdtContent.Tc {
+				_adfbe = append(_adfbe, Cell{_bgeg._efgdc, _fbbe})
+			}
+		}
+	}
+	return _adfbe
+}
+
+// SetOrigin sets the origin of the image.  It defaults to ST_RelFromHPage and
+// ST_RelFromVPage
+func (_bad AnchoredDrawing) SetOrigin(h _feg.WdST_RelFromH, v _feg.WdST_RelFromV) {
+	_bad._cg.PositionH.RelativeFromAttr = h
+	_bad._cg.PositionV.RelativeFromAttr = v
+}
+
+// SetAll sets all of the borders to a given value.
+func (_fd CellBorders) SetAll(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_fd.SetBottom(t, c, thickness)
+	_fd.SetLeft(t, c, thickness)
+	_fd.SetRight(t, c, thickness)
+	_fd.SetTop(t, c, thickness)
+	_fd.SetInsideHorizontal(t, c, thickness)
+	_fd.SetInsideVertical(t, c, thickness)
+}
+
+// NewAnchorDrawWrapOptions return anchor drawing options property.
+func NewAnchorDrawWrapOptions() *AnchorDrawWrapOptions {
+	_eae := &AnchorDrawWrapOptions{}
+	if !_eae._eaa {
+		_bed, _cd := _cfb()
+		_eae._ffd = _bed
+		_eae._ec = _cd
+	}
+	return _eae
+}
+
+// Footnotes returns the footnotes defined in the document.
+func (_fgg *Document) Footnotes() []Footnote {
+	_acaa := []Footnote{}
+	for _, _aege := range _fgg._cfc.CT_Footnotes.Footnote {
+		_acaa = append(_acaa, Footnote{_fgg, _aege})
+	}
+	return _acaa
+}
+
+// ExtractTextOptions extraction text options.
+type ExtractTextOptions struct {
+	WithNumbering   bool
+	NumberingIndent string
+}
+
+// SetAllowOverlapAttr sets the allowOverlap attribute of anchor.
+func (_fa AnchoredDrawing) SetAllowOverlapAttr(val bool) { _fa._cg.AllowOverlapAttr = val }
+
+// X returns the inner wrapped XML type.
+func (_gbaa TableConditionalFormatting) X() *_feg.CT_TblStylePr { return _gbaa._geec }
+
+// Control returns an *axcontrol.Control object contained in the run or the nil value in case of no controls.
+func (_efbff Run) Control() *_de.Control {
+	if _bfcgfg := _efbff._ffdac.EG_RunInnerContent; _bfcgfg != nil {
+		if _cece := _bfcgfg[0].Object; _cece != nil {
+			if _geeg := _cece.Choice; _geeg != nil {
+				if _daeg := _geeg.Control; _daeg != nil {
+					if _daeg.IdAttr != nil {
+						_bgcd := _efbff._cffb.GetDocRelTargetByID(*_daeg.IdAttr)
+						for _, _baffe := range _efbff._cffb._gdfe {
+							if _bgcd == _baffe.TargetAttr {
+								return _baffe
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+func (_edfa *Document) putNode(_bgdd, _gcedb Node, _edgg bool) bool {
+	_edfa.insertImageFromNode(_gcedb)
+	_edfa.insertStyleFromNode(_gcedb)
+	switch _fcfd := _gcedb._acagc.(type) {
+	case *Paragraph:
+		if _gbec, _fbcc := _bgdd.X().(*Paragraph); _fbcc {
+			_edfa.appendParagraph(_gbec, *_fcfd, _edgg)
+			return true
+		} else {
+			for _, _gbfgdg := range _bgdd.Children {
+				if _dacc := _edfa.putNode(_gbfgdg, _gcedb, _edgg); _dacc {
+					break
+				}
+			}
+		}
+	case *Table:
+		if _ded, _bcg := _bgdd.X().(*Paragraph); _bcg {
+			_bdeec := _edfa.appendTable(_ded, *_fcfd, _edgg)
+			_bdeec._gfbd = _fcfd._gfbd
+			return true
+		} else {
+			for _, _edecc := range _bgdd.Children {
+				if _aeddd := _edfa.putNode(_edecc, _gcedb, _edgg); _aeddd {
+					break
+				}
+			}
+		}
+	}
+	return false
+}
+
+// GetWrapPathLineTo return wrapPath lineTo value.
+func (_beg AnchorDrawWrapOptions) GetWrapPathLineTo() []*_bg.CT_Point2D { return _beg._ec }
+
+// InitializeDefault constructs a default numbering.
+func (_cggcd Numbering) InitializeDefault() {
+	_cegc := _feg.NewCT_AbstractNum()
+	_cegc.MultiLevelType = _feg.NewCT_MultiLevelType()
+	_cegc.MultiLevelType.ValAttr = _feg.ST_MultiLevelTypeHybridMultilevel
+	_cggcd._fdad.AbstractNum = append(_cggcd._fdad.AbstractNum, _cegc)
+	_cegc.AbstractNumIdAttr = 1
+	const _ceaac = 720
+	const _aebbd = 720
+	const _eccad = 360
+	for _fefbe := 0; _fefbe < 9; _fefbe++ {
+		_ebagb := _feg.NewCT_Lvl()
+		_ebagb.IlvlAttr = int64(_fefbe)
+		_ebagb.Start = _feg.NewCT_DecimalNumber()
+		_ebagb.Start.ValAttr = 1
+		_ebagb.NumFmt = _feg.NewCT_NumFmt()
+		_ebagb.NumFmt.ValAttr = _feg.ST_NumberFormatBullet
+		_ebagb.Suff = _feg.NewCT_LevelSuffix()
+		_ebagb.Suff.ValAttr = _feg.ST_LevelSuffixNothing
+		_ebagb.LvlText = _feg.NewCT_LevelText()
+		_ebagb.LvlText.ValAttr = _d.String("\uf0b7")
+		_ebagb.LvlJc = _feg.NewCT_Jc()
+		_ebagb.LvlJc.ValAttr = _feg.ST_JcLeft
+		_ebagb.RPr = _feg.NewCT_RPr()
+		_ebagb.RPr.RFonts = _feg.NewCT_Fonts()
+		_ebagb.RPr.RFonts.AsciiAttr = _d.String("\u0053\u0079\u006d\u0062\u006f\u006c")
+		_ebagb.RPr.RFonts.HAnsiAttr = _d.String("\u0053\u0079\u006d\u0062\u006f\u006c")
+		_ebagb.RPr.RFonts.HintAttr = _feg.ST_HintDefault
+		_ebagb.PPr = _feg.NewCT_PPrGeneral()
+		_ebef := int64(_fefbe*_aebbd + _ceaac)
+		_ebagb.PPr.Ind = _feg.NewCT_Ind()
+		_ebagb.PPr.Ind.LeftAttr = &_feg.ST_SignedTwipsMeasure{}
+		_ebagb.PPr.Ind.LeftAttr.Int64 = _d.Int64(_ebef)
+		_ebagb.PPr.Ind.HangingAttr = &_ff.ST_TwipsMeasure{}
+		_ebagb.PPr.Ind.HangingAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(_eccad))
+		_cegc.Lvl = append(_cegc.Lvl, _ebagb)
+	}
+	_dbed := _feg.NewCT_Num()
+	_dbed.NumIdAttr = 1
+	_dbed.AbstractNumId = _feg.NewCT_DecimalNumber()
+	_dbed.AbstractNumId.ValAttr = 1
+	_cggcd._fdad.Num = append(_cggcd._fdad.Num, _dbed)
+}
+
+// WatermarkPicture is watermark picture within document.
+type WatermarkPicture struct {
+	_cagc  *_feg.CT_Picture
+	_cggbc *_cb.ShapeStyle
+	_ebgdc *_dac.Shape
+	_dgccg *_dac.Shapetype
+}
+
+// SetLastRow controls the conditional formatting for the last row in a table.
+// This is called the 'Total' row within Word.
+func (_bbdba TableLook) SetLastRow(on bool) {
+	if !on {
+		_bbdba._cgfca.LastRowAttr = &_ff.ST_OnOff{}
+		_bbdba._cgfca.LastRowAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	} else {
+		_bbdba._cgfca.LastRowAttr = &_ff.ST_OnOff{}
+		_bbdba._cgfca.LastRowAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	}
+}
+
+// Tables returns the tables defined in the header.
+func (_eegf Header) Tables() []Table {
+	_afaac := []Table{}
+	if _eegf._cccfd == nil {
+		return nil
+	}
+	for _, _cdac := range _eegf._cccfd.EG_ContentBlockContent {
+		_afaac = append(_afaac, _eegf._ceegf.tables(_cdac)...)
+	}
+	return _afaac
+}
+
+// AddTable adds a table to the table cell.
+func (_accf Cell) AddTable() Table {
+	_cdc := _feg.NewEG_BlockLevelElts()
+	_accf._fgc.EG_BlockLevelElts = append(_accf._fgc.EG_BlockLevelElts, _cdc)
+	_efg := _feg.NewEG_ContentBlockContent()
+	_cdc.EG_ContentBlockContent = append(_cdc.EG_ContentBlockContent, _efg)
+	_eaag := _feg.NewCT_Tbl()
+	_efg.Tbl = append(_efg.Tbl, _eaag)
+	return Table{_accf._dbcd, _eaag}
+}
+
+// TableInfo is used for keep information about a table, a row and a cell where the text is located.
+type TableInfo struct {
+	Table    *_feg.CT_Tbl
+	Row      *_feg.CT_Row
+	Cell     *_feg.CT_Tc
+	RowIndex int
+	ColIndex int
+}
+
+// Run is a run of text within a paragraph that shares the same formatting.
+type Run struct {
+	_cffb  *Document
+	_ffdac *_feg.CT_R
+}
+
+func (_dfade Paragraph) insertRun(_deggb Run, _ffcga bool) Run {
+	for _, _cegeb := range _dfade._debbb.EG_PContent {
+		for _cfba, _gebb := range _cegeb.EG_ContentRunContent {
+			if _gebb.R == _deggb.X() {
+				_fadd := _feg.NewCT_R()
+				_cegeb.EG_ContentRunContent = append(_cegeb.EG_ContentRunContent, nil)
+				if _ffcga {
+					copy(_cegeb.EG_ContentRunContent[_cfba+1:], _cegeb.EG_ContentRunContent[_cfba:])
+					_cegeb.EG_ContentRunContent[_cfba] = _feg.NewEG_ContentRunContent()
+					_cegeb.EG_ContentRunContent[_cfba].R = _fadd
+				} else {
+					copy(_cegeb.EG_ContentRunContent[_cfba+2:], _cegeb.EG_ContentRunContent[_cfba+1:])
+					_cegeb.EG_ContentRunContent[_cfba+1] = _feg.NewEG_ContentRunContent()
+					_cegeb.EG_ContentRunContent[_cfba+1].R = _fadd
+				}
+				return Run{_dfade._caeacd, _fadd}
+			}
+			if _gebb.Sdt != nil && _gebb.Sdt.SdtContent != nil {
+				for _, _fcbga := range _gebb.Sdt.SdtContent.EG_ContentRunContent {
+					if _fcbga.R == _deggb.X() {
+						_fdeb := _feg.NewCT_R()
+						_gebb.Sdt.SdtContent.EG_ContentRunContent = append(_gebb.Sdt.SdtContent.EG_ContentRunContent, nil)
+						if _ffcga {
+							copy(_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba+1:], _gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba:])
+							_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba] = _feg.NewEG_ContentRunContent()
+							_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba].R = _fdeb
+						} else {
+							copy(_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba+2:], _gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba+1:])
+							_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba+1] = _feg.NewEG_ContentRunContent()
+							_gebb.Sdt.SdtContent.EG_ContentRunContent[_cfba+1].R = _fdeb
+						}
+						return Run{_dfade._caeacd, _fdeb}
+					}
+				}
+			}
+		}
+	}
+	return _dfade.AddRun()
+}
+
+// X returns the inner wrapped XML type.
+func (_bfeg Header) X() *_feg.Hdr { return _bfeg._cccfd }
+
+// InlineDrawing is an inlined image within a run.
+type InlineDrawing struct {
+	_gbaba *Document
+	_feag  *_feg.WdInline
+}
+
+func (_dbbe Endnote) id() int64 { return _dbbe._fdbfe.IdAttr }
+
+// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
+// document.
+func (_aafa *Document) GetChartSpaceByRelId(relId string) *_cf.ChartSpace {
+	_abdd := _aafa._ceea.GetTargetByRelId(relId)
+	for _, _gddbe := range _aafa._ddf {
+		if _abdd == _gddbe.Target() {
+			return _gddbe._ceg
+		}
+	}
+	return nil
+}
+
+// HasFootnotes returns a bool based on the presence or abscence of footnotes within
+// the document.
+func (_fcaf *Document) HasFootnotes() bool { return _fcaf._cfc != nil }
+
+type listItemInfo struct {
+	FromStyle      *Style
+	FromParagraph  *Paragraph
+	AbstractNumId  *int64
+	NumberingLevel *NumberingLevel
+}
+
+// Fonts allows manipulating a style or run's fonts.
+type Fonts struct{ _dbaf *_feg.CT_Fonts }
+
+// SetText sets the text to be used in bullet mode.
+func (_eccf NumberingLevel) SetText(t string) {
+	if t == "" {
+		_eccf._fedb.LvlText = nil
+	} else {
+		_eccf._fedb.LvlText = _feg.NewCT_LevelText()
+		_eccf._fedb.LvlText.ValAttr = _d.String(t)
+	}
+}
+
+// Paragraphs returns the paragraphs defined in the cell.
+func (_cfa Cell) Paragraphs() []Paragraph {
+	_dbae := []Paragraph{}
+	for _, _bfc := range _cfa._fgc.EG_BlockLevelElts {
+		for _, _fec := range _bfc.EG_ContentBlockContent {
+			for _, _gbb := range _fec.P {
+				_dbae = append(_dbae, Paragraph{_cfa._dbcd, _gbb})
+			}
+		}
+	}
+	return _dbae
+}
+
+// SetRightIndent controls right indent of paragraph.
+func (_edda Paragraph) SetRightIndent(m _ge.Distance) {
+	_edda.ensurePPr()
+	_fgfc := _edda._debbb.PPr
+	if _fgfc.Ind == nil {
+		_fgfc.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_fgfc.Ind.RightAttr = nil
+	} else {
+		_fgfc.Ind.RightAttr = &_feg.ST_SignedTwipsMeasure{}
+		_fgfc.Ind.RightAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// UnderlineColor returns the hex color value of paragraph underline.
+func (_bdeff ParagraphProperties) UnderlineColor() string {
+	if _ffcdg := _bdeff._gegab.RPr.U; _ffcdg != nil {
+		_aaee := _ffcdg.ColorAttr
+		if _aaee != nil && _aaee.ST_HexColorRGB != nil {
+			return *_aaee.ST_HexColorRGB
+		}
+	}
+	return ""
+}
+
+// AddWatermarkText adds new watermark text to the document.
+func (_bgga *Document) AddWatermarkText(text string) WatermarkText {
+	var _bbcb []Header
+	if _ccbg, _dbaea := _bgga.BodySection().GetHeader(_feg.ST_HdrFtrDefault); _dbaea {
+		_bbcb = append(_bbcb, _ccbg)
+	}
+	if _eage, _gbdc := _bgga.BodySection().GetHeader(_feg.ST_HdrFtrEven); _gbdc {
+		_bbcb = append(_bbcb, _eage)
+	}
+	if _bfff, _fbgg := _bgga.BodySection().GetHeader(_feg.ST_HdrFtrFirst); _fbgg {
+		_bbcb = append(_bbcb, _bfff)
+	}
+	if len(_bbcb) < 1 {
+		_abf := _bgga.AddHeader()
+		_bgga.BodySection().SetHeader(_abf, _feg.ST_HdrFtrDefault)
+		_bbcb = append(_bbcb, _abf)
+	}
+	_ddda := NewWatermarkText()
+	for _, _ffg := range _bbcb {
+		_dbac := _ffg.Paragraphs()
+		if len(_dbac) < 1 {
+			_cddb := _ffg.AddParagraph()
+			_cddb.AddRun().AddText("")
+		}
+		for _, _ddbc := range _ffg.X().EG_ContentBlockContent {
+			for _, _bgba := range _ddbc.P {
+				for _, _gega := range _bgba.EG_PContent {
+					for _, _begd := range _gega.EG_ContentRunContent {
+						if _begd.R == nil {
+							continue
+						}
+						for _, _afg := range _begd.R.EG_RunInnerContent {
+							_afg.Pict = _ddda._bfecc
+							break
+						}
+					}
+				}
+			}
+		}
+	}
+	_ddda.SetText(text)
+	return _ddda
+}
+func _faf(_gecb *_feg.CT_TblWidth, _cag float64) {
+	_gecb.TypeAttr = _feg.ST_TblWidthPct
+	_gecb.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_gecb.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_gecb.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(_cag * 50))
+}
+
+// SetTextWrapNone unsets text wrapping so the image can float on top of the
+// text. When used in conjunction with X/Y Offset relative to the page it can be
+// used to place a logo at the top of a page at an absolute position that
+// doesn't interfere with text.
+func (_bf AnchoredDrawing) SetTextWrapNone() {
+	_bf._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_bf._cg.Choice.WrapNone = _feg.NewWdCT_WrapNone()
+}
+
+// X returns the inner wrapped XML type.
+func (_bb Cell) X() *_feg.CT_Tc    { return _bb._fgc }
+func (_cgcd *chart) RelId() string { return _cgcd._bdd }
+
+// SetLeftPct sets the cell left margin
+func (_efe CellMargins) SetLeftPct(pct float64) {
+	_efe._fab.Left = _feg.NewCT_TblWidth()
+	_faf(_efe._fab.Left, pct)
+}
+
+// ComplexSizeValue returns the value of paragraph font size for complex fonts in points.
+func (_dddg ParagraphProperties) ComplexSizeValue() float64 {
+	if _gaaea := _dddg._gegab.RPr.SzCs; _gaaea != nil {
+		_dffff := _gaaea.ValAttr
+		if _dffff.ST_UnsignedDecimalNumber != nil {
+			return float64(*_dffff.ST_UnsignedDecimalNumber) / 2
+		}
+	}
+	return 0.0
+}
+
+// SetTextStyleItalic set text style of watermark to italic.
+func (_bgef *WatermarkText) SetTextStyleItalic(value bool) {
+	if _bgef._bdca != nil {
+		_addbb := _bgef.GetStyle()
+		_addbb.SetItalic(value)
+		_bgef.SetStyle(_addbb)
+	}
+}
+
+// ClearContent clears any content in the run (text, tabs, breaks, etc.)
+func (_dcead Run) ClearContent() { _dcead._ffdac.EG_RunInnerContent = nil }
+
+// SetWrapPathStart sets wrapPath start value.
+func (_aeg AnchorDrawWrapOptions) SetWrapPathStart(coordinate *_bg.CT_Point2D) {
+	_aeg._ffd = coordinate
+}
+
+// Properties returns the table properties.
+func (_eaga Table) Properties() TableProperties {
+	if _eaga._gfbd.TblPr == nil {
+		_eaga._gfbd.TblPr = _feg.NewCT_TblPr()
+	}
+	return TableProperties{_eaga._gfbd.TblPr}
+}
+func _gfgd(_agfgc string) mergeFieldInfo {
+	_facb := []string{}
+	_cccdf := _ga.Buffer{}
+	_dcda := -1
+	for _cfgf, _eeafe := range _agfgc {
+		switch _eeafe {
+		case ' ':
+			if _cccdf.Len() != 0 {
+				_facb = append(_facb, _cccdf.String())
+			}
+			_cccdf.Reset()
+		case '"':
+			if _dcda != -1 {
+				_facb = append(_facb, _agfgc[_dcda+1:_cfgf])
+				_dcda = -1
+			} else {
+				_dcda = _cfgf
+			}
+		default:
+			_cccdf.WriteRune(_eeafe)
+		}
+	}
+	if _cccdf.Len() != 0 {
+		_facb = append(_facb, _cccdf.String())
+	}
+	_abbb := mergeFieldInfo{}
+	for _dbdg := 0; _dbdg < len(_facb)-1; _dbdg++ {
+		_aefg := _facb[_dbdg]
+		switch _aefg {
+		case "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044":
+			_abbb._gfag = _facb[_dbdg+1]
+			_dbdg++
+		case "\u005c\u0066":
+			_abbb._bdce = _facb[_dbdg+1]
+			_dbdg++
+		case "\u005c\u0062":
+			_abbb._bbdaf = _facb[_dbdg+1]
+			_dbdg++
+		case "\u005c\u002a":
+			switch _facb[_dbdg+1] {
+			case "\u0055\u0070\u0070e\u0072":
+				_abbb._cddbf = true
+			case "\u004c\u006f\u0077e\u0072":
+				_abbb._bebe = true
+			case "\u0043\u0061\u0070\u0073":
+				_abbb._dddd = true
+			case "\u0046\u0069\u0072\u0073\u0074\u0043\u0061\u0070":
+				_abbb._gecfa = true
+			}
+			_dbdg++
+		}
+	}
+	return _abbb
+}
+
+// AddParagraph adds a paragraph to the footer.
+func (_gceb Footer) AddParagraph() Paragraph {
+	_ffdb := _feg.NewEG_ContentBlockContent()
+	_gceb._fcab.EG_ContentBlockContent = append(_gceb._fcab.EG_ContentBlockContent, _ffdb)
+	_bcac := _feg.NewCT_P()
+	_ffdb.P = append(_ffdb.P, _bcac)
+	return Paragraph{_gceb._aefd, _bcac}
+}
+
+// GetImage returns the ImageRef associated with an AnchoredDrawing.
+func (_ffc AnchoredDrawing) GetImage() (_ba.ImageRef, bool) {
+	_ea := _ffc._cg.Graphic.GraphicData.Any
+	if len(_ea) > 0 {
+		_aef, _gda := _ea[0].(*_cbc.Pic)
+		if _gda {
+			if _aef.BlipFill != nil && _aef.BlipFill.Blip != nil && _aef.BlipFill.Blip.EmbedAttr != nil {
+				return _ffc._cee.GetImageByRelID(*_aef.BlipFill.Blip.EmbedAttr)
+			}
+		}
+	}
+	return _ba.ImageRef{}, false
+}
+
+// Style returns the style for a paragraph, or an empty string if it is unset.
+func (_gegeb Paragraph) Style() string {
+	if _gegeb._debbb.PPr != nil && _gegeb._debbb.PPr.PStyle != nil {
+		return _gegeb._debbb.PPr.PStyle.ValAttr
+	}
+	return ""
+}
+func (_acea Styles) initializeDocDefaults() {
+	_acea._dgebg.DocDefaults = _feg.NewCT_DocDefaults()
+	_acea._dgebg.DocDefaults.RPrDefault = _feg.NewCT_RPrDefault()
+	_acea._dgebg.DocDefaults.RPrDefault.RPr = _feg.NewCT_RPr()
+	_cbccf := RunProperties{_acea._dgebg.DocDefaults.RPrDefault.RPr}
+	_cbccf.SetSize(12 * _ge.Point)
+	_cbccf.Fonts().SetASCIITheme(_feg.ST_ThemeMajorAscii)
+	_cbccf.Fonts().SetEastAsiaTheme(_feg.ST_ThemeMajorEastAsia)
+	_cbccf.Fonts().SetHANSITheme(_feg.ST_ThemeMajorHAnsi)
+	_cbccf.Fonts().SetCSTheme(_feg.ST_ThemeMajorBidi)
+	_cbccf.X().Lang = _feg.NewCT_Language()
+	_cbccf.X().Lang.ValAttr = _d.String("\u0065\u006e\u002dU\u0053")
+	_cbccf.X().Lang.EastAsiaAttr = _d.String("\u0065\u006e\u002dU\u0053")
+	_cbccf.X().Lang.BidiAttr = _d.String("\u0061\u0072\u002dS\u0041")
+	_acea._dgebg.DocDefaults.PPrDefault = _feg.NewCT_PPrDefault()
+}
+
+// Definitions returns the defined numbering definitions.
+func (_bfbdg Numbering) Definitions() []NumberingDefinition {
+	_gabec := []NumberingDefinition{}
+	if _bfbdg._fdad != nil {
+		for _, _cddd := range _bfbdg._fdad.AbstractNum {
+			_gabec = append(_gabec, NumberingDefinition{_cddd})
+		}
+	}
+	return _gabec
+}
+
+// VerticalAlign returns the value of run vertical align.
+func (_gafcc RunProperties) VerticalAlignment() _ff.ST_VerticalAlignRun {
+	if _egcfd := _gafcc._dbad.VertAlign; _egcfd != nil {
+		return _egcfd.ValAttr
+	}
+	return 0
+}
+
+// BodySection returns the default body section used for all preceding
+// paragraphs until the previous Section. If there is no previous sections, the
+// body section applies to the entire document.
+func (_bdcg *Document) BodySection() Section {
+	if _bdcg._edec.Body.SectPr == nil {
+		_bdcg._edec.Body.SectPr = _feg.NewCT_SectPr()
+	}
+	return Section{_bdcg, _bdcg._edec.Body.SectPr}
+}
+
+// CellProperties returns the cell properties.
+func (_agaef TableConditionalFormatting) CellProperties() CellProperties {
+	if _agaef._geec.TcPr == nil {
+		_agaef._geec.TcPr = _feg.NewCT_TcPr()
+	}
+	return CellProperties{_agaef._geec.TcPr}
+}
+
+// TableLook is the conditional formatting associated with a table style that
+// has been assigned to a table.
+type TableLook struct{ _cgfca *_feg.CT_TblLook }
+
+// Underline returns the type of paragraph underline.
+func (_edcf ParagraphProperties) Underline() _feg.ST_Underline {
+	if _efaa := _edcf._gegab.RPr.U; _efaa != nil {
+		return _efaa.ValAttr
+	}
+	return 0
+}
+
+// SetEastAsiaTheme sets the font East Asia Theme.
+func (_dfdbd Fonts) SetEastAsiaTheme(t _feg.ST_Theme) { _dfdbd._dbaf.EastAsiaThemeAttr = t }
+
+// Copy makes a deep copy of the document by saving and reading it back.
+// It can be useful to avoid sharing common data between two documents.
+func (_ecab *Document) Copy() (*Document, error) {
+	_agag := _ga.NewBuffer([]byte{})
+	_bgbae := _ecab.save(_agag, _ecab._ag)
+	if _bgbae != nil {
+		return nil, _bgbae
+	}
+	_dbced := _agag.Bytes()
+	_ddca := _ga.NewReader(_dbced)
+	return _ada(_ddca, int64(_ddca.Len()), _ecab._ag)
+}
+
+// AddRun adds a run of text to a hyperlink. This is the text that will be linked.
+func (_dfgc HyperLink) AddRun() Run {
+	_gaae := _feg.NewEG_ContentRunContent()
+	_dfgc._gddbb.EG_ContentRunContent = append(_dfgc._gddbb.EG_ContentRunContent, _gaae)
+	_eded := _feg.NewCT_R()
+	_gaae.R = _eded
+	return Run{_dfgc._cgdg, _eded}
+}
+
+// PutNodeBefore put node to position before relativeTo.
+func (_dgea *Document) PutNodeBefore(relativeTo, node Node) { _dgea.putNode(relativeTo, node, true) }
+func _bggab(_fdfgd *_feg.CT_OnOff) bool                     { return _fdfgd != nil }
+
+// SetLayout controls the table layout. wml.ST_TblLayoutTypeAutofit corresponds
+// to "Automatically resize to fit contents" being checked, while
+// wml.ST_TblLayoutTypeFixed corresponds to it being unchecked.
+func (_bfabc TableProperties) SetLayout(l _feg.ST_TblLayoutType) {
+	if l == _feg.ST_TblLayoutTypeUnset || l == _feg.ST_TblLayoutTypeAutofit {
+		_bfabc._bgace.TblLayout = nil
+	} else {
+		_bfabc._bgace.TblLayout = _feg.NewCT_TblLayoutType()
+		_bfabc._bgace.TblLayout.TypeAttr = l
+	}
+}
+
+// SetInsideVertical sets the interior vertical borders to a specified type, color and thickness.
+func (_ccb CellBorders) SetInsideVertical(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ccb._bfb.InsideV = _feg.NewCT_Border()
+	_dgdab(_ccb._bfb.InsideV, t, c, thickness)
+}
+
+// Paragraphs returns the paragraphs defined in a footer.
+func (_ffea Footer) Paragraphs() []Paragraph {
+	_ggga := []Paragraph{}
+	for _, _bdfe := range _ffea._fcab.EG_ContentBlockContent {
+		for _, _bbgg := range _bdfe.P {
+			_ggga = append(_ggga, Paragraph{_ffea._aefd, _bbgg})
+		}
+	}
+	for _, _ggbge := range _ffea.Tables() {
+		for _, _gbdcb := range _ggbge.Rows() {
+			for _, _cgggb := range _gbdcb.Cells() {
+				_ggga = append(_ggga, _cgggb.Paragraphs()...)
+			}
+		}
+	}
+	return _ggga
+}
+
+// GetColor returns the color.Color object representing the run color.
+func (_cedf ParagraphProperties) GetColor() _fe.Color {
+	if _efafc := _cedf._gegab.RPr.Color; _efafc != nil {
+		_cfcg := _efafc.ValAttr
+		if _cfcg.ST_HexColorRGB != nil {
+			return _fe.FromHex(*_cfcg.ST_HexColorRGB)
+		}
+	}
+	return _fe.Color{}
+}
+
+// SetBottom sets the bottom border to a specified type, color and thickness.
+func (_ggafd ParagraphBorders) SetBottom(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ggafd._dbbc.Bottom = _feg.NewCT_Border()
+	_faaab(_ggafd._dbbc.Bottom, t, c, thickness)
+}
+
+// SetHangingIndent controls the hanging indent of the paragraph.
+func (_cgdff ParagraphStyleProperties) SetHangingIndent(m _ge.Distance) {
+	if _cgdff._egcba.Ind == nil {
+		_cgdff._egcba.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_cgdff._egcba.Ind.HangingAttr = nil
+	} else {
+		_cgdff._egcba.Ind.HangingAttr = &_ff.ST_TwipsMeasure{}
+		_cgdff._egcba.Ind.HangingAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
+	}
+}
+
+// Nodes contains slice of Node element.
+type Nodes struct{ _dgabb []Node }
+
+func _gfee() *_dac.Textpath {
+	_gfbgd := _dac.NewTextpath()
+	_dgfeg := "\u0066\u006f\u006e\u0074\u002d\u0066\u0061\u006d\u0069l\u0079\u003a\u0022\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0022\u003b\u0066\u006f\u006e\u0074\u002d\u0073\u0069\u007a\u0065\u003a\u00366\u0070\u0074;\u0066\u006fn\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003a\u0062\u006f\u006c\u0064;f\u006f\u006e\u0074\u002d\u0073\u0074\u0079\u006c\u0065:\u0069\u0074\u0061\u006c\u0069\u0063"
+	_gfbgd.StyleAttr = &_dgfeg
+	_cbda := "\u0041\u0053\u0041\u0050"
+	_gfbgd.StringAttr = &_cbda
+	return _gfbgd
+}
+
+// FormFieldType is the type of the form field.
+//go:generate stringer -type=FormFieldType
+type FormFieldType byte
+
+// SetLineSpacing sets the spacing between lines in a paragraph.
+func (_ccge Paragraph) SetLineSpacing(d _ge.Distance, rule _feg.ST_LineSpacingRule) {
+	_ccge.ensurePPr()
+	if _ccge._debbb.PPr.Spacing == nil {
+		_ccge._debbb.PPr.Spacing = _feg.NewCT_Spacing()
+	}
+	_ddgec := _ccge._debbb.PPr.Spacing
+	if rule == _feg.ST_LineSpacingRuleUnset {
+		_ddgec.LineRuleAttr = _feg.ST_LineSpacingRuleUnset
+		_ddgec.LineAttr = nil
+	} else {
+		_ddgec.LineRuleAttr = rule
+		_ddgec.LineAttr = &_feg.ST_SignedTwipsMeasure{}
+		_ddgec.LineAttr.Int64 = _d.Int64(int64(d / _ge.Twips))
+	}
+}
+
+// SetStart sets the cell start margin
+func (_ddg CellMargins) SetStart(d _ge.Distance) {
+	_ddg._fab.Start = _feg.NewCT_TblWidth()
+	_ffde(_ddg._fab.Start, d)
+}
+
+// NewStyles constructs a new empty Styles
+func NewStyles() Styles { return Styles{_feg.NewStyles()} }
+
+// TableStyleProperties are table properties as defined in a style.
+type TableStyleProperties struct{ _acfe *_feg.CT_TblPrBase }
+
+// X returns the inner wrapped XML type.
+func (_cfacg TableLook) X() *_feg.CT_TblLook { return _cfacg._cgfca }
+
+// SetTableIndent sets the Table Indent from the Leading Margin
+func (_ddfdg TableStyleProperties) SetTableIndent(ind _ge.Distance) {
+	_ddfdg._acfe.TblInd = _feg.NewCT_TblWidth()
+	_ddfdg._acfe.TblInd.TypeAttr = _feg.ST_TblWidthDxa
+	_ddfdg._acfe.TblInd.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_ddfdg._acfe.TblInd.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_ddfdg._acfe.TblInd.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(ind / _ge.Dxa))
+}
+
+// GetImage returns the ImageRef associated with an InlineDrawing.
+func (_egggd InlineDrawing) GetImage() (_ba.ImageRef, bool) {
+	_edaa := _egggd._feag.Graphic.GraphicData.Any
+	if len(_edaa) > 0 {
+		_cddf, _cegd := _edaa[0].(*_cbc.Pic)
+		if _cegd {
+			if _cddf.BlipFill != nil && _cddf.BlipFill.Blip != nil && _cddf.BlipFill.Blip.EmbedAttr != nil {
+				return _egggd._gbaba.GetImageByRelID(*_cddf.BlipFill.Blip.EmbedAttr)
+			}
+		}
+	}
+	return _ba.ImageRef{}, false
+}
+
+// Color controls the run or styles color.
+type Color struct{ _cbg *_feg.CT_Color }
+
+// SetTextWrapInFrontOfText sets the text wrap to in front of text.
+func (_gde AnchoredDrawing) SetTextWrapInFrontOfText() {
+	_gde._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_gde._cg.Choice.WrapNone = _feg.NewWdCT_WrapNone()
+	_gde._cg.BehindDocAttr = false
+	_gde._cg.LayoutInCellAttr = true
+	_gde._cg.AllowOverlapAttr = true
+}
+
+// SetTargetByRef sets the URL target of the hyperlink and is more efficient if a link
+// destination will be used many times.
+func (_eaebba HyperLink) SetTargetByRef(link _ba.Hyperlink) {
+	_eaebba._gddbb.IdAttr = _d.String(_ba.Relationship(link).ID())
+	_eaebba._gddbb.AnchorAttr = nil
+}
+
+// Fonts returns the style's Fonts.
+func (_cde RunProperties) Fonts() Fonts {
+	if _cde._dbad.RFonts == nil {
+		_cde._dbad.RFonts = _feg.NewCT_Fonts()
+	}
+	return Fonts{_cde._dbad.RFonts}
+}
+
+// SetUpdateFieldsOnOpen controls if fields are recalculated upon opening the
+// document. This is useful for things like a table of contents as the library
+// only adds the field code and relies on Word/LibreOffice to actually compute
+// the content.
+func (_ffdbg Settings) SetUpdateFieldsOnOpen(b bool) {
+	if !b {
+		_ffdbg._bgcga.UpdateFields = nil
+	} else {
+		_ffdbg._bgcga.UpdateFields = _feg.NewCT_OnOff()
+	}
+}
+
+// Clear clears all content within a footer
+func (_fffb Footer) Clear() { _fffb._fcab.EG_ContentBlockContent = nil }
+
+// NewSettings constructs a new empty Settings
+func NewSettings() Settings {
+	_cdcdg := _feg.NewSettings()
+	_cdcdg.Compat = _feg.NewCT_Compat()
+	_bdffb := _feg.NewCT_CompatSetting()
+	_bdffb.NameAttr = _d.String("\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006c\u0069\u0074y\u004d\u006f\u0064\u0065")
+	_bdffb.UriAttr = _d.String("h\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006fff\u0069\u0063\u0065/\u0077o\u0072\u0064")
+	_bdffb.ValAttr = _d.String("\u0031\u0035")
+	_cdcdg.Compat.CompatSetting = append(_cdcdg.Compat.CompatSetting, _bdffb)
+	return Settings{_cdcdg}
+}
+
+// SetLeftIndent controls left indent of paragraph.
+func (_fbddb Paragraph) SetLeftIndent(m _ge.Distance) {
+	_fbddb.ensurePPr()
+	_ebefe := _fbddb._debbb.PPr
+	if _ebefe.Ind == nil {
+		_ebefe.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_ebefe.Ind.LeftAttr = nil
+	} else {
+		_ebefe.Ind.LeftAttr = &_feg.ST_SignedTwipsMeasure{}
+		_ebefe.Ind.LeftAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// RunProperties returns the RunProperties controlling numbering level font, etc.
+func (_baafd NumberingLevel) RunProperties() RunProperties {
+	if _baafd._fedb.RPr == nil {
+		_baafd._fedb.RPr = _feg.NewCT_RPr()
+	}
+	return RunProperties{_baafd._fedb.RPr}
+}
+
+// ParagraphBorders allows manipulation of borders on a paragraph.
+type ParagraphBorders struct {
+	_feeg *Document
+	_dbbc *_feg.CT_PBdr
+}
+
+// SetRight sets the right border to a specified type, color and thickness.
+func (_fgddf ParagraphBorders) SetRight(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_fgddf._dbbc.Right = _feg.NewCT_Border()
+	_faaab(_fgddf._dbbc.Right, t, c, thickness)
+}
+
+// X returns the internally wrapped *wml.CT_SectPr.
+func (_ddcee Section) X() *_feg.CT_SectPr { return _ddcee._dcbb }
+
+// SetWidthAuto sets the the table width to automatic.
+func (_cfda TableProperties) SetWidthAuto() {
+	_cfda._bgace.TblW = _feg.NewCT_TblWidth()
+	_cfda._bgace.TblW.TypeAttr = _feg.ST_TblWidthAuto
+}
+
+// GetHeader gets a section Header for given type t [ST_HdrFtrDefault, ST_HdrFtrEven, ST_HdrFtrFirst]
+func (_edga Section) GetHeader(t _feg.ST_HdrFtr) (Header, bool) {
+	for _, _faff := range _edga._dcbb.EG_HdrFtrReferences {
+		if _faff.HeaderReference.TypeAttr == t {
+			for _, _bbde := range _edga._dbdc.Headers() {
+				_aeccd := _edga._dbdc._ceea.FindRIDForN(_bbde.Index(), _d.HeaderType)
+				if _aeccd == _faff.HeaderReference.IdAttr {
+					return _bbde, true
+				}
+			}
+		}
+	}
+	return Header{}, false
+}
+
+// ReplaceText replace the text inside node.
+func (_eefd *Node) ReplaceText(oldText, newText string) {
+	switch _ebbbd := _eefd.X().(type) {
+	case *Paragraph:
+		for _, _cgcfb := range _ebbbd.Runs() {
+			for _, _bafb := range _cgcfb._ffdac.EG_RunInnerContent {
+				if _bafb.T != nil {
+					_cecd := _bafb.T.Content
+					_cecd = _b.ReplaceAll(_cecd, oldText, newText)
+					_bafb.T.Content = _cecd
+				}
+			}
+		}
+	}
+	for _, _fced := range _eefd.Children {
+		_fced.ReplaceText(oldText, newText)
+	}
+}
+
+// MergeFields returns the list of all mail merge fields found in the document.
+func (_fag Document) MergeFields() []string {
+	_eagf := map[string]struct{}{}
+	for _, _eaaf := range _fag.mergeFields() {
+		_eagf[_eaaf._gfag] = struct{}{}
+	}
+	_ggca := []string{}
+	for _efgf := range _eagf {
+		_ggca = append(_ggca, _efgf)
+	}
+	return _ggca
+}
+
+// AddEndnote will create a new endnote and attach it to the Paragraph in the
+// location at the end of the previous run (endnotes create their own run within
+// the paragraph. The text given to the function is simply a convenience helper,
+// paragraphs and runs can always be added to the text of the endnote later.
+func (_ffffb Paragraph) AddEndnote(text string) Endnote {
+	var _caeff int64
+	if _ffffb._caeacd.HasEndnotes() {
+		for _, _dcgd := range _ffffb._caeacd.Endnotes() {
+			if _dcgd.id() > _caeff {
+				_caeff = _dcgd.id()
+			}
+		}
+		_caeff++
+	} else {
+		_caeff = 0
+		_ffffb._caeacd._cfbf = &_feg.Endnotes{}
+	}
+	_fgcfd := _feg.NewCT_FtnEdn()
+	_ceadg := _feg.NewCT_FtnEdnRef()
+	_ceadg.IdAttr = _caeff
+	_ffffb._caeacd._cfbf.CT_Endnotes.Endnote = append(_ffffb._caeacd._cfbf.CT_Endnotes.Endnote, _fgcfd)
+	_egbd := _ffffb.AddRun()
+	_edbag := _egbd.Properties()
+	_edbag.SetStyle("\u0045\u006e\u0064\u006e\u006f\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072")
+	_egbd._ffdac.EG_RunInnerContent = []*_feg.EG_RunInnerContent{_feg.NewEG_RunInnerContent()}
+	_egbd._ffdac.EG_RunInnerContent[0].EndnoteReference = _ceadg
+	_ddgba := Endnote{_ffffb._caeacd, _fgcfd}
+	_ddgba._fdbfe.IdAttr = _caeff
+	_ddgba._fdbfe.EG_BlockLevelElts = []*_feg.EG_BlockLevelElts{_feg.NewEG_BlockLevelElts()}
+	_fdefb := _ddgba.AddParagraph()
+	_fdefb.Properties().SetStyle("\u0045n\u0064\u006e\u006f\u0074\u0065")
+	_fdefb._debbb.PPr.RPr = _feg.NewCT_ParaRPr()
+	_gffc := _fdefb.AddRun()
+	_gffc.AddTab()
+	_gffc.AddText(text)
+	return _ddgba
+}
+
+// MailMerge finds mail merge fields and replaces them with the text provided.  It also removes
+// the mail merge source info from the document settings.
+func (_eebdd *Document) MailMerge(mergeContent map[string]string) {
+	_cegac := _eebdd.mergeFields()
+	_fecge := map[Paragraph][]Run{}
+	for _, _aaab := range _cegac {
+		_abaa, _ffbd := mergeContent[_aaab._gfag]
+		if _ffbd {
+			if _aaab._cddbf {
+				_abaa = _b.ToUpper(_abaa)
+			} else if _aaab._bebe {
+				_abaa = _b.ToLower(_abaa)
+			} else if _aaab._dddd {
+				_abaa = _b.Title(_abaa)
+			} else if _aaab._gecfa {
+				_fdfe := _ga.Buffer{}
+				for _cdacf, _fead := range _abaa {
+					if _cdacf == 0 {
+						_fdfe.WriteRune(_e.ToUpper(_fead))
+					} else {
+						_fdfe.WriteRune(_fead)
+					}
+				}
+				_abaa = _fdfe.String()
+			}
+			if _abaa != "" && _aaab._bbdaf != "" {
+				_abaa = _aaab._bbdaf + _abaa
+			}
+			if _abaa != "" && _aaab._bdce != "" {
+				_abaa = _abaa + _aaab._bdce
+			}
+		}
+		if _aaab._dacb {
+			if len(_aaab._fgfg.FldSimple) == 1 && len(_aaab._fgfg.FldSimple[0].EG_PContent) == 1 && len(_aaab._fgfg.FldSimple[0].EG_PContent[0].EG_ContentRunContent) == 1 {
+				_agedb := &_feg.EG_ContentRunContent{}
+				_agedb.R = _aaab._fgfg.FldSimple[0].EG_PContent[0].EG_ContentRunContent[0].R
+				_aaab._fgfg.FldSimple = nil
+				_gdfge := Run{_eebdd, _agedb.R}
+				_gdfge.ClearContent()
+				_gdfge.AddText(_abaa)
+				_aaab._fgfg.EG_ContentRunContent = append(_aaab._fgfg.EG_ContentRunContent, _agedb)
+			}
+		} else {
+			_afadb := _aaab._aged.Runs()
+			for _cfdf := _aaab._dbea; _cfdf <= _aaab._eedd; _cfdf++ {
+				if _cfdf == _aaab._gcbad+1 {
+					_afadb[_cfdf].ClearContent()
+					_afadb[_cfdf].AddText(_abaa)
+				} else {
+					_fecge[_aaab._aged] = append(_fecge[_aaab._aged], _afadb[_cfdf])
+				}
+			}
+		}
+	}
+	for _debbf, _bggg := range _fecge {
+		for _, _ebcc := range _bggg {
+			_debbf.RemoveRun(_ebcc)
+		}
+	}
+	_eebdd.Settings.RemoveMailMerge()
+}
+
+// SetTop sets the top border to a specified type, color and thickness.
+func (_agbf TableBorders) SetTop(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_agbf._ggfd.Top = _feg.NewCT_Border()
+	_dgdab(_agbf._ggfd.Top, t, c, thickness)
+}
+
+// GetWrapPathStart return wrapPath start value.
+func (_eab AnchorDrawWrapOptions) GetWrapPathStart() *_bg.CT_Point2D { return _eab._ffd }
+
+// VerticalAlign returns the value of paragraph vertical align.
+func (_agfa ParagraphProperties) VerticalAlignment() _ff.ST_VerticalAlignRun {
+	if _ggbgf := _agfa._gegab.RPr.VertAlign; _ggbgf != nil {
+		return _ggbgf.ValAttr
+	}
+	return 0
+}
+
+// Text return node and its child text,
+func (_ddag *Node) Text() string {
+	_adfad := _ga.NewBuffer([]byte{})
+	switch _bcgf := _ddag.X().(type) {
+	case *Paragraph:
+		for _, _gbdg := range _bcgf.Runs() {
+			if _gbdg.Text() != "" {
+				_adfad.WriteString(_gbdg.Text())
+				_adfad.WriteString("\u000a")
+			}
+		}
+	}
+	for _, _cecb := range _ddag.Children {
+		_adfad.WriteString(_cecb.Text())
+	}
+	return _adfad.String()
+}
+
+// Index returns the index of the footer within the document.  This is used to
+// form its zip packaged filename as well as to match it with its relationship
+// ID.
+func (_faccb Footer) Index() int {
+	for _ffac, _fgaa := range _faccb._aefd._cfbe {
+		if _fgaa == _faccb._fcab {
+			return _ffac
+		}
+	}
+	return -1
+}
+
+// Font returns the name of run font family.
+func (_aafbe RunProperties) Font() string {
+	if _ebabg := _aafbe._dbad.RFonts; _ebabg != nil {
+		if _ebabg.AsciiAttr != nil {
+			return *_ebabg.AsciiAttr
+		} else if _ebabg.HAnsiAttr != nil {
+			return *_ebabg.HAnsiAttr
+		} else if _ebabg.CsAttr != nil {
+			return *_ebabg.CsAttr
+		}
+	}
+	return ""
+}
+func (_fbdgc *Document) insertImageFromNode(_afed Node) {
+	for _, _afdb := range _afed.AnchoredDrawings {
+		if _dgad, _gcef := _afdb.GetImage(); _gcef {
+			_gfge, _ddbcd := _ba.ImageFromFile(_dgad.Path())
+			if _ddbcd != nil {
+				_da.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _ddbcd)
+			}
+			_fbce, _ddbcd := _fbdgc.AddImage(_gfge)
+			if _ddbcd != nil {
+				_da.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _ddbcd)
+			}
+			_ffcg := _fbdgc._ceea.GetByRelId(_fbce.RelID())
+			_ffcg.SetID(_dgad.RelID())
+		}
+	}
+	for _, _gece := range _afed.InlineDrawings {
+		if _deec, _caef := _gece.GetImage(); _caef {
+			_aead, _ddge := _ba.ImageFromFile(_deec.Path())
+			if _ddge != nil {
+				_da.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _ddge)
+			}
+			_egggg, _ddge := _fbdgc.AddImage(_aead)
+			if _ddge != nil {
+				_da.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _ddge)
+			}
+			_gbad := _fbdgc._ceea.GetByRelId(_egggg.RelID())
+			_gbad.SetID(_deec.RelID())
+		}
+	}
+}
+
+// Type returns the type of the style.
+func (_dcebd Style) Type() _feg.ST_StyleType { return _dcebd._daagf.TypeAttr }
+
+// InsertParagraphBefore adds a new empty paragraph before the relativeTo
+// paragraph.
+func (_ffff *Document) InsertParagraphBefore(relativeTo Paragraph) Paragraph {
+	return _ffff.insertParagraph(relativeTo, true)
+}
+
+// SetValue sets the width value.
+func (_geccf TableWidth) SetValue(m _ge.Distance) {
+	_geccf._agbde.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_geccf._agbde.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_geccf._agbde.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(m / _ge.Twips))
+	_geccf._agbde.TypeAttr = _feg.ST_TblWidthDxa
+}
+
+// AddTabStop adds a tab stop to the paragraph.
+func (_ebage ParagraphStyleProperties) AddTabStop(position _ge.Distance, justificaton _feg.ST_TabJc, leader _feg.ST_TabTlc) {
+	if _ebage._egcba.Tabs == nil {
+		_ebage._egcba.Tabs = _feg.NewCT_Tabs()
+	}
+	_gdbcg := _feg.NewCT_TabStop()
+	_gdbcg.LeaderAttr = leader
+	_gdbcg.ValAttr = justificaton
+	_gdbcg.PosAttr.Int64 = _d.Int64(int64(position / _ge.Twips))
+	_ebage._egcba.Tabs.Tab = append(_ebage._egcba.Tabs.Tab, _gdbcg)
 }
 
 // SetConformance sets conformance attribute of the document
 // as one of these values from bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes:
 // ST_ConformanceClassUnset, ST_ConformanceClassStrict or ST_ConformanceClassTransitional.
-func (_cagb Document) SetConformance(conformanceAttr _cb.ST_ConformanceClass) {
-	_cagb._gdf.ConformanceAttr = conformanceAttr
+func (_beac Document) SetConformance(conformanceAttr _ff.ST_ConformanceClass) {
+	_beac._edec.ConformanceAttr = conformanceAttr
 }
 
-// AddCheckBox adds checkbox form field to the paragraph and returns it.
-func (_fbdcad Paragraph) AddCheckBox(name string) FormField {
-	_edga := _fbdcad.addFldCharsForField(name, "\u0046\u004f\u0052M\u0043\u0048\u0045\u0043\u004b\u0042\u004f\u0058")
-	_edga._cbde.CheckBox = _bea.NewCT_FFCheckBox()
-	return _edga
+// DoubleStrike returns true if paragraph is double striked.
+func (_dbgca ParagraphProperties) DoubleStrike() bool { return _bggab(_dbgca._gegab.RPr.Dstrike) }
+
+// DrawingInline return a slice of InlineDrawings.
+func (_ggdbd Run) DrawingInline() []InlineDrawing {
+	_fbaeg := []InlineDrawing{}
+	for _, _caedc := range _ggdbd._ffdac.EG_RunInnerContent {
+		if _caedc.Drawing == nil {
+			continue
+		}
+		for _, _gfaf := range _caedc.Drawing.Inline {
+			_fbaeg = append(_fbaeg, InlineDrawing{_ggdbd._cffb, _gfaf})
+		}
+	}
+	return _fbaeg
 }
+
+// WatermarkText is watermark text within the document.
+type WatermarkText struct {
+	_bfecc *_feg.CT_Picture
+	_gdfd  *_cb.TextpathStyle
+	_bdca  *_dac.Shape
+	_gaaee *_dac.Shapetype
+}
+
+// RightToLeft returns true if run text goes from right to left.
+func (_gadb RunProperties) RightToLeft() bool { return _bggab(_gadb._dbad.Rtl) }
+
+// SetShapeStyle sets style to the element v:shape in watermark.
+func (_gddf *WatermarkPicture) SetShapeStyle(shapeStyle _cb.ShapeStyle) {
+	if _gddf._ebgdc != nil {
+		_efee := shapeStyle.String()
+		_gddf._ebgdc.StyleAttr = &_efee
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_ccda Numbering) X() *_feg.Numbering { return _ccda._fdad }
+func _fecca(_cefa *_feg.CT_Tbl, _cbgd map[string]string) {
+	for _, _baed := range _cefa.EG_ContentRowContent {
+		for _, _fafda := range _baed.Tr {
+			for _, _cbbge := range _fafda.EG_ContentCellContent {
+				for _, _ffee := range _cbbge.Tc {
+					for _, _edfd := range _ffee.EG_BlockLevelElts {
+						for _, _dgdca := range _edfd.EG_ContentBlockContent {
+							for _, _gdbg := range _dgdca.P {
+								_dccd(_gdbg, _cbgd)
+							}
+							for _, _egae := range _dgdca.Tbl {
+								_fecca(_egae, _cbgd)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// Margins allows controlling individual cell margins.
+func (_bee CellProperties) Margins() CellMargins {
+	if _bee._fge.TcMar == nil {
+		_bee._fge.TcMar = _feg.NewCT_TcMar()
+	}
+	return CellMargins{_bee._fge.TcMar}
+}
+
+// SetSize sets the size of the displayed image on the page.
+func (_fg AnchoredDrawing) SetSize(w, h _ge.Distance) {
+	_fg._cg.Extent.CxAttr = int64(float64(w*_ge.Pixel72) / _ge.EMU)
+	_fg._cg.Extent.CyAttr = int64(float64(h*_ge.Pixel72) / _ge.EMU)
+}
+
+// SetTextStyleBold set text style of watermark to bold.
+func (_abeg *WatermarkText) SetTextStyleBold(value bool) {
+	if _abeg._bdca != nil {
+		_dcefa := _abeg.GetStyle()
+		_dcefa.SetBold(value)
+		_abeg.SetStyle(_dcefa)
+	}
+}
+
+// SetOffset sets the offset of the image relative to the origin, which by
+// default this is the top-left corner of the page. Offset is incompatible with
+// SetAlignment, whichever is called last is applied.
+func (_gef AnchoredDrawing) SetOffset(x, y _ge.Distance) { _gef.SetXOffset(x); _gef.SetYOffset(y) }
 
 // SetColumnSpan sets the number of Grid Columns Spanned by the Cell.  This is used
 // to give the appearance of merged cells.
-func (_gfe CellProperties) SetColumnSpan(cols int) {
+func (_eea CellProperties) SetColumnSpan(cols int) {
 	if cols == 0 {
-		_gfe._cgc.GridSpan = nil
+		_eea._fge.GridSpan = nil
 	} else {
-		_gfe._cgc.GridSpan = _bea.NewCT_DecimalNumber()
-		_gfe._cgc.GridSpan.ValAttr = int64(cols)
+		_eea._fge.GridSpan = _feg.NewCT_DecimalNumber()
+		_eea._fge.GridSpan.ValAttr = int64(cols)
+	}
+}
+
+// NewWatermarkPicture generates new WatermarkPicture.
+func NewWatermarkPicture() WatermarkPicture {
+	_fdaad := _dac.NewShapetype()
+	_beabf := _dac.NewEG_ShapeElements()
+	_beabf.Formulas = _ecec()
+	_beabf.Path = _eeca()
+	_beabf.Lock = _gcaea()
+	_fdaad.EG_ShapeElements = []*_dac.EG_ShapeElements{_beabf}
+	var (
+		_agcde = "\u005f\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0037\u0035"
+		_cegcf = "2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030"
+		_febdb = float32(75.0)
+		_eadb  = "\u006d\u0040\u0034\u00405l\u0040\u0034\u0040\u0031\u0031\u0040\u0039\u0040\u0031\u0031\u0040\u0039\u0040\u0035x\u0065"
+	)
+	_fdaad.IdAttr = &_agcde
+	_fdaad.CoordsizeAttr = &_cegcf
+	_fdaad.SptAttr = &_febdb
+	_fdaad.PreferrelativeAttr = _ff.ST_TrueFalseTrue
+	_fdaad.PathAttr = &_eadb
+	_fdaad.FilledAttr = _ff.ST_TrueFalseFalse
+	_fdaad.StrokedAttr = _ff.ST_TrueFalseFalse
+	_ccbfe := _dac.NewShape()
+	_facbf := _dac.NewEG_ShapeElements()
+	_facbf.Imagedata = _cbdg()
+	_ccbfe.EG_ShapeElements = []*_dac.EG_ShapeElements{_facbf}
+	var (
+		_bdcfe = "\u0057\u006f\u0072\u0064\u0050\u0069\u0063\u0074\u0075\u0072e\u0057\u0061\u0074\u0065\u0072\u006d\u0061r\u006b\u0031\u0036\u0033\u0032\u0033\u0031\u0036\u0035\u0039\u0035"
+		_bfdcd = "\u005f\u0078\u00300\u0030\u0030\u005f\u0073\u0032\u0030\u0035\u0031"
+		_bcbbf = "#\u005f\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0037\u0035"
+		_deaa  = ""
+		_baea  = "\u0070os\u0069t\u0069o\u006e\u003a\u0061\u0062\u0073\u006fl\u0075\u0074\u0065\u003bm\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0030\u003bma\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070\u003a\u0030\u003b\u0077\u0069\u0064\u0074\u0068\u003a\u0030\u0070\u0074;\u0068e\u0069\u0067\u0068\u0074\u003a\u0030\u0070\u0074\u003b\u007a\u002d\u0069\u006ed\u0065\u0078:\u002d\u0032\u00351\u0036\u0035\u0038\u0032\u0034\u0030\u003b\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-\u0068\u006f\u0072\u0069\u007a\u006fn\u0074\u0061l\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003bm\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002drela\u0074\u0069\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076\u0065\u0072t\u0069c\u0061l\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e-\u0076\u0065r\u0074\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074i\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e"
+	)
+	_ccbfe.IdAttr = &_bdcfe
+	_ccbfe.SpidAttr = &_bfdcd
+	_ccbfe.TypeAttr = &_bcbbf
+	_ccbfe.AltAttr = &_deaa
+	_ccbfe.StyleAttr = &_baea
+	_ccbfe.AllowincellAttr = _ff.ST_TrueFalseFalse
+	_cgbd := _feg.NewCT_Picture()
+	_cgbd.Any = []_d.Any{_fdaad, _ccbfe}
+	return WatermarkPicture{_cagc: _cgbd, _ebgdc: _ccbfe, _dgccg: _fdaad}
+}
+
+// SetSemiHidden controls if the style is hidden in the UI.
+func (_fgfcde Style) SetSemiHidden(b bool) {
+	if b {
+		_fgfcde._daagf.SemiHidden = _feg.NewCT_OnOff()
+	} else {
+		_fgfcde._daagf.SemiHidden = nil
+	}
+}
+
+// StyleID returns the style ID.
+func (_gcgc Style) StyleID() string {
+	if _gcgc._daagf.StyleIdAttr == nil {
+		return ""
+	}
+	return *_gcgc._daagf.StyleIdAttr
+}
+
+// SetPictureSize set watermark picture size with given width and height.
+func (_cbfgd *WatermarkPicture) SetPictureSize(width, height int64) {
+	if _cbfgd._ebgdc != nil {
+		_dbacf := _cbfgd.GetShapeStyle()
+		_dbacf.SetWidth(float64(width) * _ge.Point)
+		_dbacf.SetHeight(float64(height) * _ge.Point)
+		_cbfgd.SetShapeStyle(_dbacf)
+	}
+}
+
+// AddRow adds a row to a table.
+func (_egbedd Table) AddRow() Row {
+	_bfde := _feg.NewEG_ContentRowContent()
+	_egbedd._gfbd.EG_ContentRowContent = append(_egbedd._gfbd.EG_ContentRowContent, _bfde)
+	_baaac := _feg.NewCT_Row()
+	_bfde.Tr = append(_bfde.Tr, _baaac)
+	return Row{_egbedd._edfb, _baaac}
+}
+
+// AddCheckBox adds checkbox form field to the paragraph and returns it.
+func (_gdge Paragraph) AddCheckBox(name string) FormField {
+	_bdbba := _gdge.addFldCharsForField(name, "\u0046\u004f\u0052M\u0043\u0048\u0045\u0043\u004b\u0042\u004f\u0058")
+	_bdbba._cbed.CheckBox = _feg.NewCT_FFCheckBox()
+	return _bdbba
+}
+
+// SetKeepNext controls if the paragraph is kept with the next paragraph.
+func (_cdbeg ParagraphStyleProperties) SetKeepNext(b bool) {
+	if !b {
+		_cdbeg._egcba.KeepNext = nil
+	} else {
+		_cdbeg._egcba.KeepNext = _feg.NewCT_OnOff()
+	}
+}
+
+// SetOutline sets the run to outlined text.
+func (_cfaf RunProperties) SetOutline(b bool) {
+	if !b {
+		_cfaf._dbad.Outline = nil
+	} else {
+		_cfaf._dbad.Outline = _feg.NewCT_OnOff()
+	}
+}
+
+// AddDropdownList adds dropdown list form field to the paragraph and returns it.
+func (_abcb Paragraph) AddDropdownList(name string) FormField {
+	_ccgb := _abcb.addFldCharsForField(name, "\u0046\u004f\u0052M\u0044\u0052\u004f\u0050\u0044\u004f\u0057\u004e")
+	_ccgb._cbed.DdList = _feg.NewCT_FFDDList()
+	return _ccgb
+}
+
+// X return slice of node.
+func (_bfdf *Nodes) X() []Node { return _bfdf._dgabb }
+
+// SetPageMargins sets the page margins for a section
+func (_decaf Section) SetPageMargins(top, right, bottom, left, header, footer, gutter _ge.Distance) {
+	_ecfgg := _feg.NewCT_PageMar()
+	_ecfgg.TopAttr.Int64 = _d.Int64(int64(top / _ge.Twips))
+	_ecfgg.BottomAttr.Int64 = _d.Int64(int64(bottom / _ge.Twips))
+	_ecfgg.RightAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(right / _ge.Twips))
+	_ecfgg.LeftAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(left / _ge.Twips))
+	_ecfgg.HeaderAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(header / _ge.Twips))
+	_ecfgg.FooterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(footer / _ge.Twips))
+	_ecfgg.GutterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(gutter / _ge.Twips))
+	_decaf._dcbb.PgMar = _ecfgg
+}
+
+// SetCellSpacing sets the cell spacing within a table.
+func (_gadcc TableProperties) SetCellSpacing(m _ge.Distance) {
+	_gadcc._bgace.TblCellSpacing = _feg.NewCT_TblWidth()
+	_gadcc._bgace.TblCellSpacing.TypeAttr = _feg.ST_TblWidthDxa
+	_gadcc._bgace.TblCellSpacing.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_gadcc._bgace.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_gadcc._bgace.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(m / _ge.Dxa))
+}
+func _cbdg() *_dac.Imagedata {
+	_bgcf := _dac.NewImagedata()
+	_fcfcb := "\u0072\u0049\u0064\u0031"
+	_dccc := "\u0057A\u0054\u0045\u0052\u004d\u0041\u0052K"
+	_bgcf.IdAttr = &_fcfcb
+	_bgcf.TitleAttr = &_dccc
+	return _bgcf
+}
+
+// SetASCIITheme sets the font ASCII Theme.
+func (_dfgg Fonts) SetASCIITheme(t _feg.ST_Theme) { _dfgg._dbaf.AsciiThemeAttr = t }
+
+// Clear resets the numbering.
+func (_cadfc Numbering) Clear() {
+	_cadfc._fdad.AbstractNum = nil
+	_cadfc._fdad.Num = nil
+	_cadfc._fdad.NumIdMacAtCleanup = nil
+	_cadfc._fdad.NumPicBullet = nil
+}
+
+// Strike returns true if paragraph is striked.
+func (_gbgd ParagraphProperties) Strike() bool { return _bggab(_gbgd._gegab.RPr.Strike) }
+
+// Type returns the type of the field.
+func (_baca FormField) Type() FormFieldType {
+	if _baca._cbed.TextInput != nil {
+		return FormFieldTypeText
+	} else if _baca._cbed.CheckBox != nil {
+		return FormFieldTypeCheckBox
+	} else if _baca._cbed.DdList != nil {
+		return FormFieldTypeDropDown
+	}
+	return FormFieldTypeUnknown
+}
+
+// Properties returns the run properties.
+func (_bdfa Run) Properties() RunProperties {
+	if _bdfa._ffdac.RPr == nil {
+		_bdfa._ffdac.RPr = _feg.NewCT_RPr()
+	}
+	return RunProperties{_bdfa._ffdac.RPr}
+}
+
+// SetRight sets the cell right margin
+func (_adf CellMargins) SetRight(d _ge.Distance) {
+	_adf._fab.Right = _feg.NewCT_TblWidth()
+	_ffde(_adf._fab.Right, d)
+}
+
+// Section return paragraph properties section value.
+func (_daba ParagraphProperties) Section() (Section, bool) {
+	if _daba._gegab.SectPr != nil {
+		return Section{_daba._aecg, _daba._gegab.SectPr}, true
+	}
+	return Section{}, false
+}
+func (_bgdad Paragraph) addFldCharsForField(_fcfce, _aafaf string) FormField {
+	_gggg := _bgdad.addBeginFldChar(_fcfce)
+	_edcb := FormField{_cbed: _gggg}
+	_bgcg := _bgdad._caeacd.Bookmarks()
+	_dega := int64(len(_bgcg))
+	if _fcfce != "" {
+		_bgdad.addStartBookmark(_dega, _fcfce)
+	}
+	_bgdad.addInstrText(_aafaf)
+	_bgdad.addSeparateFldChar()
+	if _aafaf == "\u0046\u004f\u0052\u004d\u0054\u0045\u0058\u0054" {
+		_daggg := _bgdad.AddRun()
+		_ebaf := _feg.NewEG_RunInnerContent()
+		_daggg._ffdac.EG_RunInnerContent = []*_feg.EG_RunInnerContent{_ebaf}
+		_edcb._agge = _ebaf
+	}
+	_bgdad.addEndFldChar()
+	if _fcfce != "" {
+		_bgdad.addEndBookmark(_dega)
+	}
+	return _edcb
+}
+func (_eeafb Styles) initializeStyleDefaults() {
+	_bgdg := _eeafb.AddStyle("\u004e\u006f\u0072\u006d\u0061\u006c", _feg.ST_StyleTypeParagraph, true)
+	_bgdg.SetName("\u004e\u006f\u0072\u006d\u0061\u006c")
+	_bgdg.SetPrimaryStyle(true)
+	_ccbfc := _eeafb.AddStyle("D\u0065f\u0061\u0075\u006c\u0074\u0050\u0061\u0072\u0061g\u0072\u0061\u0070\u0068Fo\u006e\u0074", _feg.ST_StyleTypeCharacter, true)
+	_ccbfc.SetName("\u0044\u0065\u0066\u0061ul\u0074\u0020\u0050\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0020\u0046\u006fn\u0074")
+	_ccbfc.SetUISortOrder(1)
+	_ccbfc.SetSemiHidden(true)
+	_ccbfc.SetUnhideWhenUsed(true)
+	_dcfd := _eeafb.AddStyle("\u0054i\u0074\u006c\u0065\u0043\u0068\u0061r", _feg.ST_StyleTypeCharacter, false)
+	_dcfd.SetName("\u0054\u0069\u0074\u006c\u0065\u0020\u0043\u0068\u0061\u0072")
+	_dcfd.SetBasedOn(_ccbfc.StyleID())
+	_dcfd.SetLinkedStyle("\u0054\u0069\u0074l\u0065")
+	_dcfd.SetUISortOrder(10)
+	_dcfd.RunProperties().Fonts().SetASCIITheme(_feg.ST_ThemeMajorAscii)
+	_dcfd.RunProperties().Fonts().SetEastAsiaTheme(_feg.ST_ThemeMajorEastAsia)
+	_dcfd.RunProperties().Fonts().SetHANSITheme(_feg.ST_ThemeMajorHAnsi)
+	_dcfd.RunProperties().Fonts().SetCSTheme(_feg.ST_ThemeMajorBidi)
+	_dcfd.RunProperties().SetSize(28 * _ge.Point)
+	_dcfd.RunProperties().SetKerning(14 * _ge.Point)
+	_dcfd.RunProperties().SetCharacterSpacing(-10 * _ge.Twips)
+	_adfeb := _eeafb.AddStyle("\u0054\u0069\u0074l\u0065", _feg.ST_StyleTypeParagraph, false)
+	_adfeb.SetName("\u0054\u0069\u0074l\u0065")
+	_adfeb.SetBasedOn(_bgdg.StyleID())
+	_adfeb.SetNextStyle(_bgdg.StyleID())
+	_adfeb.SetLinkedStyle(_dcfd.StyleID())
+	_adfeb.SetUISortOrder(10)
+	_adfeb.SetPrimaryStyle(true)
+	_adfeb.ParagraphProperties().SetContextualSpacing(true)
+	_adfeb.RunProperties().Fonts().SetASCIITheme(_feg.ST_ThemeMajorAscii)
+	_adfeb.RunProperties().Fonts().SetEastAsiaTheme(_feg.ST_ThemeMajorEastAsia)
+	_adfeb.RunProperties().Fonts().SetHANSITheme(_feg.ST_ThemeMajorHAnsi)
+	_adfeb.RunProperties().Fonts().SetCSTheme(_feg.ST_ThemeMajorBidi)
+	_adfeb.RunProperties().SetSize(28 * _ge.Point)
+	_adfeb.RunProperties().SetKerning(14 * _ge.Point)
+	_adfeb.RunProperties().SetCharacterSpacing(-10 * _ge.Twips)
+	_cffbg := _eeafb.AddStyle("T\u0061\u0062\u006c\u0065\u004e\u006f\u0072\u006d\u0061\u006c", _feg.ST_StyleTypeTable, false)
+	_cffbg.SetName("\u004e\u006f\u0072m\u0061\u006c\u0020\u0054\u0061\u0062\u006c\u0065")
+	_cffbg.SetUISortOrder(99)
+	_cffbg.SetSemiHidden(true)
+	_cffbg.SetUnhideWhenUsed(true)
+	_cffbg.X().TblPr = _feg.NewCT_TblPrBase()
+	_dfbc := NewTableWidth()
+	_cffbg.X().TblPr.TblInd = _dfbc.X()
+	_dfbc.SetValue(0 * _ge.Dxa)
+	_cffbg.X().TblPr.TblCellMar = _feg.NewCT_TblCellMar()
+	_dfbc = NewTableWidth()
+	_cffbg.X().TblPr.TblCellMar.Top = _dfbc.X()
+	_dfbc.SetValue(0 * _ge.Dxa)
+	_dfbc = NewTableWidth()
+	_cffbg.X().TblPr.TblCellMar.Bottom = _dfbc.X()
+	_dfbc.SetValue(0 * _ge.Dxa)
+	_dfbc = NewTableWidth()
+	_cffbg.X().TblPr.TblCellMar.Left = _dfbc.X()
+	_dfbc.SetValue(108 * _ge.Dxa)
+	_dfbc = NewTableWidth()
+	_cffbg.X().TblPr.TblCellMar.Right = _dfbc.X()
+	_dfbc.SetValue(108 * _ge.Dxa)
+	_ddfcf := _eeafb.AddStyle("\u004e\u006f\u004c\u0069\u0073\u0074", _feg.ST_StyleTypeNumbering, false)
+	_ddfcf.SetName("\u004eo\u0020\u004c\u0069\u0073\u0074")
+	_ddfcf.SetUISortOrder(1)
+	_ddfcf.SetSemiHidden(true)
+	_ddfcf.SetUnhideWhenUsed(true)
+	_dbdcd := []_ge.Distance{16, 13, 12, 11, 11, 11, 11, 11, 11}
+	_bdddg := []_ge.Distance{240, 40, 40, 40, 40, 40, 40, 40, 40}
+	for _dbag := 0; _dbag < 9; _dbag++ {
+		_eeefe := _bd.Sprintf("\u0048e\u0061\u0064\u0069\u006e\u0067\u0025d", _dbag+1)
+		_ecfd := _eeafb.AddStyle(_eeefe+"\u0043\u0068\u0061\u0072", _feg.ST_StyleTypeCharacter, false)
+		_ecfd.SetName(_bd.Sprintf("\u0048e\u0061d\u0069\u006e\u0067\u0020\u0025\u0064\u0020\u0043\u0068\u0061\u0072", _dbag+1))
+		_ecfd.SetBasedOn(_ccbfc.StyleID())
+		_ecfd.SetLinkedStyle(_eeefe)
+		_ecfd.SetUISortOrder(9 + _dbag)
+		_ecfd.RunProperties().SetSize(_dbdcd[_dbag] * _ge.Point)
+		_adcc := _eeafb.AddStyle(_eeefe, _feg.ST_StyleTypeParagraph, false)
+		_adcc.SetName(_bd.Sprintf("\u0068\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0025\u0064", _dbag+1))
+		_adcc.SetNextStyle(_bgdg.StyleID())
+		_adcc.SetLinkedStyle(_adcc.StyleID())
+		_adcc.SetUISortOrder(9 + _dbag)
+		_adcc.SetPrimaryStyle(true)
+		_adcc.ParagraphProperties().SetKeepNext(true)
+		_adcc.ParagraphProperties().SetSpacing(_bdddg[_dbag]*_ge.Twips, 0)
+		_adcc.ParagraphProperties().SetOutlineLevel(_dbag)
+		_adcc.RunProperties().SetSize(_dbdcd[_dbag] * _ge.Point)
+	}
+}
+func _cggg(_ecca *_feg.CT_Tbl, _afbc, _debb map[int64]int64) {
+	for _, _eabaf := range _ecca.EG_ContentRowContent {
+		for _, _dbfae := range _eabaf.Tr {
+			for _, _bded := range _dbfae.EG_ContentCellContent {
+				for _, _egbe := range _bded.Tc {
+					for _, _ffge := range _egbe.EG_BlockLevelElts {
+						for _, _fcce := range _ffge.EG_ContentBlockContent {
+							for _, _debc := range _fcce.P {
+								_ebff(_debc, _afbc, _debb)
+							}
+							for _, _dabf := range _fcce.Tbl {
+								_cggg(_dabf, _afbc, _debb)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// SetColor sets the text color.
+func (_cgae RunProperties) SetColor(c _fe.Color) {
+	_cgae._dbad.Color = _feg.NewCT_Color()
+	_cgae._dbad.Color.ValAttr.ST_HexColorRGB = c.AsRGBString()
+}
+
+// ExtractText returns text from the document as a DocText object.
+func (_gddce *Document) ExtractText() *DocText {
+	_aacg := []TextItem{}
+	for _, _gfec := range _gddce._edec.Body.EG_BlockLevelElts {
+		_aacg = append(_aacg, _defa(_gfec.EG_ContentBlockContent, nil)...)
+	}
+	var _cgcgc []listItemInfo
+	_eeaf := _gddce.Paragraphs()
+	for _, _gcce := range _eeaf {
+		_ggagc := _gede(_gddce, _gcce)
+		_cgcgc = append(_cgcgc, _ggagc)
+	}
+	_gecf := _fcec(_gddce)
+	return &DocText{Items: _aacg, _ebab: _cgcgc, _gefg: _gecf}
+}
+
+// Close closes the document, removing any temporary files that might have been
+// created when opening a document.
+func (_ggag *Document) Close() error {
+	if _ggag.TmpPath != "" {
+		return _df.RemoveAll(_ggag.TmpPath)
+	}
+	return nil
+}
+
+// SetTextWrapTight sets the text wrap to tight with a give wrap type.
+func (_cbe AnchoredDrawing) SetTextWrapTight(option *AnchorDrawWrapOptions) {
+	_cbe._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_cbe._cg.Choice.WrapTight = _feg.NewWdCT_WrapTight()
+	_cbe._cg.Choice.WrapTight.WrapTextAttr = _feg.WdST_WrapTextBothSides
+	_ef := false
+	_cbe._cg.Choice.WrapTight.WrapPolygon.EditedAttr = &_ef
+	if option == nil {
+		option = NewAnchorDrawWrapOptions()
+	}
+	_cbe._cg.Choice.WrapTight.WrapPolygon.LineTo = option.GetWrapPathLineTo()
+	_cbe._cg.Choice.WrapTight.WrapPolygon.Start = option.GetWrapPathStart()
+	_cbe._cg.LayoutInCellAttr = true
+	_cbe._cg.AllowOverlapAttr = true
+}
+
+// X returns the inner wrapped XML type.
+func (_dbfe Table) X() *_feg.CT_Tbl { return _dbfe._gfbd }
+
+// SetHANSITheme sets the font H ANSI Theme.
+func (_acdee Fonts) SetHANSITheme(t _feg.ST_Theme) { _acdee._dbaf.HAnsiThemeAttr = t }
+
+// SetValue sets the value of a FormFieldTypeText or FormFieldTypeDropDown. For
+// FormFieldTypeDropDown, the value must be one of the fields possible values.
+func (_ecaf FormField) SetValue(v string) {
+	if _ecaf._cbed.DdList != nil {
+		for _ecgef, _edbd := range _ecaf.PossibleValues() {
+			if _edbd == v {
+				_ecaf._cbed.DdList.Result = _feg.NewCT_DecimalNumber()
+				_ecaf._cbed.DdList.Result.ValAttr = int64(_ecgef)
+				break
+			}
+		}
+	} else if _ecaf._cbed.TextInput != nil {
+		_ecaf._agge.T = _feg.NewCT_Text()
+		_ecaf._agge.T.Content = v
+	}
+}
+
+// SetHeadingLevel sets a heading level and style based on the level to a
+// paragraph.  The default styles for a new unioffice document support headings
+// from level 1 to 8.
+func (_gcag ParagraphProperties) SetHeadingLevel(idx int) {
+	_gcag.SetStyle(_bd.Sprintf("\u0048e\u0061\u0064\u0069\u006e\u0067\u0025d", idx))
+	if _gcag._gegab.NumPr == nil {
+		_gcag._gegab.NumPr = _feg.NewCT_NumPr()
+	}
+	_gcag._gegab.NumPr.Ilvl = _feg.NewCT_DecimalNumber()
+	_gcag._gegab.NumPr.Ilvl.ValAttr = int64(idx)
+}
+
+// X returns the inner wrapped XML type.
+func (_ecfg InlineDrawing) X() *_feg.WdInline { return _ecfg._feag }
+
+// SetLayoutInCell sets the layoutInCell attribute of anchor.
+func (_aeb AnchoredDrawing) SetLayoutInCell(val bool) { _aeb._cg.LayoutInCellAttr = val }
+
+// RStyle returns the name of character style.
+// It is defined here http://officeopenxml.com/WPstyleCharStyles.php
+func (_agagd ParagraphProperties) RStyle() string {
+	if _agagd._gegab.RPr.RStyle != nil {
+		return _agagd._gegab.RPr.RStyle.ValAttr
+	}
+	return ""
+}
+
+// Style is a style within the styles.xml file.
+type Style struct{ _daagf *_feg.CT_Style }
+
+// SetAlignment positions an anchored image via alignment.  Offset is
+// incompatible with SetOffset, whichever is called last is applied.
+func (_dab AnchoredDrawing) SetAlignment(h _feg.WdST_AlignH, v _feg.WdST_AlignV) {
+	_dab.SetHAlignment(h)
+	_dab.SetVAlignment(v)
+}
+func (_dbab *WatermarkText) getShapeType() *_d.XSDAny {
+	return _dbab.getInnerElement("\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e")
+}
+
+// SetYOffset sets the Y offset for an image relative to the origin.
+func (_ceeg AnchoredDrawing) SetYOffset(y _ge.Distance) {
+	_ceeg._cg.PositionV.Choice = &_feg.WdCT_PosVChoice{}
+	_ceeg._cg.PositionV.Choice.PosOffset = _d.Int32(int32(y / _ge.EMU))
+}
+
+// CellBorders are the borders for an individual
+type CellBorders struct{ _bfb *_feg.CT_TcBorders }
+
+// SetBottomPct sets the cell bottom margin
+func (_gfef CellMargins) SetBottomPct(pct float64) {
+	_gfef._fab.Bottom = _feg.NewCT_TblWidth()
+	_faf(_gfef._fab.Bottom, pct)
+}
+
+// AddDrawingAnchored adds an anchored (floating) drawing from an ImageRef.
+func (_aefc Run) AddDrawingAnchored(img _ba.ImageRef) (AnchoredDrawing, error) {
+	_ebac := _aefc.newIC()
+	_ebac.Drawing = _feg.NewCT_Drawing()
+	_dgdd := _feg.NewWdAnchor()
+	_bbdafe := AnchoredDrawing{_aefc._cffb, _dgdd}
+	_dgdd.SimplePosAttr = _d.Bool(false)
+	_dgdd.AllowOverlapAttr = true
+	_dgdd.CNvGraphicFramePr = _bg.NewCT_NonVisualGraphicFrameProperties()
+	_ebac.Drawing.Anchor = append(_ebac.Drawing.Anchor, _dgdd)
+	_dgdd.Graphic = _bg.NewGraphic()
+	_dgdd.Graphic.GraphicData = _bg.NewCT_GraphicalObjectData()
+	_dgdd.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"
+	_dgdd.SimplePos.XAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_dgdd.SimplePos.YAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_dgdd.PositionH.RelativeFromAttr = _feg.WdST_RelFromHPage
+	_dgdd.PositionH.Choice = &_feg.WdCT_PosHChoice{}
+	_dgdd.PositionH.Choice.PosOffset = _d.Int32(0)
+	_dgdd.PositionV.RelativeFromAttr = _feg.WdST_RelFromVPage
+	_dgdd.PositionV.Choice = &_feg.WdCT_PosVChoice{}
+	_dgdd.PositionV.Choice.PosOffset = _d.Int32(0)
+	_dgdd.Extent.CxAttr = int64(float64(img.Size().X*_ge.Pixel72) / _ge.EMU)
+	_dgdd.Extent.CyAttr = int64(float64(img.Size().Y*_ge.Pixel72) / _ge.EMU)
+	_dgdd.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_dgdd.Choice.WrapSquare = _feg.NewWdCT_WrapSquare()
+	_dgdd.Choice.WrapSquare.WrapTextAttr = _feg.WdST_WrapTextBothSides
+	_babdc := 0x7FFFFFFF & _c.Uint32()
+	_dgdd.DocPr.IdAttr = _babdc
+	_aecdg := _cbc.NewPic()
+	_aecdg.NvPicPr.CNvPr.IdAttr = _babdc
+	_cagfg := img.RelID()
+	if _cagfg == "" {
+		return _bbdafe, _be.New("\u0063\u006f\u0075\u006c\u0064\u006e\u0027\u0074\u0020\u0066\u0069\u006e\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065\u0020\u0074\u006f\u0020\u0069\u006d\u0061g\u0065\u0020\u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u0020\u0072\u0065l\u0061\u0074\u0069o\u006e\u0073")
+	}
+	_dgdd.Graphic.GraphicData.Any = append(_dgdd.Graphic.GraphicData.Any, _aecdg)
+	_aecdg.BlipFill = _bg.NewCT_BlipFillProperties()
+	_aecdg.BlipFill.Blip = _bg.NewCT_Blip()
+	_aecdg.BlipFill.Blip.EmbedAttr = &_cagfg
+	_aecdg.BlipFill.Stretch = _bg.NewCT_StretchInfoProperties()
+	_aecdg.BlipFill.Stretch.FillRect = _bg.NewCT_RelativeRect()
+	_aecdg.SpPr = _bg.NewCT_ShapeProperties()
+	_aecdg.SpPr.Xfrm = _bg.NewCT_Transform2D()
+	_aecdg.SpPr.Xfrm.Off = _bg.NewCT_Point2D()
+	_aecdg.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_aecdg.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_aecdg.SpPr.Xfrm.Ext = _bg.NewCT_PositiveSize2D()
+	_aecdg.SpPr.Xfrm.Ext.CxAttr = int64(img.Size().X * _ge.Point)
+	_aecdg.SpPr.Xfrm.Ext.CyAttr = int64(img.Size().Y * _ge.Point)
+	_aecdg.SpPr.PrstGeom = _bg.NewCT_PresetGeometry2D()
+	_aecdg.SpPr.PrstGeom.PrstAttr = _bg.ST_ShapeTypeRect
+	return _bbdafe, nil
+}
+
+// X returns the inner wml.CT_PBdr
+func (_gfcad ParagraphBorders) X() *_feg.CT_PBdr { return _gfcad._dbbc }
+
+// SetLastColumn controls the conditional formatting for the last column in a table.
+func (_gbadd TableLook) SetLastColumn(on bool) {
+	if !on {
+		_gbadd._cgfca.LastColumnAttr = &_ff.ST_OnOff{}
+		_gbadd._cgfca.LastColumnAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	} else {
+		_gbadd._cgfca.LastColumnAttr = &_ff.ST_OnOff{}
+		_gbadd._cgfca.LastColumnAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	}
+}
+
+// SetWrapPathLineTo sets wrapPath lineTo value.
+func (_dbc AnchorDrawWrapOptions) SetWrapPathLineTo(coordinates []*_bg.CT_Point2D) {
+	_dbc._ec = coordinates
+}
+
+// SetVerticalAlignment controls the vertical alignment of the run, this is used
+// to control if text is superscript/subscript.
+func (_eaeec RunProperties) SetVerticalAlignment(v _ff.ST_VerticalAlignRun) {
+	if v == _ff.ST_VerticalAlignRunUnset {
+		_eaeec._dbad.VertAlign = nil
+	} else {
+		_eaeec._dbad.VertAlign = _feg.NewCT_VerticalAlignRun()
+		_eaeec._dbad.VertAlign.ValAttr = v
 	}
 }
 
 // Numbering return numbering that being use by paragraph.
-func (_ffbd Paragraph) Numbering() Numbering {
-	_ffbd.ensurePPr()
-	_aacd := NewNumbering()
-	if _ffbd._eagd.PPr.NumPr != nil {
-		_ccce := int64(-1)
-		_efbeg := int64(-1)
-		if _ffbd._eagd.PPr.NumPr.NumId != nil {
-			_ccce = _ffbd._eagd.PPr.NumPr.NumId.ValAttr
+func (_bfad Paragraph) Numbering() Numbering {
+	_bfad.ensurePPr()
+	_fcafd := NewNumbering()
+	if _bfad._debbb.PPr.NumPr != nil {
+		_geeee := int64(-1)
+		_dfdbc := int64(-1)
+		if _bfad._debbb.PPr.NumPr.NumId != nil {
+			_geeee = _bfad._debbb.PPr.NumPr.NumId.ValAttr
 		}
-		for _, _edbc := range _ffbd._fagf.Numbering._cbag.Num {
-			if _ccce < 0 {
+		for _, _ffad := range _bfad._caeacd.Numbering._fdad.Num {
+			if _geeee < 0 {
 				break
 			}
-			if _edbc.NumIdAttr == _ccce {
-				if _edbc.AbstractNumId != nil {
-					_efbeg = _edbc.AbstractNumId.ValAttr
-					_aacd._cbag.Num = append(_aacd._cbag.Num, _edbc)
+			if _ffad.NumIdAttr == _geeee {
+				if _ffad.AbstractNumId != nil {
+					_dfdbc = _ffad.AbstractNumId.ValAttr
+					_fcafd._fdad.Num = append(_fcafd._fdad.Num, _ffad)
 					break
 				}
 			}
 		}
-		for _, _dbcaa := range _ffbd._fagf.Numbering._cbag.AbstractNum {
-			if _efbeg < 0 {
+		for _, _aded := range _bfad._caeacd.Numbering._fdad.AbstractNum {
+			if _dfdbc < 0 {
 				break
 			}
-			if _dbcaa.AbstractNumIdAttr == _efbeg {
-				_aacd._cbag.AbstractNum = append(_aacd._cbag.AbstractNum, _dbcaa)
+			if _aded.AbstractNumIdAttr == _dfdbc {
+				_fcafd._fdad.AbstractNum = append(_fcafd._fdad.AbstractNum, _aded)
 				break
 			}
 		}
 	}
-	return _aacd
-}
-func (_beaec Paragraph) addBeginFldChar(_dgec string) *_bea.CT_FFData {
-	_dggf := _beaec.addFldChar()
-	_dggf.FldCharTypeAttr = _bea.ST_FldCharTypeBegin
-	_dggf.FfData = _bea.NewCT_FFData()
-	_cgfef := _bea.NewCT_FFName()
-	_cgfef.ValAttr = &_dgec
-	_dggf.FfData.Name = []*_bea.CT_FFName{_cgfef}
-	return _dggf.FfData
+	return _fcafd
 }
 
-// SetCellSpacingAuto sets the cell spacing within a table to automatic.
-func (_bdac TableProperties) SetCellSpacingAuto() {
-	_bdac._efag.TblCellSpacing = _bea.NewCT_TblWidth()
-	_bdac._efag.TblCellSpacing.TypeAttr = _bea.ST_TblWidthAuto
+// SetLeft sets the left border to a specified type, color and thickness.
+func (_ced CellBorders) SetLeft(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ced._bfb.Left = _feg.NewCT_Border()
+	_dgdab(_ced._bfb.Left, t, c, thickness)
 }
 
-// AddTable adds a new table to the document body.
-func (_cdd *Document) AddTable() Table {
-	_ded := _bea.NewEG_BlockLevelElts()
-	_cdd._gdf.Body.EG_BlockLevelElts = append(_cdd._gdf.Body.EG_BlockLevelElts, _ded)
-	_ggf := _bea.NewEG_ContentBlockContent()
-	_ded.EG_ContentBlockContent = append(_ded.EG_ContentBlockContent, _ggf)
-	_baff := _bea.NewCT_Tbl()
-	_ggf.Tbl = append(_ggf.Tbl, _baff)
-	return Table{_cdd, _baff}
-}
-
-const _bffd = "\u0046\u006f\u0072\u006d\u0046\u0069\u0065l\u0064\u0054\u0079\u0070\u0065\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0046\u006fr\u006dF\u0069\u0065\u006c\u0064\u0054\u0079p\u0065\u0054\u0065\u0078\u0074\u0046\u006fr\u006d\u0046\u0069\u0065\u006c\u0064\u0054\u0079\u0070\u0065\u0043\u0068\u0065\u0063\u006b\u0042\u006f\u0078\u0046\u006f\u0072\u006d\u0046i\u0065\u006c\u0064\u0054\u0079\u0070\u0065\u0044\u0072\u006f\u0070\u0044\u006fw\u006e"
-
-// Color returns the style's Color.
-func (_fcbbf RunProperties) Color() Color {
-	if _fcbbf._gbdb.Color == nil {
-		_fcbbf._gbdb.Color = _bea.NewCT_Color()
+// ParagraphProperties returns the paragraph style properties.
+func (_bfadg Style) ParagraphProperties() ParagraphStyleProperties {
+	if _bfadg._daagf.PPr == nil {
+		_bfadg._daagf.PPr = _feg.NewCT_PPrGeneral()
 	}
-	return Color{_fcbbf._gbdb.Color}
+	return ParagraphStyleProperties{_bfadg._daagf.PPr}
 }
-func _fgccb(_adeg *_bea.CT_OnOff) OnOffValue {
-	if _adeg == nil {
+
+// X returns the inner wrapped XML type.
+func (_feeb TableStyleProperties) X() *_feg.CT_TblPrBase { return _feeb._acfe }
+
+// X returns the inner wrapped XML type.
+func (_gbag CellProperties) X() *_feg.CT_TcPr { return _gbag._fge }
+func (_cea *chart) X() *_cf.ChartSpace        { return _cea._ceg }
+
+// AddImage adds an image to the document package, returning a reference that
+// can be used to add the image to a run and place it in the document contents.
+func (_gbfg *Document) AddImage(i _ba.Image) (_ba.ImageRef, error) {
+	_cggc := _ba.MakeImageRef(i, &_gbfg.DocBase, _gbfg._ceea)
+	if i.Data == nil && i.Path == "" {
+		return _cggc, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
+	}
+	if i.Format == "" {
+		return _cggc, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
+	}
+	if i.Size.X == 0 || i.Size.Y == 0 {
+		return _cggc, _be.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
+	}
+	if i.Path != "" {
+		_adcb := _df.Add(i.Path)
+		if _adcb != nil {
+			return _cggc, _adcb
+		}
+	}
+	_gbfg.Images = append(_gbfg.Images, _cggc)
+	_gdb := _bd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_gbfg.Images), i.Format)
+	_bdfgf := _gbfg._ceea.AddRelationship(_gdb, _d.ImageType)
+	_gbfg.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
+	_gbfg.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_gbfg.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
+	_gbfg.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
+	_gbfg.ContentTypes.EnsureDefault(i.Format, "\u0069\u006d\u0061\u0067\u0065\u002f"+i.Format)
+	_cggc.SetRelID(_bdfgf.X().IdAttr)
+	_cggc.SetTarget(_gdb)
+	return _cggc, nil
+}
+
+// Bold returns true if paragraph font is bold.
+func (_ccgeg ParagraphProperties) Bold() bool {
+	_ddbbb := _ccgeg._gegab.RPr
+	return _bggab(_ddbbb.B) || _bggab(_ddbbb.BCs)
+}
+
+// RowProperties are the properties for a row within a table
+type RowProperties struct{ _ffebb *_feg.CT_TrPr }
+
+const (
+	FormFieldTypeUnknown FormFieldType = iota
+	FormFieldTypeText
+	FormFieldTypeCheckBox
+	FormFieldTypeDropDown
+)
+
+// Strike returns true if run is striked.
+func (_afdf RunProperties) Strike() bool { return _bggab(_afdf._dbad.Strike) }
+
+// SetOutlineLvl sets outline level of paragraph.
+func (_efbf Paragraph) SetOutlineLvl(lvl int64) {
+	_efbf.ensurePPr()
+	if _efbf._debbb.PPr.OutlineLvl == nil {
+		_efbf._debbb.PPr.OutlineLvl = _feg.NewCT_DecimalNumber()
+	}
+	_bbcg := lvl - 1
+	_efbf._debbb.PPr.OutlineLvl.ValAttr = _bbcg
+}
+
+// Append appends a document d0 to a document d1. All settings, headers and footers remain the same as in the document d0 if they exist there, otherwise they are taken from the d1.
+func (_egcf *Document) Append(d1orig *Document) error {
+	_bddc, _fcge := d1orig.Copy()
+	if _fcge != nil {
+		return _fcge
+	}
+	_egcf.DocBase = _egcf.DocBase.Append(_bddc.DocBase)
+	if _bddc._edec.ConformanceAttr != _ff.ST_ConformanceClassStrict {
+		_egcf._edec.ConformanceAttr = _bddc._edec.ConformanceAttr
+	}
+	_dbfa := _egcf._ceea.X().Relationship
+	_cfed := _bddc._ceea.X().Relationship
+	_fcd := _bddc._edec.Body
+	_dfbg := map[string]string{}
+	_bfae := map[int64]int64{}
+	_ffa := map[int64]int64{}
+	for _, _eebb := range _cfed {
+		_egbc := true
+		_bdea := _eebb.IdAttr
+		_fbcb := _eebb.TargetAttr
+		_ccd := _eebb.TypeAttr
+		_gacf := _ccd == _d.ImageType
+		_babc := _ccd == _d.HyperLinkType
+		var _cddbg string
+		for _, _fcgd := range _dbfa {
+			if _fcgd.TypeAttr == _ccd && _fcgd.TargetAttr == _fbcb {
+				_egbc = false
+				_cddbg = _fcgd.IdAttr
+				break
+			}
+		}
+		if _gacf {
+			_ddcc := "\u0077\u006f\u0072d\u002f" + _fbcb
+			for _, _dacfb := range _bddc.DocBase.Images {
+				if _dacfb.Target() == _ddcc {
+					_dffb, _ffcc := _ba.ImageFromStorage(_dacfb.Path())
+					if _ffcc != nil {
+						return _ffcc
+					}
+					_agegb, _ffcc := _egcf.AddImage(_dffb)
+					if _ffcc != nil {
+						return _ffcc
+					}
+					_cddbg = _agegb.RelID()
+					break
+				}
+			}
+		} else if _egbc {
+			if _babc {
+				_ggbg := _egcf._ceea.AddHyperlink(_fbcb)
+				_cddbg = _ba.Relationship(_ggbg).ID()
+			} else {
+				_gegbg := _egcf._ceea.AddRelationship(_fbcb, _ccd)
+				_cddbg = _gegbg.X().IdAttr
+			}
+		}
+		if _bdea != _cddbg {
+			_dfbg[_bdea] = _cddbg
+		}
+	}
+	if _fcd.SectPr != nil {
+		for _, _gbbe := range _fcd.SectPr.EG_HdrFtrReferences {
+			if _gbbe.HeaderReference != nil {
+				if _cefb, _dgcc := _dfbg[_gbbe.HeaderReference.IdAttr]; _dgcc {
+					_gbbe.HeaderReference.IdAttr = _cefb
+					_egcf._dc = append(_egcf._dc, _ba.NewRelationships())
+				}
+			} else if _gbbe.FooterReference != nil {
+				if _abd, _aedd := _dfbg[_gbbe.FooterReference.IdAttr]; _aedd {
+					_gbbe.FooterReference.IdAttr = _abd
+					_egcf._fef = append(_egcf._fef, _ba.NewRelationships())
+				}
+			}
+		}
+	}
+	_cead, _effb := _egcf._cfbf, _bddc._cfbf
+	if _cead != nil {
+		if _effb != nil {
+			if _cead.Endnote != nil {
+				if _effb.Endnote != nil {
+					_fed := int64(len(_cead.Endnote) + 1)
+					for _, _dfag := range _effb.Endnote {
+						_ceca := _dfag.IdAttr
+						if _ceca > 0 {
+							_dfag.IdAttr = _fed
+							_cead.Endnote = append(_cead.Endnote, _dfag)
+							_ffa[_ceca] = _fed
+							_fed++
+						}
+					}
+				}
+			} else {
+				_cead.Endnote = _effb.Endnote
+			}
+		}
+	} else if _effb != nil {
+		_cead = _effb
+	}
+	_egcf._cfbf = _cead
+	_ddcf, _agdf := _egcf._cfc, _bddc._cfc
+	if _ddcf != nil {
+		if _agdf != nil {
+			if _ddcf.Footnote != nil {
+				if _agdf.Footnote != nil {
+					_ceba := int64(len(_ddcf.Footnote) + 1)
+					for _, _daab := range _agdf.Footnote {
+						_dfad := _daab.IdAttr
+						if _dfad > 0 {
+							_daab.IdAttr = _ceba
+							_ddcf.Footnote = append(_ddcf.Footnote, _daab)
+							_bfae[_dfad] = _ceba
+							_ceba++
+						}
+					}
+				}
+			} else {
+				_ddcf.Footnote = _agdf.Footnote
+			}
+		}
+	} else if _agdf != nil {
+		_ddcf = _agdf
+	}
+	_egcf._cfc = _ddcf
+	for _, _daac := range _fcd.EG_BlockLevelElts {
+		for _, _adef := range _daac.EG_ContentBlockContent {
+			for _, _gbea := range _adef.P {
+				_fecf(_gbea, _dfbg)
+				_dccd(_gbea, _dfbg)
+				_ebff(_gbea, _bfae, _ffa)
+			}
+			for _, _cdgb := range _adef.Tbl {
+				_cgfg(_cdgb, _dfbg)
+				_fecca(_cdgb, _dfbg)
+				_cggg(_cdgb, _bfae, _ffa)
+			}
+		}
+	}
+	_egcf._edec.Body.EG_BlockLevelElts = append(_egcf._edec.Body.EG_BlockLevelElts, _bddc._edec.Body.EG_BlockLevelElts...)
+	if _egcf._edec.Body.SectPr == nil {
+		_egcf._edec.Body.SectPr = _bddc._edec.Body.SectPr
+	} else {
+		var _gaaa, _fbea bool
+		for _, _cfbb := range _egcf._edec.Body.SectPr.EG_HdrFtrReferences {
+			if _cfbb.HeaderReference != nil {
+				_gaaa = true
+			} else if _cfbb.FooterReference != nil {
+				_fbea = true
+			}
+		}
+		if !_gaaa {
+			for _, _gdg := range _bddc._edec.Body.SectPr.EG_HdrFtrReferences {
+				if _gdg.HeaderReference != nil {
+					_egcf._edec.Body.SectPr.EG_HdrFtrReferences = append(_egcf._edec.Body.SectPr.EG_HdrFtrReferences, _gdg)
+					break
+				}
+			}
+		}
+		if !_fbea {
+			for _, _dbcf := range _bddc._edec.Body.SectPr.EG_HdrFtrReferences {
+				if _dbcf.FooterReference != nil {
+					_egcf._edec.Body.SectPr.EG_HdrFtrReferences = append(_egcf._edec.Body.SectPr.EG_HdrFtrReferences, _dbcf)
+					break
+				}
+			}
+		}
+		if _egcf._edec.Body.SectPr.Cols == nil && _bddc._edec.Body.SectPr.Cols != nil {
+			_egcf._edec.Body.SectPr.Cols = _bddc._edec.Body.SectPr.Cols
+		}
+	}
+	_ecc := _egcf.Numbering._fdad
+	_cbea := _bddc.Numbering._fdad
+	if _ecc != nil {
+		if _cbea != nil {
+			_ecc.NumPicBullet = append(_ecc.NumPicBullet, _cbea.NumPicBullet...)
+			_ecc.AbstractNum = append(_ecc.AbstractNum, _cbea.AbstractNum...)
+			_ecc.Num = append(_ecc.Num, _cbea.Num...)
+		}
+	} else if _cbea != nil {
+		_ecc = _cbea
+	}
+	_egcf.Numbering._fdad = _ecc
+	if _egcf.Styles._dgebg == nil && _bddc.Styles._dgebg != nil {
+		_egcf.Styles._dgebg = _bddc.Styles._dgebg
+	}
+	_egcf._bfa = append(_egcf._bfa, _bddc._bfa...)
+	_egcf._gdfe = append(_egcf._gdfe, _bddc._gdfe...)
+	if len(_egcf._cge) == 0 {
+		_egcf._cge = _bddc._cge
+	}
+	if len(_egcf._cfbe) == 0 {
+		_egcf._cfbe = _bddc._cfbe
+	}
+	_cbag := _egcf._aag
+	_deab := _bddc._aag
+	if _cbag != nil {
+		if _deab != nil {
+			if _cbag.Divs != nil {
+				if _deab.Divs != nil {
+					_cbag.Divs.Div = append(_cbag.Divs.Div, _deab.Divs.Div...)
+				}
+			} else {
+				_cbag.Divs = _deab.Divs
+			}
+		}
+		_cbag.Frameset = nil
+	} else if _deab != nil {
+		_cbag = _deab
+		_cbag.Frameset = nil
+	}
+	_egcf._aag = _cbag
+	_eace := _egcf._bbb
+	_gced := _bddc._bbb
+	if _eace != nil {
+		if _gced != nil {
+			if _eace.Font != nil {
+				if _gced.Font != nil {
+					for _, _befg := range _gced.Font {
+						_aecc := true
+						for _, _bgeb := range _eace.Font {
+							if _bgeb.NameAttr == _befg.NameAttr {
+								_aecc = false
+								break
+							}
+						}
+						if _aecc {
+							_eace.Font = append(_eace.Font, _befg)
+						}
+					}
+				}
+			} else {
+				_eace.Font = _gced.Font
+			}
+		}
+	} else if _gced != nil {
+		_eace = _gced
+	}
+	_egcf._bbb = _eace
+	return nil
+}
+
+// InsertStyle insert style to styles.
+func (_dbfdd Styles) InsertStyle(ss Style) { _dbfdd._dgebg.Style = append(_dbfdd._dgebg.Style, ss.X()) }
+
+// AddTab adds tab to a run and can be used with the the Paragraph's tab stops.
+func (_ggce Run) AddTab() { _dceaf := _ggce.newIC(); _dceaf.Tab = _feg.NewCT_Empty() }
+
+// NewWatermarkText generates a new WatermarkText.
+func NewWatermarkText() WatermarkText {
+	_aeedg := _dac.NewShapetype()
+	_egdef := _dac.NewEG_ShapeElements()
+	_egdef.Formulas = _cgefa()
+	_egdef.Path = _dbcg()
+	_egdef.Textpath = _fbdgg()
+	_egdef.Handles = _cfdac()
+	_egdef.Lock = _cabg()
+	_aeedg.EG_ShapeElements = []*_dac.EG_ShapeElements{_egdef}
+	var (
+		_bffe  = "_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0031\u0033\u0036"
+		_adba  = "2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030"
+		_fgabe = float32(136.0)
+		_facg  = "\u0031\u0030\u00380\u0030"
+		_caca  = "m\u0040\u0037\u002c\u006c\u0040\u0038,\u006d\u0040\u0035\u002c\u0032\u0031\u0036\u0030\u0030l\u0040\u0036\u002c2\u00316\u0030\u0030\u0065"
+	)
+	_aeedg.IdAttr = &_bffe
+	_aeedg.CoordsizeAttr = &_adba
+	_aeedg.SptAttr = &_fgabe
+	_aeedg.AdjAttr = &_facg
+	_aeedg.PathAttr = &_caca
+	_eefdd := _dac.NewShape()
+	_gcbdf := _dac.NewEG_ShapeElements()
+	_gcbdf.Textpath = _gfee()
+	_eefdd.EG_ShapeElements = []*_dac.EG_ShapeElements{_gcbdf}
+	var (
+		_cegebd = "\u0050\u006f\u0077\u0065\u0072\u0050l\u0075\u0073\u0057\u0061\u0074\u0065\u0072\u004d\u0061\u0072\u006b\u004f\u0062j\u0065\u0063\u0074\u0031\u0033\u0036\u00380\u0030\u0038\u0038\u0036"
+		_gdca   = "\u005f\u0078\u00300\u0030\u0030\u005f\u0073\u0032\u0030\u0035\u0031"
+		_ceab   = "\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0031\u0033\u0036"
+		_fbcfe  = ""
+		_febda  = "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065f\u0074:\u0030\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074o\u0070\u003a\u0030\u003b\u0077\u0069\u0064\u0074\u0068\u003a\u0034\u0036\u0038\u0070\u0074;\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0032\u0033\u0034\u0070\u0074\u003b\u007a\u002d\u0069\u006ede\u0078\u003a\u002d\u0032\u0035\u0031\u0036\u0035\u0031\u0030\u0037\u0032\u003b\u006d\u0073\u006f\u002d\u0077\u0072\u0061\u0070\u002d\u0065\u0064\u0069\u0074\u0065\u0064\u003a\u0066\u003b\u006d\u0073\u006f\u002d\u0077\u0069\u0064\u0074\u0068\u002d\u0070\u0065\u0072\u0063\u0065\u006e\u0074\u003a\u0030\u003b\u006d\u0073\u006f\u002d\u0068\u0065\u0069\u0067h\u0074-p\u0065\u0072\u0063\u0065\u006et\u003a\u0030\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006fn\u0074\u0061\u006c\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070o\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065l\u0061\u0074\u0069\u0076\u0065:\u006d\u0061\u0072\u0067\u0069n\u003b\u006d\u0073o\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e-\u0076\u0065\u0072\u0074\u0069\u0063\u0061\u006c\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076\u0065r\u0074\u0069\u0063\u0061\u006c\u002d\u0072e\u006c\u0061\u0074i\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e\u003b\u006d\u0073\u006f\u002d\u0077\u0069\u0064\u0074\u0068\u002d\u0070\u0065\u0072\u0063e\u006e\u0074\u003a\u0030\u003b\u006d\u0073\u006f\u002dh\u0065\u0069\u0067\u0068t\u002dp\u0065\u0072\u0063\u0065\u006et\u003a0"
+		_fecgd  = "\u0073\u0069\u006c\u0076\u0065\u0072"
+	)
+	_eefdd.IdAttr = &_cegebd
+	_eefdd.SpidAttr = &_gdca
+	_eefdd.TypeAttr = &_ceab
+	_eefdd.AltAttr = &_fbcfe
+	_eefdd.StyleAttr = &_febda
+	_eefdd.AllowincellAttr = _ff.ST_TrueFalseFalse
+	_eefdd.FillcolorAttr = &_fecgd
+	_eefdd.StrokedAttr = _ff.ST_TrueFalseFalse
+	_egdc := _feg.NewCT_Picture()
+	_egdc.Any = []_d.Any{_aeedg, _eefdd}
+	return WatermarkText{_bfecc: _egdc, _bdca: _eefdd, _gaaee: _aeedg}
+}
+
+// AddCell adds a cell to a row and returns it
+func (_geca Row) AddCell() Cell {
+	_bccc := _feg.NewEG_ContentCellContent()
+	_geca._befd.EG_ContentCellContent = append(_geca._befd.EG_ContentCellContent, _bccc)
+	_aegfb := _feg.NewCT_Tc()
+	_bccc.Tc = append(_bccc.Tc, _aegfb)
+	return Cell{_geca._efgdc, _aegfb}
+}
+func _cabg() *_dac.OfcLock {
+	_dgde := _dac.NewOfcLock()
+	_dgde.ExtAttr = _dac.ST_ExtEdit
+	_dgde.TextAttr = _ff.ST_TrueFalseTrue
+	_dgde.ShapetypeAttr = _ff.ST_TrueFalseTrue
+	return _dgde
+}
+func (_ggcac *WatermarkText) findNode(_aagg *_d.XSDAny, _abff string) *_d.XSDAny {
+	for _, _adcca := range _aagg.Nodes {
+		if _adcca.XMLName.Local == _abff {
+			return _adcca
+		}
+	}
+	return nil
+}
+
+// Styles is the document wide styles contained in styles.xml.
+type Styles struct{ _dgebg *_feg.Styles }
+
+// SetRight sets the right border to a specified type, color and thickness.
+func (_dgbe TableBorders) SetRight(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dgbe._ggfd.Right = _feg.NewCT_Border()
+	_dgdab(_dgbe._ggfd.Right, t, c, thickness)
+}
+
+// SetAll sets all of the borders to a given value.
+func (_cddg TableBorders) SetAll(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_cddg.SetBottom(t, c, thickness)
+	_cddg.SetLeft(t, c, thickness)
+	_cddg.SetRight(t, c, thickness)
+	_cddg.SetTop(t, c, thickness)
+	_cddg.SetInsideHorizontal(t, c, thickness)
+	_cddg.SetInsideVertical(t, c, thickness)
+}
+
+// SetWindowControl controls if the first or last line of the paragraph is
+// allowed to display on a separate page.
+func (_bbec ParagraphProperties) SetWindowControl(b bool) {
+	if !b {
+		_bbec._gegab.WidowControl = nil
+	} else {
+		_bbec._gegab.WidowControl = _feg.NewCT_OnOff()
+	}
+}
+
+// Row is a row within a table within a document.
+type Row struct {
+	_efgdc *Document
+	_befd  *_feg.CT_Row
+}
+
+const _acba = "\u0046\u006f\u0072\u006d\u0046\u0069\u0065l\u0064\u0054\u0079\u0070\u0065\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0046\u006fr\u006dF\u0069\u0065\u006c\u0064\u0054\u0079p\u0065\u0054\u0065\u0078\u0074\u0046\u006fr\u006d\u0046\u0069\u0065\u006c\u0064\u0054\u0079\u0070\u0065\u0043\u0068\u0065\u0063\u006b\u0042\u006f\u0078\u0046\u006f\u0072\u006d\u0046i\u0065\u006c\u0064\u0054\u0079\u0070\u0065\u0044\u0072\u006f\u0070\u0044\u006fw\u006e"
+
+// Text returns the underlying text in the run.
+func (_dbfdb Run) Text() string {
+	if len(_dbfdb._ffdac.EG_RunInnerContent) == 0 {
+		return ""
+	}
+	_gefc := _ga.Buffer{}
+	for _, _fcggf := range _dbfdb._ffdac.EG_RunInnerContent {
+		if _fcggf.T != nil {
+			_gefc.WriteString(_fcggf.T.Content)
+		}
+		if _fcggf.Tab != nil {
+			_gefc.WriteByte('\t')
+		}
+	}
+	return _gefc.String()
+}
+
+// Index returns the index of the header within the document.  This is used to
+// form its zip packaged filename as well as to match it with its relationship
+// ID.
+func (_gafc Header) Index() int {
+	for _aagcg, _dbe := range _gafc._ceegf._cge {
+		if _dbe == _gafc._cccfd {
+			return _aagcg
+		}
+	}
+	return -1
+}
+
+// SetPageSizeAndOrientation sets the page size and orientation for a section.
+func (_begcd Section) SetPageSizeAndOrientation(w, h _ge.Distance, orientation _feg.ST_PageOrientation) {
+	if _begcd._dcbb.PgSz == nil {
+		_begcd._dcbb.PgSz = _feg.NewCT_PageSz()
+	}
+	_begcd._dcbb.PgSz.OrientAttr = orientation
+	if orientation == _feg.ST_PageOrientationLandscape {
+		_begcd._dcbb.PgSz.WAttr = &_ff.ST_TwipsMeasure{}
+		_begcd._dcbb.PgSz.WAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(h / _ge.Twips))
+		_begcd._dcbb.PgSz.HAttr = &_ff.ST_TwipsMeasure{}
+		_begcd._dcbb.PgSz.HAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(w / _ge.Twips))
+	} else {
+		_begcd._dcbb.PgSz.WAttr = &_ff.ST_TwipsMeasure{}
+		_begcd._dcbb.PgSz.WAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(w / _ge.Twips))
+		_begcd._dcbb.PgSz.HAttr = &_ff.ST_TwipsMeasure{}
+		_begcd._dcbb.PgSz.HAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(h / _ge.Twips))
+	}
+}
+
+// SetFirstColumn controls the conditional formatting for the first column in a table.
+func (_bdcfb TableLook) SetFirstColumn(on bool) {
+	if !on {
+		_bdcfb._cgfca.FirstColumnAttr = &_ff.ST_OnOff{}
+		_bdcfb._cgfca.FirstColumnAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	} else {
+		_bdcfb._cgfca.FirstColumnAttr = &_ff.ST_OnOff{}
+		_bdcfb._cgfca.FirstColumnAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	}
+}
+
+// Clear clears the styes.
+func (_gfcgb Styles) Clear() {
+	_gfcgb._dgebg.DocDefaults = nil
+	_gfcgb._dgebg.LatentStyles = nil
+	_gfcgb._dgebg.Style = nil
+}
+func (_cccfe Paragraph) addStartBookmark(_ddbg int64, _fdbb string) *_feg.CT_Bookmark {
+	_bacfc := _feg.NewEG_PContent()
+	_cccfe._debbb.EG_PContent = append(_cccfe._debbb.EG_PContent, _bacfc)
+	_gdgc := _feg.NewEG_ContentRunContent()
+	_dgbd := _feg.NewEG_RunLevelElts()
+	_ffebe := _feg.NewEG_RangeMarkupElements()
+	_agea := _feg.NewCT_Bookmark()
+	_agea.NameAttr = _fdbb
+	_agea.IdAttr = _ddbg
+	_ffebe.BookmarkStart = _agea
+	_bacfc.EG_ContentRunContent = append(_bacfc.EG_ContentRunContent, _gdgc)
+	_gdgc.EG_RunLevelElts = append(_gdgc.EG_RunLevelElts, _dgbd)
+	_dgbd.EG_RangeMarkupElements = append(_dgbd.EG_RangeMarkupElements, _ffebe)
+	return _agea
+}
+
+// ParagraphStyles returns only the paragraph styles.
+func (_abec Styles) ParagraphStyles() []Style {
+	_ecgf := []Style{}
+	for _, _gcbdc := range _abec._dgebg.Style {
+		if _gcbdc.TypeAttr != _feg.ST_StyleTypeParagraph {
+			continue
+		}
+		_ecgf = append(_ecgf, Style{_gcbdc})
+	}
+	return _ecgf
+}
+
+// Levels returns all of the numbering levels defined in the definition.
+func (_bcag NumberingDefinition) Levels() []NumberingLevel {
+	_ggfa := []NumberingLevel{}
+	for _, _cagf := range _bcag._fcgg.Lvl {
+		_ggfa = append(_ggfa, NumberingLevel{_cagf})
+	}
+	return _ggfa
+}
+
+// SetVerticalBanding controls the conditional formatting for vertical banding.
+func (_bdfea TableLook) SetVerticalBanding(on bool) {
+	if !on {
+		_bdfea._cgfca.NoVBandAttr = &_ff.ST_OnOff{}
+		_bdfea._cgfca.NoVBandAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	} else {
+		_bdfea._cgfca.NoVBandAttr = &_ff.ST_OnOff{}
+		_bdfea._cgfca.NoVBandAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	}
+}
+
+// SizeValue returns the value of run font size in points.
+func (_ddde RunProperties) SizeValue() float64 {
+	if _bdedf := _ddde._dbad.Sz; _bdedf != nil {
+		_bgede := _bdedf.ValAttr
+		if _bgede.ST_UnsignedDecimalNumber != nil {
+			return float64(*_bgede.ST_UnsignedDecimalNumber) / 2
+		}
+	}
+	return 0.0
+}
+
+// AddTabStop adds a tab stop to the paragraph.  It controls the position of text when using Run.AddTab()
+func (_eabd ParagraphProperties) AddTabStop(position _ge.Distance, justificaton _feg.ST_TabJc, leader _feg.ST_TabTlc) {
+	if _eabd._gegab.Tabs == nil {
+		_eabd._gegab.Tabs = _feg.NewCT_Tabs()
+	}
+	_ddae := _feg.NewCT_TabStop()
+	_ddae.LeaderAttr = leader
+	_ddae.ValAttr = justificaton
+	_ddae.PosAttr.Int64 = _d.Int64(int64(position / _ge.Twips))
+	_eabd._gegab.Tabs.Tab = append(_eabd._gegab.Tabs.Tab, _ddae)
+}
+
+// SetBasedOn sets the style that this style is based on.
+func (_aagdg Style) SetBasedOn(name string) {
+	if name == "" {
+		_aagdg._daagf.BasedOn = nil
+	} else {
+		_aagdg._daagf.BasedOn = _feg.NewCT_String()
+		_aagdg._daagf.BasedOn.ValAttr = name
+	}
+}
+
+// Emboss returns true if run emboss is on.
+func (_gafd RunProperties) Emboss() bool { return _bggab(_gafd._dbad.Emboss) }
+func (_cega *Document) appendParagraph(_efbc *Paragraph, _bffg Paragraph, _dbca bool) Paragraph {
+	_adcg := _feg.NewEG_BlockLevelElts()
+	_cega._edec.Body.EG_BlockLevelElts = append(_cega._edec.Body.EG_BlockLevelElts, _adcg)
+	_acd := _feg.NewEG_ContentBlockContent()
+	_adcg.EG_ContentBlockContent = append(_adcg.EG_ContentBlockContent, _acd)
+	if _efbc != nil {
+		_gea := _efbc.X()
+		for _, _acaf := range _cega._edec.Body.EG_BlockLevelElts {
+			for _, _edf := range _acaf.EG_ContentBlockContent {
+				for _ged, _cdd := range _edf.P {
+					if _cdd == _gea {
+						_ffdf := _bffg.X()
+						_edf.P = append(_edf.P, nil)
+						if _dbca {
+							copy(_edf.P[_ged+1:], _edf.P[_ged:])
+							_edf.P[_ged] = _ffdf
+						} else {
+							copy(_edf.P[_ged+2:], _edf.P[_ged+1:])
+							_edf.P[_ged+1] = _ffdf
+						}
+						break
+					}
+				}
+				for _, _ggc := range _edf.Tbl {
+					for _, _geg := range _ggc.EG_ContentRowContent {
+						for _, _aagc := range _geg.Tr {
+							for _, _fbfd := range _aagc.EG_ContentCellContent {
+								for _, _gddb := range _fbfd.Tc {
+									for _, _gcf := range _gddb.EG_BlockLevelElts {
+										for _, _decf := range _gcf.EG_ContentBlockContent {
+											for _deb, _cbaba := range _decf.P {
+												if _cbaba == _gea {
+													_fbd := _bffg.X()
+													_decf.P = append(_decf.P, nil)
+													if _dbca {
+														copy(_decf.P[_deb+1:], _decf.P[_deb:])
+														_decf.P[_deb] = _fbd
+													} else {
+														copy(_decf.P[_deb+2:], _decf.P[_deb+1:])
+														_decf.P[_deb+1] = _fbd
+													}
+													break
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				if _edf.Sdt != nil && _edf.Sdt.SdtContent != nil && _edf.Sdt.SdtContent.P != nil {
+					for _dge, _fbfc := range _edf.Sdt.SdtContent.P {
+						if _fbfc == _gea {
+							_ebe := _bffg.X()
+							_edf.Sdt.SdtContent.P = append(_edf.Sdt.SdtContent.P, nil)
+							if _dbca {
+								copy(_edf.Sdt.SdtContent.P[_dge+1:], _edf.Sdt.SdtContent.P[_dge:])
+								_edf.Sdt.SdtContent.P[_dge] = _ebe
+							} else {
+								copy(_edf.Sdt.SdtContent.P[_dge+2:], _edf.Sdt.SdtContent.P[_dge+1:])
+								_edf.Sdt.SdtContent.P[_dge+1] = _ebe
+							}
+							break
+						}
+					}
+				}
+			}
+		}
+	} else {
+		_acd.P = append(_acd.P, _bffg.X())
+	}
+	_afd := _bffg.Properties()
+	if _cced, _bcda := _afd.Section(); _bcda {
+		var (
+			_aedc map[string]string
+			_acdd map[string]string
+		)
+		_cafc := _cced.X().EG_HdrFtrReferences
+		for _, _defd := range _cafc {
+			if _defd.HeaderReference != nil {
+				_aedc = map[string]string{_defd.HeaderReference.IdAttr: _cced._dbdc._ceea.GetTargetByRelId(_defd.HeaderReference.IdAttr)}
+			}
+			if _defd.FooterReference != nil {
+				_acdd = map[string]string{_defd.FooterReference.IdAttr: _cced._dbdc._ceea.GetTargetByRelId(_defd.FooterReference.IdAttr)}
+			}
+		}
+		var _eac map[int]_ba.ImageRef
+		for _, _ceb := range _cced._dbdc.Headers() {
+			for _gfb, _bdff := range _aedc {
+				_bba := _bd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", (_ceb.Index() + 1))
+				if _bba == _bdff {
+					_dgfe := _bd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", _ceb.Index())
+					_cega._cge = append(_cega._cge, _ceb.X())
+					_aaea := _cega._ceea.AddRelationship(_dgfe, _d.HeaderType)
+					_aaea.SetID(_gfb)
+					_cega.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_dgfe, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0068\u0065\u0061\u0064e\u0072\u002b\u0078\u006d\u006c")
+					_cega._dc = append(_cega._dc, _ba.NewRelationships())
+					_beee := _ceb.Paragraphs()
+					for _, _badab := range _beee {
+						for _, _cccf := range _badab.Runs() {
+							_bgge := _cccf.DrawingAnchored()
+							for _, _adca := range _bgge {
+								if _dcaf, _bab := _adca.GetImage(); _bab {
+									_eac = map[int]_ba.ImageRef{_ceb.Index(): _dcaf}
+								}
+							}
+							_bbc := _cccf.DrawingInline()
+							for _, _eaeb := range _bbc {
+								if _fcea, _cgcg := _eaeb.GetImage(); _cgcg {
+									_eac = map[int]_ba.ImageRef{_ceb.Index(): _fcea}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		for _gaf, _bec := range _eac {
+			for _, _bffb := range _cega.Headers() {
+				if (_bffb.Index() + 1) == _gaf {
+					_deg, _gbab := _ba.ImageFromFile(_bec.Path())
+					if _gbab != nil {
+						_da.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _gbab)
+					}
+					if _, _gbab = _bffb.AddImage(_deg); _gbab != nil {
+						_da.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _gbab)
+					}
+				}
+				for _, _gfbf := range _bffb.Paragraphs() {
+					if _geeb, _gcfe := _cced._dbdc.Styles.SearchStyleById(_gfbf.Style()); _gcfe {
+						if _, _fcbc := _cega.Styles.SearchStyleById(_gfbf.Style()); !_fcbc {
+							_cega.Styles.InsertStyle(_geeb)
+						}
+					}
+				}
+			}
+		}
+		var _egge map[int]_ba.ImageRef
+		for _, _bddb := range _cced._dbdc.Footers() {
+			for _fdga, _adfa := range _acdd {
+				_cfcb := _bd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", (_bddb.Index() + 1))
+				if _cfcb == _adfa {
+					_bfcc := _bd.Sprintf("\u0066\u006f\u006ft\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", _bddb.Index())
+					_cega._cfbe = append(_cega._cfbe, _bddb.X())
+					_fcf := _cega._ceea.AddRelationship(_bfcc, _d.FooterType)
+					_fcf.SetID(_fdga)
+					_cega.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_bfcc, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0066\u006f\u006f\u0074e\u0072\u002b\u0078\u006d\u006c")
+					_cega._fef = append(_cega._fef, _ba.NewRelationships())
+					_cff := _bddb.Paragraphs()
+					for _, _decb := range _cff {
+						for _, _gfgb := range _decb.Runs() {
+							_caecd := _gfgb.DrawingAnchored()
+							for _, _cdfa := range _caecd {
+								if _cfebb, _adcge := _cdfa.GetImage(); _adcge {
+									_egge = map[int]_ba.ImageRef{_bddb.Index(): _cfebb}
+								}
+							}
+							_eaef := _gfgb.DrawingInline()
+							for _, _gdad := range _eaef {
+								if _ffdd, _eec := _gdad.GetImage(); _eec {
+									_egge = map[int]_ba.ImageRef{_bddb.Index(): _ffdd}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		for _ggd, _cda := range _egge {
+			for _, _acce := range _cega.Footers() {
+				if (_acce.Index() + 1) == _ggd {
+					_fdcd, _gege := _ba.ImageFromFile(_cda.Path())
+					if _gege != nil {
+						_da.Log.Debug("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0063r\u0065\u0061\u0074\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u0073", _gege)
+					}
+					if _, _gege = _acce.AddImage(_fdcd); _gege != nil {
+						_da.Log.Debug("u\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020i\u006d\u0061\u0067\u0065\u0020\u0074\u006f \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020%\u0073", _gege)
+					}
+				}
+				for _, _gbf := range _acce.Paragraphs() {
+					if _dfce, _agfd := _cced._dbdc.Styles.SearchStyleById(_gbf.Style()); _agfd {
+						if _, _edgb := _cega.Styles.SearchStyleById(_gbf.Style()); !_edgb {
+							_cega.Styles.InsertStyle(_dfce)
+						}
+					}
+				}
+			}
+		}
+	}
+	_egdf := _bffg.Numbering()
+	_cega.Numbering._fdad.AbstractNum = append(_cega.Numbering._fdad.AbstractNum, _egdf._fdad.AbstractNum...)
+	_cega.Numbering._fdad.Num = append(_cega.Numbering._fdad.Num, _egdf._fdad.Num...)
+	return Paragraph{_cega, _bffg.X()}
+}
+
+// Style return the table style.
+func (_cggac Table) Style() string {
+	if _cggac._gfbd.TblPr != nil && _cggac._gfbd.TblPr.TblStyle != nil {
+		return _cggac._gfbd.TblPr.TblStyle.ValAttr
+	}
+	return ""
+}
+
+// RunProperties returns the run properties controlling text formatting within the table.
+func (_egbec TableConditionalFormatting) RunProperties() RunProperties {
+	if _egbec._geec.RPr == nil {
+		_egbec._geec.RPr = _feg.NewCT_RPr()
+	}
+	return RunProperties{_egbec._geec.RPr}
+}
+
+// SetChecked marks a FormFieldTypeCheckBox as checked or unchecked.
+func (_bgda FormField) SetChecked(b bool) {
+	if _bgda._cbed.CheckBox == nil {
+		return
+	}
+	if !b {
+		_bgda._cbed.CheckBox.Checked = nil
+	} else {
+		_bgda._cbed.CheckBox.Checked = _feg.NewCT_OnOff()
+	}
+}
+
+// RemoveEndnote removes a endnote from both the paragraph and the document
+// the requested endnote must be anchored on the paragraph being referenced.
+func (_dgfee Paragraph) RemoveEndnote(id int64) {
+	_cecdg := _dgfee._caeacd._cfbf
+	var _fgbf int
+	for _egdbd, _edab := range _cecdg.CT_Endnotes.Endnote {
+		if _edab.IdAttr == id {
+			_fgbf = _egdbd
+		}
+	}
+	_fgbf = 0
+	_cecdg.CT_Endnotes.Endnote[_fgbf] = nil
+	_cecdg.CT_Endnotes.Endnote[_fgbf] = _cecdg.CT_Endnotes.Endnote[len(_cecdg.CT_Endnotes.Endnote)-1]
+	_cecdg.CT_Endnotes.Endnote = _cecdg.CT_Endnotes.Endnote[:len(_cecdg.CT_Endnotes.Endnote)-1]
+	var _cdbgg Run
+	for _, _gbace := range _dgfee.Runs() {
+		if _dgdce, _gfdef := _gbace.IsEndnote(); _dgdce {
+			if _gfdef == id {
+				_cdbgg = _gbace
+			}
+		}
+	}
+	_dgfee.RemoveRun(_cdbgg)
+}
+
+// SetKeepOnOnePage controls if all lines in a paragraph are kept on the same
+// page.
+func (_dabbc ParagraphProperties) SetKeepOnOnePage(b bool) {
+	if !b {
+		_dabbc._gegab.KeepLines = nil
+	} else {
+		_dabbc._gegab.KeepLines = _feg.NewCT_OnOff()
+	}
+}
+
+// Pict returns the pict object.
+func (_ffegb *WatermarkText) Pict() *_feg.CT_Picture { return _ffegb._bfecc }
+
+// X returns the inner wrapped XML type.
+func (_cafb ParagraphProperties) X() *_feg.CT_PPr { return _cafb._gegab }
+
+// SetNumberingLevel sets the numbering level of a paragraph.  If used, then the
+// NumberingDefinition must also be set via SetNumberingDefinition or
+// SetNumberingDefinitionByID.
+func (_dcea Paragraph) SetNumberingLevel(listLevel int) {
+	_dcea.ensurePPr()
+	if _dcea._debbb.PPr.NumPr == nil {
+		_dcea._debbb.PPr.NumPr = _feg.NewCT_NumPr()
+	}
+	_dage := _feg.NewCT_DecimalNumber()
+	_dage.ValAttr = int64(listLevel)
+	_dcea._debbb.PPr.NumPr.Ilvl = _dage
+}
+
+// ComplexSizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
+func (_cdbd RunProperties) ComplexSizeMeasure() string {
+	if _gbcdf := _cdbd._dbad.SzCs; _gbcdf != nil {
+		_addd := _gbcdf.ValAttr
+		if _addd.ST_PositiveUniversalMeasure != nil {
+			return *_addd.ST_PositiveUniversalMeasure
+		}
+	}
+	return ""
+}
+
+// RunProperties controls run styling properties
+type RunProperties struct{ _dbad *_feg.CT_RPr }
+
+// SetShadow sets the run to shadowed text.
+func (_aaagac RunProperties) SetShadow(b bool) {
+	if !b {
+		_aaagac._dbad.Shadow = nil
+	} else {
+		_aaagac._dbad.Shadow = _feg.NewCT_OnOff()
+	}
+}
+
+// RightToLeft returns true if paragraph text goes from right to left.
+func (_eeac ParagraphProperties) RightToLeft() bool { return _bggab(_eeac._gegab.RPr.Rtl) }
+
+// SetTopPct sets the cell top margin
+func (_egc CellMargins) SetTopPct(pct float64) {
+	_egc._fab.Top = _feg.NewCT_TblWidth()
+	_faf(_egc._fab.Top, pct)
+}
+func _bafe(_cebc []*_feg.CT_P, _gdadf *TableInfo, _dfcee *DrawingInfo) []TextItem {
+	_ebgcb := []TextItem{}
+	for _, _acac := range _cebc {
+		_ebgcb = append(_ebgcb, _bddd(_acac, nil, _gdadf, _dfcee, _acac.EG_PContent)...)
+	}
+	return _ebgcb
+}
+func (_fgdda Paragraph) addBeginFldChar(_acge string) *_feg.CT_FFData {
+	_fbbga := _fgdda.addFldChar()
+	_fbbga.FldCharTypeAttr = _feg.ST_FldCharTypeBegin
+	_fbbga.FfData = _feg.NewCT_FFData()
+	_agfgg := _feg.NewCT_FFName()
+	_agfgg.ValAttr = &_acge
+	_fbbga.FfData.Name = []*_feg.CT_FFName{_agfgg}
+	return _fbbga.FfData
+}
+
+// GetImageObjByRelId returns a common.Image with the associated relation ID in the
+// document.
+func (_dgce *Document) GetImageObjByRelId(relId string) (_ba.Image, error) {
+	_baeba := _dgce._ceea.GetTargetByRelIdAndType(relId, _d.ImageType)
+	if _baeba == "" {
+		for _, _egbb := range _dgce._dc {
+			_baeba = _egbb.GetTargetByRelIdAndType(relId, _d.ImageType)
+		}
+	}
+	if _baeba == "" {
+		for _, _fbggd := range _dgce._fef {
+			_baeba = _fbggd.GetTargetByRelIdAndType(relId, _d.ImageType)
+		}
+	}
+	return _dgce.DocBase.GetImageBytesByTarget(_baeba)
+}
+
+// RStyle returns the name of character style.
+// It is defined here http://officeopenxml.com/WPstyleCharStyles.php
+func (_aedgb RunProperties) RStyle() string {
+	if _aedgb._dbad.RStyle != nil {
+		return _aedgb._dbad.RStyle.ValAttr
+	}
+	return ""
+}
+
+// Bold returns true if run font is bold.
+func (_faga RunProperties) Bold() bool {
+	_acdef := _faga._dbad
+	return _bggab(_acdef.B) || _bggab(_acdef.BCs)
+}
+
+// SetSpacing sets the spacing that comes before and after the paragraph.
+// Deprecated: See Spacing() instead which allows finer control.
+func (_bcaf ParagraphProperties) SetSpacing(before, after _ge.Distance) {
+	if _bcaf._gegab.Spacing == nil {
+		_bcaf._gegab.Spacing = _feg.NewCT_Spacing()
+	}
+	_bcaf._gegab.Spacing.BeforeAttr = &_ff.ST_TwipsMeasure{}
+	_bcaf._gegab.Spacing.BeforeAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(before / _ge.Twips))
+	_bcaf._gegab.Spacing.AfterAttr = &_ff.ST_TwipsMeasure{}
+	_bcaf._gegab.Spacing.AfterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(after / _ge.Twips))
+}
+
+// SetItalic sets the run to italic.
+func (_fffbd RunProperties) SetItalic(b bool) {
+	if !b {
+		_fffbd._dbad.I = nil
+		_fffbd._dbad.ICs = nil
+	} else {
+		_fffbd._dbad.I = _feg.NewCT_OnOff()
+		_fffbd._dbad.ICs = _feg.NewCT_OnOff()
+	}
+}
+
+// AddBookmark adds a bookmark to a document that can then be used from a hyperlink. Name is a document
+// unique name that identifies the bookmark so it can be referenced from hyperlinks.
+func (_bdae Paragraph) AddBookmark(name string) Bookmark {
+	_fbcba := _feg.NewEG_PContent()
+	_cabcd := _feg.NewEG_ContentRunContent()
+	_fbcba.EG_ContentRunContent = append(_fbcba.EG_ContentRunContent, _cabcd)
+	_caba := _feg.NewEG_RunLevelElts()
+	_cabcd.EG_RunLevelElts = append(_cabcd.EG_RunLevelElts, _caba)
+	_fdcbe := _feg.NewEG_RangeMarkupElements()
+	_ecdg := _feg.NewCT_Bookmark()
+	_fdcbe.BookmarkStart = _ecdg
+	_caba.EG_RangeMarkupElements = append(_caba.EG_RangeMarkupElements, _fdcbe)
+	_fdcbe = _feg.NewEG_RangeMarkupElements()
+	_fdcbe.BookmarkEnd = _feg.NewCT_MarkupRange()
+	_caba.EG_RangeMarkupElements = append(_caba.EG_RangeMarkupElements, _fdcbe)
+	_bdae._debbb.EG_PContent = append(_bdae._debbb.EG_PContent, _fbcba)
+	_caadg := Bookmark{_ecdg}
+	_caadg.SetName(name)
+	return _caadg
+}
+
+// SetFirstLineIndent controls the first line indent of the paragraph.
+func (_edeac ParagraphStyleProperties) SetFirstLineIndent(m _ge.Distance) {
+	if _edeac._egcba.Ind == nil {
+		_edeac._egcba.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_edeac._egcba.Ind.FirstLineAttr = nil
+	} else {
+		_edeac._egcba.Ind.FirstLineAttr = &_ff.ST_TwipsMeasure{}
+		_edeac._egcba.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
+	}
+}
+
+// SetFooter sets a section footer.
+func (_dcacd Section) SetFooter(f Footer, t _feg.ST_HdrFtr) {
+	_ecfce := _feg.NewEG_HdrFtrReferences()
+	_dcacd._dcbb.EG_HdrFtrReferences = append(_dcacd._dcbb.EG_HdrFtrReferences, _ecfce)
+	_ecfce.FooterReference = _feg.NewCT_HdrFtrRef()
+	_ecfce.FooterReference.TypeAttr = t
+	_bcgc := _dcacd._dbdc._ceea.FindRIDForN(f.Index(), _d.FooterType)
+	if _bcgc == "" {
+		_da.Log.Debug("\u0075\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u0066\u006f\u006f\u0074\u0065r \u0049\u0044")
+	}
+	_ecfce.FooterReference.IdAttr = _bcgc
+}
+func (_aebb *Document) onNewRelationship(_cdcf *_ggb.DecodeMap, _ebd, _gfca string, _gcbb []*_dg.File, _bcbb *_gd.Relationship, _adde _ggb.Target) error {
+	_gbee := _d.DocTypeDocument
+	switch _gfca {
+	case _d.OfficeDocumentType, _d.OfficeDocumentTypeStrict:
+		_aebb._edec = _feg.NewDocument()
+		_cdcf.AddTarget(_ebd, _aebb._edec, _gfca, 0)
+		_cdcf.AddTarget(_ggb.RelationsPathFor(_ebd), _aebb._ceea.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.CorePropertiesType:
+		_cdcf.AddTarget(_ebd, _aebb.CoreProperties.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.CustomPropertiesType:
+		_cdcf.AddTarget(_ebd, _aebb.CustomProperties.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.ExtendedPropertiesType, _d.ExtendedPropertiesTypeStrict:
+		_cdcf.AddTarget(_ebd, _aebb.AppProperties.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.ThumbnailType, _d.ThumbnailTypeStrict:
+		for _egcd, _abge := range _gcbb {
+			if _abge == nil {
+				continue
+			}
+			if _abge.Name == _ebd {
+				_gfea, _cbga := _abge.Open()
+				if _cbga != nil {
+					return _bd.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _cbga)
+				}
+				_aebb.Thumbnail, _, _cbga = _ca.Decode(_gfea)
+				_gfea.Close()
+				if _cbga != nil {
+					return _bd.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _cbga)
+				}
+				_gcbb[_egcd] = nil
+			}
+		}
+	case _d.SettingsType, _d.SettingsTypeStrict:
+		_cdcf.AddTarget(_ebd, _aebb.Settings.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.NumberingType, _d.NumberingTypeStrict:
+		_aebb.Numbering = NewNumbering()
+		_cdcf.AddTarget(_ebd, _aebb.Numbering.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.StylesType, _d.StylesTypeStrict:
+		_aebb.Styles.Clear()
+		_cdcf.AddTarget(_ebd, _aebb.Styles.X(), _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.HeaderType, _d.HeaderTypeStrict:
+		_gcaaf := _feg.NewHdr()
+		_cdcf.AddTarget(_ebd, _gcaaf, _gfca, uint32(len(_aebb._cge)))
+		_aebb._cge = append(_aebb._cge, _gcaaf)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb._cge))
+		_aceg := _ba.NewRelationships()
+		_cdcf.AddTarget(_ggb.RelationsPathFor(_ebd), _aceg.X(), _gfca, 0)
+		_aebb._dc = append(_aebb._dc, _aceg)
+	case _d.FooterType, _d.FooterTypeStrict:
+		_efd := _feg.NewFtr()
+		_cdcf.AddTarget(_ebd, _efd, _gfca, uint32(len(_aebb._cfbe)))
+		_aebb._cfbe = append(_aebb._cfbe, _efd)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb._cfbe))
+		_ebaa := _ba.NewRelationships()
+		_cdcf.AddTarget(_ggb.RelationsPathFor(_ebd), _ebaa.X(), _gfca, 0)
+		_aebb._fef = append(_aebb._fef, _ebaa)
+	case _d.ThemeType, _d.ThemeTypeStrict:
+		_gcgf := _bg.NewTheme()
+		_cdcf.AddTarget(_ebd, _gcgf, _gfca, uint32(len(_aebb._bfa)))
+		_aebb._bfa = append(_aebb._bfa, _gcgf)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb._bfa))
+	case _d.WebSettingsType, _d.WebSettingsTypeStrict:
+		_aebb._aag = _feg.NewWebSettings()
+		_cdcf.AddTarget(_ebd, _aebb._aag, _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.FontTableType, _d.FontTableTypeStrict:
+		_aebb._bbb = _feg.NewFonts()
+		_cdcf.AddTarget(_ebd, _aebb._bbb, _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.EndNotesType, _d.EndNotesTypeStrict:
+		_aebb._cfbf = _feg.NewEndnotes()
+		_cdcf.AddTarget(_ebd, _aebb._cfbf, _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.FootNotesType, _d.FootNotesTypeStrict:
+		_aebb._cfc = _feg.NewFootnotes()
+		_cdcf.AddTarget(_ebd, _aebb._cfc, _gfca, 0)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, 0)
+	case _d.ImageType, _d.ImageTypeStrict:
+		var _aagce _ba.ImageRef
+		for _aeed, _dde := range _gcbb {
+			if _dde == nil {
+				continue
+			}
+			if _dde.Name == _ebd {
+				_gegb, _gaeg := _ggb.ExtractToDiskTmp(_dde, _aebb.TmpPath)
+				if _gaeg != nil {
+					return _gaeg
+				}
+				_bbfd, _gaeg := _ba.ImageFromStorage(_gegb)
+				if _gaeg != nil {
+					return _gaeg
+				}
+				_aagce = _ba.MakeImageRef(_bbfd, &_aebb.DocBase, _aebb._ceea)
+				_gcbb[_aeed] = nil
+			}
+		}
+		if _aagce.Format() != "" {
+			_egff := "\u002e" + _b.ToLower(_aagce.Format())
+			_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb.Images)+1)
+			if _aeggg := _gg.Ext(_bcbb.TargetAttr); _aeggg != _egff {
+				_bcbb.TargetAttr = _bcbb.TargetAttr[0:len(_bcbb.TargetAttr)-len(_aeggg)] + _egff
+			}
+			_aagce.SetTarget("\u0077\u006f\u0072d\u002f" + _bcbb.TargetAttr)
+			_aebb.Images = append(_aebb.Images, _aagce)
+		}
+	case _d.ControlType, _d.ControlTypeStrict:
+		_fgdb := _ee.NewOcx()
+		_gdaa := _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb._gdfe)+1)
+		_fecg := "\u0077\u006f\u0072d\u002f" + _gdaa[:len(_gdaa)-4] + "\u002e\u0062\u0069\u006e"
+		for _gebc, _gecd := range _gcbb {
+			if _gecd == nil {
+				continue
+			}
+			if _gecd.Name == _fecg {
+				_cfcbd, _egee := _ggb.ExtractToDiskTmp(_gecd, _aebb.TmpPath)
+				if _egee != nil {
+					return _egee
+				}
+				_aebbb, _egee := _de.ImportFromFile(_cfcbd)
+				if _egee == nil {
+					_aebbb.TargetAttr = _gdaa
+					_aebbb.Ocx = _fgdb
+					_aebb._gdfe = append(_aebb._gdfe, _aebbb)
+					_cdcf.AddTarget(_ebd, _fgdb, _gfca, uint32(len(_aebb._gdfe)))
+					_bcbb.TargetAttr = _gdaa
+					_gcbb[_gebc] = nil
+				} else {
+					_da.Log.Debug("c\u0061\u006e\u006e\u006f\u0074\u0020r\u0065\u0061\u0064\u0020\u0062\u0069\u006e\u0020\u0066i\u006c\u0065\u003a \u0025s\u0020\u0025\u0073", _fecg, _egee.Error())
+				}
+				break
+			}
+		}
+	case _d.ChartType:
+		_dcb := chart{_ceg: _cf.NewChartSpace()}
+		_fgca := uint32(len(_aebb._ddf))
+		_cdcf.AddTarget(_ebd, _dcb._ceg, _gfca, _fgca)
+		_aebb._ddf = append(_aebb._ddf, &_dcb)
+		_bcbb.TargetAttr = _d.RelativeFilename(_gbee, _adde.Typ, _gfca, len(_aebb._ddf))
+		_dcb._aae = _bcbb.TargetAttr
+	default:
+		_da.Log.Debug("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073", _gfca, _ebd)
+	}
+	return nil
+}
+
+// SetHeight allows controlling the height of a row within a table.
+func (_fdba RowProperties) SetHeight(ht _ge.Distance, rule _feg.ST_HeightRule) {
+	if rule == _feg.ST_HeightRuleUnset {
+		_fdba._ffebb.TrHeight = nil
+	} else {
+		_ffdfb := _feg.NewCT_Height()
+		_ffdfb.HRuleAttr = rule
+		_ffdfb.ValAttr = &_ff.ST_TwipsMeasure{}
+		_ffdfb.ValAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(ht / _ge.Twips))
+		_fdba._ffebb.TrHeight = []*_feg.CT_Height{_ffdfb}
+	}
+}
+
+// SetRight sets the right border to a specified type, color and thickness.
+func (_fea CellBorders) SetRight(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_fea._bfb.Right = _feg.NewCT_Border()
+	_dgdab(_fea._bfb.Right, t, c, thickness)
+}
+
+// X returns the inner wrapped XML type.
+func (_fbaf TableProperties) X() *_feg.CT_TblPr { return _fbaf._bgace }
+
+// SetLeft sets the left border to a specified type, color and thickness.
+func (_dcca TableBorders) SetLeft(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dcca._ggfd.Left = _feg.NewCT_Border()
+	_dgdab(_dcca._ggfd.Left, t, c, thickness)
+}
+
+// X returns the inner wrapped XML type.
+func (_abbef TableWidth) X() *_feg.CT_TblWidth { return _abbef._agbde }
+
+// Paragraphs returns the paragraphs defined in an endnote.
+func (_ebdad Endnote) Paragraphs() []Paragraph {
+	_ebb := []Paragraph{}
+	for _, _bgfe := range _ebdad.content() {
+		for _, _caeac := range _bgfe.P {
+			_ebb = append(_ebb, Paragraph{_ebdad._ddef, _caeac})
+		}
+	}
+	return _ebb
+}
+
+// SetTop sets the cell top margin
+func (_ede CellMargins) SetTop(d _ge.Distance) {
+	_ede._fab.Top = _feg.NewCT_TblWidth()
+	_ffde(_ede._fab.Top, d)
+}
+
+// Name returns the name of the bookmark whcih is the document unique ID that
+// identifies the bookmark.
+func (_bda Bookmark) Name() string { return _bda._bde.NameAttr }
+
+// SetSpacing sets the spacing that comes before and after the paragraph.
+func (_ccbd ParagraphStyleProperties) SetSpacing(before, after _ge.Distance) {
+	if _ccbd._egcba.Spacing == nil {
+		_ccbd._egcba.Spacing = _feg.NewCT_Spacing()
+	}
+	if before == _ge.Zero {
+		_ccbd._egcba.Spacing.BeforeAttr = nil
+	} else {
+		_ccbd._egcba.Spacing.BeforeAttr = &_ff.ST_TwipsMeasure{}
+		_ccbd._egcba.Spacing.BeforeAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(before / _ge.Twips))
+	}
+	if after == _ge.Zero {
+		_ccbd._egcba.Spacing.AfterAttr = nil
+	} else {
+		_ccbd._egcba.Spacing.AfterAttr = &_ff.ST_TwipsMeasure{}
+		_ccbd._egcba.Spacing.AfterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(after / _ge.Twips))
+	}
+}
+
+// AddText adds text to a run.
+func (_dcfa Run) AddText(s string) {
+	_fabe := _feg.NewEG_RunInnerContent()
+	_dcfa._ffdac.EG_RunInnerContent = append(_dcfa._ffdac.EG_RunInnerContent, _fabe)
+	_fabe.T = _feg.NewCT_Text()
+	if _d.NeedsSpacePreserve(s) {
+		_egbag := "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"
+		_fabe.T.SpaceAttr = &_egbag
+	}
+	_fabe.T.Content = s
+}
+
+// Caps returns true if run font is capitalized.
+func (_eeaed RunProperties) Caps() bool { return _bggab(_eeaed._dbad.Caps) }
+
+// SetSmallCaps sets the run to small caps.
+func (_dbcbg RunProperties) SetSmallCaps(b bool) {
+	if !b {
+		_dbcbg._dbad.SmallCaps = nil
+	} else {
+		_dbcbg._dbad.SmallCaps = _feg.NewCT_OnOff()
+	}
+}
+
+// Runs returns all of the runs in a paragraph.
+func (_cfcac Paragraph) Runs() []Run {
+	_fdfa := []Run{}
+	for _, _ffba := range _cfcac._debbb.EG_PContent {
+		if _ffba.Hyperlink != nil && _ffba.Hyperlink.EG_ContentRunContent != nil {
+			for _, _bbae := range _ffba.Hyperlink.EG_ContentRunContent {
+				if _bbae.R != nil {
+					_fdfa = append(_fdfa, Run{_cfcac._caeacd, _bbae.R})
+				}
+			}
+		}
+		for _, _gegbb := range _ffba.EG_ContentRunContent {
+			if _gegbb.R != nil {
+				_fdfa = append(_fdfa, Run{_cfcac._caeacd, _gegbb.R})
+			}
+			if _gegbb.Sdt != nil && _gegbb.Sdt.SdtContent != nil {
+				for _, _fgdd := range _gegbb.Sdt.SdtContent.EG_ContentRunContent {
+					if _fgdd.R != nil {
+						_fdfa = append(_fdfa, Run{_cfcac._caeacd, _fgdd.R})
+					}
+				}
+			}
+		}
+	}
+	return _fdfa
+}
+
+// RemoveParagraph removes a paragraph from a footer.
+func (_debd Header) RemoveParagraph(p Paragraph) {
+	for _, _cdgf := range _debd._cccfd.EG_ContentBlockContent {
+		for _fefb, _gcbd := range _cdgf.P {
+			if _gcbd == p._debbb {
+				copy(_cdgf.P[_fefb:], _cdgf.P[_fefb+1:])
+				_cdgf.P = _cdgf.P[0 : len(_cdgf.P)-1]
+				return
+			}
+		}
+	}
+}
+
+// ParagraphSpacing controls the spacing for a paragraph and its lines.
+type ParagraphSpacing struct{ _babbe *_feg.CT_Spacing }
+
+func _eaeee(_ebcfe *_feg.CT_OnOff) OnOffValue {
+	if _ebcfe == nil {
 		return OnOffValueUnset
 	}
-	if _adeg.ValAttr != nil && _adeg.ValAttr.Bool != nil && !*_adeg.ValAttr.Bool {
+	if _ebcfe.ValAttr != nil && _ebcfe.ValAttr.Bool != nil && !*_ebcfe.ValAttr.Bool {
 		return OnOffValueOff
 	}
 	return OnOffValueOn
 }
 
-// SetTargetByRef sets the URL target of the hyperlink and is more efficient if a link
-// destination will be used many times.
-func (_acfg HyperLink) SetTargetByRef(link _ga.Hyperlink) {
-	_acfg._baaf.IdAttr = _af.String(_ga.Relationship(link).ID())
-	_acfg._baaf.AnchorAttr = nil
-}
-func _cadf(_ecb *_bea.CT_OnOff) bool { return _ecb != nil }
-
-// Borders returns the ParagraphBorders for setting-up border on paragraph.
-func (_agfa Paragraph) Borders() ParagraphBorders {
-	_agfa.ensurePPr()
-	if _agfa._eagd.PPr.PBdr == nil {
-		_agfa._eagd.PPr.PBdr = _bea.NewCT_PBdr()
-	}
-	return ParagraphBorders{_agfa._fagf, _agfa._eagd.PPr.PBdr}
-}
-
-// RunProperties returns the run style properties.
-func (_efdb Style) RunProperties() RunProperties {
-	if _efdb._gaege.RPr == nil {
-		_efdb._gaege.RPr = _bea.NewCT_RPr()
-	}
-	return RunProperties{_efdb._gaege.RPr}
-}
-
-// SetPrimaryStyle marks the style as a primary style.
-func (_cfgd Style) SetPrimaryStyle(b bool) {
-	if b {
-		_cfgd._gaege.QFormat = _bea.NewCT_OnOff()
-	} else {
-		_cfgd._gaege.QFormat = nil
-	}
-}
-
 // X returns the inner wml.CT_TblBorders
-func (_feade TableBorders) X() *_bea.CT_TblBorders { return _feade._gcdf }
-
-// SetStrict is a shortcut for document.SetConformance,
-// as one of these values from bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes:
-// ST_ConformanceClassUnset, ST_ConformanceClassStrict or ST_ConformanceClassTransitional.
-func (_dcgb Document) SetStrict(strict bool) {
-	if strict {
-		_dcgb._gdf.ConformanceAttr = _cb.ST_ConformanceClassStrict
-	} else {
-		_dcgb._gdf.ConformanceAttr = _cb.ST_ConformanceClassTransitional
-	}
-}
-
-// Levels returns all of the numbering levels defined in the definition.
-func (_cabb NumberingDefinition) Levels() []NumberingLevel {
-	_aceb := []NumberingLevel{}
-	for _, _cccb := range _cabb._agff.Lvl {
-		_aceb = append(_aceb, NumberingLevel{_cccb})
-	}
-	return _aceb
-}
-
-// SetShadow sets the run to shadowed text.
-func (_deba RunProperties) SetShadow(b bool) {
-	if !b {
-		_deba._gbdb.Shadow = nil
-	} else {
-		_deba._gbdb.Shadow = _bea.NewCT_OnOff()
-	}
-}
-
-// SetStrikeThrough sets the run to strike-through.
-func (_dfefc RunProperties) SetStrikeThrough(b bool) {
-	if !b {
-		_dfefc._gbdb.Strike = nil
-	} else {
-		_dfefc._gbdb.Strike = _bea.NewCT_OnOff()
-	}
-}
-
-// SetTop sets the top border to a specified type, color and thickness.
-func (_bggfd TableBorders) SetTop(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_bggfd._gcdf.Top = _bea.NewCT_Border()
-	_feadc(_bggfd._gcdf.Top, t, c, thickness)
-}
-
-// SetWidthPercent sets the table to a width percentage.
-func (_cgdgbc TableProperties) SetWidthPercent(pct float64) {
-	_cgdgbc._efag.TblW = _bea.NewCT_TblWidth()
-	_cgdgbc._efag.TblW.TypeAttr = _bea.ST_TblWidthPct
-	_cgdgbc._efag.TblW.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_cgdgbc._efag.TblW.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_cgdgbc._efag.TblW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(pct * 50))
-}
-
-// X returns the inner wrapped XML type.
-func (_aged Settings) X() *_bea.Settings { return _aged._cdbbf }
-
-// X returns the inner wrapped XML type.
-func (_bffec Style) X() *_bea.CT_Style { return _bffec._gaege }
-
-// X returns the inner wml.CT_PBdr
-func (_ebaa ParagraphBorders) X() *_bea.CT_PBdr { return _ebaa._fdge }
-
-// SetUISortOrder controls the order the style is displayed in the UI.
-func (_bcfeg Style) SetUISortOrder(order int) {
-	_bcfeg._gaege.UiPriority = _bea.NewCT_DecimalNumber()
-	_bcfeg._gaege.UiPriority.ValAttr = int64(order)
-}
-
-// Name returns the name of the style if set.
-func (_gbbeg Style) Name() string {
-	if _gbbeg._gaege.Name == nil {
-		return ""
-	}
-	return _gbbeg._gaege.Name.ValAttr
-}
-func (_bgfda *WatermarkText) getInnerElement(_feba string) *_af.XSDAny {
-	for _, _bfcfc := range _bgfda._cegfa.Any {
-		_daeb, _caccg := _bfcfc.(*_af.XSDAny)
-		if _caccg && (_daeb.XMLName.Local == _feba || _daeb.XMLName.Local == "\u0076\u003a"+_feba) {
-			return _daeb
+func (_cadg TableBorders) X() *_feg.CT_TblBorders { return _cadg._ggfd }
+func _ceed(_adgb *Document, _cgcff []*_feg.EG_ContentBlockContent, _fdae *TableInfo) []Node {
+	_fdbe := []Node{}
+	for _, _bgbfc := range _cgcff {
+		if _gcfeb := _bgbfc.Sdt; _gcfeb != nil {
+			if _dcedb := _gcfeb.SdtContent; _dcedb != nil {
+				_fdbe = append(_fdbe, _gfdc(_adgb, _dcedb.P, _fdae, nil)...)
+			}
 		}
-	}
-	return nil
-}
-func (_gged *Document) tables(_dcab *_bea.EG_ContentBlockContent) []Table {
-	_efd := []Table{}
-	for _, _cgaf := range _dcab.Tbl {
-		_efd = append(_efd, Table{_gged, _cgaf})
-		for _, _edd := range _cgaf.EG_ContentRowContent {
-			for _, _cag := range _edd.Tr {
-				for _, _fcf := range _cag.EG_ContentCellContent {
-					for _, _bege := range _fcf.Tc {
-						for _, _gfda := range _bege.EG_BlockLevelElts {
-							for _, _ebe := range _gfda.EG_ContentBlockContent {
-								_efd = append(_efd, _gged.tables(_ebe)...)
+		_fdbe = append(_fdbe, _gfdc(_adgb, _bgbfc.P, _fdae, nil)...)
+		for _, _efeca := range _bgbfc.Tbl {
+			_dfed := Table{_adgb, _efeca}
+			_efecc, _ := _adgb.Styles.SearchStyleById(_dfed.Style())
+			_aacd := []Node{}
+			for _dgfb, _fdgd := range _efeca.EG_ContentRowContent {
+				for _, _efeccd := range _fdgd.Tr {
+					for _cgec, _agce := range _efeccd.EG_ContentCellContent {
+						for _, _ddade := range _agce.Tc {
+							_aedg := &TableInfo{Table: _efeca, Row: _efeccd, Cell: _ddade, RowIndex: _dgfb, ColIndex: _cgec}
+							for _, _dfef := range _ddade.EG_BlockLevelElts {
+								_aacd = append(_aacd, _ceed(_adgb, _dfef.EG_ContentBlockContent, _aedg)...)
 							}
 						}
 					}
 				}
 			}
+			_fdbe = append(_fdbe, Node{_fefa: _adgb, _acagc: &_dfed, Style: _efecc, Children: _aacd})
 		}
 	}
-	return _efd
+	return _fdbe
 }
 
-// Text returns the underlying tet in the run.
-func (_afgfg Run) Text() string {
-	if len(_afgfg._adaad.EG_RunInnerContent) == 0 {
-		return ""
-	}
-	_eeac := _g.Buffer{}
-	for _, _adeab := range _afgfg._adaad.EG_RunInnerContent {
-		if _adeab.T != nil {
-			_eeac.WriteString(_adeab.T.Content)
-		}
-		if _adeab.Tab != nil {
-			_eeac.WriteByte('\t')
-		}
-	}
-	return _eeac.String()
-}
-
-// Style returns the style for a paragraph, or an empty string if it is unset.
-func (_eabcb Paragraph) Style() string {
-	if _eabcb._eagd.PPr != nil && _eabcb._eagd.PPr.PStyle != nil {
-		return _eabcb._eagd.PPr.PStyle.ValAttr
-	}
-	return ""
-}
-
-// SetUnhideWhenUsed controls if a semi hidden style becomes visible when used.
-func (_gffga Style) SetUnhideWhenUsed(b bool) {
-	if b {
-		_gffga._gaege.UnhideWhenUsed = _bea.NewCT_OnOff()
-	} else {
-		_gffga._gaege.UnhideWhenUsed = nil
-	}
-}
-func _bgbf() *_ce.OfcLock {
-	_ecda := _ce.NewOfcLock()
-	_ecda.ExtAttr = _ce.ST_ExtEdit
-	_ecda.AspectratioAttr = _cb.ST_TrueFalseTrue
-	return _ecda
-}
-
-// Tables returns the tables defined in the footer.
-func (_cbaf Footer) Tables() []Table {
-	_bfbe := []Table{}
-	if _cbaf._fcc == nil {
-		return nil
-	}
-	for _, _dgdc := range _cbaf._fcc.EG_ContentBlockContent {
-		_bfbe = append(_bfbe, _cbaf._aegg.tables(_dgdc)...)
-	}
-	return _bfbe
-}
-
-// GetColor returns the color.Color object representing the run color.
-func (_feaea RunProperties) GetColor() _adb.Color {
-	if _bggbc := _feaea._gbdb.Color; _bggbc != nil {
-		_ffdae := _bggbc.ValAttr
-		if _ffdae.ST_HexColorRGB != nil {
-			return _adb.FromHex(*_ffdae.ST_HexColorRGB)
-		}
-	}
-	return _adb.Color{}
-}
-
-// Strike returns true if paragraph is striked.
-func (_fdbd ParagraphProperties) Strike() bool { return _cadf(_fdbd._dfaf.RPr.Strike) }
-
-// PossibleValues returns the possible values for a FormFieldTypeDropDown.
-func (_cagfc FormField) PossibleValues() []string {
-	if _cagfc._cbde.DdList == nil {
-		return nil
-	}
-	_cdcae := []string{}
-	for _, _fdfc := range _cagfc._cbde.DdList.ListEntry {
-		if _fdfc == nil {
+// DrawingAnchored returns a slice of AnchoredDrawings.
+func (_dfgdf Run) DrawingAnchored() []AnchoredDrawing {
+	_bfgb := []AnchoredDrawing{}
+	for _, _dbgab := range _dfgdf._ffdac.EG_RunInnerContent {
+		if _dbgab.Drawing == nil {
 			continue
 		}
-		_cdcae = append(_cdcae, _fdfc.ValAttr)
-	}
-	return _cdcae
-}
-
-// AddFootnote will create a new footnote and attach it to the Paragraph in the
-// location at the end of the previous run (footnotes create their own run within
-// the paragraph). The text given to the function is simply a convenience helper,
-// paragraphs and runs can always be added to the text of the footnote later.
-func (_dega Paragraph) AddFootnote(text string) Footnote {
-	var _ffgfc int64
-	if _dega._fagf.HasFootnotes() {
-		for _, _cgfd := range _dega._fagf.Footnotes() {
-			if _cgfd.id() > _ffgfc {
-				_ffgfc = _cgfd.id()
-			}
-		}
-		_ffgfc++
-	} else {
-		_ffgfc = 0
-		_dega._fagf._beg = &_bea.Footnotes{}
-		_dega._fagf._beg.CT_Footnotes = _bea.CT_Footnotes{}
-		_dega._fagf._beg.Footnote = make([]*_bea.CT_FtnEdn, 0)
-	}
-	_cdac := _bea.NewCT_FtnEdn()
-	_egfg := _bea.NewCT_FtnEdnRef()
-	_egfg.IdAttr = _ffgfc
-	_dega._fagf._beg.CT_Footnotes.Footnote = append(_dega._fagf._beg.CT_Footnotes.Footnote, _cdac)
-	_afcc := _dega.AddRun()
-	_ccfb := _afcc.Properties()
-	_ccfb.SetStyle("\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065\u0041n\u0063\u0068\u006f\u0072")
-	_afcc._adaad.EG_RunInnerContent = []*_bea.EG_RunInnerContent{_bea.NewEG_RunInnerContent()}
-	_afcc._adaad.EG_RunInnerContent[0].FootnoteReference = _egfg
-	_caga := Footnote{_dega._fagf, _cdac}
-	_caga._bgcda.IdAttr = _ffgfc
-	_caga._bgcda.EG_BlockLevelElts = []*_bea.EG_BlockLevelElts{_bea.NewEG_BlockLevelElts()}
-	_cffaa := _caga.AddParagraph()
-	_cffaa.Properties().SetStyle("\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065")
-	_cffaa._eagd.PPr.RPr = _bea.NewCT_ParaRPr()
-	_afaf := _cffaa.AddRun()
-	_afaf.AddTab()
-	_afaf.AddText(text)
-	return _caga
-}
-
-// AddDropdownList adds dropdown list form field to the paragraph and returns it.
-func (_ddf Paragraph) AddDropdownList(name string) FormField {
-	_ecccf := _ddf.addFldCharsForField(name, "\u0046\u004f\u0052M\u0044\u0052\u004f\u0050\u0044\u004f\u0057\u004e")
-	_ecccf._cbde.DdList = _bea.NewCT_FFDDList()
-	return _ecccf
-}
-
-// SizeValue returns the value of paragraph font size in points.
-func (_efdag ParagraphProperties) SizeValue() float64 {
-	if _fcbeg := _efdag._dfaf.RPr.Sz; _fcbeg != nil {
-		_gdgf := _fcbeg.ValAttr
-		if _gdgf.ST_UnsignedDecimalNumber != nil {
-			return float64(*_gdgf.ST_UnsignedDecimalNumber) / 2
+		for _, _gccd := range _dbgab.Drawing.Anchor {
+			_bfgb = append(_bfgb, AnchoredDrawing{_dfgdf._cffb, _gccd})
 		}
 	}
-	return 0.0
+	return _bfgb
 }
 
-// GetStyle returns string style of the text in watermark and format it to TextpathStyle.
-func (_fefd *WatermarkText) GetStyle() _gag.TextpathStyle {
-	_ebeae := _fefd.getShape()
-	if _fefd._bfbf != nil {
-		_gefgd := _fefd._bfbf.EG_ShapeElements
-		if len(_gefgd) > 0 && _gefgd[0].Textpath != nil {
-			return _gag.NewTextpathStyle(*_gefgd[0].Textpath.StyleAttr)
-		}
-	} else {
-		_gbacf := _fefd.findNode(_ebeae, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
-		for _, _bfbge := range _gbacf.Attrs {
-			if _bfbge.Name.Local == "\u0073\u0074\u0079l\u0065" {
-				return _gag.NewTextpathStyle(_bfbge.Value)
-			}
-		}
-	}
-	return _gag.NewTextpathStyle("")
-}
-
-// SizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
-func (_bfed ParagraphProperties) SizeMeasure() string {
-	if _ggcf := _bfed._dfaf.RPr.Sz; _ggcf != nil {
-		_dgadd := _ggcf.ValAttr
-		if _dgadd.ST_PositiveUniversalMeasure != nil {
-			return *_dgadd.ST_PositiveUniversalMeasure
-		}
-	}
-	return ""
-}
-
-// Open opens and reads a document from a file (.docx).
-func Open(filename string) (*Document, error) {
-	_eda, _eage := _f.Open(filename)
-	if _eage != nil {
-		return nil, _fd.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _eage)
-	}
-	defer _eda.Close()
-	_baecb, _eage := _f.Stat(filename)
-	if _eage != nil {
-		return nil, _fd.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _eage)
-	}
-	_ = _baecb
-	return Read(_eda, _baecb.Size())
-}
-
-// SizeValue returns the value of run font size in points.
-func (_gedcg RunProperties) SizeValue() float64 {
-	if _begg := _gedcg._gbdb.Sz; _begg != nil {
-		_caea := _begg.ValAttr
-		if _caea.ST_UnsignedDecimalNumber != nil {
-			return float64(*_caea.ST_UnsignedDecimalNumber) / 2
-		}
-	}
-	return 0.0
-}
-
-// SetKeepOnOnePage controls if all lines in a paragraph are kept on the same
-// page.
-func (_dcbfa ParagraphStyleProperties) SetKeepOnOnePage(b bool) {
-	if !b {
-		_dcbfa._gfee.KeepLines = nil
-	} else {
-		_dcbfa._gfee.KeepLines = _bea.NewCT_OnOff()
-	}
-}
-
-// InsertRowAfter inserts a row after another row
-func (_bcgb Table) InsertRowAfter(r Row) Row {
-	for _bggbd, _fbbcd := range _bcgb._dgca.EG_ContentRowContent {
-		if len(_fbbcd.Tr) > 0 && r.X() == _fbbcd.Tr[0] {
-			_dacbb := _bea.NewEG_ContentRowContent()
-			if len(_bcgb._dgca.EG_ContentRowContent) < _bggbd+2 {
-				return _bcgb.AddRow()
-			}
-			_bcgb._dgca.EG_ContentRowContent = append(_bcgb._dgca.EG_ContentRowContent, nil)
-			copy(_bcgb._dgca.EG_ContentRowContent[_bggbd+2:], _bcgb._dgca.EG_ContentRowContent[_bggbd+1:])
-			_bcgb._dgca.EG_ContentRowContent[_bggbd+1] = _dacbb
-			_bccaf := _bea.NewCT_Row()
-			_dacbb.Tr = append(_dacbb.Tr, _bccaf)
-			return Row{_bcgb._ecea, _bccaf}
-		}
-	}
-	return _bcgb.AddRow()
-}
-
-// SetLeft sets the left border to a specified type, color and thickness.
-func (_aecb TableBorders) SetLeft(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_aecb._gcdf.Left = _bea.NewCT_Border()
-	_feadc(_aecb._gcdf.Left, t, c, thickness)
+// SetTextWrapTopAndBottom sets the text wrap to top and bottom.
+func (_cae AnchoredDrawing) SetTextWrapTopAndBottom() {
+	_cae._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_cae._cg.Choice.WrapTopAndBottom = _feg.NewWdCT_WrapTopBottom()
+	_cae._cg.LayoutInCellAttr = true
+	_cae._cg.AllowOverlapAttr = true
 }
 
 // SetHAlignment sets the horizontal alignment for an anchored image.
-func (_ef AnchoredDrawing) SetHAlignment(h _bea.WdST_AlignH) {
-	_ef._dgc.PositionH.Choice = &_bea.WdCT_PosHChoice{}
-	_ef._dgc.PositionH.Choice.Align = h
+func (_eaf AnchoredDrawing) SetHAlignment(h _feg.WdST_AlignH) {
+	_eaf._cg.PositionH.Choice = &_feg.WdCT_PosHChoice{}
+	_eaf._cg.PositionH.Choice.Align = h
 }
 
-// Margins allows controlling individual cell margins.
-func (_ced CellProperties) Margins() CellMargins {
-	if _ced._cgc.TcMar == nil {
-		_ced._cgc.TcMar = _bea.NewCT_TcMar()
-	}
-	return CellMargins{_ced._cgc.TcMar}
-}
-
-// SetColumnBandSize sets the number of Columns in the column band
-func (_dadgf TableStyleProperties) SetColumnBandSize(cols int64) {
-	_dadgf._degc.TblStyleColBandSize = _bea.NewCT_DecimalNumber()
-	_dadgf._degc.TblStyleColBandSize.ValAttr = cols
-}
-func _cadg(_febf string) mergeFieldInfo {
-	_ggfb := []string{}
-	_degbf := _g.Buffer{}
-	_geeb := -1
-	for _fdda, _abbcgg := range _febf {
-		switch _abbcgg {
-		case ' ':
-			if _degbf.Len() != 0 {
-				_ggfb = append(_ggfb, _degbf.String())
-			}
-			_degbf.Reset()
-		case '"':
-			if _geeb != -1 {
-				_ggfb = append(_ggfb, _febf[_geeb+1:_fdda])
-				_geeb = -1
-			} else {
-				_geeb = _fdda
-			}
-		default:
-			_degbf.WriteRune(_abbcgg)
-		}
-	}
-	if _degbf.Len() != 0 {
-		_ggfb = append(_ggfb, _degbf.String())
-	}
-	_bgcc := mergeFieldInfo{}
-	for _cadab := 0; _cadab < len(_ggfb)-1; _cadab++ {
-		_baad := _ggfb[_cadab]
-		switch _baad {
-		case "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044":
-			_bgcc._gdfge = _ggfb[_cadab+1]
-			_cadab++
-		case "\u005c\u0066":
-			_bgcc._cgec = _ggfb[_cadab+1]
-			_cadab++
-		case "\u005c\u0062":
-			_bgcc._dfga = _ggfb[_cadab+1]
-			_cadab++
-		case "\u005c\u002a":
-			switch _ggfb[_cadab+1] {
-			case "\u0055\u0070\u0070e\u0072":
-				_bgcc._dbfgc = true
-			case "\u004c\u006f\u0077e\u0072":
-				_bgcc._fgaa = true
-			case "\u0043\u0061\u0070\u0073":
-				_bgcc._bcdae = true
-			case "\u0046\u0069\u0072\u0073\u0074\u0043\u0061\u0070":
-				_bgcc._bddb = true
-			}
-			_cadab++
-		}
-	}
-	return _bgcc
-}
-
-// SetText sets the watermark text.
-func (_cfgbb *WatermarkText) SetText(text string) {
-	_abfef := _cfgbb.getShape()
-	if _cfgbb._bfbf != nil {
-		_dceaa := _cfgbb._bfbf.EG_ShapeElements
-		if len(_dceaa) > 0 && _dceaa[0].Textpath != nil {
-			_dceaa[0].Textpath.StringAttr = &text
+// GetStyle returns string style of the text in watermark and format it to TextpathStyle.
+func (_ebgbf *WatermarkText) GetStyle() _cb.TextpathStyle {
+	_bcge := _ebgbf.getShape()
+	if _ebgbf._bdca != nil {
+		_gcecb := _ebgbf._bdca.EG_ShapeElements
+		if len(_gcecb) > 0 && _gcecb[0].Textpath != nil {
+			return _cb.NewTextpathStyle(*_gcecb[0].Textpath.StyleAttr)
 		}
 	} else {
-		_bdffc := _cfgbb.findNode(_abfef, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
-		for _fdef, _fbec := range _bdffc.Attrs {
-			if _fbec.Name.Local == "\u0073\u0074\u0072\u0069\u006e\u0067" {
-				_bdffc.Attrs[_fdef].Value = text
+		_aefdg := _ebgbf.findNode(_bcge, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
+		for _, _bfdbc := range _aefdg.Attrs {
+			if _bfdbc.Name.Local == "\u0073\u0074\u0079l\u0065" {
+				return _cb.NewTextpathStyle(_bfdbc.Value)
 			}
 		}
 	}
-}
-func _bbgf(_fecd *_bea.CT_Border, _abfce _bea.ST_Border, _fbbg _adb.Color, _gdeed _fc.Distance) {
-	_fecd.ValAttr = _abfce
-	_fecd.ColorAttr = &_bea.ST_HexColor{}
-	if _fbbg.IsAuto() {
-		_fecd.ColorAttr.ST_HexColorAuto = _bea.ST_HexColorAutoAuto
-	} else {
-		_fecd.ColorAttr.ST_HexColorRGB = _fbbg.AsRGBString()
-	}
-	if _gdeed != _fc.Zero {
-		_fecd.SzAttr = _af.Uint64(uint64(_gdeed / _fc.Point * 8))
-	}
-}
-
-// AddDrawingInline adds an inline drawing from an ImageRef.
-func (_bcff Run) AddDrawingInline(img _ga.ImageRef) (InlineDrawing, error) {
-	_dbcab := _bcff.newIC()
-	_dbcab.Drawing = _bea.NewCT_Drawing()
-	_bbda := _bea.NewWdInline()
-	_ffdaa := InlineDrawing{_bcff._dbddf, _bbda}
-	_bbda.CNvGraphicFramePr = _cda.NewCT_NonVisualGraphicFrameProperties()
-	_dbcab.Drawing.Inline = append(_dbcab.Drawing.Inline, _bbda)
-	_bbda.Graphic = _cda.NewGraphic()
-	_bbda.Graphic.GraphicData = _cda.NewCT_GraphicalObjectData()
-	_bbda.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"
-	_bbda.DistTAttr = _af.Uint32(0)
-	_bbda.DistLAttr = _af.Uint32(0)
-	_bbda.DistBAttr = _af.Uint32(0)
-	_bbda.DistRAttr = _af.Uint32(0)
-	_bbda.Extent.CxAttr = int64(float64(img.Size().X*_fc.Pixel72) / _fc.EMU)
-	_bbda.Extent.CyAttr = int64(float64(img.Size().Y*_fc.Pixel72) / _fc.EMU)
-	_bagde := 0x7FFFFFFF & _b.Uint32()
-	_bbda.DocPr.IdAttr = _bagde
-	_cegab := _cd.NewPic()
-	_cegab.NvPicPr.CNvPr.IdAttr = _bagde
-	_ffgeb := img.RelID()
-	if _ffgeb == "" {
-		return _ffdaa, _ac.New("\u0063\u006f\u0075\u006c\u0064\u006e\u0027\u0074\u0020\u0066\u0069\u006e\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065\u0020\u0074\u006f\u0020\u0069\u006d\u0061g\u0065\u0020\u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u0020\u0072\u0065l\u0061\u0074\u0069o\u006e\u0073")
-	}
-	_bbda.Graphic.GraphicData.Any = append(_bbda.Graphic.GraphicData.Any, _cegab)
-	_cegab.BlipFill = _cda.NewCT_BlipFillProperties()
-	_cegab.BlipFill.Blip = _cda.NewCT_Blip()
-	_cegab.BlipFill.Blip.EmbedAttr = &_ffgeb
-	_cegab.BlipFill.Stretch = _cda.NewCT_StretchInfoProperties()
-	_cegab.BlipFill.Stretch.FillRect = _cda.NewCT_RelativeRect()
-	_cegab.SpPr = _cda.NewCT_ShapeProperties()
-	_cegab.SpPr.Xfrm = _cda.NewCT_Transform2D()
-	_cegab.SpPr.Xfrm.Off = _cda.NewCT_Point2D()
-	_cegab.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_cegab.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _af.Int64(0)
-	_cegab.SpPr.Xfrm.Ext = _cda.NewCT_PositiveSize2D()
-	_cegab.SpPr.Xfrm.Ext.CxAttr = int64(img.Size().X * _fc.Point)
-	_cegab.SpPr.Xfrm.Ext.CyAttr = int64(img.Size().Y * _fc.Point)
-	_cegab.SpPr.PrstGeom = _cda.NewCT_PresetGeometry2D()
-	_cegab.SpPr.PrstGeom.PrstAttr = _cda.ST_ShapeTypeRect
-	return _ffdaa, nil
-}
-
-// StructuredDocumentTags returns the structured document tags in the document
-// which are commonly used in document templates.
-func (_fcfb *Document) StructuredDocumentTags() []StructuredDocumentTag {
-	_adacd := []StructuredDocumentTag{}
-	for _, _fgg := range _fcfb._gdf.Body.EG_BlockLevelElts {
-		for _, _gfc := range _fgg.EG_ContentBlockContent {
-			if _gfc.Sdt != nil {
-				_adacd = append(_adacd, StructuredDocumentTag{_fcfb, _gfc.Sdt})
-			}
-		}
-	}
-	return _adacd
-}
-
-// OpenTemplate opens a document, removing all content so it can be used as a
-// template.  Since Word removes unused styles from a document upon save, to
-// create a template in Word add a paragraph with every style of interest.  When
-// opened with OpenTemplate the document's styles will be available but the
-// content will be gone.
-func OpenTemplate(filename string) (*Document, error) {
-	_gagad, _aebb := Open(filename)
-	if _aebb != nil {
-		return nil, _aebb
-	}
-	_gagad._gdf.Body = _bea.NewCT_Body()
-	return _gagad, nil
-}
-
-// AddTabStop adds a tab stop to the paragraph.
-func (_dbcg ParagraphStyleProperties) AddTabStop(position _fc.Distance, justificaton _bea.ST_TabJc, leader _bea.ST_TabTlc) {
-	if _dbcg._gfee.Tabs == nil {
-		_dbcg._gfee.Tabs = _bea.NewCT_Tabs()
-	}
-	_dege := _bea.NewCT_TabStop()
-	_dege.LeaderAttr = leader
-	_dege.ValAttr = justificaton
-	_dege.PosAttr.Int64 = _af.Int64(int64(position / _fc.Twips))
-	_dbcg._gfee.Tabs.Tab = append(_dbcg._gfee.Tabs.Tab, _dege)
-}
-
-// X returns the inner wrapped XML type.
-func (_dadcg Table) X() *_bea.CT_Tbl { return _dadcg._dgca }
-
-// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
-// document.
-func (_cbad *Document) GetChartSpaceByRelId(relId string) *_cdc.ChartSpace {
-	_cbgd := _cbad._dab.GetTargetByRelId(relId)
-	for _, _gdffa := range _cbad._caf {
-		if _cbgd == _gdffa.Target() {
-			return _gdffa._ffb
-		}
-	}
-	return nil
-}
-
-// AddRow adds a row to a table.
-func (_cgcb Table) AddRow() Row {
-	_bdca := _bea.NewEG_ContentRowContent()
-	_cgcb._dgca.EG_ContentRowContent = append(_cgcb._dgca.EG_ContentRowContent, _bdca)
-	_ecgadg := _bea.NewCT_Row()
-	_bdca.Tr = append(_bdca.Tr, _ecgadg)
-	return Row{_cgcb._ecea, _ecgadg}
-}
-func (_fggac *WatermarkText) findNode(_gcadd *_af.XSDAny, _ddgf string) *_af.XSDAny {
-	for _, _fdedf := range _gcadd.Nodes {
-		if _fdedf.XMLName.Local == _ddgf {
-			return _fdedf
-		}
-	}
-	return nil
-}
-
-// SetStartPct sets the cell start margin
-func (_beae CellMargins) SetStartPct(pct float64) {
-	_beae._cdae.Start = _bea.NewCT_TblWidth()
-	_aff(_beae._cdae.Start, pct)
-}
-
-// GetWrapPathLineTo return wrapPath lineTo value.
-func (_efb AnchorDrawWrapOptions) GetWrapPathLineTo() []*_cda.CT_Point2D { return _efb._cbf }
-func (_ggecb *WatermarkPicture) getShapeImagedata() *_af.XSDAny {
-	return _ggecb.getInnerElement("\u0069m\u0061\u0067\u0065\u0064\u0061\u0074a")
-}
-
-// SetInsideVertical sets the interior vertical borders to a specified type, color and thickness.
-func (_acbfb TableBorders) SetInsideVertical(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_acbfb._gcdf.InsideV = _bea.NewCT_Border()
-	_feadc(_acbfb._gcdf.InsideV, t, c, thickness)
-}
-
-// SetStartIndent controls the start indentation.
-func (_cfcf ParagraphProperties) SetStartIndent(m _fc.Distance) {
-	if _cfcf._dfaf.Ind == nil {
-		_cfcf._dfaf.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_cfcf._dfaf.Ind.StartAttr = nil
-	} else {
-		_cfcf._dfaf.Ind.StartAttr = &_bea.ST_SignedTwipsMeasure{}
-		_cfcf._dfaf.Ind.StartAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// GetDocRelTargetByID returns TargetAttr of document relationship given its IdAttr.
-func (_bdc *Document) GetDocRelTargetByID(idAttr string) string {
-	for _, _ddca := range _bdc._dab.X().Relationship {
-		if _ddca.IdAttr == idAttr {
-			return _ddca.TargetAttr
-		}
-	}
-	return ""
-}
-
-// ParagraphStyleProperties is the styling information for a paragraph.
-type ParagraphStyleProperties struct{ _gfee *_bea.CT_PPrGeneral }
-
-// Clear removes all of the content from within a run.
-func (_cgbg Run) Clear() { _cgbg._adaad.EG_RunInnerContent = nil }
-
-// AddParagraph adds a paragraph to the header.
-func (_fgbe Header) AddParagraph() Paragraph {
-	_gbeaa := _bea.NewEG_ContentBlockContent()
-	_fgbe._deae.EG_ContentBlockContent = append(_fgbe._deae.EG_ContentBlockContent, _gbeaa)
-	_fbcd := _bea.NewCT_P()
-	_gbeaa.P = append(_gbeaa.P, _fbcd)
-	return Paragraph{_fgbe._dbagd, _fbcd}
-}
-
-// SetKeepWithNext controls if this paragraph should be kept with the next.
-func (_afgcc ParagraphProperties) SetKeepWithNext(b bool) {
-	if !b {
-		_afgcc._dfaf.KeepNext = nil
-	} else {
-		_afgcc._dfaf.KeepNext = _bea.NewCT_OnOff()
-	}
-}
-
-// Clear resets the numbering.
-func (_ddacg Numbering) Clear() {
-	_ddacg._cbag.AbstractNum = nil
-	_ddacg._cbag.Num = nil
-	_ddacg._cbag.NumIdMacAtCleanup = nil
-	_ddacg._cbag.NumPicBullet = nil
-}
-
-// SetColor sets the text color.
-func (_ffce RunProperties) SetColor(c _adb.Color) {
-	_ffce._gbdb.Color = _bea.NewCT_Color()
-	_ffce._gbdb.Color.ValAttr.ST_HexColorRGB = c.AsRGBString()
-}
-
-// SetValue sets the value of a FormFieldTypeText or FormFieldTypeDropDown. For
-// FormFieldTypeDropDown, the value must be one of the fields possible values.
-func (_bccb FormField) SetValue(v string) {
-	if _bccb._cbde.DdList != nil {
-		for _fbfgc, _agdd := range _bccb.PossibleValues() {
-			if _agdd == v {
-				_bccb._cbde.DdList.Result = _bea.NewCT_DecimalNumber()
-				_bccb._cbde.DdList.Result.ValAttr = int64(_fbfgc)
-				break
-			}
-		}
-	} else if _bccb._cbde.TextInput != nil {
-		_bccb._gcbd.T = _bea.NewCT_Text()
-		_bccb._gcbd.T.Content = v
-	}
-}
-func (_cefc Styles) initializeDocDefaults() {
-	_cefc._abca.DocDefaults = _bea.NewCT_DocDefaults()
-	_cefc._abca.DocDefaults.RPrDefault = _bea.NewCT_RPrDefault()
-	_cefc._abca.DocDefaults.RPrDefault.RPr = _bea.NewCT_RPr()
-	_gaefc := RunProperties{_cefc._abca.DocDefaults.RPrDefault.RPr}
-	_gaefc.SetSize(12 * _fc.Point)
-	_gaefc.Fonts().SetASCIITheme(_bea.ST_ThemeMajorAscii)
-	_gaefc.Fonts().SetEastAsiaTheme(_bea.ST_ThemeMajorEastAsia)
-	_gaefc.Fonts().SetHANSITheme(_bea.ST_ThemeMajorHAnsi)
-	_gaefc.Fonts().SetCSTheme(_bea.ST_ThemeMajorBidi)
-	_gaefc.X().Lang = _bea.NewCT_Language()
-	_gaefc.X().Lang.ValAttr = _af.String("\u0065\u006e\u002dU\u0053")
-	_gaefc.X().Lang.EastAsiaAttr = _af.String("\u0065\u006e\u002dU\u0053")
-	_gaefc.X().Lang.BidiAttr = _af.String("\u0061\u0072\u002dS\u0041")
-	_cefc._abca.DocDefaults.PPrDefault = _bea.NewCT_PPrDefault()
-}
-
-// SetText sets the text to be used in bullet mode.
-func (_gcaab NumberingLevel) SetText(t string) {
-	if t == "" {
-		_gcaab._dagc.LvlText = nil
-	} else {
-		_gcaab._dagc.LvlText = _bea.NewCT_LevelText()
-		_gcaab._dagc.LvlText.ValAttr = _af.String(t)
-	}
-}
-
-// SetBetween sets the between border to a specified type, color and thickness between paragraph.
-func (_cbbb ParagraphBorders) SetBetween(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_cbbb._fdge.Between = _bea.NewCT_Border()
-	_bbgf(_cbbb._fdge.Between, t, c, thickness)
-}
-
-// Table is a table within a document.
-type Table struct {
-	_ecea *Document
-	_dgca *_bea.CT_Tbl
-}
-
-func (_ceee *WatermarkPicture) findNode(_agfab *_af.XSDAny, _bgge string) *_af.XSDAny {
-	for _, _dcecd := range _agfab.Nodes {
-		if _dcecd.XMLName.Local == _bgge {
-			return _dcecd
-		}
-	}
-	return nil
-}
-
-// X returns the inner wrapped XML type.
-func (_daffe TableLook) X() *_bea.CT_TblLook { return _daffe._abagf }
-
-// Shadow returns true if paragraph shadow is on.
-func (_afgad ParagraphProperties) Shadow() bool { return _cadf(_afgad._dfaf.RPr.Shadow) }
-
-// SetLinkedStyle sets the style that this style is linked to.
-func (_ccbgg Style) SetLinkedStyle(name string) {
-	if name == "" {
-		_ccbgg._gaege.Link = nil
-	} else {
-		_ccbgg._gaege.Link = _bea.NewCT_String()
-		_ccbgg._gaege.Link.ValAttr = name
-	}
-}
-
-// SetSize sets the size of the displayed image on the page.
-func (_gdbec InlineDrawing) SetSize(w, h _fc.Distance) {
-	_gdbec._ecag.Extent.CxAttr = int64(float64(w*_fc.Pixel72) / _fc.EMU)
-	_gdbec._ecag.Extent.CyAttr = int64(float64(h*_fc.Pixel72) / _fc.EMU)
-}
-
-// SetHighlight highlights text in a specified color.
-func (_egec RunProperties) SetHighlight(c _bea.ST_HighlightColor) {
-	_egec._gbdb.Highlight = _bea.NewCT_Highlight()
-	_egec._gbdb.Highlight.ValAttr = c
-}
-
-// NewSettings constructs a new empty Settings
-func NewSettings() Settings {
-	_afba := _bea.NewSettings()
-	_afba.Compat = _bea.NewCT_Compat()
-	_fcfa := _bea.NewCT_CompatSetting()
-	_fcfa.NameAttr = _af.String("\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006c\u0069\u0074y\u004d\u006f\u0064\u0065")
-	_fcfa.UriAttr = _af.String("h\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006fff\u0069\u0063\u0065/\u0077o\u0072\u0064")
-	_fcfa.ValAttr = _af.String("\u0031\u0035")
-	_afba.Compat.CompatSetting = append(_afba.Compat.CompatSetting, _fcfa)
-	return Settings{_afba}
-}
-
-// AddRun adds a run of text to a hyperlink. This is the text that will be linked.
-func (_badb HyperLink) AddRun() Run {
-	_gacf := _bea.NewEG_ContentRunContent()
-	_badb._baaf.EG_ContentRunContent = append(_badb._baaf.EG_ContentRunContent, _gacf)
-	_ggbaa := _bea.NewCT_R()
-	_gacf.R = _ggbaa
-	return Run{_badb._acbfa, _ggbaa}
-}
-
-// SetAll sets all of the borders to a given value.
-func (_ged CellBorders) SetAll(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_ged.SetBottom(t, c, thickness)
-	_ged.SetLeft(t, c, thickness)
-	_ged.SetRight(t, c, thickness)
-	_ged.SetTop(t, c, thickness)
-	_ged.SetInsideHorizontal(t, c, thickness)
-	_ged.SetInsideVertical(t, c, thickness)
-}
-
-// StyleID returns the style ID.
-func (_cfaf Style) StyleID() string {
-	if _cfaf._gaege.StyleIdAttr == nil {
-		return ""
-	}
-	return *_cfaf._gaege.StyleIdAttr
-}
-
-// Footers returns the footers defined in the document.
-func (_eggd *Document) Footers() []Footer {
-	_gfa := []Footer{}
-	for _, _afad := range _eggd._aba {
-		_gfa = append(_gfa, Footer{_eggd, _afad})
-	}
-	return _gfa
-}
-
-// SetVerticalBanding controls the conditional formatting for vertical banding.
-func (_bbecb TableLook) SetVerticalBanding(on bool) {
-	if !on {
-		_bbecb._abagf.NoVBandAttr = &_cb.ST_OnOff{}
-		_bbecb._abagf.NoVBandAttr.ST_OnOff1 = _cb.ST_OnOff1On
-	} else {
-		_bbecb._abagf.NoVBandAttr = &_cb.ST_OnOff{}
-		_bbecb._abagf.NoVBandAttr.ST_OnOff1 = _cb.ST_OnOff1Off
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_egcb Header) X() *_bea.Hdr { return _egcb._deae }
-
-// SetTextWrapBehindText sets the text wrap to behind text.
-func (_eg AnchoredDrawing) SetTextWrapBehindText() {
-	_eg._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_eg._dgc.Choice.WrapNone = _bea.NewWdCT_WrapNone()
-	_eg._dgc.BehindDocAttr = true
-	_eg._dgc.LayoutInCellAttr = true
-	_eg._dgc.AllowOverlapAttr = true
-}
-
-// SetBeforeSpacing sets spacing above paragraph.
-func (_cgafc Paragraph) SetBeforeSpacing(d _fc.Distance) {
-	_cgafc.ensurePPr()
-	if _cgafc._eagd.PPr.Spacing == nil {
-		_cgafc._eagd.PPr.Spacing = _bea.NewCT_Spacing()
-	}
-	_dcbaf := _cgafc._eagd.PPr.Spacing
-	_dcbaf.BeforeAttr = &_cb.ST_TwipsMeasure{}
-	_dcbaf.BeforeAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(d / _fc.Twips))
-}
-
-// Control returns an *axcontrol.Control object contained in the run or the nil value in case of no controls.
-func (_gacc Run) Control() *_de.Control {
-	if _deaeb := _gacc._adaad.EG_RunInnerContent; _deaeb != nil {
-		if _baadd := _deaeb[0].Object; _baadd != nil {
-			if _degg := _baadd.Choice; _degg != nil {
-				if _dfcfe := _degg.Control; _dfcfe != nil {
-					if _dfcfe.IdAttr != nil {
-						_eede := _gacc._dbddf.GetDocRelTargetByID(*_dfcfe.IdAttr)
-						for _, _cgga := range _gacc._dbddf._gga {
-							if _eede == _cgga.TargetAttr {
-								return _cgga
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return nil
-}
-
-// SetVerticalAlignment sets the vertical alignment of content within a table cell.
-func (_def CellProperties) SetVerticalAlignment(align _bea.ST_VerticalJc) {
-	if align == _bea.ST_VerticalJcUnset {
-		_def._cgc.VAlign = nil
-	} else {
-		_def._cgc.VAlign = _bea.NewCT_VerticalJc()
-		_def._cgc.VAlign.ValAttr = align
-	}
-}
-
-// Type returns the type of the style.
-func (_bbfae Style) Type() _bea.ST_StyleType { return _bbfae._gaege.TypeAttr }
-func (_dcd *Document) validateBookmarks() error {
-	_dbdb := make(map[string]struct{})
-	for _, _bggb := range _dcd.Bookmarks() {
-		if _, _agb := _dbdb[_bggb.Name()]; _agb {
-			return _fd.Errorf("d\u0075\u0070\u006c\u0069\u0063\u0061t\u0065\u0020\u0062\u006f\u006f\u006b\u006d\u0061\u0072k\u0020\u0025\u0073 \u0066o\u0075\u006e\u0064", _bggb.Name())
-		}
-		_dbdb[_bggb.Name()] = struct{}{}
-	}
-	return nil
-}
-
-// SetWindowControl controls if the first or last line of the paragraph is
-// allowed to dispay on a separate page.
-func (_dbcf ParagraphProperties) SetWindowControl(b bool) {
-	if !b {
-		_dbcf._dfaf.WidowControl = nil
-	} else {
-		_dbcf._dfaf.WidowControl = _bea.NewCT_OnOff()
-	}
-}
-func _cgcae() *_ce.Formulas {
-	_gacd := _ce.NewFormulas()
-	_gacd.F = []*_ce.CT_F{_gag.CreateFormula("\u0073\u0075\u006d\u0020\u0023\u0030\u0020\u0030\u00201\u0030\u0038\u0030\u0030"), _gag.CreateFormula("p\u0072\u006f\u0064\u0020\u0023\u0030\u0020\u0032\u0020\u0031"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0032\u0031\u0036\u0030\u0030 \u0030\u0020\u0040\u0031"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0030\u0020\u0030\u0020\u0040\u0032"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0032\u0031\u0036\u0030\u0030 \u0030\u0020\u0040\u0033"), _gag.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0040\u0033\u0020\u0030"), _gag.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0032\u0031\u00360\u0030\u0020\u0040\u0031"), _gag.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0030\u0020\u0040\u0032"), _gag.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0040\u0034\u00202\u0031\u0036\u0030\u0030"), _gag.CreateFormula("\u006di\u0064\u0020\u0040\u0035\u0020\u00406"), _gag.CreateFormula("\u006di\u0064\u0020\u0040\u0038\u0020\u00405"), _gag.CreateFormula("\u006di\u0064\u0020\u0040\u0037\u0020\u00408"), _gag.CreateFormula("\u006di\u0064\u0020\u0040\u0036\u0020\u00407"), _gag.CreateFormula("s\u0075\u006d\u0020\u0040\u0036\u0020\u0030\u0020\u0040\u0035")}
-	return _gacd
-}
-
-// Pict returns the pict object.
-func (_ebaae *WatermarkPicture) Pict() *_bea.CT_Picture { return _ebaae._cdff }
-
-// SetWrapPathLineTo sets wrapPath lineTo value.
-func (_aaa AnchorDrawWrapOptions) SetWrapPathLineTo(coordinates []*_cda.CT_Point2D) {
-	_aaa._cbf = coordinates
+	return _cb.NewTextpathStyle("")
 }
 
 // Footnote is an individual footnote reference within the document.
 type Footnote struct {
-	_gffg  *Document
-	_bgcda *_bea.CT_FtnEdn
+	_ddgea *Document
+	_bcce  *_feg.CT_FtnEdn
 }
 
-// ParagraphStyles returns only the paragraph styles.
-func (_gaegc Styles) ParagraphStyles() []Style {
-	_bfgcg := []Style{}
-	for _, _dabb := range _gaegc._abca.Style {
-		if _dabb.TypeAttr != _bea.ST_StyleTypeParagraph {
-			continue
+// SetPictureWashout set washout to watermark picture.
+func (_eeeb *WatermarkPicture) SetPictureWashout(isWashout bool) {
+	if _eeeb._ebgdc != nil {
+		_egcff := _eeeb._ebgdc.EG_ShapeElements
+		if len(_egcff) > 0 && _egcff[0].Imagedata != nil {
+			if isWashout {
+				_fbeb := "\u0031\u0039\u0036\u0036\u0031\u0066"
+				_eafbe := "\u0032\u0032\u0039\u0033\u0038\u0066"
+				_egcff[0].Imagedata.GainAttr = &_fbeb
+				_egcff[0].Imagedata.BlacklevelAttr = &_eafbe
+			}
 		}
-		_bfgcg = append(_bfgcg, Style{_dabb})
 	}
-	return _bfgcg
 }
 
-// SetValue sets the width value.
-func (_gedgf TableWidth) SetValue(m _fc.Distance) {
-	_gedgf._egbb.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_gedgf._egbb.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_gedgf._egbb.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(m / _fc.Twips))
-	_gedgf._egbb.TypeAttr = _bea.ST_TblWidthDxa
+// X returns the inner wrapped XML type.
+func (_afce Footer) X() *_feg.Ftr { return _afce._fcab }
+
+// SetKerning sets the run's font kerning.
+func (_ebae RunProperties) SetKerning(size _ge.Distance) {
+	_ebae._dbad.Kern = _feg.NewCT_HpsMeasure()
+	_ebae._dbad.Kern.ValAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(size / _ge.HalfPoint))
 }
 
-// SetBasedOn sets the style that this style is based on.
-func (_dddf Style) SetBasedOn(name string) {
-	if name == "" {
-		_dddf._gaege.BasedOn = nil
+// SetKeepWithNext controls if this paragraph should be kept with the next.
+func (_dbde ParagraphProperties) SetKeepWithNext(b bool) {
+	if !b {
+		_dbde._gegab.KeepNext = nil
 	} else {
-		_dddf._gaege.BasedOn = _bea.NewCT_String()
-		_dddf._gaege.BasedOn.ValAttr = name
+		_dbde._gegab.KeepNext = _feg.NewCT_OnOff()
 	}
 }
 
-// SetTextWrapInFrontOfText sets the text wrap to in front of text.
-func (_eec AnchoredDrawing) SetTextWrapInFrontOfText() {
-	_eec._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_eec._dgc.Choice.WrapNone = _bea.NewWdCT_WrapNone()
-	_eec._dgc.BehindDocAttr = false
-	_eec._dgc.LayoutInCellAttr = true
-	_eec._dgc.AllowOverlapAttr = true
-}
-
-// SetLastColumn controls the conditional formatting for the last column in a table.
-func (_beda TableLook) SetLastColumn(on bool) {
-	if !on {
-		_beda._abagf.LastColumnAttr = &_cb.ST_OnOff{}
-		_beda._abagf.LastColumnAttr.ST_OnOff1 = _cb.ST_OnOff1Off
+// SetMultiLevelType sets the multilevel type.
+func (_dcac NumberingDefinition) SetMultiLevelType(t _feg.ST_MultiLevelType) {
+	if t == _feg.ST_MultiLevelTypeUnset {
+		_dcac._fcgg.MultiLevelType = nil
 	} else {
-		_beda._abagf.LastColumnAttr = &_cb.ST_OnOff{}
-		_beda._abagf.LastColumnAttr.ST_OnOff1 = _cb.ST_OnOff1On
+		_dcac._fcgg.MultiLevelType = _feg.NewCT_MultiLevelType()
+		_dcac._fcgg.MultiLevelType.ValAttr = t
 	}
 }
-func (_gagc *Document) onNewRelationship(_gfgce *_cg.DecodeMap, _gfff, _ffe string, _gec []*_bb.File, _ccg *_bf.Relationship, _fgb _cg.Target) error {
-	_ecgbc := _af.DocTypeDocument
-	switch _ffe {
-	case _af.OfficeDocumentType, _af.OfficeDocumentTypeStrict:
-		_gagc._gdf = _bea.NewDocument()
-		_gfgce.AddTarget(_gfff, _gagc._gdf, _ffe, 0)
-		_gfgce.AddTarget(_cg.RelationsPathFor(_gfff), _gagc._dab.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.CorePropertiesType:
-		_gfgce.AddTarget(_gfff, _gagc.CoreProperties.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.CustomPropertiesType:
-		_gfgce.AddTarget(_gfff, _gagc.CustomProperties.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.ExtendedPropertiesType, _af.ExtendedPropertiesTypeStrict:
-		_gfgce.AddTarget(_gfff, _gagc.AppProperties.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.ThumbnailType, _af.ThumbnailTypeStrict:
-		for _dgb, _bccf := range _gec {
-			if _bccf == nil {
-				continue
-			}
-			if _bccf.Name == _gfff {
-				_cgf, _efgeg := _bccf.Open()
-				if _efgeg != nil {
-					return _fd.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _efgeg)
-				}
-				_gagc.Thumbnail, _, _efgeg = _ae.Decode(_cgf)
-				_cgf.Close()
-				if _efgeg != nil {
-					return _fd.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _efgeg)
-				}
-				_gec[_dgb] = nil
+
+// Borders returns the ParagraphBorders for setting-up border on paragraph.
+func (_eabg Paragraph) Borders() ParagraphBorders {
+	_eabg.ensurePPr()
+	if _eabg._debbb.PPr.PBdr == nil {
+		_eabg._debbb.PPr.PBdr = _feg.NewCT_PBdr()
+	}
+	return ParagraphBorders{_eabg._caeacd, _eabg._debbb.PPr.PBdr}
+}
+
+// Bookmark is a bookmarked location within a document that can be referenced
+// with a hyperlink.
+type Bookmark struct{ _bde *_feg.CT_Bookmark }
+
+// Paragraphs returns all of the paragraphs in the document body including tables.
+func (_cdcc *Document) Paragraphs() []Paragraph {
+	_acadc := []Paragraph{}
+	if _cdcc._edec.Body == nil {
+		return nil
+	}
+	for _, _ecg := range _cdcc._edec.Body.EG_BlockLevelElts {
+		for _, _fdbf := range _ecg.EG_ContentBlockContent {
+			for _, _aeea := range _fdbf.P {
+				_acadc = append(_acadc, Paragraph{_cdcc, _aeea})
 			}
 		}
-	case _af.SettingsType, _af.SettingsTypeStrict:
-		_gfgce.AddTarget(_gfff, _gagc.Settings.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.NumberingType, _af.NumberingTypeStrict:
-		_gagc.Numbering = NewNumbering()
-		_gfgce.AddTarget(_gfff, _gagc.Numbering.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.StylesType, _af.StylesTypeStrict:
-		_gagc.Styles.Clear()
-		_gfgce.AddTarget(_gfff, _gagc.Styles.X(), _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.HeaderType, _af.HeaderTypeStrict:
-		_cacc := _bea.NewHdr()
-		_gfgce.AddTarget(_gfff, _cacc, _ffe, uint32(len(_gagc._geb)))
-		_gagc._geb = append(_gagc._geb, _cacc)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc._geb))
-		_dbag := _ga.NewRelationships()
-		_gfgce.AddTarget(_cg.RelationsPathFor(_gfff), _dbag.X(), _ffe, 0)
-		_gagc._cbfd = append(_gagc._cbfd, _dbag)
-	case _af.FooterType, _af.FooterTypeStrict:
-		_feadg := _bea.NewFtr()
-		_gfgce.AddTarget(_gfff, _feadg, _ffe, uint32(len(_gagc._aba)))
-		_gagc._aba = append(_gagc._aba, _feadg)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc._aba))
-		_gabf := _ga.NewRelationships()
-		_gfgce.AddTarget(_cg.RelationsPathFor(_gfff), _gabf.X(), _ffe, 0)
-		_gagc._fdf = append(_gagc._fdf, _gabf)
-	case _af.ThemeType, _af.ThemeTypeStrict:
-		_fac := _cda.NewTheme()
-		_gfgce.AddTarget(_gfff, _fac, _ffe, uint32(len(_gagc._ffbc)))
-		_gagc._ffbc = append(_gagc._ffbc, _fac)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc._ffbc))
-	case _af.WebSettingsType, _af.WebSettingsTypeStrict:
-		_gagc._gbe = _bea.NewWebSettings()
-		_gfgce.AddTarget(_gfff, _gagc._gbe, _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.FontTableType, _af.FontTableTypeStrict:
-		_gagc._eaa = _bea.NewFonts()
-		_gfgce.AddTarget(_gfff, _gagc._eaa, _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.EndNotesType, _af.EndNotesTypeStrict:
-		_gagc._ccb = _bea.NewEndnotes()
-		_gfgce.AddTarget(_gfff, _gagc._ccb, _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.FootNotesType, _af.FootNotesTypeStrict:
-		_gagc._beg = _bea.NewFootnotes()
-		_gfgce.AddTarget(_gfff, _gagc._beg, _ffe, 0)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, 0)
-	case _af.ImageType, _af.ImageTypeStrict:
-		var _fgdf _ga.ImageRef
-		for _fbb, _cdca := range _gec {
-			if _cdca == nil {
-				continue
-			}
-			if _cdca.Name == _gfff {
-				_fcea, _edfg := _cg.ExtractToDiskTmp(_cdca, _gagc.TmpPath)
-				if _edfg != nil {
-					return _edfg
-				}
-				_eebd, _edfg := _ga.ImageFromStorage(_fcea)
-				if _edfg != nil {
-					return _edfg
-				}
-				_fgdf = _ga.MakeImageRef(_eebd, &_gagc.DocBase, _gagc._dab)
-				_gec[_fbb] = nil
+	}
+	for _, _eagb := range _cdcc.Tables() {
+		for _, _dfc := range _eagb.Rows() {
+			for _, _abgc := range _dfc.Cells() {
+				_acadc = append(_acadc, _abgc.Paragraphs()...)
 			}
 		}
-		if _fgdf.Format() != "" {
-			_fdce := "\u002e" + _c.ToLower(_fgdf.Format())
-			_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc.Images)+1)
-			if _gfcg := _d.Ext(_ccg.TargetAttr); _gfcg != _fdce {
-				_ccg.TargetAttr = _ccg.TargetAttr[0:len(_ccg.TargetAttr)-len(_gfcg)] + _fdce
-			}
-			_fgdf.SetTarget("\u0077\u006f\u0072d\u002f" + _ccg.TargetAttr)
-			_gagc.Images = append(_gagc.Images, _fgdf)
-		}
-	case _af.ControlType, _af.ControlTypeStrict:
-		_beafe := _fg.NewOcx()
-		_gfbf := _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc._gga)+1)
-		_bcb := "\u0077\u006f\u0072d\u002f" + _gfbf[:len(_gfbf)-4] + "\u002e\u0062\u0069\u006e"
-		for _gagb, _bdd := range _gec {
-			if _bdd == nil {
-				continue
-			}
-			if _bdd.Name == _bcb {
-				_fecg, _dbae := _cg.ExtractToDiskTmp(_bdd, _gagc.TmpPath)
-				if _dbae != nil {
-					return _dbae
+	}
+	return _acadc
+}
+
+// BoldValue returns the precise nature of the bold setting (unset, off or on).
+func (_fdbbb RunProperties) BoldValue() OnOffValue { return _eaeee(_fdbbb._dbad.B) }
+
+// DocText is an array of extracted text items which has some methods for representing extracted text.
+type DocText struct {
+	Items []TextItem
+	_ebab []listItemInfo
+	_gefg map[int64]map[int64]int64
+}
+
+// SetLeftIndent controls the left indent of the paragraph.
+func (_fceda ParagraphStyleProperties) SetLeftIndent(m _ge.Distance) {
+	if _fceda._egcba.Ind == nil {
+		_fceda._egcba.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_fceda._egcba.Ind.LeftAttr = nil
+	} else {
+		_fceda._egcba.Ind.LeftAttr = &_feg.ST_SignedTwipsMeasure{}
+		_fceda._egcba.Ind.LeftAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// SetBold sets the run to bold.
+func (_becb RunProperties) SetBold(b bool) {
+	if !b {
+		_becb._dbad.B = nil
+		_becb._dbad.BCs = nil
+	} else {
+		_becb._dbad.B = _feg.NewCT_OnOff()
+		_becb._dbad.BCs = _feg.NewCT_OnOff()
+	}
+}
+
+// Table is a table within a document.
+type Table struct {
+	_edfb *Document
+	_gfbd *_feg.CT_Tbl
+}
+
+func _dgdab(_fgab *_feg.CT_Border, _gggag _feg.ST_Border, _acafc _fe.Color, _gfgeb _ge.Distance) {
+	_fgab.ValAttr = _gggag
+	_fgab.ColorAttr = &_feg.ST_HexColor{}
+	if _acafc.IsAuto() {
+		_fgab.ColorAttr.ST_HexColorAuto = _feg.ST_HexColorAutoAuto
+	} else {
+		_fgab.ColorAttr.ST_HexColorRGB = _acafc.AsRGBString()
+	}
+	if _gfgeb != _ge.Zero {
+		_fgab.SzAttr = _d.Uint64(uint64(_gfgeb / _ge.Point * 8))
+	}
+}
+func (_ffce *Document) validateTableCells() error {
+	for _, _fbab := range _ffce._edec.Body.EG_BlockLevelElts {
+		for _, _fga := range _fbab.EG_ContentBlockContent {
+			for _, _acda := range _fga.Tbl {
+				for _, _fcga := range _acda.EG_ContentRowContent {
+					for _, _adg := range _fcga.Tr {
+						_dcad := false
+						for _, _daga := range _adg.EG_ContentCellContent {
+							_gbac := false
+							for _, _gdc := range _daga.Tc {
+								_dcad = true
+								for _, _cfdd := range _gdc.EG_BlockLevelElts {
+									for _, _beec := range _cfdd.EG_ContentBlockContent {
+										if len(_beec.P) > 0 {
+											_gbac = true
+											break
+										}
+									}
+								}
+							}
+							if !_gbac {
+								return _be.New("t\u0061\u0062\u006c\u0065\u0020\u0063e\u006c\u006c\u0020\u006d\u0075\u0073t\u0020\u0063\u006f\u006e\u0074\u0061\u0069n\u0020\u0061\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061p\u0068")
+							}
+						}
+						if !_dcad {
+							return _be.New("\u0074\u0061b\u006c\u0065\u0020\u0072\u006f\u0077\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0020ce\u006c\u006c")
+						}
+					}
 				}
-				_acc, _dbae := _de.ImportFromFile(_fecg)
-				if _dbae == nil {
-					_acc.TargetAttr = _gfbf
-					_acc.Ocx = _beafe
-					_gagc._gga = append(_gagc._gga, _acc)
-					_gfgce.AddTarget(_gfff, _beafe, _ffe, uint32(len(_gagc._gga)))
-					_ccg.TargetAttr = _gfbf
-					_gec[_gagb] = nil
-				} else {
-					_dec.Log.Debug("c\u0061\u006e\u006e\u006f\u0074\u0020r\u0065\u0061\u0064\u0020\u0062\u0069\u006e\u0020\u0066i\u006c\u0065\u003a \u0025s\u0020\u0025\u0073", _bcb, _dbae.Error())
-				}
-				break
 			}
 		}
-	case _af.ChartType:
-		_cbba := chart{_ffb: _cdc.NewChartSpace()}
-		_aagb := uint32(len(_gagc._caf))
-		_gfgce.AddTarget(_gfff, _cbba._ffb, _ffe, _aagb)
-		_gagc._caf = append(_gagc._caf, &_cbba)
-		_ccg.TargetAttr = _af.RelativeFilename(_ecgbc, _fgb.Typ, _ffe, len(_gagc._caf))
-		_cbba._cce = _ccg.TargetAttr
-	default:
-		_dec.Log.Debug("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073", _ffe, _gfff)
 	}
 	return nil
 }
-func (_bbgb *Document) insertParagraph(_efca Paragraph, _bac bool) Paragraph {
-	if _bbgb._gdf.Body == nil {
-		return _bbgb.AddParagraph()
+
+// SetPageBreakBefore controls if there is a page break before this paragraph.
+func (_fagc ParagraphProperties) SetPageBreakBefore(b bool) {
+	if !b {
+		_fagc._gegab.PageBreakBefore = nil
+	} else {
+		_fagc._gegab.PageBreakBefore = _feg.NewCT_OnOff()
 	}
-	_beca := _efca.X()
-	for _, _eccca := range _bbgb._gdf.Body.EG_BlockLevelElts {
-		for _, _abgc := range _eccca.EG_ContentBlockContent {
-			for _eecc, _eeba := range _abgc.P {
-				if _eeba == _beca {
-					_fgdc := _bea.NewCT_P()
-					_abgc.P = append(_abgc.P, nil)
-					if _bac {
-						copy(_abgc.P[_eecc+1:], _abgc.P[_eecc:])
-						_abgc.P[_eecc] = _fgdc
-					} else {
-						copy(_abgc.P[_eecc+2:], _abgc.P[_eecc+1:])
-						_abgc.P[_eecc+1] = _fgdc
+}
+
+// Borders allows controlling individual cell borders.
+func (_fecc CellProperties) Borders() CellBorders {
+	if _fecc._fge.TcBorders == nil {
+		_fecc._fge.TcBorders = _feg.NewCT_TcBorders()
+	}
+	return CellBorders{_fecc._fge.TcBorders}
+}
+
+// SetAfterAuto controls if spacing after a paragraph is automatically determined.
+func (_bbaee ParagraphSpacing) SetAfterAuto(b bool) {
+	if b {
+		_bbaee._babbe.AfterAutospacingAttr = &_ff.ST_OnOff{}
+		_bbaee._babbe.AfterAutospacingAttr.Bool = _d.Bool(true)
+	} else {
+		_bbaee._babbe.AfterAutospacingAttr = nil
+	}
+}
+func (_fcbb *Document) tables(_bfdg *_feg.EG_ContentBlockContent) []Table {
+	_bff := []Table{}
+	for _, _dgb := range _bfdg.Tbl {
+		_bff = append(_bff, Table{_fcbb, _dgb})
+		for _, _dec := range _dgb.EG_ContentRowContent {
+			for _, _cec := range _dec.Tr {
+				for _, _bcd := range _cec.EG_ContentCellContent {
+					for _, _beda := range _bcd.Tc {
+						for _, _dfdg := range _beda.EG_BlockLevelElts {
+							for _, _aea := range _dfdg.EG_ContentBlockContent {
+								_bff = append(_bff, _fcbb.tables(_aea)...)
+							}
+						}
 					}
-					return Paragraph{_bbgb, _fgdc}
 				}
 			}
-			for _, _gdbe := range _abgc.Tbl {
-				for _, _bdb := range _gdbe.EG_ContentRowContent {
-					for _, _bfbb := range _bdb.Tr {
-						for _, _afga := range _bfbb.EG_ContentCellContent {
-							for _, _gbgb := range _afga.Tc {
-								for _, _eeed := range _gbgb.EG_BlockLevelElts {
-									for _, _dfbgf := range _eeed.EG_ContentBlockContent {
-										for _aggfe, _adce := range _dfbgf.P {
-											if _adce == _beca {
-												_acda := _bea.NewCT_P()
-												_dfbgf.P = append(_dfbgf.P, nil)
-												if _bac {
-													copy(_dfbgf.P[_aggfe+1:], _dfbgf.P[_aggfe:])
-													_dfbgf.P[_aggfe] = _acda
+		}
+	}
+	return _bff
+}
+
+// CharacterSpacingValue returns the value of characters spacing in twips (1/20 of point).
+func (_dcde ParagraphProperties) CharacterSpacingValue() int64 {
+	if _gade := _dcde._gegab.RPr.Spacing; _gade != nil {
+		_affae := _gade.ValAttr
+		if _affae.Int64 != nil {
+			return *_affae.Int64
+		}
+	}
+	return int64(0)
+}
+
+// X returns the inner wrapped XML type.
+func (_bedbb HyperLink) X() *_feg.CT_Hyperlink { return _bedbb._gddbb }
+func _dbcg() *_dac.Path {
+	_afff := _dac.NewPath()
+	_afff.TextpathokAttr = _ff.ST_TrueFalseTrue
+	_afff.ConnecttypeAttr = _dac.OfcST_ConnectTypeCustom
+	_dcefb := "\u0040\u0039\u002c0;\u0040\u0031\u0030\u002c\u0031\u0030\u0038\u0030\u0030;\u00401\u0031,\u00321\u0036\u0030\u0030\u003b\u0040\u0031\u0032\u002c\u0031\u0030\u0038\u0030\u0030"
+	_afff.ConnectlocsAttr = &_dcefb
+	_dcge := "\u0032\u0037\u0030,\u0031\u0038\u0030\u002c\u0039\u0030\u002c\u0030"
+	_afff.ConnectanglesAttr = &_dcge
+	return _afff
+}
+
+// HasEndnotes returns a bool based on the presence or abscence of endnotes within
+// the document.
+func (_fcg *Document) HasEndnotes() bool { return _fcg._cfbf != nil }
+func _gfdc(_dbef *Document, _faaf []*_feg.CT_P, _abbf *TableInfo, _gegba *DrawingInfo) []Node {
+	_addbg := []Node{}
+	for _, _cecc := range _faaf {
+		_gfcf := Paragraph{_dbef, _cecc}
+		_egbcf := Node{_fefa: _dbef, _acagc: &_gfcf}
+		if _afdc, _abfea := _dbef.Styles.SearchStyleById(_gfcf.Style()); _abfea {
+			_egbcf.Style = _afdc
+		}
+		for _, _edfde := range _gfcf.Runs() {
+			_egbcf.Children = append(_egbcf.Children, Node{_fefa: _dbef, _acagc: _edfde, AnchoredDrawings: _edfde.DrawingAnchored(), InlineDrawings: _edfde.DrawingInline()})
+		}
+		_addbg = append(_addbg, _egbcf)
+	}
+	return _addbg
+}
+
+// EastAsiaFont returns the name of paragraph font family for East Asia.
+func (_gaeb ParagraphProperties) EastAsiaFont() string {
+	if _bcaff := _gaeb._gegab.RPr.RFonts; _bcaff != nil {
+		if _bcaff.EastAsiaAttr != nil {
+			return *_bcaff.EastAsiaAttr
+		}
+	}
+	return ""
+}
+
+// X returns the inner wrapped XML type.
+func (_cfbee Style) X() *_feg.CT_Style { return _cfbee._daagf }
+
+// AddDrawingInline adds an inline drawing from an ImageRef.
+func (_ccae Run) AddDrawingInline(img _ba.ImageRef) (InlineDrawing, error) {
+	_bdac := _ccae.newIC()
+	_bdac.Drawing = _feg.NewCT_Drawing()
+	_deba := _feg.NewWdInline()
+	_daec := InlineDrawing{_ccae._cffb, _deba}
+	_deba.CNvGraphicFramePr = _bg.NewCT_NonVisualGraphicFrameProperties()
+	_bdac.Drawing.Inline = append(_bdac.Drawing.Inline, _deba)
+	_deba.Graphic = _bg.NewGraphic()
+	_deba.Graphic.GraphicData = _bg.NewCT_GraphicalObjectData()
+	_deba.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"
+	_deba.DistTAttr = _d.Uint32(0)
+	_deba.DistLAttr = _d.Uint32(0)
+	_deba.DistBAttr = _d.Uint32(0)
+	_deba.DistRAttr = _d.Uint32(0)
+	_deba.Extent.CxAttr = int64(float64(img.Size().X*_ge.Pixel72) / _ge.EMU)
+	_deba.Extent.CyAttr = int64(float64(img.Size().Y*_ge.Pixel72) / _ge.EMU)
+	_cafbb := 0x7FFFFFFF & _c.Uint32()
+	_deba.DocPr.IdAttr = _cafbb
+	_abag := _cbc.NewPic()
+	_abag.NvPicPr.CNvPr.IdAttr = _cafbb
+	_ccgef := img.RelID()
+	if _ccgef == "" {
+		return _daec, _be.New("\u0063\u006f\u0075\u006c\u0064\u006e\u0027\u0074\u0020\u0066\u0069\u006e\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065\u0020\u0074\u006f\u0020\u0069\u006d\u0061g\u0065\u0020\u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0064\u006f\u0063\u0075m\u0065\u006e\u0074\u0020\u0072\u0065l\u0061\u0074\u0069o\u006e\u0073")
+	}
+	_deba.Graphic.GraphicData.Any = append(_deba.Graphic.GraphicData.Any, _abag)
+	_abag.BlipFill = _bg.NewCT_BlipFillProperties()
+	_abag.BlipFill.Blip = _bg.NewCT_Blip()
+	_abag.BlipFill.Blip.EmbedAttr = &_ccgef
+	_abag.BlipFill.Stretch = _bg.NewCT_StretchInfoProperties()
+	_abag.BlipFill.Stretch.FillRect = _bg.NewCT_RelativeRect()
+	_abag.SpPr = _bg.NewCT_ShapeProperties()
+	_abag.SpPr.Xfrm = _bg.NewCT_Transform2D()
+	_abag.SpPr.Xfrm.Off = _bg.NewCT_Point2D()
+	_abag.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_abag.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _d.Int64(0)
+	_abag.SpPr.Xfrm.Ext = _bg.NewCT_PositiveSize2D()
+	_abag.SpPr.Xfrm.Ext.CxAttr = int64(img.Size().X * _ge.Point)
+	_abag.SpPr.Xfrm.Ext.CyAttr = int64(img.Size().Y * _ge.Point)
+	_abag.SpPr.PrstGeom = _bg.NewCT_PresetGeometry2D()
+	_abag.SpPr.PrstGeom.PrstAttr = _bg.ST_ShapeTypeRect
+	return _daec, nil
+}
+
+// SetWidth sets the table with to a specified width.
+func (_agegg TableProperties) SetWidth(d _ge.Distance) {
+	_agegg._bgace.TblW = _feg.NewCT_TblWidth()
+	_agegg._bgace.TblW.TypeAttr = _feg.ST_TblWidthDxa
+	_agegg._bgace.TblW.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_agegg._bgace.TblW.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_agegg._bgace.TblW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(d / _ge.Twips))
+}
+func (_dgfa Run) newIC() *_feg.EG_RunInnerContent {
+	_feff := _feg.NewEG_RunInnerContent()
+	_dgfa._ffdac.EG_RunInnerContent = append(_dgfa._ffdac.EG_RunInnerContent, _feff)
+	return _feff
+}
+func _fcec(_cegff *Document) map[int64]map[int64]int64 {
+	_eccg := _cegff.Paragraphs()
+	_afbcf := make(map[int64]map[int64]int64, 0)
+	for _, _ddgd := range _eccg {
+		_ebfb := _gede(_cegff, _ddgd)
+		if _ebfb.NumberingLevel != nil && _ebfb.AbstractNumId != nil {
+			_dcgg := *_ebfb.AbstractNumId
+			if _, _adcdc := _afbcf[_dcgg]; _adcdc {
+				if _faeb := _ebfb.NumberingLevel.X(); _faeb != nil {
+					if _, _aaaga := _afbcf[_dcgg][_faeb.IlvlAttr]; _aaaga {
+						_afbcf[_dcgg][_faeb.IlvlAttr]++
+					} else {
+						_afbcf[_dcgg][_faeb.IlvlAttr] = 1
+					}
+				}
+			} else {
+				if _agbd := _ebfb.NumberingLevel.X(); _agbd != nil {
+					_afbcf[_dcgg] = map[int64]int64{_agbd.IlvlAttr: 1}
+				}
+			}
+		}
+	}
+	return _afbcf
+}
+
+// Outline returns true if run outline is on.
+func (_ecddfg RunProperties) Outline() bool { return _bggab(_ecddfg._dbad.Outline) }
+
+// SetWidthPercent sets the cell to a width percentage.
+func (_caf CellProperties) SetWidthPercent(pct float64) {
+	_caf._fge.TcW = _feg.NewCT_TblWidth()
+	_caf._fge.TcW.TypeAttr = _feg.ST_TblWidthPct
+	_caf._fge.TcW.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_caf._fge.TcW.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_caf._fge.TcW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(pct * 50))
+}
+
+// TableLook returns the table look, or conditional formatting applied to a table style.
+func (_ddbe TableProperties) TableLook() TableLook {
+	if _ddbe._bgace.TblLook == nil {
+		_ddbe._bgace.TblLook = _feg.NewCT_TblLook()
+	}
+	return TableLook{_ddbe._bgace.TblLook}
+}
+
+// GetStyleByID returns Style by it's IdAttr.
+func (_eaeef *Document) GetStyleByID(id string) Style {
+	for _, _acf := range _eaeef.Styles._dgebg.Style {
+		if _acf.StyleIdAttr != nil && *_acf.StyleIdAttr == id {
+			return Style{_acf}
+		}
+	}
+	return Style{}
+}
+
+// SetLeft sets the left border to a specified type, color and thickness.
+func (_dfbe ParagraphBorders) SetLeft(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dfbe._dbbc.Left = _feg.NewCT_Border()
+	_faaab(_dfbe._dbbc.Left, t, c, thickness)
+}
+
+// IsItalic returns true if the run has been set to italics.
+func (_cefae RunProperties) IsItalic() bool { return _cefae.ItalicValue() == OnOffValueOn }
+
+// DoubleStrike returns true if run is double striked.
+func (_bgfbb RunProperties) DoubleStrike() bool { return _bggab(_bgfbb._dbad.Dstrike) }
+
+// DocRels returns document relationship.
+func (_gbba *Document) DocRels() _ba.Relationships { return _gbba._ceea }
+
+// Clear content of node element.
+func (_gaed *Node) Clear() { _gaed._acagc = nil }
+func _cfff(_dfagd *_bg.CT_Blip, _dgaeg map[string]string) {
+	if _dfagd.EmbedAttr != nil {
+		if _eggg, _fddb := _dgaeg[*_dfagd.EmbedAttr]; _fddb {
+			*_dfagd.EmbedAttr = _eggg
+		}
+	}
+}
+
+// Italic returns true if paragraph font is italic.
+func (_dadf ParagraphProperties) Italic() bool {
+	_dade := _dadf._gegab.RPr
+	return _bggab(_dade.I) || _bggab(_dade.ICs)
+}
+
+// Properties returns the row properties.
+func (_dfae Row) Properties() RowProperties {
+	if _dfae._befd.TrPr == nil {
+		_dfae._befd.TrPr = _feg.NewCT_TrPr()
+	}
+	return RowProperties{_dfae._befd.TrPr}
+}
+func (_gbccd *WatermarkPicture) findNode(_ffbg *_d.XSDAny, _daaf string) *_d.XSDAny {
+	for _, _gbfe := range _ffbg.Nodes {
+		if _gbfe.XMLName.Local == _daaf {
+			return _gbfe
+		}
+	}
+	return nil
+}
+
+// GetDocRelTargetByID returns TargetAttr of document relationship given its IdAttr.
+func (_bbdb *Document) GetDocRelTargetByID(idAttr string) string {
+	for _, _adfd := range _bbdb._ceea.X().Relationship {
+		if _adfd.IdAttr == idAttr {
+			return _adfd.TargetAttr
+		}
+	}
+	return ""
+}
+func _fcbcd(_cege *_feg.CT_P, _efga *_feg.CT_Hyperlink, _dbcc *TableInfo, _fbae *DrawingInfo, _gbcc []*_feg.EG_ContentRunContent) []TextItem {
+	_abfb := []TextItem{}
+	for _, _dbfac := range _gbcc {
+		if _gecc := _dbfac.R; _gecc != nil {
+			_fggb := _ga.NewBuffer([]byte{})
+			for _, _bbbe := range _gecc.EG_RunInnerContent {
+				if _bbbe.T != nil && _bbbe.T.Content != "" {
+					_fggb.WriteString(_bbbe.T.Content)
+				}
+			}
+			_abfb = append(_abfb, TextItem{Text: _fggb.String(), DrawingInfo: _fbae, Paragraph: _cege, Hyperlink: _efga, Run: _gecc, TableInfo: _dbcc})
+			for _, _fceag := range _gecc.Extra {
+				if _ecba, _gbadf := _fceag.(*_feg.AlternateContentRun); _gbadf {
+					_cdccf := &DrawingInfo{Drawing: _ecba.Choice.Drawing}
+					for _, _dbbg := range _cdccf.Drawing.Anchor {
+						for _, _daeac := range _dbbg.Graphic.GraphicData.Any {
+							if _cbaa, _geba := _daeac.(*_feg.WdWsp); _geba {
+								if _cbaa.WChoice != nil {
+									if _ecf := _cbaa.SpPr; _ecf != nil {
+										if _gafg := _ecf.Xfrm; _gafg != nil {
+											if _cfgb := _gafg.Ext; _cfgb != nil {
+												_cdccf.Width = _cfgb.CxAttr
+												_cdccf.Height = _cfgb.CyAttr
+											}
+										}
+									}
+									for _, _dbff := range _cbaa.WChoice.Txbx.TxbxContent.EG_ContentBlockContent {
+										_abfb = append(_abfb, _bafe(_dbff.P, _dbcc, _cdccf)...)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _abfb
+}
+
+// Outline returns true if paragraph outline is on.
+func (_dgffc ParagraphProperties) Outline() bool { return _bggab(_dgffc._gegab.RPr.Outline) }
+
+// SetOutlineLevel sets the outline level of this style.
+func (_cbcdg ParagraphStyleProperties) SetOutlineLevel(lvl int) {
+	_cbcdg._egcba.OutlineLvl = _feg.NewCT_DecimalNumber()
+	_cbcdg._egcba.OutlineLvl.ValAttr = int64(lvl)
+}
+
+// SetWidthAuto sets the the cell width to automatic.
+func (_cfe CellProperties) SetWidthAuto() {
+	_cfe._fge.TcW = _feg.NewCT_TblWidth()
+	_cfe._fge.TcW.TypeAttr = _feg.ST_TblWidthAuto
+}
+
+// SetEndIndent controls the end indentation.
+func (_efbce ParagraphProperties) SetEndIndent(m _ge.Distance) {
+	if _efbce._gegab.Ind == nil {
+		_efbce._gegab.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_efbce._gegab.Ind.EndAttr = nil
+	} else {
+		_efbce._gegab.Ind.EndAttr = &_feg.ST_SignedTwipsMeasure{}
+		_efbce._gegab.Ind.EndAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// SetBefore sets the spacing that comes before the paragraph.
+func (_daccd ParagraphSpacing) SetBefore(before _ge.Distance) {
+	_daccd._babbe.BeforeAttr = &_ff.ST_TwipsMeasure{}
+	_daccd._babbe.BeforeAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(before / _ge.Twips))
+}
+
+// X returns the inner wrapped XML type.
+func (_gdbcb ParagraphStyleProperties) X() *_feg.CT_PPrGeneral { return _gdbcb._egcba }
+
+// Save writes the document to an io.Writer in the Zip package format.
+func (_cdf *Document) Save(w _ac.Writer) error { return _cdf.save(w, _cdf._ag) }
+func (_feaa *Document) InsertTableBefore(relativeTo Paragraph) Table {
+	return _feaa.insertTable(relativeTo, true)
+}
+
+// X returns the inner wrapped XML type.
+func (_cbd *Document) X() *_feg.Document { return _cbd._edec }
+func _eeca() *_dac.Path {
+	_bgfc := _dac.NewPath()
+	_bgfc.ExtrusionokAttr = _ff.ST_TrueFalseTrue
+	_bgfc.GradientshapeokAttr = _ff.ST_TrueFalseTrue
+	_bgfc.ConnecttypeAttr = _dac.OfcST_ConnectTypeRect
+	return _bgfc
+}
+
+// SetStrikeThrough sets the run to strike-through.
+func (_dcbfg RunProperties) SetStrikeThrough(b bool) {
+	if !b {
+		_dcbfg._dbad.Strike = nil
+	} else {
+		_dcbfg._dbad.Strike = _feg.NewCT_OnOff()
+	}
+}
+
+// Endnote returns the endnote based on the ID; this can be used nicely with
+// the run.IsEndnote() functionality.
+func (_baaa *Document) Endnote(id int64) Endnote {
+	for _, _aaae := range _baaa.Endnotes() {
+		if _aaae.id() == id {
+			return _aaae
+		}
+	}
+	return Endnote{}
+}
+
+// AddDefinition adds a new numbering definition.
+func (_eaeg Numbering) AddDefinition() NumberingDefinition {
+	_egfg := _feg.NewCT_Num()
+	_ggeb := int64(1)
+	for _, _bfccg := range _eaeg.Definitions() {
+		if _bfccg.AbstractNumberID() >= _ggeb {
+			_ggeb = _bfccg.AbstractNumberID() + 1
+		}
+	}
+	_acgb := int64(1)
+	for _, _dcdae := range _eaeg.X().Num {
+		if _dcdae.NumIdAttr >= _acgb {
+			_acgb = _dcdae.NumIdAttr + 1
+		}
+	}
+	_egfg.NumIdAttr = _acgb
+	_egfg.AbstractNumId = _feg.NewCT_DecimalNumber()
+	_egfg.AbstractNumId.ValAttr = _ggeb
+	_fcebf := _feg.NewCT_AbstractNum()
+	_fcebf.AbstractNumIdAttr = _ggeb
+	_eaeg._fdad.AbstractNum = append(_eaeg._fdad.AbstractNum, _fcebf)
+	_eaeg._fdad.Num = append(_eaeg._fdad.Num, _egfg)
+	return NumberingDefinition{_fcebf}
+}
+
+// SetBehindDoc sets the behindDoc attribute of anchor.
+func (_acc AnchoredDrawing) SetBehindDoc(val bool) { _acc._cg.BehindDocAttr = val }
+
+// RemoveParagraph removes a paragraph from the endnote.
+func (_fcbe Endnote) RemoveParagraph(p Paragraph) {
+	for _, _eege := range _fcbe.content() {
+		for _eeaef, _ebgbd := range _eege.P {
+			if _ebgbd == p._debbb {
+				copy(_eege.P[_eeaef:], _eege.P[_eeaef+1:])
+				_eege.P = _eege.P[0 : len(_eege.P)-1]
+				return
+			}
+		}
+	}
+}
+func (_efcgc *Document) insertStyleFromNode(_eecc Node) {
+	if _eecc.Style.X() != nil {
+		if _, _ggcc := _efcgc.Styles.SearchStyleById(_eecc.Style.StyleID()); !_ggcc {
+			_efcgc.Styles.InsertStyle(_eecc.Style)
+			_fece := _eecc.Style.ParagraphProperties()
+			_efcgc.insertNumberingFromStyleProperties(_eecc._fefa.Numbering, _fece)
+		}
+	}
+}
+
+// AddPageBreak adds a page break to a run.
+func (_ggdb Run) AddPageBreak() {
+	_adgdc := _ggdb.newIC()
+	_adgdc.Br = _feg.NewCT_Br()
+	_adgdc.Br.TypeAttr = _feg.ST_BrTypePage
+}
+
+// SetText sets the watermark text.
+func (_gfbec *WatermarkText) SetText(text string) {
+	_afffa := _gfbec.getShape()
+	if _gfbec._bdca != nil {
+		_ccef := _gfbec._bdca.EG_ShapeElements
+		if len(_ccef) > 0 && _ccef[0].Textpath != nil {
+			_ccef[0].Textpath.StringAttr = &text
+		}
+	} else {
+		_bgcgf := _gfbec.findNode(_afffa, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
+		for _beace, _ffgce := range _bgcgf.Attrs {
+			if _ffgce.Name.Local == "\u0073\u0074\u0072\u0069\u006e\u0067" {
+				_bgcgf.Attrs[_beace].Value = text
+			}
+		}
+	}
+}
+
+// Shadow returns true if run shadow is on.
+func (_fgfcd RunProperties) Shadow() bool { return _bggab(_fgfcd._dbad.Shadow) }
+
+// SetPrimaryStyle marks the style as a primary style.
+func (_ddff Style) SetPrimaryStyle(b bool) {
+	if b {
+		_ddff._daagf.QFormat = _feg.NewCT_OnOff()
+	} else {
+		_ddff._daagf.QFormat = nil
+	}
+}
+
+// SetName sets the name of the style.
+func (_egdg Style) SetName(name string) {
+	_egdg._daagf.Name = _feg.NewCT_String()
+	_egdg._daagf.Name.ValAttr = name
+}
+
+// ComplexSizeValue returns the value of run font size for complex fonts in points.
+func (_cbba RunProperties) ComplexSizeValue() float64 {
+	if _caeb := _cbba._dbad.SzCs; _caeb != nil {
+		_fddc := _caeb.ValAttr
+		if _fddc.ST_UnsignedDecimalNumber != nil {
+			return float64(*_fddc.ST_UnsignedDecimalNumber) / 2
+		}
+	}
+	return 0.0
+}
+
+// X returns the inner wrapped XML type.
+func (_abeea Run) X() *_feg.CT_R { return _abeea._ffdac }
+
+// SetNextStyle sets the style that the next paragraph will use.
+func (_cggad Style) SetNextStyle(name string) {
+	if name == "" {
+		_cggad._daagf.Next = nil
+	} else {
+		_cggad._daagf.Next = _feg.NewCT_String()
+		_cggad._daagf.Next.ValAttr = name
+	}
+}
+
+// SetRowBandSize sets the number of Rows in the row band
+func (_decbe TableStyleProperties) SetRowBandSize(rows int64) {
+	_decbe._acfe.TblStyleRowBandSize = _feg.NewCT_DecimalNumber()
+	_decbe._acfe.TblStyleRowBandSize.ValAttr = rows
+}
+
+// TableWidth controls width values in table settings.
+type TableWidth struct{ _agbde *_feg.CT_TblWidth }
+
+// Rows returns the rows defined in the table.
+func (_dfbda Table) Rows() []Row {
+	_bcega := []Row{}
+	for _, _acbd := range _dfbda._gfbd.EG_ContentRowContent {
+		for _, _ddgf := range _acbd.Tr {
+			_bcega = append(_bcega, Row{_dfbda._edfb, _ddgf})
+		}
+		if _acbd.Sdt != nil && _acbd.Sdt.SdtContent != nil {
+			for _, _dddge := range _acbd.Sdt.SdtContent.Tr {
+				_bcega = append(_bcega, Row{_dfbda._edfb, _dddge})
+			}
+		}
+	}
+	return _bcega
+}
+
+// InsertRunAfter inserts a run in the paragraph after the relative run.
+func (_cbgda Paragraph) InsertRunAfter(relativeTo Run) Run {
+	return _cbgda.insertRun(relativeTo, false)
+}
+
+// Properties returns the paragraph properties.
+func (_dcbd Paragraph) Properties() ParagraphProperties {
+	_dcbd.ensurePPr()
+	return ParagraphProperties{_dcbd._caeacd, _dcbd._debbb.PPr}
+}
+
+// RemoveParagraph removes a paragraph from a footer.
+func (_gdfg Footer) RemoveParagraph(p Paragraph) {
+	for _, _eacb := range _gdfg._fcab.EG_ContentBlockContent {
+		for _caefc, _bbcbg := range _eacb.P {
+			if _bbcbg == p._debbb {
+				copy(_eacb.P[_caefc:], _eacb.P[_caefc+1:])
+				_eacb.P = _eacb.P[0 : len(_eacb.P)-1]
+				return
+			}
+		}
+	}
+}
+
+// SetStrict is a shortcut for document.SetConformance,
+// as one of these values from bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes:
+// ST_ConformanceClassUnset, ST_ConformanceClassStrict or ST_ConformanceClassTransitional.
+func (_aaeb Document) SetStrict(strict bool) {
+	if strict {
+		_aaeb._edec.ConformanceAttr = _ff.ST_ConformanceClassStrict
+	} else {
+		_aaeb._edec.ConformanceAttr = _ff.ST_ConformanceClassTransitional
+	}
+}
+
+// AddLevel adds a new numbering level to a NumberingDefinition.
+func (_acbg NumberingDefinition) AddLevel() NumberingLevel {
+	_geab := _feg.NewCT_Lvl()
+	_geab.Start = &_feg.CT_DecimalNumber{ValAttr: 1}
+	_geab.IlvlAttr = int64(len(_acbg._fcgg.Lvl))
+	_acbg._fcgg.Lvl = append(_acbg._fcgg.Lvl, _geab)
+	return NumberingLevel{_geab}
+}
+
+// SetUISortOrder controls the order the style is displayed in the UI.
+func (_eccae Style) SetUISortOrder(order int) {
+	_eccae._daagf.UiPriority = _feg.NewCT_DecimalNumber()
+	_eccae._daagf.UiPriority.ValAttr = int64(order)
+}
+
+// SetFirstRow controls the conditional formatting for the first row in a table.
+func (_efdeb TableLook) SetFirstRow(on bool) {
+	if !on {
+		_efdeb._cgfca.FirstRowAttr = &_ff.ST_OnOff{}
+		_efdeb._cgfca.FirstRowAttr.ST_OnOff1 = _ff.ST_OnOff1Off
+	} else {
+		_efdeb._cgfca.FirstRowAttr = &_ff.ST_OnOff{}
+		_efdeb._cgfca.FirstRowAttr.ST_OnOff1 = _ff.ST_OnOff1On
+	}
+}
+
+// AddParagraph adds a new paragraph to the document body.
+func (_efc *Document) AddParagraph() Paragraph {
+	_cbb := _feg.NewEG_BlockLevelElts()
+	_efc._edec.Body.EG_BlockLevelElts = append(_efc._edec.Body.EG_BlockLevelElts, _cbb)
+	_gca := _feg.NewEG_ContentBlockContent()
+	_cbb.EG_ContentBlockContent = append(_cbb.EG_ContentBlockContent, _gca)
+	_ccg := _feg.NewCT_P()
+	_gca.P = append(_gca.P, _ccg)
+	return Paragraph{_efc, _ccg}
+}
+
+// SetStartIndent controls the start indentation.
+func (_aeeg ParagraphProperties) SetStartIndent(m _ge.Distance) {
+	if _aeeg._gegab.Ind == nil {
+		_aeeg._gegab.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_aeeg._gegab.Ind.StartAttr = nil
+	} else {
+		_aeeg._gegab.Ind.StartAttr = &_feg.ST_SignedTwipsMeasure{}
+		_aeeg._gegab.Ind.StartAttr.Int64 = _d.Int64(int64(m / _ge.Twips))
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_dfcec Fonts) X() *_feg.CT_Fonts { return _dfcec._dbaf }
+
+// ReplaceTextByRegexp replace text inside node using regexp.
+func (_eebe *Nodes) ReplaceTextByRegexp(expr *_ce.Regexp, newText string) {
+	for _, _gbgf := range _eebe._dgabb {
+		_gbgf.ReplaceTextByRegexp(expr, newText)
+	}
+}
+
+// SetAfterSpacing sets spacing below paragraph.
+func (_dddf Paragraph) SetAfterSpacing(d _ge.Distance) {
+	_dddf.ensurePPr()
+	if _dddf._debbb.PPr.Spacing == nil {
+		_dddf._debbb.PPr.Spacing = _feg.NewCT_Spacing()
+	}
+	_dddcg := _dddf._debbb.PPr.Spacing
+	_dddcg.AfterAttr = &_ff.ST_TwipsMeasure{}
+	_dddcg.AfterAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(d / _ge.Twips))
+}
+
+// Clear clears all content within a header
+func (_ccaa Header) Clear() { _ccaa._cccfd.EG_ContentBlockContent = nil }
+
+// GetTargetByRelId returns a target path with the associated relation ID in the
+// document.
+func (_cdbg *Document) GetTargetByRelId(idAttr string) string {
+	return _cdbg._ceea.GetTargetByRelId(idAttr)
+}
+
+// Italic returns true if run font is italic.
+func (_bcaged RunProperties) Italic() bool {
+	_cedff := _bcaged._dbad
+	return _bggab(_cedff.I) || _bggab(_cedff.ICs)
+}
+
+// SetCharacterSpacing sets the run's Character Spacing Adjustment.
+func (_edcbf RunProperties) SetCharacterSpacing(size _ge.Distance) {
+	_edcbf._dbad.Spacing = _feg.NewCT_SignedTwipsMeasure()
+	_edcbf._dbad.Spacing.ValAttr.Int64 = _d.Int64(int64(size / _ge.Twips))
+}
+
+// InsertRowBefore inserts a row before another row
+func (_cfaff Table) InsertRowBefore(r Row) Row {
+	for _cgdd, _deadg := range _cfaff._gfbd.EG_ContentRowContent {
+		if len(_deadg.Tr) > 0 && r.X() == _deadg.Tr[0] {
+			_dgfd := _feg.NewEG_ContentRowContent()
+			_cfaff._gfbd.EG_ContentRowContent = append(_cfaff._gfbd.EG_ContentRowContent, nil)
+			copy(_cfaff._gfbd.EG_ContentRowContent[_cgdd+1:], _cfaff._gfbd.EG_ContentRowContent[_cgdd:])
+			_cfaff._gfbd.EG_ContentRowContent[_cgdd] = _dgfd
+			_afgb := _feg.NewCT_Row()
+			_dgfd.Tr = append(_dgfd.Tr, _afgb)
+			return Row{_cfaff._edfb, _afgb}
+		}
+	}
+	return _cfaff.AddRow()
+}
+
+// PutNodeAfter put node to position after relativeTo.
+func (_fcaa *Document) PutNodeAfter(relativeTo, node Node) { _fcaa.putNode(relativeTo, node, false) }
+
+// SetTarget sets the URL target of the hyperlink.
+func (_gab HyperLink) SetTarget(url string) {
+	_cgea := _gab._cgdg.AddHyperlink(url)
+	_gab._gddbb.IdAttr = _d.String(_ba.Relationship(_cgea).ID())
+	_gab._gddbb.AnchorAttr = nil
+}
+
+// SetBeforeAuto controls if spacing before a paragraph is automatically determined.
+func (_efda ParagraphSpacing) SetBeforeAuto(b bool) {
+	if b {
+		_efda._babbe.BeforeAutospacingAttr = &_ff.ST_OnOff{}
+		_efda._babbe.BeforeAutospacingAttr.Bool = _d.Bool(true)
+	} else {
+		_efda._babbe.BeforeAutospacingAttr = nil
+	}
+}
+
+// SetTop sets the top border to a specified type, color and thickness.
+func (_ffbce ParagraphBorders) SetTop(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_ffbce._dbbc.Top = _feg.NewCT_Border()
+	_faaab(_ffbce._dbbc.Top, t, c, thickness)
+}
+func (_fdg *Document) save(_dad _ac.Writer, _fbc string) error {
+	if _fbg := _fdg._edec.Validate(); _fbg != nil {
+		_da.Log.Warning("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073", _fbg)
+	}
+	_abcf := _d.DocTypeDocument
+	_abee := _dg.NewWriter(_dad)
+	defer _abee.Close()
+	if _cgg := _ggb.MarshalXML(_abee, _d.BaseRelsFilename, _fdg.Rels.X()); _cgg != nil {
+		return _cgg
+	}
+	if _eb := _ggb.MarshalXMLByType(_abee, _abcf, _d.ExtendedPropertiesType, _fdg.AppProperties.X()); _eb != nil {
+		return _eb
+	}
+	if _agd := _ggb.MarshalXMLByType(_abee, _abcf, _d.CorePropertiesType, _fdg.CoreProperties.X()); _agd != nil {
+		return _agd
+	}
+	if _fdg.CustomProperties.X() != nil {
+		if _eebd := _ggb.MarshalXMLByType(_abee, _abcf, _d.CustomPropertiesType, _fdg.CustomProperties.X()); _eebd != nil {
+			return _eebd
+		}
+	}
+	if _fdg.Thumbnail != nil {
+		_cab, _gfc := _abee.Create("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067")
+		if _gfc != nil {
+			return _gfc
+		}
+		if _deef := _dd.Encode(_cab, _fdg.Thumbnail, nil); _deef != nil {
+			return _deef
+		}
+	}
+	if _gcba := _ggb.MarshalXMLByType(_abee, _abcf, _d.SettingsType, _fdg.Settings.X()); _gcba != nil {
+		return _gcba
+	}
+	_fbf := _d.AbsoluteFilename(_abcf, _d.OfficeDocumentType, 0)
+	if _egca := _ggb.MarshalXML(_abee, _fbf, _fdg._edec); _egca != nil {
+		return _egca
+	}
+	if _dbb := _ggb.MarshalXML(_abee, _ggb.RelationsPathFor(_fbf), _fdg._ceea.X()); _dbb != nil {
+		return _dbb
+	}
+	if _fdg.Numbering.X() != nil {
+		if _dcg := _ggb.MarshalXMLByType(_abee, _abcf, _d.NumberingType, _fdg.Numbering.X()); _dcg != nil {
+			return _dcg
+		}
+	}
+	if _bede := _ggb.MarshalXMLByType(_abee, _abcf, _d.StylesType, _fdg.Styles.X()); _bede != nil {
+		return _bede
+	}
+	if _fdg._aag != nil {
+		if _gaef := _ggb.MarshalXMLByType(_abee, _abcf, _d.WebSettingsType, _fdg._aag); _gaef != nil {
+			return _gaef
+		}
+	}
+	if _fdg._bbb != nil {
+		if _dda := _ggb.MarshalXMLByType(_abee, _abcf, _d.FontTableType, _fdg._bbb); _dda != nil {
+			return _dda
+		}
+	}
+	if _fdg._cfbf != nil {
+		if _afc := _ggb.MarshalXMLByType(_abee, _abcf, _d.EndNotesType, _fdg._cfbf); _afc != nil {
+			return _afc
+		}
+	}
+	if _fdg._cfc != nil {
+		if _dcd := _ggb.MarshalXMLByType(_abee, _abcf, _d.FootNotesType, _fdg._cfc); _dcd != nil {
+			return _dcd
+		}
+	}
+	for _caa, _fad := range _fdg._bfa {
+		if _cgb := _ggb.MarshalXMLByTypeIndex(_abee, _abcf, _d.ThemeType, _caa+1, _fad); _cgb != nil {
+			return _cgb
+		}
+	}
+	for _gfd, _fbca := range _fdg._gdfe {
+		_aff, _aca := _fbca.ExportToByteArray()
+		if _aca != nil {
+			return _aca
+		}
+		_cada := "\u0077\u006f\u0072d\u002f" + _fbca.TargetAttr[:len(_fbca.TargetAttr)-4] + "\u002e\u0062\u0069\u006e"
+		if _aee := _ggb.AddFileFromBytes(_abee, _cada, _aff); _aee != nil {
+			return _aee
+		}
+		if _eag := _ggb.MarshalXMLByTypeIndex(_abee, _abcf, _d.ControlType, _gfd+1, _fbca.Ocx); _eag != nil {
+			return _eag
+		}
+	}
+	for _agc, _eebg := range _fdg._cge {
+		_fbag := _d.AbsoluteFilename(_abcf, _d.HeaderType, _agc+1)
+		if _dfaf := _ggb.MarshalXML(_abee, _fbag, _eebg); _dfaf != nil {
+			return _dfaf
+		}
+		if !_fdg._dc[_agc].IsEmpty() {
+			_ggb.MarshalXML(_abee, _ggb.RelationsPathFor(_fbag), _fdg._dc[_agc].X())
+		}
+	}
+	for _aaec, _fac := range _fdg._cfbe {
+		_agda := _d.AbsoluteFilename(_abcf, _d.FooterType, _aaec+1)
+		if _egce := _ggb.MarshalXMLByTypeIndex(_abee, _abcf, _d.FooterType, _aaec+1, _fac); _egce != nil {
+			return _egce
+		}
+		if !_fdg._fef[_aaec].IsEmpty() {
+			_ggb.MarshalXML(_abee, _ggb.RelationsPathFor(_agda), _fdg._fef[_aaec].X())
+		}
+	}
+	for _adfb, _aaf := range _fdg.Images {
+		if _dce := _ba.AddImageToZip(_abee, _aaf, _adfb+1, _d.DocTypeDocument); _dce != nil {
+			return _dce
+		}
+	}
+	for _cdb, _acab := range _fdg._ddf {
+		_adc := _d.AbsoluteFilename(_abcf, _d.ChartType, _cdb+1)
+		_ggb.MarshalXML(_abee, _adc, _acab._ceg)
+	}
+	if _eba := _ggb.MarshalXML(_abee, _d.ContentTypesFilename, _fdg.ContentTypes.X()); _eba != nil {
+		return _eba
+	}
+	if _abed := _fdg.WriteExtraFiles(_abee); _abed != nil {
+		return _abed
+	}
+	return _abee.Close()
+}
+
+// AddParagraph adds a paragraph to the table cell.
+func (_cac Cell) AddParagraph() Paragraph {
+	_gdf := _feg.NewEG_BlockLevelElts()
+	_cac._fgc.EG_BlockLevelElts = append(_cac._fgc.EG_BlockLevelElts, _gdf)
+	_bc := _feg.NewEG_ContentBlockContent()
+	_gdf.EG_ContentBlockContent = append(_gdf.EG_ContentBlockContent, _bc)
+	_efb := _feg.NewCT_P()
+	_bc.P = append(_bc.P, _efb)
+	return Paragraph{_cac._dbcd, _efb}
+}
+func _cgefa() *_dac.Formulas {
+	_egadc := _dac.NewFormulas()
+	_egadc.F = []*_dac.CT_F{_cb.CreateFormula("\u0073\u0075\u006d\u0020\u0023\u0030\u0020\u0030\u00201\u0030\u0038\u0030\u0030"), _cb.CreateFormula("p\u0072\u006f\u0064\u0020\u0023\u0030\u0020\u0032\u0020\u0031"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0032\u0031\u0036\u0030\u0030 \u0030\u0020\u0040\u0031"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0030\u0020\u0030\u0020\u0040\u0032"), _cb.CreateFormula("\u0073\u0075\u006d\u0020\u0032\u0031\u0036\u0030\u0030 \u0030\u0020\u0040\u0033"), _cb.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0040\u0033\u0020\u0030"), _cb.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0032\u0031\u00360\u0030\u0020\u0040\u0031"), _cb.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0030\u0020\u0040\u0032"), _cb.CreateFormula("\u0069\u0066\u0020\u0040\u0030\u0020\u0040\u0034\u00202\u0031\u0036\u0030\u0030"), _cb.CreateFormula("\u006di\u0064\u0020\u0040\u0035\u0020\u00406"), _cb.CreateFormula("\u006di\u0064\u0020\u0040\u0038\u0020\u00405"), _cb.CreateFormula("\u006di\u0064\u0020\u0040\u0037\u0020\u00408"), _cb.CreateFormula("\u006di\u0064\u0020\u0040\u0036\u0020\u00407"), _cb.CreateFormula("s\u0075\u006d\u0020\u0040\u0036\u0020\u0030\u0020\u0040\u0035")}
+	return _egadc
+}
+
+// SetAlignment controls the paragraph alignment
+func (_effaf ParagraphStyleProperties) SetAlignment(align _feg.ST_Jc) {
+	if align == _feg.ST_JcUnset {
+		_effaf._egcba.Jc = nil
+	} else {
+		_effaf._egcba.Jc = _feg.NewCT_Jc()
+		_effaf._egcba.Jc.ValAttr = align
+	}
+}
+
+// Paragraphs returns the paragraphs defined in a header.
+func (_ffgg Header) Paragraphs() []Paragraph {
+	_dfca := []Paragraph{}
+	for _, _ddbf := range _ffgg._cccfd.EG_ContentBlockContent {
+		for _, _gfcgc := range _ddbf.P {
+			_dfca = append(_dfca, Paragraph{_ffgg._ceegf, _gfcgc})
+		}
+	}
+	for _, _dgadf := range _ffgg.Tables() {
+		for _, _gbcd := range _dgadf.Rows() {
+			for _, _fgaeb := range _gbcd.Cells() {
+				_dfca = append(_dfca, _fgaeb.Paragraphs()...)
+			}
+		}
+	}
+	return _dfca
+}
+
+// SetThemeColor sets the color from the theme.
+func (_bdf Color) SetThemeColor(t _feg.ST_ThemeColor) { _bdf._cbg.ThemeColorAttr = t }
+func (_bdab Footnote) id() int64                      { return _bdab._bcce.IdAttr }
+
+// Borders allows manipulation of the table borders.
+func (_fgdc TableStyleProperties) Borders() TableBorders {
+	if _fgdc._acfe.TblBorders == nil {
+		_fgdc._acfe.TblBorders = _feg.NewCT_TblBorders()
+	}
+	return TableBorders{_fgdc._acfe.TblBorders}
+}
+
+// Settings controls the document settings.
+type Settings struct{ _bgcga *_feg.Settings }
+
+func (_bbaca Endnote) content() []*_feg.EG_ContentBlockContent {
+	var _gcae []*_feg.EG_ContentBlockContent
+	for _, _beba := range _bbaca._fdbfe.EG_BlockLevelElts {
+		_gcae = append(_gcae, _beba.EG_ContentBlockContent...)
+	}
+	return _gcae
+}
+
+// AppendNode append node to document element.
+func (_ggge *Document) AppendNode(node Node) {
+	_ggge.insertImageFromNode(node)
+	_ggge.insertStyleFromNode(node)
+	for _, _fefcc := range node.Children {
+		_ggge.insertImageFromNode(_fefcc)
+		_ggge.insertStyleFromNode(_fefcc)
+	}
+	switch _efgg := node.X().(type) {
+	case *Paragraph:
+		_ggge.appendParagraph(nil, *_efgg, false)
+	case *Table:
+		_ggge.appendTable(nil, *_efgg, false)
+	}
+	if node._fefa != nil {
+		if node._fefa._bfa != nil {
+			if _afbd := _ggge._ceea.FindRIDForN(0, _d.ThemeType); _afbd == "" {
+				if _gcdc := node._fefa._ceea.FindRIDForN(0, _d.ThemeType); _gcdc != "" {
+					_ggge._bfa = append(_ggge._bfa, node._fefa._bfa...)
+					_bccg := node._fefa._ceea.GetTargetByRelId(_gcdc)
+					_ggge.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_bccg, "\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e/\u0076\u006e\u0064.\u006f\u0070e\u006e\u0078\u006d\u006c\u0066\u006fr\u006dat\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0074\u0068\u0065\u006d\u0065\u002b\u0078\u006d\u006c")
+					_ggge._ceea.AddRelationship(_bccg, _d.ThemeType)
+				}
+			}
+		}
+		_fgf := _ggge._bbb
+		_cgeb := node._fefa._bbb
+		if _fgf != nil {
+			if _cgeb != nil {
+				if _fgf.Font != nil {
+					if _cgeb.Font != nil {
+						for _, _gbgc := range _cgeb.Font {
+							_bedbe := true
+							for _, _edce := range _fgf.Font {
+								if _edce.NameAttr == _gbgc.NameAttr {
+									_bedbe = false
+									break
+								}
+							}
+							if _bedbe {
+								_fgf.Font = append(_fgf.Font, _gbgc)
+							}
+						}
+					}
+				} else {
+					_fgf.Font = _cgeb.Font
+				}
+			}
+		} else if _cgeb != nil {
+			_fgf = _cgeb
+		}
+		_ggge._bbb = _fgf
+		if _cecf := _ggge._ceea.FindRIDForN(0, _d.FontTableType); _cecf == "" {
+			_ggge.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072d/\u0066\u006f\u006e\u0074\u0054\u0061\u0062\u006c\u0065\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002f\u0076n\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u006d\u006c\u002e\u0066\u006f\u006e\u0074T\u0061\u0062\u006c\u0065\u002b\u0078m\u006c")
+			_ggge._ceea.AddRelationship("\u0066\u006f\u006e\u0074\u0054\u0061\u0062\u006c\u0065\u002e\u0078\u006d\u006c", _d.FontTableType)
+		}
+	}
+}
+
+// TableConditionalFormatting returns a conditional formatting object of a given
+// type.  Calling this method repeatedly will return the same object.
+func (_deag Style) TableConditionalFormatting(typ _feg.ST_TblStyleOverrideType) TableConditionalFormatting {
+	for _, _fegg := range _deag._daagf.TblStylePr {
+		if _fegg.TypeAttr == typ {
+			return TableConditionalFormatting{_fegg}
+		}
+	}
+	_gaaba := _feg.NewCT_TblStylePr()
+	_gaaba.TypeAttr = typ
+	_deag._daagf.TblStylePr = append(_deag._daagf.TblStylePr, _gaaba)
+	return TableConditionalFormatting{_gaaba}
+}
+
+// SetStyle sets style to the text in watermark.
+func (_gaaae *WatermarkText) SetStyle(style _cb.TextpathStyle) {
+	_feee := _gaaae.getShape()
+	if _gaaae._bdca != nil {
+		_acae := _gaaae._bdca.EG_ShapeElements
+		if len(_acae) > 0 && _acae[0].Textpath != nil {
+			var _deafd = style.String()
+			_acae[0].Textpath.StyleAttr = &_deafd
+		}
+		return
+	}
+	_gbce := _gaaae.findNode(_feee, "\u0074\u0065\u0078\u0074\u0070\u0061\u0074\u0068")
+	for _beece, _fcaac := range _gbce.Attrs {
+		if _fcaac.Name.Local == "\u0073\u0074\u0079l\u0065" {
+			_gbce.Attrs[_beece].Value = style.String()
+		}
+	}
+}
+func (_eddf *WatermarkText) getShape() *_d.XSDAny {
+	return _eddf.getInnerElement("\u0073\u0068\u0061p\u0065")
+}
+
+// SetUnderline controls underline for a run style.
+func (_gbcca RunProperties) SetUnderline(style _feg.ST_Underline, c _fe.Color) {
+	if style == _feg.ST_UnderlineUnset {
+		_gbcca._dbad.U = nil
+	} else {
+		_gbcca._dbad.U = _feg.NewCT_Underline()
+		_gbcca._dbad.U.ColorAttr = &_feg.ST_HexColor{}
+		_gbcca._dbad.U.ColorAttr.ST_HexColorRGB = c.AsRGBString()
+		_gbcca._dbad.U.ValAttr = style
+	}
+}
+
+// SearchStyleByName return style by its name.
+func (_gfbe Styles) SearchStyleByName(name string) (Style, bool) {
+	for _, _bcgcb := range _gfbe._dgebg.Style {
+		if _bcgcb.Name != nil {
+			if _bcgcb.Name.ValAttr == name {
+				return Style{_bcgcb}, true
+			}
+		}
+	}
+	return Style{}, false
+}
+
+// GetFooter gets a section Footer for given type
+func (_eddg Section) GetFooter(t _feg.ST_HdrFtr) (Footer, bool) {
+	for _, _eada := range _eddg._dcbb.EG_HdrFtrReferences {
+		if _eada.FooterReference.TypeAttr == t {
+			for _, _bgbcb := range _eddg._dbdc.Footers() {
+				_adffc := _eddg._dbdc._ceea.FindRIDForN(_bgbcb.Index(), _d.FooterType)
+				if _adffc == _eada.FooterReference.IdAttr {
+					return _bgbcb, true
+				}
+			}
+		}
+	}
+	return Footer{}, false
+}
+func (_babe *WatermarkPicture) getShapeImagedata() *_d.XSDAny {
+	return _babe.getInnerElement("\u0069m\u0061\u0067\u0065\u0064\u0061\u0074a")
+}
+
+// FontTable returns document fontTable element.
+func (_ebcf *Document) FontTable() *_feg.Fonts { return _ebcf._bbb }
+
+// CharacterSpacingMeasure returns paragraph characters spacing with its measure which can be mm, cm, in, pt, pc or pi.
+func (_dfab RunProperties) CharacterSpacingMeasure() string {
+	if _fggd := _dfab._dbad.Spacing; _fggd != nil {
+		_badc := _fggd.ValAttr
+		if _badc.ST_UniversalMeasure != nil {
+			return *_badc.ST_UniversalMeasure
+		}
+	}
+	return ""
+}
+func (_bbe Paragraph) addEndBookmark(_babcf int64) *_feg.CT_MarkupRange {
+	_aede := _feg.NewEG_PContent()
+	_bbe._debbb.EG_PContent = append(_bbe._debbb.EG_PContent, _aede)
+	_aedgf := _feg.NewEG_ContentRunContent()
+	_face := _feg.NewEG_RunLevelElts()
+	_eaac := _feg.NewEG_RangeMarkupElements()
+	_fafc := _feg.NewCT_MarkupRange()
+	_fafc.IdAttr = _babcf
+	_eaac.BookmarkEnd = _fafc
+	_aede.EG_ContentRunContent = append(_aede.EG_ContentRunContent, _aedgf)
+	_aedgf.EG_RunLevelElts = append(_aedgf.EG_RunLevelElts, _face)
+	_face.EG_RangeMarkupElements = append(_face.EG_RangeMarkupElements, _eaac)
+	return _fafc
+}
+
+// TableProperties returns the table style properties.
+func (_aafag Style) TableProperties() TableStyleProperties {
+	if _aafag._daagf.TblPr == nil {
+		_aafag._daagf.TblPr = _feg.NewCT_TblPrBase()
+	}
+	return TableStyleProperties{_aafag._daagf.TblPr}
+}
+
+// FindNodeByText return node based on matched text and return a slice of node.
+func (_cbbf *Nodes) FindNodeByText(text string) []Node {
+	_cbbgb := []Node{}
+	for _, _ecfc := range _cbbf._dgabb {
+		if _b.TrimSpace(_ecfc.Text()) == text {
+			_cbbgb = append(_cbbgb, _ecfc)
+		}
+		_fggbb := Nodes{_dgabb: _ecfc.Children}
+		_cbbgb = append(_cbbgb, _fggbb.FindNodeByText(text)...)
+	}
+	return _cbbgb
+}
+
+// Styles returns all styles.
+func (_edgd Styles) Styles() []Style {
+	_ddfg := []Style{}
+	for _, _dged := range _edgd._dgebg.Style {
+		_ddfg = append(_ddfg, Style{_dged})
+	}
+	return _ddfg
+}
+
+// SetTextWrapBehindText sets the text wrap to behind text.
+func (_gf AnchoredDrawing) SetTextWrapBehindText() {
+	_gf._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_gf._cg.Choice.WrapNone = _feg.NewWdCT_WrapNone()
+	_gf._cg.BehindDocAttr = true
+	_gf._cg.LayoutInCellAttr = true
+	_gf._cg.AllowOverlapAttr = true
+}
+
+// ReplaceTextByRegexp replace the text within node using regexp expression.
+func (_bbfe *Node) ReplaceTextByRegexp(rgx *_ce.Regexp, newText string) {
+	switch _aecdc := _bbfe.X().(type) {
+	case *Paragraph:
+		for _, _cfbbf := range _aecdc.Runs() {
+			for _, _dgeb := range _cfbbf._ffdac.EG_RunInnerContent {
+				if _dgeb.T != nil {
+					_egeb := _dgeb.T.Content
+					_egeb = rgx.ReplaceAllString(_egeb, newText)
+					_dgeb.T.Content = _egeb
+				}
+			}
+		}
+	}
+	for _, _gdeg := range _bbfe.Children {
+		_gdeg.ReplaceTextByRegexp(rgx, newText)
+	}
+}
+
+// EastAsiaFont returns the name of run font family for East Asia.
+func (_gecaa RunProperties) EastAsiaFont() string {
+	if _fddef := _gecaa._dbad.RFonts; _fddef != nil {
+		if _fddef.EastAsiaAttr != nil {
+			return *_fddef.EastAsiaAttr
+		}
+	}
+	return ""
+}
+
+// SetBottom sets the cell bottom margin
+func (_bdag CellMargins) SetBottom(d _ge.Distance) {
+	_bdag._fab.Bottom = _feg.NewCT_TblWidth()
+	_ffde(_bdag._fab.Bottom, d)
+}
+func _fecf(_egcb *_feg.CT_P, _fdcbd map[string]string) {
+	for _, _ebgba := range _egcb.EG_PContent {
+		for _, _fcbg := range _ebgba.EG_ContentRunContent {
+			if _fcbg.R != nil {
+				for _, _fabgf := range _fcbg.R.EG_RunInnerContent {
+					_gbg := _fabgf.Drawing
+					if _gbg != nil {
+						for _, _cfcf := range _gbg.Anchor {
+							for _, _daea := range _cfcf.Graphic.GraphicData.Any {
+								switch _dbfb := _daea.(type) {
+								case *_cbc.Pic:
+									if _dbfb.BlipFill != nil && _dbfb.BlipFill.Blip != nil {
+										_cfff(_dbfb.BlipFill.Blip, _fdcbd)
+									}
+								default:
+								}
+							}
+						}
+						for _, _dfdb := range _gbg.Inline {
+							for _, _fcafc := range _dfdb.Graphic.GraphicData.Any {
+								switch _babb := _fcafc.(type) {
+								case *_cbc.Pic:
+									if _babb.BlipFill != nil && _babb.BlipFill.Blip != nil {
+										_cfff(_babb.BlipFill.Blip, _fdcbd)
+									}
+								default:
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+func _egg(_fde *_feg.CT_Tbl, _ega *_feg.CT_P, _def bool) *_feg.CT_Tbl {
+	for _, _egd := range _fde.EG_ContentRowContent {
+		for _, _age := range _egd.Tr {
+			for _, _aefb := range _age.EG_ContentCellContent {
+				for _, _gbc := range _aefb.Tc {
+					for _adfe, _aed := range _gbc.EG_BlockLevelElts {
+						for _, _cce := range _aed.EG_ContentBlockContent {
+							for _gce, _baa := range _cce.P {
+								if _baa == _ega {
+									_cgbc := _feg.NewEG_BlockLevelElts()
+									_facc := _feg.NewEG_ContentBlockContent()
+									_cgbc.EG_ContentBlockContent = append(_cgbc.EG_ContentBlockContent, _facc)
+									_eaea := _feg.NewCT_Tbl()
+									_facc.Tbl = append(_facc.Tbl, _eaea)
+									_gbc.EG_BlockLevelElts = append(_gbc.EG_BlockLevelElts, nil)
+									if _def {
+										copy(_gbc.EG_BlockLevelElts[_adfe+1:], _gbc.EG_BlockLevelElts[_adfe:])
+										_gbc.EG_BlockLevelElts[_adfe] = _cgbc
+										if _gce != 0 {
+											_fcc := _feg.NewEG_BlockLevelElts()
+											_badf := _feg.NewEG_ContentBlockContent()
+											_fcc.EG_ContentBlockContent = append(_fcc.EG_ContentBlockContent, _badf)
+											_badf.P = _cce.P[:_gce]
+											_gbc.EG_BlockLevelElts = append(_gbc.EG_BlockLevelElts, nil)
+											copy(_gbc.EG_BlockLevelElts[_adfe+1:], _gbc.EG_BlockLevelElts[_adfe:])
+											_gbc.EG_BlockLevelElts[_adfe] = _fcc
+										}
+										_cce.P = _cce.P[_gce:]
+									} else {
+										copy(_gbc.EG_BlockLevelElts[_adfe+2:], _gbc.EG_BlockLevelElts[_adfe+1:])
+										_gbc.EG_BlockLevelElts[_adfe+1] = _cgbc
+										if _gce != len(_cce.P)-1 {
+											_dgd := _feg.NewEG_BlockLevelElts()
+											_bea := _feg.NewEG_ContentBlockContent()
+											_dgd.EG_ContentBlockContent = append(_dgd.EG_ContentBlockContent, _bea)
+											_bea.P = _cce.P[_gce+1:]
+											_gbc.EG_BlockLevelElts = append(_gbc.EG_BlockLevelElts, nil)
+											copy(_gbc.EG_BlockLevelElts[_adfe+3:], _gbc.EG_BlockLevelElts[_adfe+2:])
+											_gbc.EG_BlockLevelElts[_adfe+2] = _dgd
+										} else {
+											_eff := _feg.NewEG_BlockLevelElts()
+											_bfe := _feg.NewEG_ContentBlockContent()
+											_eff.EG_ContentBlockContent = append(_eff.EG_ContentBlockContent, _bfe)
+											_bfe.P = []*_feg.CT_P{_feg.NewCT_P()}
+											_gbc.EG_BlockLevelElts = append(_gbc.EG_BlockLevelElts, nil)
+											copy(_gbc.EG_BlockLevelElts[_adfe+3:], _gbc.EG_BlockLevelElts[_adfe+2:])
+											_gbc.EG_BlockLevelElts[_adfe+2] = _eff
+										}
+										_cce.P = _cce.P[:_gce+1]
+									}
+									return _eaea
+								}
+							}
+							for _, _ceda := range _cce.Tbl {
+								_dbfc := _egg(_ceda, _ega, _def)
+								if _dbfc != nil {
+									return _dbfc
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Spacing returns the paragraph spacing settings.
+func (_bbdgf ParagraphProperties) Spacing() ParagraphSpacing {
+	if _bbdgf._gegab.Spacing == nil {
+		_bbdgf._gegab.Spacing = _feg.NewCT_Spacing()
+	}
+	return ParagraphSpacing{_bbdgf._gegab.Spacing}
+}
+
+// Document is a text document that can be written out in the OOXML .docx
+// format. It can be opened from a file on disk and modified, or created from
+// scratch.
+type Document struct {
+	_ba.DocBase
+	_edec     *_feg.Document
+	Settings  Settings
+	Numbering Numbering
+	Styles    Styles
+	_cge      []*_feg.Hdr
+	_dc       []_ba.Relationships
+	_cfbe     []*_feg.Ftr
+	_fef      []_ba.Relationships
+	_ceea     _ba.Relationships
+	_bfa      []*_bg.Theme
+	_aag      *_feg.WebSettings
+	_bbb      *_feg.Fonts
+	_cfbf     *_feg.Endnotes
+	_cfc      *_feg.Footnotes
+	_gdfe     []*_de.Control
+	_ddf      []*chart
+	_ag       string
+}
+
+// FindNodeByStyleId return slice of node base on style id.
+func (_agega *Nodes) FindNodeByStyleId(styleId string) []Node {
+	_dbdgf := []Node{}
+	for _, _cbgf := range _agega._dgabb {
+		switch _dedf := _cbgf._acagc.(type) {
+		case *Paragraph:
+			if _dedf != nil && _dedf.Style() == styleId {
+				_dbdgf = append(_dbdgf, _cbgf)
+			}
+		case *Table:
+			if _dedf != nil && _dedf.Style() == styleId {
+				_dbdgf = append(_dbdgf, _cbgf)
+			}
+		}
+		_dbfca := Nodes{_dgabb: _cbgf.Children}
+		_dbdgf = append(_dbdgf, _dbfca.FindNodeByStyleId(styleId)...)
+	}
+	return _dbdgf
+}
+func (_bgbac *Document) insertParagraph(_bgfd Paragraph, _ggff bool) Paragraph {
+	if _bgbac._edec.Body == nil {
+		return _bgbac.AddParagraph()
+	}
+	_fegc := _bgfd.X()
+	for _, _cbeb := range _bgbac._edec.Body.EG_BlockLevelElts {
+		for _, _ebgb := range _cbeb.EG_ContentBlockContent {
+			for _bcfb, _daag := range _ebgb.P {
+				if _daag == _fegc {
+					_cef := _feg.NewCT_P()
+					_ebgb.P = append(_ebgb.P, nil)
+					if _ggff {
+						copy(_ebgb.P[_bcfb+1:], _ebgb.P[_bcfb:])
+						_ebgb.P[_bcfb] = _cef
+					} else {
+						copy(_ebgb.P[_bcfb+2:], _ebgb.P[_bcfb+1:])
+						_ebgb.P[_bcfb+1] = _cef
+					}
+					return Paragraph{_bgbac, _cef}
+				}
+			}
+			for _, _gddc := range _ebgb.Tbl {
+				for _, _ddea := range _gddc.EG_ContentRowContent {
+					for _, _cgcf := range _ddea.Tr {
+						for _, _bgbg := range _cgcf.EG_ContentCellContent {
+							for _, _gbagc := range _bgbg.Tc {
+								for _, _bedb := range _gbagc.EG_BlockLevelElts {
+									for _, _cegf := range _bedb.EG_ContentBlockContent {
+										for _bcdaf, _fcfb := range _cegf.P {
+											if _fcfb == _fegc {
+												_bgbf := _feg.NewCT_P()
+												_cegf.P = append(_cegf.P, nil)
+												if _ggff {
+													copy(_cegf.P[_bcdaf+1:], _cegf.P[_bcdaf:])
+													_cegf.P[_bcdaf] = _bgbf
 												} else {
-													copy(_dfbgf.P[_aggfe+2:], _dfbgf.P[_aggfe+1:])
-													_dfbgf.P[_aggfe+1] = _acda
+													copy(_cegf.P[_bcdaf+2:], _cegf.P[_bcdaf+1:])
+													_cegf.P[_bcdaf+1] = _bgbf
 												}
-												return Paragraph{_bbgb, _acda}
+												return Paragraph{_bgbac, _bgbf}
 											}
 										}
 									}
@@ -6084,658 +6262,362 @@ func (_bbgb *Document) insertParagraph(_efca Paragraph, _bac bool) Paragraph {
 					}
 				}
 			}
-			if _abgc.Sdt != nil && _abgc.Sdt.SdtContent != nil && _abgc.Sdt.SdtContent.P != nil {
-				for _efcf, _acb := range _abgc.Sdt.SdtContent.P {
-					if _acb == _beca {
-						_afgf := _bea.NewCT_P()
-						_abgc.Sdt.SdtContent.P = append(_abgc.Sdt.SdtContent.P, nil)
-						if _bac {
-							copy(_abgc.Sdt.SdtContent.P[_efcf+1:], _abgc.Sdt.SdtContent.P[_efcf:])
-							_abgc.Sdt.SdtContent.P[_efcf] = _afgf
+			if _ebgb.Sdt != nil && _ebgb.Sdt.SdtContent != nil && _ebgb.Sdt.SdtContent.P != nil {
+				for _eacf, _ebade := range _ebgb.Sdt.SdtContent.P {
+					if _ebade == _fegc {
+						_dagab := _feg.NewCT_P()
+						_ebgb.Sdt.SdtContent.P = append(_ebgb.Sdt.SdtContent.P, nil)
+						if _ggff {
+							copy(_ebgb.Sdt.SdtContent.P[_eacf+1:], _ebgb.Sdt.SdtContent.P[_eacf:])
+							_ebgb.Sdt.SdtContent.P[_eacf] = _dagab
 						} else {
-							copy(_abgc.Sdt.SdtContent.P[_efcf+2:], _abgc.Sdt.SdtContent.P[_efcf+1:])
-							_abgc.Sdt.SdtContent.P[_efcf+1] = _afgf
+							copy(_ebgb.Sdt.SdtContent.P[_eacf+2:], _ebgb.Sdt.SdtContent.P[_eacf+1:])
+							_ebgb.Sdt.SdtContent.P[_eacf+1] = _dagab
 						}
-						return Paragraph{_bbgb, _afgf}
+						return Paragraph{_bgbac, _dagab}
 					}
 				}
 			}
 		}
 	}
-	return _bbgb.AddParagraph()
+	return _bgbac.AddParagraph()
 }
 
-// SetWidthAuto sets the the table width to automatic.
-func (_ggff TableProperties) SetWidthAuto() {
-	_ggff._efag.TblW = _bea.NewCT_TblWidth()
-	_ggff._efag.TblW.TypeAttr = _bea.ST_TblWidthAuto
-}
-
-// SetTarget sets the URL target of the hyperlink.
-func (_ceaag HyperLink) SetTarget(url string) {
-	_cdeb := _ceaag._acbfa.AddHyperlink(url)
-	_ceaag._baaf.IdAttr = _af.String(_ga.Relationship(_cdeb).ID())
-	_ceaag._baaf.AnchorAttr = nil
-}
-
-// AddImage adds an image to the document package, returning a reference that
-// can be used to add the image to a run and place it in the document contents.
-func (_gbadf *Document) AddImage(i _ga.Image) (_ga.ImageRef, error) {
-	_cea := _ga.MakeImageRef(i, &_gbadf.DocBase, _gbadf._dab)
-	if i.Data == nil && i.Path == "" && i.URL == "" {
-		return _cea, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
-	}
-	if i.Format == "" {
-		return _cea, _ac.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
-	}
-	if i.Size.X == 0 || i.Size.Y == 0 {
-		return _cea, _ac.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
-	}
-	if i.Path != "" {
-		_aceg := _bbb.Add(i.Path)
-		if _aceg != nil {
-			return _cea, _aceg
-		}
-	}
-	_gbadf.Images = append(_gbadf.Images, _cea)
-	_fbed := _fd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_gbadf.Images), i.Format)
-	_bfd := _gbadf._dab.AddRelationship(_fbed, _af.ImageType)
-	_gbadf.ContentTypes.EnsureDefault("\u0070\u006e\u0067", "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg")
-	_gbadf.ContentTypes.EnsureDefault("\u006a\u0070\u0065\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_gbadf.ContentTypes.EnsureDefault("\u006a\u0070\u0067", "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067")
-	_gbadf.ContentTypes.EnsureDefault("\u0077\u006d\u0066", "i\u006d\u0061\u0067\u0065\u002f\u0078\u002d\u0077\u006d\u0066")
-	_gbadf.ContentTypes.EnsureDefault(i.Format, "\u0069\u006d\u0061\u0067\u0065\u002f"+i.Format)
-	_cea.SetRelID(_bfd.X().IdAttr)
-	_cea.SetTarget(_fbed)
-	return _cea, nil
-}
-func _fbee(_fgae _be.ReaderAt, _fcfbg int64, _afe string) (*Document, error) {
-	_dgea := New()
-	_dgea.Numbering._cbag = nil
-	if len(_afe) > 0 {
-		_dgea._feg = _afe
-	}
-	_ggabd, _dbff := _bbb.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0064\u006f\u0063\u0078")
-	if _dbff != nil {
-		return nil, _dbff
-	}
-	_dgea.TmpPath = _ggabd
-	_efbe, _dbff := _bb.NewReader(_fgae, _fcfbg)
-	if _dbff != nil {
-		return nil, _fd.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _dbff)
-	}
-	_deg := []*_bb.File{}
-	_deg = append(_deg, _efbe.File...)
-	_dcad := false
-	for _, _eeeb := range _deg {
-		if _eeeb.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-			_dcad = true
-			break
-		}
-	}
-	if _dcad {
-		_dgea.CreateCustomProperties()
-	}
-	_efda := _dgea._gdf.ConformanceAttr
-	_gacb := _cg.DecodeMap{}
-	_gacb.SetOnNewRelationshipFunc(_dgea.onNewRelationship)
-	_gacb.AddTarget(_af.ContentTypesFilename, _dgea.ContentTypes.X(), "", 0)
-	_gacb.AddTarget(_af.BaseRelsFilename, _dgea.Rels.X(), "", 0)
-	if _dfcf := _gacb.Decode(_deg); _dfcf != nil {
-		return nil, _dfcf
-	}
-	_dgea._gdf.ConformanceAttr = _efda
-	for _, _gcb := range _deg {
-		if _gcb == nil {
-			continue
-		}
-		if _cdfb := _dgea.AddExtraFileFromZip(_gcb); _cdfb != nil {
-			return nil, _cdfb
-		}
-	}
-	if _dcad {
-		_eabe := false
-		for _, _ddac := range _dgea.Rels.X().Relationship {
-			if _ddac.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-				_eabe = true
-				break
-			}
-		}
-		if !_eabe {
-			_dgea.AddCustomRelationships()
-		}
-	}
-	return _dgea, nil
-}
-
-// TableProperties returns the table style properties.
-func (_ddceb Style) TableProperties() TableStyleProperties {
-	if _ddceb._gaege.TblPr == nil {
-		_ddceb._gaege.TblPr = _bea.NewCT_TblPrBase()
-	}
-	return TableStyleProperties{_ddceb._gaege.TblPr}
-}
-func _aff(_ceg *_bea.CT_TblWidth, _fbf float64) {
-	_ceg.TypeAttr = _bea.ST_TblWidthPct
-	_ceg.WAttr = &_bea.ST_MeasurementOrPercent{}
-	_ceg.WAttr.ST_DecimalNumberOrPercent = &_bea.ST_DecimalNumberOrPercent{}
-	_ceg.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _af.Int64(int64(_fbf * 50))
-}
-
-// IsChecked returns true if a FormFieldTypeCheckBox is checked.
-func (_eecg FormField) IsChecked() bool {
-	if _eecg._cbde.CheckBox == nil {
-		return false
-	}
-	if _eecg._cbde.CheckBox.Checked != nil {
-		return true
-	}
-	return false
-}
-
-// Caps returns true if run font is capitalized.
-func (_dfbb RunProperties) Caps() bool { return _cadf(_dfbb._gbdb.Caps) }
-
-// SetYOffset sets the Y offset for an image relative to the origin.
-func (_gb AnchoredDrawing) SetYOffset(y _fc.Distance) {
-	_gb._dgc.PositionV.Choice = &_bea.WdCT_PosVChoice{}
-	_gb._dgc.PositionV.Choice.PosOffset = _af.Int32(int32(y / _fc.EMU))
-}
-
-// SetLeftPct sets the cell left margin
-func (_gca CellMargins) SetLeftPct(pct float64) {
-	_gca._cdae.Left = _bea.NewCT_TblWidth()
-	_aff(_gca._cdae.Left, pct)
-}
-
-// Header is a header for a document section.
-type Header struct {
-	_dbagd *Document
-	_deae  *_bea.Hdr
-}
-
-// AddParagraph adds a paragraph to the table cell.
-func (_aed Cell) AddParagraph() Paragraph {
-	_fae := _bea.NewEG_BlockLevelElts()
-	_aed._gge.EG_BlockLevelElts = append(_aed._gge.EG_BlockLevelElts, _fae)
-	_gdg := _bea.NewEG_ContentBlockContent()
-	_fae.EG_ContentBlockContent = append(_fae.EG_ContentBlockContent, _gdg)
-	_dgaa := _bea.NewCT_P()
-	_gdg.P = append(_gdg.P, _dgaa)
-	return Paragraph{_aed._dga, _dgaa}
-}
-
-// X returns the inner wrapped XML type.
-func (_gfadf Run) X() *_bea.CT_R { return _gfadf._adaad }
-func _bfgge(_ccee *_bea.CT_P, _dadd map[string]string) {
-	for _, _ccdd := range _ccee.EG_PContent {
-		for _, _ddcae := range _ccdd.EG_ContentRunContent {
-			if _ddcae.R != nil {
-				for _, _ece := range _ddcae.R.EG_RunInnerContent {
-					_adfd := _ece.Drawing
-					if _adfd != nil {
-						for _, _feee := range _adfd.Anchor {
-							for _, _gfae := range _feee.Graphic.GraphicData.Any {
-								switch _gebc := _gfae.(type) {
-								case *_cd.Pic:
-									if _gebc.BlipFill != nil && _gebc.BlipFill.Blip != nil {
-										_acgc(_gebc.BlipFill.Blip, _dadd)
-									}
-								default:
-								}
-							}
-						}
-						for _, _gfbg := range _adfd.Inline {
-							for _, _eggb := range _gfbg.Graphic.GraphicData.Any {
-								switch _eefc := _eggb.(type) {
-								case *_cd.Pic:
-									if _eefc.BlipFill != nil && _eefc.BlipFill.Blip != nil {
-										_acgc(_eefc.BlipFill.Blip, _dadd)
-									}
-								default:
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-// Section is the beginning of a new section.
-type Section struct {
-	_afafb *Document
-	_ddcag *_bea.CT_SectPr
-}
-
-// Styles is the document wide styles contained in styles.xml.
-type Styles struct{ _abca *_bea.Styles }
-
-// SetChecked marks a FormFieldTypeCheckBox as checked or unchecked.
-func (_ecef FormField) SetChecked(b bool) {
-	if _ecef._cbde.CheckBox == nil {
-		return
-	}
-	if !b {
-		_ecef._cbde.CheckBox.Checked = nil
+// SetToolTip sets the tooltip text for a hyperlink.
+func (_gfecc HyperLink) SetToolTip(text string) {
+	if text == "" {
+		_gfecc._gddbb.TooltipAttr = nil
 	} else {
-		_ecef._cbde.CheckBox.Checked = _bea.NewCT_OnOff()
+		_gfecc._gddbb.TooltipAttr = _d.String(text)
 	}
 }
-
-// Tables returns the tables defined in the header.
-func (_gfbd Header) Tables() []Table {
-	_fbgf := []Table{}
-	if _gfbd._deae == nil {
+func _fbec(_geea Paragraph) *_feg.CT_NumPr {
+	_geea.ensurePPr()
+	if _geea._debbb.PPr.NumPr == nil {
 		return nil
 	}
-	for _, _gfcf := range _gfbd._deae.EG_ContentBlockContent {
-		_fbgf = append(_fbgf, _gfbd._dbagd.tables(_gfcf)...)
-	}
-	return _fbgf
+	return _geea._debbb.PPr.NumPr
 }
 
-// SetHeight allows controlling the height of a row within a table.
-func (_ccgc RowProperties) SetHeight(ht _fc.Distance, rule _bea.ST_HeightRule) {
-	if rule == _bea.ST_HeightRuleUnset {
-		_ccgc._acgb.TrHeight = nil
-	} else {
-		_cabe := _bea.NewCT_Height()
-		_cabe.HRuleAttr = rule
-		_cabe.ValAttr = &_cb.ST_TwipsMeasure{}
-		_cabe.ValAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(ht / _fc.Twips))
-		_ccgc._acgb.TrHeight = []*_bea.CT_Height{_cabe}
+// CellProperties are a table cells properties within a document.
+type CellProperties struct{ _fge *_feg.CT_TcPr }
+
+// Bookmarks returns all of the bookmarks defined in the document.
+func (_edbg Document) Bookmarks() []Bookmark {
+	if _edbg._edec.Body == nil {
+		return nil
 	}
-}
-
-// // SetBeforeLineSpacing sets spacing above paragraph in line units.
-func (_dccgc Paragraph) SetBeforeLineSpacing(d _fc.Distance) {
-	_dccgc.ensurePPr()
-	if _dccgc._eagd.PPr.Spacing == nil {
-		_dccgc._eagd.PPr.Spacing = _bea.NewCT_Spacing()
-	}
-	_bcdaf := _dccgc._eagd.PPr.Spacing
-	_bcdaf.BeforeLinesAttr = _af.Int64(int64(d / _fc.Twips))
-}
-
-// SetMultiLevelType sets the multilevel type.
-func (_caeff NumberingDefinition) SetMultiLevelType(t _bea.ST_MultiLevelType) {
-	if t == _bea.ST_MultiLevelTypeUnset {
-		_caeff._agff.MultiLevelType = nil
-	} else {
-		_caeff._agff.MultiLevelType = _bea.NewCT_MultiLevelType()
-		_caeff._agff.MultiLevelType.ValAttr = t
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_eaadf Footnote) X() *_bea.CT_FtnEdn { return _eaadf._bgcda }
-
-// EastAsiaFont returns the name of run font family for East Asia.
-func (_ggbe RunProperties) EastAsiaFont() string {
-	if _efgg := _ggbe._gbdb.RFonts; _efgg != nil {
-		if _efgg.EastAsiaAttr != nil {
-			return *_efgg.EastAsiaAttr
+	_fdcda := []Bookmark{}
+	for _, _cfbg := range _edbg._edec.Body.EG_BlockLevelElts {
+		for _, _ecge := range _cfbg.EG_ContentBlockContent {
+			_fdcda = append(_fdcda, _fdd(_ecge)...)
 		}
+	}
+	return _fdcda
+}
+
+// CellMargins are the margins for an individual cell.
+type CellMargins struct{ _fab *_feg.CT_TcMar }
+
+// SetAlignment sets the alignment of a table within the page.
+func (_abdg TableProperties) SetAlignment(align _feg.ST_JcTable) {
+	if align == _feg.ST_JcTableUnset {
+		_abdg._bgace.Jc = nil
+	} else {
+		_abdg._bgace.Jc = _feg.NewCT_JcTable()
+		_abdg._bgace.Jc.ValAttr = align
+	}
+}
+
+// Style returns the style for a paragraph, or an empty string if it is unset.
+func (_faafa ParagraphProperties) Style() string {
+	if _faafa._gegab.PStyle != nil {
+		return _faafa._gegab.PStyle.ValAttr
 	}
 	return ""
 }
 
-// TableStyleProperties are table properties as defined in a style.
-type TableStyleProperties struct{ _degc *_bea.CT_TblPrBase }
+// Shadow returns true if paragraph shadow is on.
+func (_ceaaf ParagraphProperties) Shadow() bool { return _bggab(_ceaaf._gegab.RPr.Shadow) }
 
-// SetBottom sets the bottom border to a specified type, color and thickness.
-func (_aeccb ParagraphBorders) SetBottom(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_aeccb._fdge.Bottom = _bea.NewCT_Border()
-	_bbgf(_aeccb._fdge.Bottom, t, c, thickness)
+// TableProperties are the properties for a table within a document
+type TableProperties struct{ _bgace *_feg.CT_TblPr }
+
+// AddParagraph adds a paragraph to the endnote.
+func (_ccce Endnote) AddParagraph() Paragraph {
+	_eeae := _feg.NewEG_ContentBlockContent()
+	_caed := len(_ccce._fdbfe.EG_BlockLevelElts[0].EG_ContentBlockContent)
+	_ccce._fdbfe.EG_BlockLevelElts[0].EG_ContentBlockContent = append(_ccce._fdbfe.EG_BlockLevelElts[0].EG_ContentBlockContent, _eeae)
+	_aac := _feg.NewCT_P()
+	var _cdaa *_feg.CT_String
+	if _caed != 0 {
+		_cddbgc := len(_ccce._fdbfe.EG_BlockLevelElts[0].EG_ContentBlockContent[_caed-1].P)
+		_cdaa = _ccce._fdbfe.EG_BlockLevelElts[0].EG_ContentBlockContent[_caed-1].P[_cddbgc-1].PPr.PStyle
+	} else {
+		_cdaa = _feg.NewCT_String()
+		_cdaa.ValAttr = "\u0045n\u0064\u006e\u006f\u0074\u0065"
+	}
+	_eeae.P = append(_eeae.P, _aac)
+	_afec := Paragraph{_ccce._ddef, _aac}
+	_afec._debbb.PPr = _feg.NewCT_PPr()
+	_afec._debbb.PPr.PStyle = _cdaa
+	_afec._debbb.PPr.RPr = _feg.NewCT_ParaRPr()
+	return _afec
 }
 
-// MailMerge finds mail merge fields and replaces them with the text provided.  It also removes
-// the mail merge source info from the document settings.
-func (_fdbce *Document) MailMerge(mergeContent map[string]string) {
-	_ebag := _fdbce.mergeFields()
-	_bcfa := map[Paragraph][]Run{}
-	for _, _fada := range _ebag {
-		_gdgg, _geefe := mergeContent[_fada._gdfge]
-		if _geefe {
-			if _fada._dbfgc {
-				_gdgg = _c.ToUpper(_gdgg)
-			} else if _fada._fgaa {
-				_gdgg = _c.ToLower(_gdgg)
-			} else if _fada._bcdae {
-				_gdgg = _c.Title(_gdgg)
-			} else if _fada._bddb {
-				_agggde := _g.Buffer{}
-				for _egge, _ccaf := range _gdgg {
-					if _egge == 0 {
-						_agggde.WriteRune(_aa.ToUpper(_ccaf))
-					} else {
-						_agggde.WriteRune(_ccaf)
-					}
-				}
-				_gdgg = _agggde.String()
-			}
-			if _gdgg != "" && _fada._dfga != "" {
-				_gdgg = _fada._dfga + _gdgg
-			}
-			if _gdgg != "" && _fada._cgec != "" {
-				_gdgg = _gdgg + _fada._cgec
-			}
+// SetPicture sets the watermark picture.
+func (_fcgge *WatermarkPicture) SetPicture(imageRef _ba.ImageRef) {
+	_gbfgf := imageRef.RelID()
+	_dcfg := _fcgge.getShape()
+	if _fcgge._ebgdc != nil {
+		_ccbff := _fcgge._ebgdc.EG_ShapeElements
+		if len(_ccbff) > 0 && _ccbff[0].Imagedata != nil {
+			_ccbff[0].Imagedata.IdAttr = &_gbfgf
 		}
-		if _fada._debdg {
-			if len(_fada._ceaf.FldSimple) == 1 && len(_fada._ceaf.FldSimple[0].EG_PContent) == 1 && len(_fada._ceaf.FldSimple[0].EG_PContent[0].EG_ContentRunContent) == 1 {
-				_bffe := &_bea.EG_ContentRunContent{}
-				_bffe.R = _fada._ceaf.FldSimple[0].EG_PContent[0].EG_ContentRunContent[0].R
-				_fada._ceaf.FldSimple = nil
-				_fffcc := Run{_fdbce, _bffe.R}
-				_fffcc.ClearContent()
-				_fffcc.AddText(_gdgg)
-				_fada._ceaf.EG_ContentRunContent = append(_fada._ceaf.EG_ContentRunContent, _bffe)
-			}
-		} else {
-			_baeg := _fada._abdbd.Runs()
-			for _ccff := _fada._bbcb; _ccff <= _fada._gfaf; _ccff++ {
-				if _ccff == _fada._cdcbe+1 {
-					_baeg[_ccff].ClearContent()
-					_baeg[_ccff].AddText(_gdgg)
-				} else {
-					_bcfa[_fada._abdbd] = append(_bcfa[_fada._abdbd], _baeg[_ccff])
-				}
+	} else {
+		_bbdac := _fcgge.findNode(_dcfg, "\u0069m\u0061\u0067\u0065\u0064\u0061\u0074a")
+		for _abdge, _abaab := range _bbdac.Attrs {
+			if _abaab.Name.Local == "\u0069\u0064" {
+				_bbdac.Attrs[_abdge].Value = _gbfgf
 			}
 		}
 	}
-	for _gaaa, _eegb := range _bcfa {
-		for _, _agbfa := range _eegb {
-			_gaaa.RemoveRun(_agbfa)
-		}
-	}
-	_fdbce.Settings.RemoveMailMerge()
 }
 
-// SetNumberingLevel sets the numbering level of a paragraph.  If used, then the
-// NumberingDefinition must also be set via SetNumberingDefinition or
-// SetNumberingDefinitionByID.
-func (_geedg Paragraph) SetNumberingLevel(listLevel int) {
-	_geedg.ensurePPr()
-	if _geedg._eagd.PPr.NumPr == nil {
-		_geedg._eagd.PPr.NumPr = _bea.NewCT_NumPr()
-	}
-	_ebee := _bea.NewCT_DecimalNumber()
-	_ebee.ValAttr = int64(listLevel)
-	_geedg._eagd.PPr.NumPr.Ilvl = _ebee
+// AddHyperLink adds a new hyperlink to a parapgraph.
+func (_afab Paragraph) AddHyperLink() HyperLink {
+	_ffbdg := _feg.NewEG_PContent()
+	_afab._debbb.EG_PContent = append(_afab._debbb.EG_PContent, _ffbdg)
+	_ffbdg.Hyperlink = _feg.NewCT_Hyperlink()
+	return HyperLink{_afab._caeacd, _ffbdg.Hyperlink}
 }
 
-// SetStart sets the cell start margin
-func (_egb CellMargins) SetStart(d _fc.Distance) {
-	_egb._cdae.Start = _bea.NewCT_TblWidth()
-	_age(_egb._cdae.Start, d)
+// AddTextInput adds text input form field to the paragraph and returns it.
+func (_bfcb Paragraph) AddTextInput(name string) FormField {
+	_gcbc := _bfcb.addFldCharsForField(name, "\u0046\u004f\u0052\u004d\u0054\u0045\u0058\u0054")
+	_gcbc._cbed.TextInput = _feg.NewCT_FFTextInput()
+	return _gcbc
 }
 
-// FontTable return document fontTable element.
-func (_cada *Document) FontTable() *_bea.Fonts { return _cada._eaa }
-func _gcdg(_cecf *_bea.CT_Tbl, _gfebc map[string]string) {
-	for _, _dfaa := range _cecf.EG_ContentRowContent {
-		for _, _egdcc := range _dfaa.Tr {
-			for _, _daff := range _egdcc.EG_ContentCellContent {
-				for _, _gddb := range _daff.Tc {
-					for _, _ebab := range _gddb.EG_BlockLevelElts {
-						for _, _afef := range _ebab.EG_ContentBlockContent {
-							for _, _edgee := range _afef.P {
-								_cbdfg(_edgee, _gfebc)
-							}
-							for _, _bfaf := range _afef.Tbl {
-								_gcdg(_bfaf, _gfebc)
-							}
-						}
-					}
-				}
-			}
-		}
+// NewNumbering constructs a new numbering.
+func NewNumbering() Numbering { _bfgfa := _feg.NewNumbering(); return Numbering{_bfgfa} }
+
+// OnOffValue represents an on/off value that can also be unset
+type OnOffValue byte
+
+// SetStyle sets the font size.
+func (_gcac RunProperties) SetStyle(style string) {
+	if style == "" {
+		_gcac._dbad.RStyle = nil
+	} else {
+		_gcac._dbad.RStyle = _feg.NewCT_String()
+		_gcac._dbad.RStyle.ValAttr = style
 	}
 }
 
 // X returns the inner wrapped XML type.
-func (_edgf *Document) X() *_bea.Document { return _edgf._gdf }
+func (_cbaga Row) X() *_feg.CT_Row { return _cbaga._befd }
 
-// SetSize sets the font size for a run.
-func (_ggcbb RunProperties) SetSize(size _fc.Distance) {
-	_ggcbb._gbdb.Sz = _bea.NewCT_HpsMeasure()
-	_ggcbb._gbdb.Sz.ValAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(size / _fc.HalfPoint))
-	_ggcbb._gbdb.SzCs = _bea.NewCT_HpsMeasure()
-	_ggcbb._gbdb.SzCs.ValAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(size / _fc.HalfPoint))
-}
-
-// SaveToFile writes the document out to a file.
-func (_aeed *Document) SaveToFile(filename string) error {
-	abspath, _cdgg := _d.Abs(filename)
-
-	if _cdgg != nil {
-		return _cdgg
-	}
-
-	if _cdgg = _f.MkdirAll(_p.Dir(abspath), 0775); _cdgg != nil {
-		return _cdgg
-	}
-
-	_dacd, _cdgg := _f.OpenFile(abspath, _f.O_RDWR|_f.O_CREATE|_f.O_TRUNC, 0775)
-
-	if _cdgg != nil {
-		return _cdgg
-	}
-
-	defer _dacd.Close()
-
-	return _aeed.Save(_dacd)
-}
-
-// SetNextStyle sets the style that the next paragraph will use.
-func (_egeb Style) SetNextStyle(name string) {
+// SetStyle sets the table style name.
+func (_dgbf TableProperties) SetStyle(name string) {
 	if name == "" {
-		_egeb._gaege.Next = nil
+		_dgbf._bgace.TblStyle = nil
 	} else {
-		_egeb._gaege.Next = _bea.NewCT_String()
-		_egeb._gaege.Next.ValAttr = name
+		_dgbf._bgace.TblStyle = _feg.NewCT_String()
+		_dgbf._bgace.TblStyle.ValAttr = name
 	}
 }
-
-// New constructs an empty document that content can be added to.
-func New() *Document {
-	_agf := &Document{_gdf: _bea.NewDocument()}
-	_agf.ContentTypes = _ga.NewContentTypes()
-	_agf._gdf.Body = _bea.NewCT_Body()
-	_agf._gdf.ConformanceAttr = _cb.ST_ConformanceClassTransitional
-	_agf._dab = _ga.NewRelationships()
-	_agf.AppProperties = _ga.NewAppProperties()
-	_agf.CoreProperties = _ga.NewCoreProperties()
-	_agf.ContentTypes.AddOverride("\u002fw\u006fr\u0064\u002f\u0064\u006f\u0063u\u006d\u0065n\u0074\u002e\u0078\u006d\u006c", "\u0061p\u0070\u006c\u0069c\u0061\u0074\u0069o\u006e/v\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072dp\u0072o\u0063\u0065\u0073\u0073\u0069\u006eg\u006d\u006c\u002e\u0064\u006fc\u0075\u006d\u0065\u006e\u0074\u002e\u006d\u0061\u0069\u006e\u002bx\u006d\u006c")
-	_agf.Settings = NewSettings()
-	_agf._dab.AddRelationship("\u0073\u0065\u0074t\u0069\u006e\u0067\u0073\u002e\u0078\u006d\u006c", _af.SettingsType)
-	_agf.ContentTypes.AddOverride("\u002fw\u006fr\u0064\u002f\u0073\u0065\u0074t\u0069\u006eg\u0073\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069o\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006dl\u0066\u006f\u0072\u006da\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c.\u0073\u0065\u0074\u0074\u0069\u006e\u0067\u0073\u002b\u0078\u006d\u006c")
-	_agf.Rels = _ga.NewRelationships()
-	_agf.Rels.AddRelationship(_af.RelativeFilename(_af.DocTypeDocument, "", _af.CorePropertiesType, 0), _af.CorePropertiesType)
-	_agf.Rels.AddRelationship("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c", _af.ExtendedPropertiesType)
-	_agf.Rels.AddRelationship("\u0077\u006f\u0072\u0064\u002f\u0064\u006f\u0063\u0075\u006d\u0065\u006et\u002e\u0078\u006d\u006c", _af.OfficeDocumentType)
-	_agf.Numbering = NewNumbering()
-	_agf.Numbering.InitializeDefault()
-	_agf.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072d/\u006e\u0075\u006d\u0062\u0065\u0072\u0069\u006e\u0067\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002f\u0076n\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u006d\u006c\u002e\u006e\u0075\u006d\u0062e\u0072\u0069\u006e\u0067\u002b\u0078m\u006c")
-	_agf._dab.AddRelationship("\u006e\u0075\u006d\u0062\u0065\u0072\u0069\u006e\u0067\u002e\u0078\u006d\u006c", _af.NumberingType)
-	_agf.Styles = NewStyles()
-	_agf.Styles.InitializeDefault()
-	_agf.ContentTypes.AddOverride("\u002f\u0077o\u0072\u0064\u002fs\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0073\u0074\u0079\u006ce\u0073\u002b\u0078\u006d\u006c")
-	_agf._dab.AddRelationship("\u0073\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", _af.StylesType)
-	_agf._gdf.Body = _bea.NewCT_Body()
-	return _agf
+func (_cggf Paragraph) addSeparateFldChar() *_feg.CT_FldChar {
+	_gfcc := _cggf.addFldChar()
+	_gfcc.FldCharTypeAttr = _feg.ST_FldCharTypeSeparate
+	return _gfcc
 }
 
-// Caps returns true if paragraph font is capitalized.
-func (_eebaf ParagraphProperties) Caps() bool { return _cadf(_eebaf._dfaf.RPr.Caps) }
-
-// Color controls the run or styles color.
-type Color struct{ _ec *_bea.CT_Color }
-
-// NewWatermarkPicture generates new WatermarkPicture.
-func NewWatermarkPicture() WatermarkPicture {
-	_eceg := _ce.NewShapetype()
-	_fadd := _ce.NewEG_ShapeElements()
-	_fadd.Formulas = _edbf()
-	_fadd.Path = _dfedg()
-	_fadd.Lock = _bgbf()
-	_eceg.EG_ShapeElements = []*_ce.EG_ShapeElements{_fadd}
-	var (
-		_afeg  = "\u005f\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0037\u0035"
-		_bgfab = "2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030"
-		_gbeeb = float32(75.0)
-		_bgebf = "\u006d\u0040\u0034\u00405l\u0040\u0034\u0040\u0031\u0031\u0040\u0039\u0040\u0031\u0031\u0040\u0039\u0040\u0035x\u0065"
-	)
-	_eceg.IdAttr = &_afeg
-	_eceg.CoordsizeAttr = &_bgfab
-	_eceg.SptAttr = &_gbeeb
-	_eceg.PreferrelativeAttr = _cb.ST_TrueFalseTrue
-	_eceg.PathAttr = &_bgebf
-	_eceg.FilledAttr = _cb.ST_TrueFalseFalse
-	_eceg.StrokedAttr = _cb.ST_TrueFalseFalse
-	_aebdg := _ce.NewShape()
-	_deebg := _ce.NewEG_ShapeElements()
-	_deebg.Imagedata = _ebbad()
-	_aebdg.EG_ShapeElements = []*_ce.EG_ShapeElements{_deebg}
-	var (
-		_babdaf = "\u0057\u006f\u0072\u0064\u0050\u0069\u0063\u0074\u0075\u0072e\u0057\u0061\u0074\u0065\u0072\u006d\u0061r\u006b\u0031\u0036\u0033\u0032\u0033\u0031\u0036\u0035\u0039\u0035"
-		_baebe  = "\u005f\u0078\u00300\u0030\u0030\u005f\u0073\u0032\u0030\u0035\u0031"
-		_cdfac  = "#\u005f\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0037\u0035"
-		_edfc   = ""
-		_cfgb   = "\u0070os\u0069t\u0069o\u006e\u003a\u0061\u0062\u0073\u006fl\u0075\u0074\u0065\u003bm\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0030\u003bma\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070\u003a\u0030\u003b\u0077\u0069\u0064\u0074\u0068\u003a\u0030\u0070\u0074;\u0068e\u0069\u0067\u0068\u0074\u003a\u0030\u0070\u0074\u003b\u007a\u002d\u0069\u006ed\u0065\u0078:\u002d\u0032\u00351\u0036\u0035\u0038\u0032\u0034\u0030\u003b\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-\u0068\u006f\u0072\u0069\u007a\u006fn\u0074\u0061l\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003bm\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002drela\u0074\u0069\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076\u0065\u0072t\u0069c\u0061l\u003a\u0063\u0065\u006e\u0074\u0065\u0072\u003b\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e-\u0076\u0065r\u0074\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074i\u0076\u0065\u003a\u006d\u0061\u0072\u0067\u0069\u006e"
-	)
-	_aebdg.IdAttr = &_babdaf
-	_aebdg.SpidAttr = &_baebe
-	_aebdg.TypeAttr = &_cdfac
-	_aebdg.AltAttr = &_edfc
-	_aebdg.StyleAttr = &_cfgb
-	_aebdg.AllowincellAttr = _cb.ST_TrueFalseFalse
-	_eggeb := _bea.NewCT_Picture()
-	_eggeb.Any = []_af.Any{_eceg, _aebdg}
-	return WatermarkPicture{_cdff: _eggeb, _fdgfa: _aebdg, _acbd: _eceg}
+// AddTable adds a new table to the document body.
+func (_cbcd *Document) AddTable() Table {
+	_bgf := _feg.NewEG_BlockLevelElts()
+	_cbcd._edec.Body.EG_BlockLevelElts = append(_cbcd._edec.Body.EG_BlockLevelElts, _bgf)
+	_agdc := _feg.NewEG_ContentBlockContent()
+	_bgf.EG_ContentBlockContent = append(_bgf.EG_ContentBlockContent, _agdc)
+	_ggg := _feg.NewCT_Tbl()
+	_agdc.Tbl = append(_agdc.Tbl, _ggg)
+	return Table{_cbcd, _ggg}
 }
 
-// X returns the internally wrapped *wml.CT_SectPr.
-func (_fcgb Section) X() *_bea.CT_SectPr { return _fcgb._ddcag }
+// GetSize return the size of anchor on the page.
+func (_dfd AnchoredDrawing) GetSize() (_bdc, _gb int64) {
+	return _dfd._cg.Extent.CxAttr, _dfd._cg.Extent.CyAttr
+}
 
-// SetAlignment set alignment of paragraph.
-func (_gfdf Paragraph) SetAlignment(alignment _bea.ST_Jc) {
-	_gfdf.ensurePPr()
-	if _gfdf._eagd.PPr.Jc == nil {
-		_gfdf._eagd.PPr.Jc = _bea.NewCT_Jc()
+// SetBottom sets the bottom border to a specified type, color and thickness.
+func (_dgaee TableBorders) SetBottom(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dgaee._ggfd.Bottom = _feg.NewCT_Border()
+	_dgdab(_dgaee._ggfd.Bottom, t, c, thickness)
+}
+
+// AddStyle adds a new empty style, if styleID is already exists, it will return the style.
+func (_ebgfd Styles) AddStyle(styleID string, t _feg.ST_StyleType, isDefault bool) Style {
+	if _acgeb, _cdgd := _ebgfd.SearchStyleById(styleID); _cdgd {
+		return _acgeb
 	}
-	_gfdf._eagd.PPr.Jc.ValAttr = alignment
-}
-func _feadc(_fabd *_bea.CT_Border, _fgfdc _bea.ST_Border, _geabd _adb.Color, _dgbga _fc.Distance) {
-	_fabd.ValAttr = _fgfdc
-	_fabd.ColorAttr = &_bea.ST_HexColor{}
-	if _geabd.IsAuto() {
-		_fabd.ColorAttr.ST_HexColorAuto = _bea.ST_HexColorAutoAuto
-	} else {
-		_fabd.ColorAttr.ST_HexColorRGB = _geabd.AsRGBString()
+	_edcc := _feg.NewCT_Style()
+	_edcc.TypeAttr = t
+	if isDefault {
+		_edcc.DefaultAttr = &_ff.ST_OnOff{}
+		_edcc.DefaultAttr.Bool = _d.Bool(isDefault)
 	}
-	if _dgbga != _fc.Zero {
-		_fabd.SzAttr = _af.Uint64(uint64(_dgbga / _fc.Point * 8))
+	_edcc.StyleIdAttr = _d.String(styleID)
+	_ebgfd._dgebg.Style = append(_ebgfd._dgebg.Style, _edcc)
+	return Style{_edcc}
+}
+
+// // SetBeforeLineSpacing sets spacing above paragraph in line units.
+func (_bggc Paragraph) SetBeforeLineSpacing(d _ge.Distance) {
+	_bggc.ensurePPr()
+	if _bggc._debbb.PPr.Spacing == nil {
+		_bggc._debbb.PPr.Spacing = _feg.NewCT_Spacing()
 	}
+	_bega := _bggc._debbb.PPr.Spacing
+	_bega.BeforeLinesAttr = _d.Int64(int64(d / _ge.Twips))
 }
 
-// InsertParagraphBefore adds a new empty paragraph before the relativeTo
-// paragraph.
-func (_aggfc *Document) InsertParagraphBefore(relativeTo Paragraph) Paragraph {
-	return _aggfc.insertParagraph(relativeTo, true)
-}
-
-// Bold returns true if run font is bold.
-func (_caega RunProperties) Bold() bool {
-	_abgd := _caega._gbdb
-	return _cadf(_abgd.B) || _cadf(_abgd.BCs)
-}
-
-// Save writes the document to an io.Writer in the Zip package format.
-func (_cec *Document) Save(w _be.Writer) error { return _cec.save(w, _cec._feg) }
-func _cbdfg(_cagc *_bea.CT_P, _deeb map[string]string) {
-	for _, _deebe := range _cagc.EG_PContent {
-		if _deebe.Hyperlink != nil && _deebe.Hyperlink.IdAttr != nil {
-			if _edbd, _ddgag := _deeb[*_deebe.Hyperlink.IdAttr]; _ddgag {
-				*_deebe.Hyperlink.IdAttr = _edbd
+// AddFootnote will create a new footnote and attach it to the Paragraph in the
+// location at the end of the previous run (footnotes create their own run within
+// the paragraph). The text given to the function is simply a convenience helper,
+// paragraphs and runs can always be added to the text of the footnote later.
+func (_dabbf Paragraph) AddFootnote(text string) Footnote {
+	var _cgdgd int64
+	if _dabbf._caeacd.HasFootnotes() {
+		for _, _eecf := range _dabbf._caeacd.Footnotes() {
+			if _eecf.id() > _cgdgd {
+				_cgdgd = _eecf.id()
 			}
 		}
-	}
-}
-
-// PutNodeBefore put node to position before relativeTo.
-func (_acag *Document) PutNodeBefore(relativeTo, node Node) { _acag.putNode(relativeTo, node, true) }
-
-// SetTextStyleBold set text style of watermark to bold.
-func (_cgbf *WatermarkText) SetTextStyleBold(value bool) {
-	if _cgbf._bfbf != nil {
-		_feeg := _cgbf.GetStyle()
-		_feeg.SetBold(value)
-		_cgbf.SetStyle(_feeg)
-	}
-}
-
-// SetKeepNext controls if the paragraph is kept with the next paragraph.
-func (_aebf ParagraphStyleProperties) SetKeepNext(b bool) {
-	if !b {
-		_aebf._gfee.KeepNext = nil
+		_cgdgd++
 	} else {
-		_aebf._gfee.KeepNext = _bea.NewCT_OnOff()
+		_cgdgd = 0
+		_dabbf._caeacd._cfc = &_feg.Footnotes{}
+		_dabbf._caeacd._cfc.CT_Footnotes = _feg.CT_Footnotes{}
+		_dabbf._caeacd._cfc.Footnote = make([]*_feg.CT_FtnEdn, 0)
+	}
+	_eeeg := _feg.NewCT_FtnEdn()
+	_aafea := _feg.NewCT_FtnEdnRef()
+	_aafea.IdAttr = _cgdgd
+	_dabbf._caeacd._cfc.CT_Footnotes.Footnote = append(_dabbf._caeacd._cfc.CT_Footnotes.Footnote, _eeeg)
+	_gccb := _dabbf.AddRun()
+	_bcage := _gccb.Properties()
+	_bcage.SetStyle("\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065\u0041n\u0063\u0068\u006f\u0072")
+	_gccb._ffdac.EG_RunInnerContent = []*_feg.EG_RunInnerContent{_feg.NewEG_RunInnerContent()}
+	_gccb._ffdac.EG_RunInnerContent[0].FootnoteReference = _aafea
+	_dgbb := Footnote{_dabbf._caeacd, _eeeg}
+	_dgbb._bcce.IdAttr = _cgdgd
+	_dgbb._bcce.EG_BlockLevelElts = []*_feg.EG_BlockLevelElts{_feg.NewEG_BlockLevelElts()}
+	_geee := _dgbb.AddParagraph()
+	_geee.Properties().SetStyle("\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065")
+	_geee._debbb.PPr.RPr = _feg.NewCT_ParaRPr()
+	_cgeag := _geee.AddRun()
+	_cgeag.AddTab()
+	_cgeag.AddText(text)
+	return _dgbb
+}
+
+// X returns the inner wrapped XML type.
+func (_adcdd Footnote) X() *_feg.CT_FtnEdn { return _adcdd._bcce }
+
+// MultiLevelType returns the multilevel type, or ST_MultiLevelTypeUnset if not set.
+func (_bfdd NumberingDefinition) MultiLevelType() _feg.ST_MultiLevelType {
+	if _bfdd._fcgg.MultiLevelType != nil {
+		return _bfdd._fcgg.MultiLevelType.ValAttr
+	} else {
+		return _feg.ST_MultiLevelTypeUnset
 	}
 }
 
-// RemoveRun removes a child run from a paragraph.
-func (_ggdag Paragraph) RemoveRun(r Run) {
-	for _, _aabc := range _ggdag._eagd.EG_PContent {
-		for _cdecd, _ddece := range _aabc.EG_ContentRunContent {
-			if _ddece.R == r._adaad {
-				copy(_aabc.EG_ContentRunContent[_cdecd:], _aabc.EG_ContentRunContent[_cdecd+1:])
-				_aabc.EG_ContentRunContent = _aabc.EG_ContentRunContent[0 : len(_aabc.EG_ContentRunContent)-1]
+// FindNodeByStyleName return slice of node base on style name.
+func (_eegba *Nodes) FindNodeByStyleName(styleName string) []Node {
+	_ggcg := []Node{}
+	for _, _gacfe := range _eegba._dgabb {
+		switch _dacef := _gacfe._acagc.(type) {
+		case *Paragraph:
+			if _dacef != nil {
+				if _baeef, _ddccg := _gacfe._fefa.Styles.SearchStyleByName(styleName); _ddccg {
+					_gcbae := _dacef.Style()
+					if _gcbae == _baeef.StyleID() {
+						_ggcg = append(_ggcg, _gacfe)
+					}
+				}
 			}
-			if _ddece.Sdt != nil && _ddece.Sdt.SdtContent != nil {
-				for _cgee, _abbd := range _ddece.Sdt.SdtContent.EG_ContentRunContent {
-					if _abbd.R == r._adaad {
-						copy(_ddece.Sdt.SdtContent.EG_ContentRunContent[_cgee:], _ddece.Sdt.SdtContent.EG_ContentRunContent[_cgee+1:])
-						_ddece.Sdt.SdtContent.EG_ContentRunContent = _ddece.Sdt.SdtContent.EG_ContentRunContent[0 : len(_ddece.Sdt.SdtContent.EG_ContentRunContent)-1]
+		case *Table:
+			if _dacef != nil {
+				if _gabe, _bcec := _gacfe._fefa.Styles.SearchStyleByName(styleName); _bcec {
+					_cbdc := _dacef.Style()
+					if _cbdc == _gabe.StyleID() {
+						_ggcg = append(_ggcg, _gacfe)
 					}
 				}
 			}
 		}
+		_ecff := Nodes{_dgabb: _gacfe.Children}
+		_ggcg = append(_ggcg, _ecff.FindNodeByStyleName(styleName)...)
 	}
+	return _ggcg
 }
 
-// SetLastRow controls the conditional formatting for the last row in a table.
-// This is called the 'Total' row within Word.
-func (_cfdgc TableLook) SetLastRow(on bool) {
-	if !on {
-		_cfdgc._abagf.LastRowAttr = &_cb.ST_OnOff{}
-		_cfdgc._abagf.LastRowAttr.ST_OnOff1 = _cb.ST_OnOff1Off
-	} else {
-		_cfdgc._abagf.LastRowAttr = &_cb.ST_OnOff{}
-		_cfdgc._abagf.LastRowAttr.ST_OnOff1 = _cb.ST_OnOff1On
+// SetNumberingDefinitionByID sets the numbering definition ID directly, which must
+// match an ID defined in numbering.xml
+func (_ddgc Paragraph) SetNumberingDefinitionByID(abstractNumberID int64) {
+	_ddgc.ensurePPr()
+	if _ddgc._debbb.PPr.NumPr == nil {
+		_ddgc._debbb.PPr.NumPr = _feg.NewCT_NumPr()
 	}
+	_bgbff := _feg.NewCT_DecimalNumber()
+	_bgbff.ValAttr = int64(abstractNumberID)
+	_ddgc._debbb.PPr.NumPr.NumId = _bgbff
+}
+
+// X returns the inner wrapped XML type.
+func (_geef Color) X() *_feg.CT_Color { return _geef._cbg }
+func _cfb() (*_bg.CT_Point2D, []*_bg.CT_Point2D) {
+	var (
+		_af  int64 = 0
+		_cfd int64 = 21600
+	)
+	_ecd := _bg.ST_Coordinate{ST_CoordinateUnqualified: &_af, ST_UniversalMeasure: nil}
+	_fb := _bg.ST_Coordinate{ST_CoordinateUnqualified: &_cfd, ST_UniversalMeasure: nil}
+	_ed := _bg.NewCT_Point2D()
+	_ed.XAttr = _ecd
+	_ed.YAttr = _ecd
+	_bgg := []*_bg.CT_Point2D{{XAttr: _ecd, YAttr: _fb}, {XAttr: _fb, YAttr: _fb}, {XAttr: _fb, YAttr: _ecd}, _ed}
+	return _ed, _bgg
+}
+
+// SetCellSpacingPercent sets the cell spacing within a table to a percent width.
+func (_cfcbe TableStyleProperties) SetCellSpacingPercent(pct float64) {
+	_cfcbe._acfe.TblCellSpacing = _feg.NewCT_TblWidth()
+	_cfcbe._acfe.TblCellSpacing.TypeAttr = _feg.ST_TblWidthPct
+	_cfcbe._acfe.TblCellSpacing.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_cfcbe._acfe.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_cfcbe._acfe.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(pct * 50))
 }
 
 // GetNumberingLevelByIds returns a NumberingLevel by its NumId and LevelId attributes
 // or an empty one if not found.
-func (_gedc *Document) GetNumberingLevelByIds(numId, levelId int64) NumberingLevel {
-	for _, _geab := range _gedc.Numbering._cbag.Num {
-		if _geab != nil && _geab.NumIdAttr == numId {
-			_gfgfb := _geab.AbstractNumId.ValAttr
-			for _, _acec := range _gedc.Numbering._cbag.AbstractNum {
-				if _acec.AbstractNumIdAttr == _gfgfb {
-					if _acec.NumStyleLink != nil && len(_acec.Lvl) == 0 {
-						if _gfgfd, _dcdb := _gedc.Styles.SearchStyleById(_acec.NumStyleLink.ValAttr); _dcdb {
-							if _gfgfd.ParagraphProperties().NumId() > -1 {
-								return _gedc.GetNumberingLevelByIds(_gfgfd.ParagraphProperties().NumId(), levelId)
+func (_bac *Document) GetNumberingLevelByIds(numId, levelId int64) NumberingLevel {
+	for _, _addc := range _bac.Numbering._fdad.Num {
+		if _addc != nil && _addc.NumIdAttr == numId {
+			_ggbc := _addc.AbstractNumId.ValAttr
+			for _, _eebga := range _bac.Numbering._fdad.AbstractNum {
+				if _eebga.AbstractNumIdAttr == _ggbc {
+					if _eebga.NumStyleLink != nil && len(_eebga.Lvl) == 0 {
+						if _beab, _acbc := _bac.Styles.SearchStyleById(_eebga.NumStyleLink.ValAttr); _acbc {
+							if _beab.ParagraphProperties().NumId() > -1 {
+								return _bac.GetNumberingLevelByIds(_beab.ParagraphProperties().NumId(), levelId)
 							}
 						}
 					}
-					for _, _afgb := range _acec.Lvl {
-						if _afgb.IlvlAttr == levelId {
-							return NumberingLevel{_afgb}
+					for _, _cgaf := range _eebga.Lvl {
+						if _cgaf.IlvlAttr == levelId {
+							return NumberingLevel{_cgaf}
 						}
 					}
 				}
@@ -6745,875 +6627,1016 @@ func (_gedc *Document) GetNumberingLevelByIds(numId, levelId int64) NumberingLev
 	return NumberingLevel{}
 }
 
-// SetFooter sets a section footer.
-func (_cafe Section) SetFooter(f Footer, t _bea.ST_HdrFtr) {
-	_cecfe := _bea.NewEG_HdrFtrReferences()
-	_cafe._ddcag.EG_HdrFtrReferences = append(_cafe._ddcag.EG_HdrFtrReferences, _cecfe)
-	_cecfe.FooterReference = _bea.NewCT_HdrFtrRef()
-	_cecfe.FooterReference.TypeAttr = t
-	_ggdff := _cafe._afafb._dab.FindRIDForN(f.Index(), _af.FooterType)
-	if _ggdff == "" {
-		_dec.Log.Debug("\u0075\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u0066\u006f\u006f\u0074\u0065r \u0049\u0044")
-	}
-	_cecfe.FooterReference.IdAttr = _ggdff
-}
-
-// AddLevel adds a new numbering level to a NumberingDefinition.
-func (_bcbf NumberingDefinition) AddLevel() NumberingLevel {
-	_fdgf := _bea.NewCT_Lvl()
-	_fdgf.Start = &_bea.CT_DecimalNumber{ValAttr: 1}
-	_fdgf.IlvlAttr = int64(len(_bcbf._agff.Lvl))
-	_bcbf._agff.Lvl = append(_bcbf._agff.Lvl, _fdgf)
-	return NumberingLevel{_fdgf}
-}
-
-// Shadow returns true if run shadow is on.
-func (_fdff RunProperties) Shadow() bool { return _cadf(_fdff._gbdb.Shadow) }
-
-// InsertRunAfter inserts a run in the paragraph after the relative run.
-func (_ggeff Paragraph) InsertRunAfter(relativeTo Run) Run {
-	return _ggeff.insertRun(relativeTo, false)
-}
-
-// SetOffset sets the offset of the image relative to the origin, which by
-// default this is the top-left corner of the page. Offset is incompatible with
-// SetAlignment, whichever is called last is applied.
-func (_eed AnchoredDrawing) SetOffset(x, y _fc.Distance) { _eed.SetXOffset(x); _eed.SetYOffset(y) }
-
-// SetSmallCaps sets the run to small caps.
-func (_dabc RunProperties) SetSmallCaps(b bool) {
+// SetKeepOnOnePage controls if all lines in a paragraph are kept on the same
+// page.
+func (_dfbga ParagraphStyleProperties) SetKeepOnOnePage(b bool) {
 	if !b {
-		_dabc._gbdb.SmallCaps = nil
+		_dfbga._egcba.KeepLines = nil
 	} else {
-		_dabc._gbdb.SmallCaps = _bea.NewCT_OnOff()
+		_dfbga._egcba.KeepLines = _feg.NewCT_OnOff()
 	}
 }
 
-// SetTop sets the top border to a specified type, color and thickness.
-func (_agge ParagraphBorders) SetTop(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_agge._fdge.Top = _bea.NewCT_Border()
-	_bbgf(_agge._fdge.Top, t, c, thickness)
+// SetName sets the name of the image, visible in the properties of the image
+// within Word.
+func (_eg AnchoredDrawing) SetName(name string) {
+	_eg._cg.DocPr.NameAttr = name
+	for _, _gec := range _eg._cg.Graphic.GraphicData.Any {
+		if _ab, _cad := _gec.(*_cbc.Pic); _cad {
+			_ab.NvPicPr.CNvPr.DescrAttr = _d.String(name)
+		}
+	}
+}
+func _dccd(_eaae *_feg.CT_P, _egfee map[string]string) {
+	for _, _bcfc := range _eaae.EG_PContent {
+		if _bcfc.Hyperlink != nil && _bcfc.Hyperlink.IdAttr != nil {
+			if _caea, _dfceg := _egfee[*_bcfc.Hyperlink.IdAttr]; _dfceg {
+				*_bcfc.Hyperlink.IdAttr = _caea
+			}
+		}
+	}
 }
 
-// SetHeader sets a section header.
-func (_fcbbb Section) SetHeader(h Header, t _bea.ST_HdrFtr) {
-	_ggeg := _bea.NewEG_HdrFtrReferences()
-	_fcbbb._ddcag.EG_HdrFtrReferences = append(_fcbbb._ddcag.EG_HdrFtrReferences, _ggeg)
-	_ggeg.HeaderReference = _bea.NewCT_HdrFtrRef()
-	_ggeg.HeaderReference.TypeAttr = t
-	_bbeff := _fcbbb._afafb._dab.FindRIDForN(h.Index(), _af.HeaderType)
-	if _bbeff == "" {
-		_dec.Log.Debug("\u0075\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u0068\u0065\u0061\u0064\u0065r \u0049\u0044")
+// ComplexSizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
+func (_dcdf ParagraphProperties) ComplexSizeMeasure() string {
+	if _cadab := _dcdf._gegab.RPr.SzCs; _cadab != nil {
+		_cbcg := _cadab.ValAttr
+		if _cbcg.ST_PositiveUniversalMeasure != nil {
+			return *_cbcg.ST_PositiveUniversalMeasure
+		}
 	}
-	_ggeg.HeaderReference.IdAttr = _bbeff
+	return ""
 }
 
-// MergeFields returns the list of all mail merge fields found in the document.
-func (_adbd Document) MergeFields() []string {
-	_edab := map[string]struct{}{}
-	for _, _abgga := range _adbd.mergeFields() {
-		_edab[_abgga._gdfge] = struct{}{}
-	}
-	_daddc := []string{}
-	for _dddg := range _edab {
-		_daddc = append(_daddc, _dddg)
-	}
-	return _daddc
+type mergeFieldInfo struct {
+	_gfag                string
+	_bdce                string
+	_bbdaf               string
+	_cddbf               bool
+	_bebe                bool
+	_gecfa               bool
+	_dddd                bool
+	_aged                Paragraph
+	_dbea, _gcbad, _eedd int
+	_fgfg                *_feg.EG_PContent
+	_dacb                bool
 }
-func _caac(_fabgb *Document) map[int64]map[int64]int64 {
-	_daed := _fabgb.Paragraphs()
-	_baag := make(map[int64]map[int64]int64, 0)
-	for _, _eebaa := range _daed {
-		_aebga := _cbcf(_fabgb, _eebaa)
-		if _aebga.NumberingLevel != nil && _aebga.AbstractNumId != nil {
-			_cddc := *_aebga.AbstractNumId
-			if _, _fggg := _baag[_cddc]; _fggg {
-				if _aadg := _aebga.NumberingLevel.X(); _aadg != nil {
-					if _, _faaa := _baag[_cddc][_aadg.IlvlAttr]; _faaa {
-						_baag[_cddc][_aadg.IlvlAttr]++
-					} else {
-						_baag[_cddc][_aadg.IlvlAttr] = 1
+
+// AddField adds a field (automatically computed text) to the document.
+func (_fdbed Run) AddField(code string) { _fdbed.AddFieldWithFormatting(code, "", true) }
+func (_gggf Document) mergeFields() []mergeFieldInfo {
+	_bfed := []Paragraph{}
+	_dcef := []mergeFieldInfo{}
+	for _, _ccbf := range _gggf.Tables() {
+		for _, _adgc := range _ccbf.Rows() {
+			for _, _acdeb := range _adgc.Cells() {
+				_bfed = append(_bfed, _acdeb.Paragraphs()...)
+			}
+		}
+	}
+	_bfed = append(_bfed, _gggf.Paragraphs()...)
+	for _, _babd := range _bfed {
+		_bacb := _babd.Runs()
+		_edaad := -1
+		_ffdfa := -1
+		_aebe := -1
+		_aabb := mergeFieldInfo{}
+		for _, _gfbb := range _babd._debbb.EG_PContent {
+			for _, _bfbd := range _gfbb.FldSimple {
+				if _b.Contains(_bfbd.InstrAttr, "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044") {
+					_bccb := _gfgd(_bfbd.InstrAttr)
+					_bccb._dacb = true
+					_bccb._aged = _babd
+					_bccb._fgfg = _gfbb
+					_dcef = append(_dcef, _bccb)
+				}
+			}
+		}
+		for _caab := 0; _caab < len(_bacb); _caab++ {
+			_fbcfc := _bacb[_caab]
+			for _, _eeaa := range _fbcfc.X().EG_RunInnerContent {
+				if _eeaa.FldChar != nil {
+					switch _eeaa.FldChar.FldCharTypeAttr {
+					case _feg.ST_FldCharTypeBegin:
+						_edaad = _caab
+					case _feg.ST_FldCharTypeSeparate:
+						_ffdfa = _caab
+					case _feg.ST_FldCharTypeEnd:
+						_aebe = _caab
+						if _aabb._gfag != "" {
+							_aabb._aged = _babd
+							_aabb._dbea = _edaad
+							_aabb._eedd = _aebe
+							_aabb._gcbad = _ffdfa
+							_dcef = append(_dcef, _aabb)
+						}
+						_edaad = -1
+						_ffdfa = -1
+						_aebe = -1
+						_aabb = mergeFieldInfo{}
+					}
+				} else if _eeaa.InstrText != nil && _b.Contains(_eeaa.InstrText.Content, "\u004d\u0045\u0052\u0047\u0045\u0046\u0049\u0045\u004c\u0044") {
+					if _edaad != -1 && _aebe == -1 {
+						_aabb = _gfgd(_eeaa.InstrText.Content)
 					}
 				}
-			} else {
-				if _agbbd := _aebga.NumberingLevel.X(); _agbbd != nil {
-					_baag[_cddc] = map[int64]int64{_agbbd.IlvlAttr: 1}
-				}
 			}
 		}
 	}
-	return _baag
+	return _dcef
+}
+func (_gaga Paragraph) addEndFldChar() *_feg.CT_FldChar {
+	_dgca := _gaga.addFldChar()
+	_dgca.FldCharTypeAttr = _feg.ST_FldCharTypeEnd
+	return _dgca
 }
 
-// CellMargins are the margins for an individual cell.
-type CellMargins struct{ _cdae *_bea.CT_TcMar }
-
-// X returns the inner wrapped XML type.
-func (_ebaab ParagraphProperties) X() *_bea.CT_PPr { return _ebaab._dfaf }
-
-// GetImageByRelID returns an ImageRef with the associated relation ID in the
-// document.
-func (_fgde *Document) GetImageByRelID(relID string) (_ga.ImageRef, bool) {
-	_daf := _fgde._dab.GetTargetByRelId(relID)
-	_cbca := ""
-	for _, _feefe := range _fgde._cbfd {
-		if _cbca != "" {
-			break
-		}
-		_cbca = _feefe.GetTargetByRelId(relID)
-	}
-	for _, _fgad := range _fgde.Images {
-		if _fgad.RelID() == relID {
-			return _fgad, true
-		}
-		if _daf != "" {
-			_bab := _c.Replace(_fgad.Target(), "\u0077\u006f\u0072d\u002f", "", 1)
-			if _bab == _daf {
-				if _fgad.RelID() == "" {
-					_fgad.SetRelID(relID)
-				}
-				return _fgad, true
-			}
-		}
-		if _cbca != "" {
-			_bdfb := _c.Replace(_fgad.Target(), "\u0077\u006f\u0072d\u002f", "", 1)
-			if _bdfb == _cbca {
-				if _fgad.RelID() == "" {
-					_fgad.SetRelID(relID)
-				}
-				return _fgad, true
-			}
+// Footnote returns the footnote based on the ID; this can be used nicely with
+// the run.IsFootnote() functionality.
+func (_adcd *Document) Footnote(id int64) Footnote {
+	for _, _beeef := range _adcd.Footnotes() {
+		if _beeef.id() == id {
+			return _beeef
 		}
 	}
-	return _ga.ImageRef{}, false
+	return Footnote{}
 }
 
-const (
-	FormFieldTypeUnknown FormFieldType = iota
-	FormFieldTypeText
-	FormFieldTypeCheckBox
-	FormFieldTypeDropDown
-)
-
-func _beaea(_gfcgf *Document, _aegc []*_bea.EG_ContentBlockContent, _ggceg *TableInfo) []Node {
-	_ffbf := []Node{}
-	for _, _dgfg := range _aegc {
-		if _gbeb := _dgfg.Sdt; _gbeb != nil {
-			if _ffea := _gbeb.SdtContent; _ffea != nil {
-				_ffbf = append(_ffbf, _ecdc(_gfcgf, _ffea.P, _ggceg, nil)...)
+// SetDefaultValue sets the default value of a FormFieldTypeDropDown. For
+// FormFieldTypeDropDown, the value must be one of the fields possible values.
+func (_ebag FormField) SetDefaultValue(v string) {
+	if _ebag._cbed.DdList != nil {
+		for _cdcbc, _cfdga := range _ebag.PossibleValues() {
+			if _cfdga == v {
+				_ebag._cbed.DdList.Default = _feg.NewCT_DecimalNumber()
+				_ebag._cbed.DdList.Default.ValAttr = int64(_cdcbc)
+				break
 			}
 		}
-		_ffbf = append(_ffbf, _ecdc(_gfcgf, _dgfg.P, _ggceg, nil)...)
-		for _, _cccc := range _dgfg.Tbl {
-			_acffc := Table{_gfcgf, _cccc}
-			_bcbb, _ := _gfcgf.Styles.SearchStyleById(_acffc.Style())
-			_afdeb := []Node{}
-			for _faae, _befg := range _cccc.EG_ContentRowContent {
-				for _, _bagg := range _befg.Tr {
-					for _agee, _edabe := range _bagg.EG_ContentCellContent {
-						for _, _aefcb := range _edabe.Tc {
-							_acdb := &TableInfo{Table: _cccc, Row: _bagg, Cell: _aefcb, RowIndex: _faae, ColIndex: _agee}
-							for _, _daeg := range _aefcb.EG_BlockLevelElts {
-								_afdeb = append(_afdeb, _beaea(_gfcgf, _daeg.EG_ContentBlockContent, _acdb)...)
+	}
+}
+func _fdd(_baeb *_feg.EG_ContentBlockContent) []Bookmark {
+	_ecbf := []Bookmark{}
+	for _, _daf := range _baeb.P {
+		for _, _bcfe := range _daf.EG_PContent {
+			for _, _bgbfa := range _bcfe.EG_ContentRunContent {
+				for _, _gccg := range _bgbfa.EG_RunLevelElts {
+					for _, _efag := range _gccg.EG_RangeMarkupElements {
+						if _efag.BookmarkStart != nil {
+							_ecbf = append(_ecbf, Bookmark{_efag.BookmarkStart})
+						}
+					}
+				}
+			}
+		}
+	}
+	for _, _acddb := range _baeb.EG_RunLevelElts {
+		for _, _gage := range _acddb.EG_RangeMarkupElements {
+			if _gage.BookmarkStart != nil {
+				_ecbf = append(_ecbf, Bookmark{_gage.BookmarkStart})
+			}
+		}
+	}
+	for _, _dced := range _baeb.Tbl {
+		for _, _adff := range _dced.EG_ContentRowContent {
+			for _, _cbbg := range _adff.Tr {
+				for _, _aeaf := range _cbbg.EG_ContentCellContent {
+					for _, _egde := range _aeaf.Tc {
+						for _, _bcab := range _egde.EG_BlockLevelElts {
+							for _, _fccc := range _bcab.EG_ContentBlockContent {
+								_ecbf = append(_ecbf, _fdd(_fccc)...)
 							}
 						}
 					}
 				}
 			}
-			_ffbf = append(_ffbf, Node{_cdbd: _gfcgf, _ggda: &_acffc, Style: _bcbb, Children: _afdeb})
 		}
 	}
-	return _ffbf
+	return _ecbf
 }
 
-// StructuredDocumentTag are a tagged bit of content in a document.
-type StructuredDocumentTag struct {
-	_fdad  *Document
-	_afadb *_bea.CT_SdtBlock
+// SetAlignment controls the paragraph alignment
+func (_gacge ParagraphProperties) SetAlignment(align _feg.ST_Jc) {
+	if align == _feg.ST_JcUnset {
+		_gacge._gegab.Jc = nil
+	} else {
+		_gacge._gegab.Jc = _feg.NewCT_Jc()
+		_gacge._gegab.Jc.ValAttr = align
+	}
+}
+
+// SetVAlignment sets the vertical alignment for an anchored image.
+func (_aec AnchoredDrawing) SetVAlignment(v _feg.WdST_AlignV) {
+	_aec._cg.PositionV.Choice = &_feg.WdCT_PosVChoice{}
+	_aec._cg.PositionV.Choice.Align = v
+}
+
+// CharacterSpacingValue returns the value of run's characters spacing in twips (1/20 of point).
+func (_bgbc RunProperties) CharacterSpacingValue() int64 {
+	if _bgacf := _bgbc._dbad.Spacing; _bgacf != nil {
+		_ecae := _bgacf.ValAttr
+		if _ecae.Int64 != nil {
+			return *_ecae.Int64
+		}
+	}
+	return int64(0)
+}
+
+// InsertParagraphAfter adds a new empty paragraph after the relativeTo
+// paragraph.
+func (_bgae *Document) InsertParagraphAfter(relativeTo Paragraph) Paragraph {
+	return _bgae.insertParagraph(relativeTo, false)
+}
+
+// AddImage adds an image to the document package, returning a reference that
+// can be used to add the image to a run and place it in the document contents.
+func (_ffga Footer) AddImage(i _ba.Image) (_ba.ImageRef, error) {
+	var _bcff _ba.Relationships
+	for _deca, _gcgb := range _ffga._aefd._cfbe {
+		if _gcgb == _ffga._fcab {
+			_bcff = _ffga._aefd._fef[_deca]
+		}
+	}
+	_bcae := _ba.MakeImageRef(i, &_ffga._aefd.DocBase, _bcff)
+	if i.Data == nil && i.Path == "" {
+		return _bcae, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
+	}
+	if i.Format == "" {
+		return _bcae, _be.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
+	}
+	if i.Size.X == 0 || i.Size.Y == 0 {
+		return _bcae, _be.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
+	}
+	_ffga._aefd.Images = append(_ffga._aefd.Images, _bcae)
+	_bcabb := _bd.Sprintf("\u006d\u0065d\u0069\u0061\u002fi\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", len(_ffga._aefd.Images), i.Format)
+	_deabd := _bcff.AddRelationship(_bcabb, _d.ImageType)
+	_bcae.SetRelID(_deabd.X().IdAttr)
+	return _bcae, nil
+}
+
+// SetHighlight highlights text in a specified color.
+func (_dfbd RunProperties) SetHighlight(c _feg.ST_HighlightColor) {
+	_dfbd._dbad.Highlight = _feg.NewCT_Highlight()
+	_dfbd._dbad.Highlight.ValAttr = c
+}
+
+// Footer is a footer for a document section.
+type Footer struct {
+	_aefd *Document
+	_fcab *_feg.Ftr
+}
+
+// SetFirstLineIndent controls the indentation of the first line in a paragraph.
+func (_aedgc Paragraph) SetFirstLineIndent(m _ge.Distance) {
+	_aedgc.ensurePPr()
+	_fdefg := _aedgc._debbb.PPr
+	if _fdefg.Ind == nil {
+		_fdefg.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_fdefg.Ind.FirstLineAttr = nil
+	} else {
+		_fdefg.Ind.FirstLineAttr = &_ff.ST_TwipsMeasure{}
+		_fdefg.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
+	}
+}
+
+// SetWidthPercent sets the table to a width percentage.
+func (_gbagd TableProperties) SetWidthPercent(pct float64) {
+	_gbagd._bgace.TblW = _feg.NewCT_TblWidth()
+	_gbagd._bgace.TblW.TypeAttr = _feg.ST_TblWidthPct
+	_gbagd._bgace.TblW.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_gbagd._bgace.TblW.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_gbagd._bgace.TblW.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(pct * 50))
+}
+
+// Properties returns the numbering level paragraph properties.
+func (_begc NumberingLevel) Properties() ParagraphStyleProperties {
+	if _begc._fedb.PPr == nil {
+		_begc._fedb.PPr = _feg.NewCT_PPrGeneral()
+	}
+	return ParagraphStyleProperties{_begc._fedb.PPr}
+}
+
+// SetCellSpacingAuto sets the cell spacing within a table to automatic.
+func (_bcbf TableProperties) SetCellSpacingAuto() {
+	_bcbf._bgace.TblCellSpacing = _feg.NewCT_TblWidth()
+	_bcbf._bgace.TblCellSpacing.TypeAttr = _feg.ST_TblWidthAuto
+}
+
+// Pict returns the pict object.
+func (_dadfc *WatermarkPicture) Pict() *_feg.CT_Picture { return _dadfc._cagc }
+func _fbdgg() *_dac.Textpath {
+	_dfde := _dac.NewTextpath()
+	_dfde.OnAttr = _ff.ST_TrueFalseTrue
+	_dfde.FitshapeAttr = _ff.ST_TrueFalseTrue
+	return _dfde
+}
+
+// Themes returns document's themes.
+func (_geaf *Document) Themes() []*_bg.Theme { return _geaf._bfa }
+
+// SetInsideVertical sets the interior vertical borders to a specified type, color and thickness.
+func (_egfa TableBorders) SetInsideVertical(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_egfa._ggfd.InsideV = _feg.NewCT_Border()
+	_dgdab(_egfa._ggfd.InsideV, t, c, thickness)
+}
+
+// OpenTemplate opens a document, removing all content so it can be used as a
+// template.  Since Word removes unused styles from a document upon save, to
+// create a template in Word add a paragraph with every style of interest.  When
+// opened with OpenTemplate the document's styles will be available but the
+// content will be gone.
+func OpenTemplate(filename string) (*Document, error) {
+	_acg, _gbdb := Open(filename)
+	if _gbdb != nil {
+		return nil, _gbdb
+	}
+	_acg._edec.Body = _feg.NewCT_Body()
+	return _acg, nil
+}
+
+var _ece = [...]uint8{0, 20, 37, 58, 79}
+
+// ParagraphStyleProperties is the styling information for a paragraph.
+type ParagraphStyleProperties struct{ _egcba *_feg.CT_PPrGeneral }
+
+// Borders allows manipulation of the table borders.
+func (_gcedd TableProperties) Borders() TableBorders {
+	if _gcedd._bgace.TblBorders == nil {
+		_gcedd._bgace.TblBorders = _feg.NewCT_TblBorders()
+	}
+	return TableBorders{_gcedd._bgace.TblBorders}
+}
+func _defa(_gaab []*_feg.EG_ContentBlockContent, _afeg *TableInfo) []TextItem {
+	_degbb := []TextItem{}
+	for _, _egbca := range _gaab {
+		if _fbbf := _egbca.Sdt; _fbbf != nil {
+			if _dgab := _fbbf.SdtContent; _dgab != nil {
+				_degbb = append(_degbb, _bafe(_dgab.P, _afeg, nil)...)
+			}
+		}
+		_degbb = append(_degbb, _bafe(_egbca.P, _afeg, nil)...)
+		for _, _fbdgd := range _egbca.Tbl {
+			for _feec, _agg := range _fbdgd.EG_ContentRowContent {
+				for _, _cdff := range _agg.Tr {
+					for _gacg, _fafe := range _cdff.EG_ContentCellContent {
+						for _, _beccf := range _fafe.Tc {
+							_eegb := &TableInfo{Table: _fbdgd, Row: _cdff, Cell: _beccf, RowIndex: _feec, ColIndex: _gacg}
+							for _, _gebce := range _beccf.EG_BlockLevelElts {
+								_degbb = append(_degbb, _defa(_gebce.EG_ContentBlockContent, _eegb)...)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return _degbb
+}
+func _gcaea() *_dac.OfcLock {
+	_ageb := _dac.NewOfcLock()
+	_ageb.ExtAttr = _dac.ST_ExtEdit
+	_ageb.AspectratioAttr = _ff.ST_TrueFalseTrue
+	return _ageb
+}
+
+// Node is document element node,
+// contains Paragraph or Table element.
+type Node struct {
+	_fefa            *Document
+	_acagc           interface{}
+	Style            Style
+	AnchoredDrawings []AnchoredDrawing
+	InlineDrawings   []InlineDrawing
+	Children         []Node
+}
+
+// SetHangingIndent controls special indent of paragraph.
+func (_cbee Paragraph) SetHangingIndent(m _ge.Distance) {
+	_cbee.ensurePPr()
+	_fefbb := _cbee._debbb.PPr
+	if _fefbb.Ind == nil {
+		_fefbb.Ind = _feg.NewCT_Ind()
+	}
+	if m == _ge.Zero {
+		_fefbb.Ind.HangingAttr = nil
+	} else {
+		_fefbb.Ind.HangingAttr = &_ff.ST_TwipsMeasure{}
+		_fefbb.Ind.HangingAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
+	}
+}
+
+// AddBreak adds a line break to a run.
+func (_cccef Run) AddBreak()        { _fedac := _cccef.newIC(); _fedac.Br = _feg.NewCT_Br() }
+func (_aeba *chart) Target() string { return _aeba._aae }
+
+// TableConditionalFormatting controls the conditional formatting within a table
+// style.
+type TableConditionalFormatting struct{ _geec *_feg.CT_TblStylePr }
+
+// GetImageByRelID returns an ImageRef with the associated relation ID in the
+// document.
+func (_cbcc *Document) GetImageByRelID(relID string) (_ba.ImageRef, bool) {
+	_gfad := _cbcc._ceea.GetTargetByRelId(relID)
+	_fefc := ""
+	for _, _fafdd := range _cbcc._dc {
+		if _fefc != "" {
+			break
+		}
+		_fefc = _fafdd.GetTargetByRelId(relID)
+	}
+	for _, _caeec := range _cbcc.Images {
+		if _caeec.RelID() == relID {
+			return _caeec, true
+		}
+		if _gfad != "" {
+			_ebf := _b.Replace(_caeec.Target(), "\u0077\u006f\u0072d\u002f", "", 1)
+			if _ebf == _gfad {
+				if _caeec.RelID() == "" {
+					_caeec.SetRelID(relID)
+				}
+				return _caeec, true
+			}
+		}
+		if _fefc != "" {
+			_dgeg := _b.Replace(_caeec.Target(), "\u0077\u006f\u0072d\u002f", "", 1)
+			if _dgeg == _fefc {
+				if _caeec.RelID() == "" {
+					_caeec.SetRelID(relID)
+				}
+				return _caeec, true
+			}
+		}
+	}
+	return _ba.ImageRef{}, false
+}
+
+// X returns the inner wrapped XML type.
+func (_gbef Styles) X() *_feg.Styles { return _gbef._dgebg }
+
+// SetColumnBandSize sets the number of Columns in the column band
+func (_eadd TableStyleProperties) SetColumnBandSize(cols int64) {
+	_eadd._acfe.TblStyleColBandSize = _feg.NewCT_DecimalNumber()
+	_eadd._acfe.TblStyleColBandSize.ValAttr = cols
+}
+
+// ParagraphProperties returns the paragraph properties controlling text formatting within the table.
+func (_fgedb TableConditionalFormatting) ParagraphProperties() ParagraphStyleProperties {
+	if _fgedb._geec.PPr == nil {
+		_fgedb._geec.PPr = _feg.NewCT_PPrGeneral()
+	}
+	return ParagraphStyleProperties{_fgedb._geec.PPr}
+}
+
+// AddParagraph adds a paragraph to the footnote.
+func (_acaac Footnote) AddParagraph() Paragraph {
+	_agaeg := _feg.NewEG_ContentBlockContent()
+	_ffgac := len(_acaac._bcce.EG_BlockLevelElts[0].EG_ContentBlockContent)
+	_acaac._bcce.EG_BlockLevelElts[0].EG_ContentBlockContent = append(_acaac._bcce.EG_BlockLevelElts[0].EG_ContentBlockContent, _agaeg)
+	_ffacd := _feg.NewCT_P()
+	var _ffddg *_feg.CT_String
+	if _ffgac != 0 {
+		_gacb := len(_acaac._bcce.EG_BlockLevelElts[0].EG_ContentBlockContent[_ffgac-1].P)
+		_ffddg = _acaac._bcce.EG_BlockLevelElts[0].EG_ContentBlockContent[_ffgac-1].P[_gacb-1].PPr.PStyle
+	} else {
+		_ffddg = _feg.NewCT_String()
+		_ffddg.ValAttr = "\u0046\u006f\u006f\u0074\u006e\u006f\u0074\u0065"
+	}
+	_agaeg.P = append(_agaeg.P, _ffacd)
+	_eaad := Paragraph{_acaac._ddgea, _ffacd}
+	_eaad._debbb.PPr = _feg.NewCT_PPr()
+	_eaad._debbb.PPr.PStyle = _ffddg
+	_eaad._debbb.PPr.RPr = _feg.NewCT_ParaRPr()
+	return _eaad
+}
+
+// SetName marks sets a name attribute for a FormField.
+func (_dfea FormField) SetName(name string) {
+	_aagb := _feg.NewCT_FFName()
+	_aagb.ValAttr = &name
+	_dfea._cbed.Name = []*_feg.CT_FFName{_aagb}
 }
 
 // FindNodeByCondition return node based on condition function,
 // if wholeElements is true, its will extract childs as next node elements.
-func (_fgcc *Nodes) FindNodeByCondition(f func(_cffga *Node) bool, wholeElements bool) []Node {
-	_dffe := []Node{}
-	for _, _eccg := range _fgcc._gabfc {
-		if f(&_eccg) {
-			_dffe = append(_dffe, _eccg)
+func (_egba *Nodes) FindNodeByCondition(f func(_fgged *Node) bool, wholeElements bool) []Node {
+	_afge := []Node{}
+	for _, _cbebg := range _egba._dgabb {
+		if f(&_cbebg) {
+			_afge = append(_afge, _cbebg)
 		}
 		if wholeElements {
-			_acff := Nodes{_gabfc: _eccg.Children}
-			_dffe = append(_dffe, _acff.FindNodeByCondition(f, wholeElements)...)
+			_gcdb := Nodes{_dgabb: _cbebg.Children}
+			_afge = append(_afge, _gcdb.FindNodeByCondition(f, wholeElements)...)
 		}
 	}
-	return _dffe
-}
-
-// AddParagraph adds a paragraph to the footer.
-func (_ddecd Footer) AddParagraph() Paragraph {
-	_bdaf := _bea.NewEG_ContentBlockContent()
-	_ddecd._fcc.EG_ContentBlockContent = append(_ddecd._fcc.EG_ContentBlockContent, _bdaf)
-	_eagef := _bea.NewCT_P()
-	_bdaf.P = append(_bdaf.P, _eagef)
-	return Paragraph{_ddecd._aegg, _eagef}
-}
-
-// SetWrapPathStart sets wrapPath start value.
-func (_ffgc AnchorDrawWrapOptions) SetWrapPathStart(coordinate *_cda.CT_Point2D) {
-	_ffgc._dd = coordinate
-}
-
-// Properties returns the row properties.
-func (_bacg Row) Properties() RowProperties {
-	if _bacg._acdf.TrPr == nil {
-		_bacg._acdf.TrPr = _bea.NewCT_TrPr()
-	}
-	return RowProperties{_bacg._acdf.TrPr}
-}
-
-// SetEmboss sets the run to embossed text.
-func (_dbaefc RunProperties) SetEmboss(b bool) {
-	if !b {
-		_dbaefc._gbdb.Emboss = nil
-	} else {
-		_dbaefc._gbdb.Emboss = _bea.NewCT_OnOff()
-	}
-}
-
-// SetAlignment controls the paragraph alignment
-func (_gbdg ParagraphProperties) SetAlignment(align _bea.ST_Jc) {
-	if align == _bea.ST_JcUnset {
-		_gbdg._dfaf.Jc = nil
-	} else {
-		_gbdg._dfaf.Jc = _bea.NewCT_Jc()
-		_gbdg._dfaf.Jc.ValAttr = align
-	}
-}
-
-// Properties returns the cell properties.
-func (_aaad Cell) Properties() CellProperties {
-	if _aaad._gge.TcPr == nil {
-		_aaad._gge.TcPr = _bea.NewCT_TcPr()
-	}
-	return CellProperties{_aaad._gge.TcPr}
-}
-
-// SetEndIndent controls the end indentation.
-func (_geaf ParagraphProperties) SetEndIndent(m _fc.Distance) {
-	if _geaf._dfaf.Ind == nil {
-		_geaf._dfaf.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_geaf._dfaf.Ind.EndAttr = nil
-	} else {
-		_geaf._dfaf.Ind.EndAttr = &_bea.ST_SignedTwipsMeasure{}
-		_geaf._dfaf.Ind.EndAttr.Int64 = _af.Int64(int64(m / _fc.Twips))
-	}
-}
-
-// UnderlineColor returns the hex color value of run underline.
-func (_eagdf RunProperties) UnderlineColor() string {
-	if _fccf := _eagdf._gbdb.U; _fccf != nil {
-		_fdgb := _fccf.ColorAttr
-		if _fdgb != nil && _fdgb.ST_HexColorRGB != nil {
-			return *_fdgb.ST_HexColorRGB
-		}
-	}
-	return ""
-}
-
-// SetAllowOverlapAttr sets the allowOverlap attribute of anchor.
-func (_bfe AnchoredDrawing) SetAllowOverlapAttr(val bool) { _bfe._dgc.AllowOverlapAttr = val }
-
-// RStyle returns the name of character style.
-// It is defined here http://officeopenxml.com/WPstyleCharStyles.php
-func (_ggdde ParagraphProperties) RStyle() string {
-	if _ggdde._dfaf.RPr.RStyle != nil {
-		return _ggdde._dfaf.RPr.RStyle.ValAttr
-	}
-	return ""
-}
-
-// AddParagraph adds a new paragraph to the document body.
-func (_adac *Document) AddParagraph() Paragraph {
-	_bcaf := _bea.NewEG_BlockLevelElts()
-	_adac._gdf.Body.EG_BlockLevelElts = append(_adac._gdf.Body.EG_BlockLevelElts, _bcaf)
-	_eab := _bea.NewEG_ContentBlockContent()
-	_bcaf.EG_ContentBlockContent = append(_bcaf.EG_ContentBlockContent, _eab)
-	_bfb := _bea.NewCT_P()
-	_eab.P = append(_eab.P, _bfb)
-	return Paragraph{_adac, _bfb}
-}
-
-// SetOutlineLvl sets outline level of paragraph.
-func (_fdcgd Paragraph) SetOutlineLvl(lvl int64) {
-	_fdcgd.ensurePPr()
-	if _fdcgd._eagd.PPr.OutlineLvl == nil {
-		_fdcgd._eagd.PPr.OutlineLvl = _bea.NewCT_DecimalNumber()
-	}
-	_dcbbc := lvl - 1
-	_fdcgd._eagd.PPr.OutlineLvl.ValAttr = _dcbbc
+	return _afge
 }
 
 // FormField is a form within a document. It references the document, so changes
 // to the form field wil be reflected in the document if it is saved.
 type FormField struct {
-	_cbde *_bea.CT_FFData
-	_gcbd *_bea.EG_RunInnerContent
+	_cbed *_feg.CT_FFData
+	_agge *_feg.EG_RunInnerContent
+}
+
+// RunProperties returns the run style properties.
+func (_fbfb Style) RunProperties() RunProperties {
+	if _fbfb._daagf.RPr == nil {
+		_fbfb._daagf.RPr = _feg.NewCT_RPr()
+	}
+	return RunProperties{_fbfb._daagf.RPr}
+}
+
+// IsBold returns true if the run has been set to bold.
+func (_abeead RunProperties) IsBold() bool { return _abeead.BoldValue() == OnOffValueOn }
+func (_deefb *WatermarkText) getInnerElement(_dcff string) *_d.XSDAny {
+	for _, _fddbd := range _deefb._bfecc.Any {
+		_cecaf, _bccec := _fddbd.(*_d.XSDAny)
+		if _bccec && (_cecaf.XMLName.Local == _dcff || _cecaf.XMLName.Local == "\u0076\u003a"+_dcff) {
+			return _cecaf
+		}
+	}
+	return nil
+}
+
+// SetContextualSpacing controls whether to Ignore Spacing Above and Below When
+// Using Identical Styles
+func (_ffdec ParagraphStyleProperties) SetContextualSpacing(b bool) {
+	if !b {
+		_ffdec._egcba.ContextualSpacing = nil
+	} else {
+		_ffdec._egcba.ContextualSpacing = _feg.NewCT_OnOff()
+	}
+}
+
+// InsertRowAfter inserts a row after another row
+func (_fbef Table) InsertRowAfter(r Row) Row {
+	for _ccgdd, _bacfd := range _fbef._gfbd.EG_ContentRowContent {
+		if len(_bacfd.Tr) > 0 && r.X() == _bacfd.Tr[0] {
+			_cdgg := _feg.NewEG_ContentRowContent()
+			if len(_fbef._gfbd.EG_ContentRowContent) < _ccgdd+2 {
+				return _fbef.AddRow()
+			}
+			_fbef._gfbd.EG_ContentRowContent = append(_fbef._gfbd.EG_ContentRowContent, nil)
+			copy(_fbef._gfbd.EG_ContentRowContent[_ccgdd+2:], _fbef._gfbd.EG_ContentRowContent[_ccgdd+1:])
+			_fbef._gfbd.EG_ContentRowContent[_ccgdd+1] = _cdgg
+			_gebcb := _feg.NewCT_Row()
+			_cdgg.Tr = append(_cdgg.Tr, _gebcb)
+			return Row{_fbef._edfb, _gebcb}
+		}
+	}
+	return _fbef.AddRow()
+}
+
+// AddSection adds a new document section with an optional section break.  If t
+// is ST_SectionMarkUnset, then no break will be inserted.
+func (_bedc ParagraphProperties) AddSection(t _feg.ST_SectionMark) Section {
+	_bedc._gegab.SectPr = _feg.NewCT_SectPr()
+	if t != _feg.ST_SectionMarkUnset {
+		_bedc._gegab.SectPr.Type = _feg.NewCT_SectType()
+		_bedc._gegab.SectPr.Type.ValAttr = t
+	}
+	return Section{_bedc._aecg, _bedc._gegab.SectPr}
+}
+
+// SetAll sets all of the borders to a given value.
+func (_gaad ParagraphBorders) SetAll(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_gaad.SetBottom(t, c, thickness)
+	_gaad.SetLeft(t, c, thickness)
+	_gaad.SetRight(t, c, thickness)
+	_gaad.SetTop(t, c, thickness)
+}
+
+// GetShapeStyle returns string style of the shape in watermark and format it to ShapeStyle.
+func (_eebbc *WatermarkPicture) GetShapeStyle() _cb.ShapeStyle {
+	if _eebbc._ebgdc != nil && _eebbc._ebgdc.StyleAttr != nil {
+		return _cb.NewShapeStyle(*_eebbc._ebgdc.StyleAttr)
+	}
+	return _cb.NewShapeStyle("")
+}
+
+// SizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
+func (_acfbc RunProperties) SizeMeasure() string {
+	if _efbe := _acfbc._dbad.Sz; _efbe != nil {
+		_acabf := _efbe.ValAttr
+		if _acabf.ST_PositiveUniversalMeasure != nil {
+			return *_acabf.ST_PositiveUniversalMeasure
+		}
+	}
+	return ""
+}
+
+// SetDoubleStrikeThrough sets the run to double strike-through.
+func (_eebff RunProperties) SetDoubleStrikeThrough(b bool) {
+	if !b {
+		_eebff._dbad.Dstrike = nil
+	} else {
+		_eebff._dbad.Dstrike = _feg.NewCT_OnOff()
+	}
+}
+
+// New constructs an empty document that content can be added to.
+func New() *Document {
+	_gdd := &Document{_edec: _feg.NewDocument()}
+	_gdd.ContentTypes = _ba.NewContentTypes()
+	_gdd._edec.Body = _feg.NewCT_Body()
+	_gdd._edec.ConformanceAttr = _ff.ST_ConformanceClassTransitional
+	_gdd._ceea = _ba.NewRelationships()
+	_gdd.AppProperties = _ba.NewAppProperties()
+	_gdd.CoreProperties = _ba.NewCoreProperties()
+	_gdd.ContentTypes.AddOverride("\u002fw\u006fr\u0064\u002f\u0064\u006f\u0063u\u006d\u0065n\u0074\u002e\u0078\u006d\u006c", "\u0061p\u0070\u006c\u0069c\u0061\u0074\u0069o\u006e/v\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072dp\u0072o\u0063\u0065\u0073\u0073\u0069\u006eg\u006d\u006c\u002e\u0064\u006fc\u0075\u006d\u0065\u006e\u0074\u002e\u006d\u0061\u0069\u006e\u002bx\u006d\u006c")
+	_gdd.Settings = NewSettings()
+	_gdd._ceea.AddRelationship("\u0073\u0065\u0074t\u0069\u006e\u0067\u0073\u002e\u0078\u006d\u006c", _d.SettingsType)
+	_gdd.ContentTypes.AddOverride("\u002fw\u006fr\u0064\u002f\u0073\u0065\u0074t\u0069\u006eg\u0073\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069o\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006dl\u0066\u006f\u0072\u006da\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c.\u0073\u0065\u0074\u0074\u0069\u006e\u0067\u0073\u002b\u0078\u006d\u006c")
+	_gdd.Rels = _ba.NewRelationships()
+	_gdd.Rels.AddRelationship(_d.RelativeFilename(_d.DocTypeDocument, "", _d.CorePropertiesType, 0), _d.CorePropertiesType)
+	_gdd.Rels.AddRelationship("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c", _d.ExtendedPropertiesType)
+	_gdd.Rels.AddRelationship("\u0077\u006f\u0072\u0064\u002f\u0064\u006f\u0063\u0075\u006d\u0065\u006et\u002e\u0078\u006d\u006c", _d.OfficeDocumentType)
+	_gdd.Numbering = NewNumbering()
+	_gdd.Numbering.InitializeDefault()
+	_gdd.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072d/\u006e\u0075\u006d\u0062\u0065\u0072\u0069\u006e\u0067\u002e\u0078\u006d\u006c", "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002f\u0076n\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u006d\u006c\u002e\u006e\u0075\u006d\u0062e\u0072\u0069\u006e\u0067\u002b\u0078m\u006c")
+	_gdd._ceea.AddRelationship("\u006e\u0075\u006d\u0062\u0065\u0072\u0069\u006e\u0067\u002e\u0078\u006d\u006c", _d.NumberingType)
+	_gdd.Styles = NewStyles()
+	_gdd.Styles.InitializeDefault()
+	_gdd.ContentTypes.AddOverride("\u002f\u0077o\u0072\u0064\u002fs\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0073\u0074\u0079\u006ce\u0073\u002b\u0078\u006d\u006c")
+	_gdd._ceea.AddRelationship("\u0073\u0074\u0079\u006c\u0065\u0073\u002e\u0078\u006d\u006c", _d.StylesType)
+	_gdd._edec.Body = _feg.NewCT_Body()
+	return _gdd
+}
+
+// IsFootnote returns a bool based on whether the run has a
+// footnote or not. Returns both a bool as to whether it has
+// a footnote as well as the ID of the footnote.
+func (_beabg Run) IsFootnote() (bool, int64) {
+	if _beabg._ffdac.EG_RunInnerContent != nil {
+		if _beabg._ffdac.EG_RunInnerContent[0].FootnoteReference != nil {
+			return true, _beabg._ffdac.EG_RunInnerContent[0].FootnoteReference.IdAttr
+		}
+	}
+	return false, 0
+}
+
+// SizeValue returns the value of paragraph font size in points.
+func (_fffcb ParagraphProperties) SizeValue() float64 {
+	if _bddg := _fffcb._gegab.RPr.Sz; _bddg != nil {
+		_bged := _bddg.ValAttr
+		if _bged.ST_UnsignedDecimalNumber != nil {
+			return float64(*_bged.ST_UnsignedDecimalNumber) / 2
+		}
+	}
+	return 0.0
+}
+
+// X returns the inner wrapped XML type.
+func (_fc Bookmark) X() *_feg.CT_Bookmark { return _fc._bde }
+
+// NumId return numbering numId that being use by style properties.
+func (_dadc ParagraphStyleProperties) NumId() int64 {
+	if _dadc._egcba.NumPr != nil {
+		if _dadc._egcba.NumPr.NumId != nil {
+			return _dadc._egcba.NumPr.NumId.ValAttr
+		}
+	}
+	return -1
+}
+
+// Paragraphs returns the paragraphs within a structured document tag.
+func (_gedg StructuredDocumentTag) Paragraphs() []Paragraph {
+	if _gedg._egfbd.SdtContent == nil {
+		return nil
+	}
+	_efge := []Paragraph{}
+	for _, _ggfe := range _gedg._egfbd.SdtContent.P {
+		_efge = append(_efge, Paragraph{_gedg._deaf, _ggfe})
+	}
+	return _efge
+}
+
+// AddHeader creates a header associated with the document, but doesn't add it
+// to the document for display.
+func (_cbab *Document) AddHeader() Header {
+	_cfac := _feg.NewHdr()
+	_cbab._cge = append(_cbab._cge, _cfac)
+	_egf := _bd.Sprintf("\u0068\u0065\u0061d\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", len(_cbab._cge))
+	_cbab._ceea.AddRelationship(_egf, _d.HeaderType)
+	_cbab.ContentTypes.AddOverride("\u002f\u0077\u006f\u0072\u0064\u002f"+_egf, "\u0061p\u0070l\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064.\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006f\u0066\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u006d\u006c\u002e\u0068\u0065\u0061\u0064e\u0072\u002b\u0078\u006d\u006c")
+	_cbab._dc = append(_cbab._dc, _ba.NewRelationships())
+	return Header{_cbab, _cfac}
+}
+
+// Nodes return the document's element as nodes.
+func (_deabc *Document) Nodes() Nodes {
+	_cfcee := []Node{}
+	for _, _afad := range _deabc._edec.Body.EG_BlockLevelElts {
+		_cfcee = append(_cfcee, _ceed(_deabc, _afad.EG_ContentBlockContent, nil)...)
+	}
+	if _deabc._edec.Body.SectPr != nil {
+		_cfcee = append(_cfcee, Node{_acagc: _deabc._edec.Body.SectPr})
+	}
+	_ddcec := Nodes{_dgabb: _cfcee}
+	return _ddcec
+}
+func _ada(_gcca _ac.ReaderAt, _fdcb int64, _cacf string) (*Document, error) {
+	_fgcf := New()
+	_fgcf.Numbering._fdad = nil
+	if len(_cacf) > 0 {
+		_fgcf._ag = _cacf
+	}
+	_fabf, _cdcg := _df.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0064\u006f\u0063\u0078")
+	if _cdcg != nil {
+		return nil, _cdcg
+	}
+	_fgcf.TmpPath = _fabf
+	_baag, _cdcg := _dg.NewReader(_gcca, _fdcb)
+	if _cdcg != nil {
+		return nil, _bd.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _cdcg)
+	}
+	_cfebd := []*_dg.File{}
+	_cfebd = append(_cfebd, _baag.File...)
+	_cfg := false
+	for _, _acgc := range _cfebd {
+		if _acgc.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+			_cfg = true
+			break
+		}
+	}
+	if _cfg {
+		_fgcf.CreateCustomProperties()
+	}
+	_cfeba := _fgcf._edec.ConformanceAttr
+	_eega := _ggb.DecodeMap{}
+	_eega.SetOnNewRelationshipFunc(_fgcf.onNewRelationship)
+	_eega.AddTarget(_d.ContentTypesFilename, _fgcf.ContentTypes.X(), "", 0)
+	_eega.AddTarget(_d.BaseRelsFilename, _fgcf.Rels.X(), "", 0)
+	if _eafb := _eega.Decode(_cfebd); _eafb != nil {
+		return nil, _eafb
+	}
+	_fgcf._edec.ConformanceAttr = _cfeba
+	for _, _caag := range _cfebd {
+		if _caag == nil {
+			continue
+		}
+		if _dea := _fgcf.AddExtraFileFromZip(_caag); _dea != nil {
+			return nil, _dea
+		}
+	}
+	if _cfg {
+		_dadg := false
+		for _, _ggf := range _fgcf.Rels.X().Relationship {
+			if _ggf.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+				_dadg = true
+				break
+			}
+		}
+		if !_dadg {
+			_fgcf.AddCustomRelationships()
+		}
+	}
+	return _fgcf, nil
+}
+func _cgfg(_dbbf *_feg.CT_Tbl, _ggaf map[string]string) {
+	for _, _aaga := range _dbbf.EG_ContentRowContent {
+		for _, _cccd := range _aaga.Tr {
+			for _, _bceg := range _cccd.EG_ContentCellContent {
+				for _, _ggbd := range _bceg.Tc {
+					for _, _eda := range _ggbd.EG_BlockLevelElts {
+						for _, _decfd := range _eda.EG_ContentBlockContent {
+							for _, _efcg := range _decfd.P {
+								_fecf(_efcg, _ggaf)
+							}
+							for _, _bcdc := range _decfd.Tbl {
+								_cgfg(_bcdc, _ggaf)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// SetVerticalAlignment sets the vertical alignment of content within a table cell.
+func (_abc CellProperties) SetVerticalAlignment(align _feg.ST_VerticalJc) {
+	if align == _feg.ST_VerticalJcUnset {
+		_abc._fge.VAlign = nil
+	} else {
+		_abc._fge.VAlign = _feg.NewCT_VerticalJc()
+		_abc._fge.VAlign.ValAttr = align
+	}
+}
+
+// AddImageRef add ImageRef to header as relationship, returning ImageRef
+// that can be used to be placed as header content.
+func (_eeed Header) AddImageRef(r _ba.ImageRef) (_ba.ImageRef, error) {
+	var _debbg _ba.Relationships
+	for _egfb, _dbcae := range _eeed._ceegf._cge {
+		if _dbcae == _eeed._cccfd {
+			_debbg = _eeed._ceegf._dc[_egfb]
+		}
+	}
+	_cged := _debbg.AddRelationship(r.Target(), _d.ImageType)
+	r.SetRelID(_cged.X().IdAttr)
+	return r, nil
+}
+
+// InitializeDefault constructs the default styles.
+func (_efde Styles) InitializeDefault() {
+	_efde.initializeDocDefaults()
+	_efde.initializeStyleDefaults()
+}
+
+// SetBeforeSpacing sets spacing above paragraph.
+func (_fbaca Paragraph) SetBeforeSpacing(d _ge.Distance) {
+	_fbaca.ensurePPr()
+	if _fbaca._debbb.PPr.Spacing == nil {
+		_fbaca._debbb.PPr.Spacing = _feg.NewCT_Spacing()
+	}
+	_fgff := _fbaca._debbb.PPr.Spacing
+	_fgff.BeforeAttr = &_ff.ST_TwipsMeasure{}
+	_fgff.BeforeAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(d / _ge.Twips))
+}
+
+// SetCellSpacingAuto sets the cell spacing within a table to automatic.
+func (_fbafg TableStyleProperties) SetCellSpacingAuto() {
+	_fbafg._acfe.TblCellSpacing = _feg.NewCT_TblWidth()
+	_fbafg._acfe.TblCellSpacing.TypeAttr = _feg.ST_TblWidthAuto
+}
+
+// SetColor sets a specific color or auto.
+func (_fba Color) SetColor(v _fe.Color) {
+	if v.IsAuto() {
+		_fba._cbg.ValAttr.ST_HexColorAuto = _feg.ST_HexColorAutoAuto
+		_fba._cbg.ValAttr.ST_HexColorRGB = nil
+	} else {
+		_fba._cbg.ValAttr.ST_HexColorAuto = _feg.ST_HexColorAutoUnset
+		_fba._cbg.ValAttr.ST_HexColorRGB = v.AsRGBString()
+	}
+}
+
+// Underline returns the type of run underline.
+func (_cfef RunProperties) Underline() _feg.ST_Underline {
+	if _adbb := _cfef._dbad.U; _adbb != nil {
+		return _adbb.ValAttr
+	}
+	return 0
+}
+
+// SetInsideHorizontal sets the interior horizontal borders to a specified type, color and thickness.
+func (_dafc TableBorders) SetInsideHorizontal(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dafc._ggfd.InsideH = _feg.NewCT_Border()
+	_dgdab(_dafc._ggfd.InsideH, t, c, thickness)
+}
+
+// Numbering is the document wide numbering styles contained in numbering.xml.
+type Numbering struct{ _fdad *_feg.Numbering }
+
+// Section is the beginning of a new section.
+type Section struct {
+	_dbdc *Document
+	_dcbb *_feg.CT_SectPr
 }
 
 // RemoveFootnote removes a footnote from both the paragraph and the document
 // the requested footnote must be anchored on the paragraph being referenced.
-func (_dccaf Paragraph) RemoveFootnote(id int64) {
-	_edfdgb := _dccaf._fagf._beg
-	var _gccg int
-	for _dfbgb, _ebef := range _edfdgb.CT_Footnotes.Footnote {
-		if _ebef.IdAttr == id {
-			_gccg = _dfbgb
+func (_gdgg Paragraph) RemoveFootnote(id int64) {
+	_acaag := _gdgg._caeacd._cfc
+	var _affe int
+	for _gfaac, _bacd := range _acaag.CT_Footnotes.Footnote {
+		if _bacd.IdAttr == id {
+			_affe = _gfaac
 		}
 	}
-	_gccg = 0
-	_edfdgb.CT_Footnotes.Footnote[_gccg] = nil
-	_edfdgb.CT_Footnotes.Footnote[_gccg] = _edfdgb.CT_Footnotes.Footnote[len(_edfdgb.CT_Footnotes.Footnote)-1]
-	_edfdgb.CT_Footnotes.Footnote = _edfdgb.CT_Footnotes.Footnote[:len(_edfdgb.CT_Footnotes.Footnote)-1]
-	var _gcfbe Run
-	for _, _gdee := range _dccaf.Runs() {
-		if _bdef, _dagcb := _gdee.IsFootnote(); _bdef {
-			if _dagcb == id {
-				_gcfbe = _gdee
+	_affe = 0
+	_acaag.CT_Footnotes.Footnote[_affe] = nil
+	_acaag.CT_Footnotes.Footnote[_affe] = _acaag.CT_Footnotes.Footnote[len(_acaag.CT_Footnotes.Footnote)-1]
+	_acaag.CT_Footnotes.Footnote = _acaag.CT_Footnotes.Footnote[:len(_acaag.CT_Footnotes.Footnote)-1]
+	var _dbba Run
+	for _, _cgdf := range _gdgg.Runs() {
+		if _adgf, _eacbg := _cgdf.IsFootnote(); _adgf {
+			if _eacbg == id {
+				_dbba = _cgdf
 			}
 		}
 	}
-	_dccaf.RemoveRun(_gcfbe)
+	_gdgg.RemoveRun(_dbba)
+}
+func (_eeged *WatermarkPicture) getShape() *_d.XSDAny {
+	return _eeged.getInnerElement("\u0073\u0068\u0061p\u0065")
 }
 
-// ExtractFromFooter returns text from the document footer as an array of TextItems.
-func ExtractFromFooter(footer *_bea.Ftr) []TextItem { return _dcbb(footer.EG_ContentBlockContent, nil) }
+// ClearColor clears the text color.
+func (_eeec RunProperties) ClearColor() { _eeec._dbad.Color = nil }
 
-// GetImage returns the ImageRef associated with an AnchoredDrawing.
-func (_aeb AnchoredDrawing) GetImage() (_ga.ImageRef, bool) {
-	_cbg := _aeb._dgc.Graphic.GraphicData.Any
-	if len(_cbg) > 0 {
-		_ea, _acd := _cbg[0].(*_cd.Pic)
-		if _acd {
-			if _ea.BlipFill != nil && _ea.BlipFill.Blip != nil && _ea.BlipFill.Blip.EmbedAttr != nil {
-				return _aeb._dg.GetImageByRelID(*_ea.BlipFill.Blip.EmbedAttr)
-			}
-		}
+// Open opens and reads a document from a file (.docx).
+func Open(filename string) (*Document, error) {
+	_bcde, _gedd := _a.Open(filename)
+	if _gedd != nil {
+		return nil, _bd.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _gedd)
 	}
-	return _ga.ImageRef{}, false
+	defer _bcde.Close()
+	_egda, _gedd := _a.Stat(filename)
+	if _gedd != nil {
+		return nil, _bd.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _gedd)
+	}
+	_ = _egda
+	return Read(_bcde, _egda.Size())
 }
 
-// InsertParagraphAfter adds a new empty paragraph after the relativeTo
-// paragraph.
-func (_agba *Document) InsertParagraphAfter(relativeTo Paragraph) Paragraph {
-	return _agba.insertParagraph(relativeTo, false)
-}
-func (_defdf Paragraph) addSeparateFldChar() *_bea.CT_FldChar {
-	_fbbc := _defdf.addFldChar()
-	_fbbc.FldCharTypeAttr = _bea.ST_FldCharTypeSeparate
-	return _fbbc
+// SetTop sets the top border to a specified type, color and thickness.
+func (_dfg CellBorders) SetTop(t _feg.ST_Border, c _fe.Color, thickness _ge.Distance) {
+	_dfg._bfb.Top = _feg.NewCT_Border()
+	_dgdab(_dfg._bfb.Top, t, c, thickness)
 }
 
-// SetPicture sets the watermark picture.
-func (_fabae *WatermarkPicture) SetPicture(imageRef _ga.ImageRef) {
-	_ffafa := imageRef.RelID()
-	_caca := _fabae.getShape()
-	if _fabae._fdgfa != nil {
-		_becb := _fabae._fdgfa.EG_ShapeElements
-		if len(_becb) > 0 && _becb[0].Imagedata != nil {
-			_becb[0].Imagedata.IdAttr = &_ffafa
-		}
+// SetUnhideWhenUsed controls if a semi hidden style becomes visible when used.
+func (_eagff Style) SetUnhideWhenUsed(b bool) {
+	if b {
+		_eagff._daagf.UnhideWhenUsed = _feg.NewCT_OnOff()
 	} else {
-		_bbbc := _fabae.findNode(_caca, "\u0069m\u0061\u0067\u0065\u0064\u0061\u0074a")
-		for _fbdea, _cfeb := range _bbbc.Attrs {
-			if _cfeb.Name.Local == "\u0069\u0064" {
-				_bbbc.Attrs[_fbdea].Value = _ffafa
-			}
-		}
+		_eagff._daagf.UnhideWhenUsed = nil
 	}
 }
 
-// RunProperties returns the run properties controlling text formatting within the table.
-func (_fbcag TableConditionalFormatting) RunProperties() RunProperties {
-	if _fbcag._ecbge.RPr == nil {
-		_fbcag._ecbge.RPr = _bea.NewCT_RPr()
+// SetFirstLineIndent controls the indentation of the first line in a paragraph.
+func (_fggeg ParagraphProperties) SetFirstLineIndent(m _ge.Distance) {
+	if _fggeg._gegab.Ind == nil {
+		_fggeg._gegab.Ind = _feg.NewCT_Ind()
 	}
-	return RunProperties{_fbcag._ecbge.RPr}
-}
-
-// Paragraphs returns the paragraphs defined in an endnote.
-func (_cgeg Endnote) Paragraphs() []Paragraph {
-	_fdbc := []Paragraph{}
-	for _, _dbfc := range _cgeg.content() {
-		for _, _abaga := range _dbfc.P {
-			_fdbc = append(_fdbc, Paragraph{_cgeg._cceg, _abaga})
-		}
-	}
-	return _fdbc
-}
-func (_gbgca *Document) putNode(_feac, _cagcd Node, _dcde bool) bool {
-	_gbgca.insertImageFromNode(_cagcd)
-	_gbgca.insertStyleFromNode(_cagcd)
-	switch _acea := _cagcd._ggda.(type) {
-	case *Paragraph:
-		if _bcfc, _gedd := _feac.X().(*Paragraph); _gedd {
-			_gbgca.appendParagraph(_bcfc, *_acea, _dcde)
-			return true
-		} else {
-			for _, _fgbdd := range _feac.Children {
-				if _dcff := _gbgca.putNode(_fgbdd, _cagcd, _dcde); _dcff {
-					break
-				}
-			}
-		}
-	case *Table:
-		if _gfgcc, _dgab := _feac.X().(*Paragraph); _dgab {
-			_fbba := _gbgca.appendTable(_gfgcc, *_acea, _dcde)
-			_fbba._dgca = _acea._dgca
-			return true
-		} else {
-			for _, _fgaf := range _feac.Children {
-				if _bafba := _gbgca.putNode(_fgaf, _cagcd, _dcde); _bafba {
-					break
-				}
-			}
-		}
-	}
-	return false
-}
-
-// SetAfter sets the spacing that comes after the paragraph.
-func (_fdbeb ParagraphSpacing) SetAfter(after _fc.Distance) {
-	_fdbeb._ffede.AfterAttr = &_cb.ST_TwipsMeasure{}
-	_fdbeb._ffede.AfterAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(after / _fc.Twips))
-}
-
-// AnchorDrawWrapOptions is options to set
-// wrapPolygon for wrap text through and tight.
-type AnchorDrawWrapOptions struct {
-	_cef bool
-	_dd  *_cda.CT_Point2D
-	_cbf []*_cda.CT_Point2D
-}
-
-// SetTextWrapNone unsets text wrapping so the image can float on top of the
-// text. When used in conjunction with X/Y Offset relative to the page it can be
-// used to place a logo at the top of a page at an absolute position that
-// doesn't interfere with text.
-func (_gg AnchoredDrawing) SetTextWrapNone() {
-	_gg._dgc.Choice = &_bea.WdEG_WrapTypeChoice{}
-	_gg._dgc.Choice.WrapNone = _bea.NewWdCT_WrapNone()
-}
-
-// OnOffValue represents an on/off value that can also be unset
-type OnOffValue byte
-
-func (_abaf Styles) initializeStyleDefaults() {
-	_dagga := _abaf.AddStyle("\u004e\u006f\u0072\u006d\u0061\u006c", _bea.ST_StyleTypeParagraph, true)
-	_dagga.SetName("\u004e\u006f\u0072\u006d\u0061\u006c")
-	_dagga.SetPrimaryStyle(true)
-	_dgfgc := _abaf.AddStyle("D\u0065f\u0061\u0075\u006c\u0074\u0050\u0061\u0072\u0061g\u0072\u0061\u0070\u0068Fo\u006e\u0074", _bea.ST_StyleTypeCharacter, true)
-	_dgfgc.SetName("\u0044\u0065\u0066\u0061ul\u0074\u0020\u0050\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0020\u0046\u006fn\u0074")
-	_dgfgc.SetUISortOrder(1)
-	_dgfgc.SetSemiHidden(true)
-	_dgfgc.SetUnhideWhenUsed(true)
-	_gaca := _abaf.AddStyle("\u0054i\u0074\u006c\u0065\u0043\u0068\u0061r", _bea.ST_StyleTypeCharacter, false)
-	_gaca.SetName("\u0054\u0069\u0074\u006c\u0065\u0020\u0043\u0068\u0061\u0072")
-	_gaca.SetBasedOn(_dgfgc.StyleID())
-	_gaca.SetLinkedStyle("\u0054\u0069\u0074l\u0065")
-	_gaca.SetUISortOrder(10)
-	_gaca.RunProperties().Fonts().SetASCIITheme(_bea.ST_ThemeMajorAscii)
-	_gaca.RunProperties().Fonts().SetEastAsiaTheme(_bea.ST_ThemeMajorEastAsia)
-	_gaca.RunProperties().Fonts().SetHANSITheme(_bea.ST_ThemeMajorHAnsi)
-	_gaca.RunProperties().Fonts().SetCSTheme(_bea.ST_ThemeMajorBidi)
-	_gaca.RunProperties().SetSize(28 * _fc.Point)
-	_gaca.RunProperties().SetKerning(14 * _fc.Point)
-	_gaca.RunProperties().SetCharacterSpacing(-10 * _fc.Twips)
-	_eadbg := _abaf.AddStyle("\u0054\u0069\u0074l\u0065", _bea.ST_StyleTypeParagraph, false)
-	_eadbg.SetName("\u0054\u0069\u0074l\u0065")
-	_eadbg.SetBasedOn(_dagga.StyleID())
-	_eadbg.SetNextStyle(_dagga.StyleID())
-	_eadbg.SetLinkedStyle(_gaca.StyleID())
-	_eadbg.SetUISortOrder(10)
-	_eadbg.SetPrimaryStyle(true)
-	_eadbg.ParagraphProperties().SetContextualSpacing(true)
-	_eadbg.RunProperties().Fonts().SetASCIITheme(_bea.ST_ThemeMajorAscii)
-	_eadbg.RunProperties().Fonts().SetEastAsiaTheme(_bea.ST_ThemeMajorEastAsia)
-	_eadbg.RunProperties().Fonts().SetHANSITheme(_bea.ST_ThemeMajorHAnsi)
-	_eadbg.RunProperties().Fonts().SetCSTheme(_bea.ST_ThemeMajorBidi)
-	_eadbg.RunProperties().SetSize(28 * _fc.Point)
-	_eadbg.RunProperties().SetKerning(14 * _fc.Point)
-	_eadbg.RunProperties().SetCharacterSpacing(-10 * _fc.Twips)
-	_bcdaa := _abaf.AddStyle("T\u0061\u0062\u006c\u0065\u004e\u006f\u0072\u006d\u0061\u006c", _bea.ST_StyleTypeTable, false)
-	_bcdaa.SetName("\u004e\u006f\u0072m\u0061\u006c\u0020\u0054\u0061\u0062\u006c\u0065")
-	_bcdaa.SetUISortOrder(99)
-	_bcdaa.SetSemiHidden(true)
-	_bcdaa.SetUnhideWhenUsed(true)
-	_bcdaa.X().TblPr = _bea.NewCT_TblPrBase()
-	_fccg := NewTableWidth()
-	_bcdaa.X().TblPr.TblInd = _fccg.X()
-	_fccg.SetValue(0 * _fc.Dxa)
-	_bcdaa.X().TblPr.TblCellMar = _bea.NewCT_TblCellMar()
-	_fccg = NewTableWidth()
-	_bcdaa.X().TblPr.TblCellMar.Top = _fccg.X()
-	_fccg.SetValue(0 * _fc.Dxa)
-	_fccg = NewTableWidth()
-	_bcdaa.X().TblPr.TblCellMar.Bottom = _fccg.X()
-	_fccg.SetValue(0 * _fc.Dxa)
-	_fccg = NewTableWidth()
-	_bcdaa.X().TblPr.TblCellMar.Left = _fccg.X()
-	_fccg.SetValue(108 * _fc.Dxa)
-	_fccg = NewTableWidth()
-	_bcdaa.X().TblPr.TblCellMar.Right = _fccg.X()
-	_fccg.SetValue(108 * _fc.Dxa)
-	_eadaa := _abaf.AddStyle("\u004e\u006f\u004c\u0069\u0073\u0074", _bea.ST_StyleTypeNumbering, false)
-	_eadaa.SetName("\u004eo\u0020\u004c\u0069\u0073\u0074")
-	_eadaa.SetUISortOrder(1)
-	_eadaa.SetSemiHidden(true)
-	_eadaa.SetUnhideWhenUsed(true)
-	_deef := []_fc.Distance{16, 13, 12, 11, 11, 11, 11, 11, 11}
-	_ebea := []_fc.Distance{240, 40, 40, 40, 40, 40, 40, 40, 40}
-	for _cead := 0; _cead < 9; _cead++ {
-		_dacf := _fd.Sprintf("\u0048e\u0061\u0064\u0069\u006e\u0067\u0025d", _cead+1)
-		_fcbeb := _abaf.AddStyle(_dacf+"\u0043\u0068\u0061\u0072", _bea.ST_StyleTypeCharacter, false)
-		_fcbeb.SetName(_fd.Sprintf("\u0048e\u0061d\u0069\u006e\u0067\u0020\u0025\u0064\u0020\u0043\u0068\u0061\u0072", _cead+1))
-		_fcbeb.SetBasedOn(_dgfgc.StyleID())
-		_fcbeb.SetLinkedStyle(_dacf)
-		_fcbeb.SetUISortOrder(9 + _cead)
-		_fcbeb.RunProperties().SetSize(_deef[_cead] * _fc.Point)
-		_eggdg := _abaf.AddStyle(_dacf, _bea.ST_StyleTypeParagraph, false)
-		_eggdg.SetName(_fd.Sprintf("\u0068\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0025\u0064", _cead+1))
-		_eggdg.SetNextStyle(_dagga.StyleID())
-		_eggdg.SetLinkedStyle(_eggdg.StyleID())
-		_eggdg.SetUISortOrder(9 + _cead)
-		_eggdg.SetPrimaryStyle(true)
-		_eggdg.ParagraphProperties().SetKeepNext(true)
-		_eggdg.ParagraphProperties().SetSpacing(_ebea[_cead]*_fc.Twips, 0)
-		_eggdg.ParagraphProperties().SetOutlineLevel(_cead)
-		_eggdg.RunProperties().SetSize(_deef[_cead] * _fc.Point)
-	}
-}
-
-// Copy makes a deep copy of the document by saving and reading it back.
-// It can be useful to avoid sharing common data between two documents.
-func (_eead *Document) Copy() (*Document, error) {
-	_gabd := _g.NewBuffer([]byte{})
-	_gcg := _eead.save(_gabd, _eead._feg)
-	if _gcg != nil {
-		return nil, _gcg
-	}
-	_ggg := _gabd.Bytes()
-	_agde := _g.NewReader(_ggg)
-	return _fbee(_agde, int64(_agde.Len()), _eead._feg)
-}
-func _edbf() *_ce.Formulas {
-	_bbeaf := _ce.NewFormulas()
-	_bbeaf.F = []*_ce.CT_F{_gag.CreateFormula("\u0069\u0066 \u006c\u0069\u006e\u0065\u0044\u0072\u0061\u0077\u006e\u0020\u0070\u0069\u0078\u0065\u006c\u004c\u0069\u006e\u0065\u0057\u0069\u0064th\u0020\u0030"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0030\u0020\u0031\u0020\u0030"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0030\u0020\u0030\u0020\u0040\u0031"), _gag.CreateFormula("p\u0072\u006f\u0064\u0020\u0040\u0032\u0020\u0031\u0020\u0032"), _gag.CreateFormula("\u0070r\u006f\u0064\u0020\u0040\u0033\u0020\u0032\u0031\u0036\u0030\u0030 \u0070\u0069\u0078\u0065\u006c\u0057\u0069\u0064\u0074\u0068"), _gag.CreateFormula("\u0070r\u006f\u0064\u0020\u00403\u0020\u0032\u0031\u0036\u00300\u0020p\u0069x\u0065\u006c\u0048\u0065\u0069\u0067\u0068t"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0030\u0020\u0030\u0020\u0031"), _gag.CreateFormula("p\u0072\u006f\u0064\u0020\u0040\u0036\u0020\u0031\u0020\u0032"), _gag.CreateFormula("\u0070r\u006f\u0064\u0020\u0040\u0037\u0020\u0032\u0031\u0036\u0030\u0030 \u0070\u0069\u0078\u0065\u006c\u0057\u0069\u0064\u0074\u0068"), _gag.CreateFormula("\u0073\u0075\u006d\u0020\u0040\u0038\u0020\u0032\u00316\u0030\u0030\u0020\u0030"), _gag.CreateFormula("\u0070r\u006f\u0064\u0020\u00407\u0020\u0032\u0031\u0036\u00300\u0020p\u0069x\u0065\u006c\u0048\u0065\u0069\u0067\u0068t"), _gag.CreateFormula("\u0073u\u006d \u0040\u0031\u0030\u0020\u0032\u0031\u0036\u0030\u0030\u0020\u0030")}
-	return _bbeaf
-}
-
-// SetHeadingLevel sets a heading level and style based on the level to a
-// paragraph.  The default styles for a new gooffice document support headings
-// from level 1 to 8.
-func (_egab ParagraphProperties) SetHeadingLevel(idx int) {
-	_egab.SetStyle(_fd.Sprintf("\u0048e\u0061\u0064\u0069\u006e\u0067\u0025d", idx))
-	if _egab._dfaf.NumPr == nil {
-		_egab._dfaf.NumPr = _bea.NewCT_NumPr()
-	}
-	_egab._dfaf.NumPr.Ilvl = _bea.NewCT_DecimalNumber()
-	_egab._dfaf.NumPr.Ilvl.ValAttr = int64(idx)
-}
-
-// SetTopPct sets the cell top margin
-func (_gfg CellMargins) SetTopPct(pct float64) {
-	_gfg._cdae.Top = _bea.NewCT_TblWidth()
-	_aff(_gfg._cdae.Top, pct)
-}
-
-// ComplexSizeMeasure returns font with its measure which can be mm, cm, in, pt, pc or pi.
-func (_efgfe ParagraphProperties) ComplexSizeMeasure() string {
-	if _ggeb := _efgfe._dfaf.RPr.SzCs; _ggeb != nil {
-		_gebca := _ggeb.ValAttr
-		if _gebca.ST_PositiveUniversalMeasure != nil {
-			return *_gebca.ST_PositiveUniversalMeasure
-		}
-	}
-	return ""
-}
-
-// SetXOffset sets the X offset for an image relative to the origin.
-func (_eag AnchoredDrawing) SetXOffset(x _fc.Distance) {
-	_eag._dgc.PositionH.Choice = &_bea.WdCT_PosHChoice{}
-	_eag._dgc.PositionH.Choice.PosOffset = _af.Int32(int32(x / _fc.EMU))
-}
-
-// ReplaceText replace the text inside node.
-func (_gadb *Node) ReplaceText(oldText, newText string) {
-	switch _ggedb := _gadb.X().(type) {
-	case *Paragraph:
-		for _, _egaea := range _ggedb.Runs() {
-			for _, _eeeg := range _egaea._adaad.EG_RunInnerContent {
-				if _eeeg.T != nil {
-					_ffda := _eeeg.T.Content
-					_ffda = _c.ReplaceAll(_ffda, oldText, newText)
-					_eeeg.T.Content = _ffda
-				}
-			}
-		}
-	}
-	for _, _daefc := range _gadb.Children {
-		_daefc.ReplaceText(oldText, newText)
-	}
-}
-
-// SetKeepOnOnePage controls if all lines in a paragraph are kept on the same
-// page.
-func (_ceeg ParagraphProperties) SetKeepOnOnePage(b bool) {
-	if !b {
-		_ceeg._dfaf.KeepLines = nil
+	if m == _ge.Zero {
+		_fggeg._gegab.Ind.FirstLineAttr = nil
 	} else {
-		_ceeg._dfaf.KeepLines = _bea.NewCT_OnOff()
+		_fggeg._gegab.Ind.FirstLineAttr = &_ff.ST_TwipsMeasure{}
+		_fggeg._gegab.Ind.FirstLineAttr.ST_UnsignedDecimalNumber = _d.Uint64(uint64(m / _ge.Twips))
 	}
 }
 
 // SetFormat sets the numbering format.
-func (_edgd NumberingLevel) SetFormat(f _bea.ST_NumberFormat) {
-	if _edgd._dagc.NumFmt == nil {
-		_edgd._dagc.NumFmt = _bea.NewCT_NumFmt()
+func (_fcac NumberingLevel) SetFormat(f _feg.ST_NumberFormat) {
+	if _fcac._fedb.NumFmt == nil {
+		_fcac._fedb.NumFmt = _feg.NewCT_NumFmt()
 	}
-	_edgd._dagc.NumFmt.ValAttr = f
-}
-func (_aace Paragraph) addEndBookmark(_dafa int64) *_bea.CT_MarkupRange {
-	_eccgd := _bea.NewEG_PContent()
-	_aace._eagd.EG_PContent = append(_aace._eagd.EG_PContent, _eccgd)
-	_caccc := _bea.NewEG_ContentRunContent()
-	_gfce := _bea.NewEG_RunLevelElts()
-	_febg := _bea.NewEG_RangeMarkupElements()
-	_cggg := _bea.NewCT_MarkupRange()
-	_cggg.IdAttr = _dafa
-	_febg.BookmarkEnd = _cggg
-	_eccgd.EG_ContentRunContent = append(_eccgd.EG_ContentRunContent, _caccc)
-	_caccc.EG_RunLevelElts = append(_caccc.EG_RunLevelElts, _gfce)
-	_gfce.EG_RangeMarkupElements = append(_gfce.EG_RangeMarkupElements, _febg)
-	return _cggg
+	_fcac._fedb.NumFmt.ValAttr = f
 }
 
-// SetHangingIndent controls the hanging indent of the paragraph.
-func (_dddgg ParagraphStyleProperties) SetHangingIndent(m _fc.Distance) {
-	if _dddgg._gfee.Ind == nil {
-		_dddgg._gfee.Ind = _bea.NewCT_Ind()
-	}
-	if m == _fc.Zero {
-		_dddgg._gfee.Ind.HangingAttr = nil
-	} else {
-		_dddgg._gfee.Ind.HangingAttr = &_cb.ST_TwipsMeasure{}
-		_dddgg._gfee.Ind.HangingAttr.ST_UnsignedDecimalNumber = _af.Uint64(uint64(m / _fc.Twips))
+// SetFollowImageShape sets wrapPath to follow image shape,
+// if nil return wrapPath that follow image size.
+func (_gae AnchorDrawWrapOptions) SetFollowImageShape(val bool) {
+	_gae._eaa = val
+	if !val {
+		_eee, _dee := _cfb()
+		_gae._ffd = _eee
+		_gae._ec = _dee
 	}
 }
 
-// SetRight sets the right border to a specified type, color and thickness.
-func (_dgbd TableBorders) SetRight(t _bea.ST_Border, c _adb.Color, thickness _fc.Distance) {
-	_dgbd._gcdf.Right = _bea.NewCT_Border()
-	_feadc(_dgbd._gcdf.Right, t, c, thickness)
-}
-func _ebbad() *_ce.Imagedata {
-	_ggebb := _ce.NewImagedata()
-	_gcdbc := "\u0072\u0049\u0064\u0031"
-	_ddadff := "\u0057A\u0054\u0045\u0052\u004d\u0041\u0052K"
-	_ggebb.IdAttr = &_gcdbc
-	_ggebb.TitleAttr = &_ddadff
-	return _ggebb
-}
+var _gcc = false
 
-// SetCalcOnExit marks if a FormField should be CalcOnExit or not.
-func (_dfee FormField) SetCalcOnExit(calcOnExit bool) {
-	_cgcd := _bea.NewCT_OnOff()
-	_cgcd.ValAttr = &_cb.ST_OnOff{Bool: &calcOnExit}
-	_dfee._cbde.CalcOnExit = []*_bea.CT_OnOff{_cgcd}
-}
-
-// SetName marks sets a name attribute for a FormField.
-func (_aacbf FormField) SetName(name string) {
-	_gecc := _bea.NewCT_FFName()
-	_gecc.ValAttr = &name
-	_aacbf._cbde.Name = []*_bea.CT_FFName{_gecc}
-}
-
-// SetItalic sets the run to italic.
-func (_adcbc RunProperties) SetItalic(b bool) {
-	if !b {
-		_adcbc._gbdb.I = nil
-		_adcbc._gbdb.ICs = nil
-	} else {
-		_adcbc._gbdb.I = _bea.NewCT_OnOff()
-		_adcbc._gbdb.ICs = _bea.NewCT_OnOff()
-	}
-}
-
-// SetRight sets the cell right margin
-func (_cdb CellMargins) SetRight(d _fc.Distance) {
-	_cdb._cdae.Right = _bea.NewCT_TblWidth()
-	_age(_cdb._cdae.Right, d)
-}
-
-// AddBreak adds a line break to a run.
-func (_dagg Run) AddBreak() { _bdbb := _dagg.newIC(); _bdbb.Br = _bea.NewCT_Br() }
-func (_abdd Paragraph) addFldChar() *_bea.CT_FldChar {
-	_baae := _abdd.AddRun()
-	_bfbae := _baae.X()
-	_aeac := _bea.NewEG_RunInnerContent()
-	_bbea := _bea.NewCT_FldChar()
-	_aeac.FldChar = _bbea
-	_bfbae.EG_RunInnerContent = append(_bfbae.EG_RunInnerContent, _aeac)
-	return _bbea
-}
-
-// SetRightPct sets the cell right margin
-func (_gbb CellMargins) SetRightPct(pct float64) {
-	_gbb._cdae.Right = _bea.NewCT_TblWidth()
-	_aff(_gbb._cdae.Right, pct)
-}
-
-// X returns the inner wrapped type
-func (_cae CellBorders) X() *_bea.CT_TcBorders { return _cae._gf }
-
-// X returns the inner wrapped XML type.
-func (_eabeg Fonts) X() *_bea.CT_Fonts { return _eabeg._feae }
-
-// Font returns the name of paragraph font family.
-func (_dgfe ParagraphProperties) Font() string {
-	if _daefb := _dgfe._dfaf.RPr.RFonts; _daefb != nil {
-		if _daefb.AsciiAttr != nil {
-			return *_daefb.AsciiAttr
-		} else if _daefb.HAnsiAttr != nil {
-			return *_daefb.HAnsiAttr
-		} else if _daefb.CsAttr != nil {
-			return *_daefb.CsAttr
+// GetColor returns the color.Color object representing the run color.
+func (_gcebf RunProperties) GetColor() _fe.Color {
+	if _edfe := _gcebf._dbad.Color; _edfe != nil {
+		_cbfg := _edfe.ValAttr
+		if _cbfg.ST_HexColorRGB != nil {
+			return _fe.FromHex(*_cbfg.ST_HexColorRGB)
 		}
 	}
-	return ""
+	return _fe.Color{}
 }
 
-// SetToolTip sets the tooltip text for a hyperlink.
-func (_ggef HyperLink) SetToolTip(text string) {
-	if text == "" {
-		_ggef._baaf.TooltipAttr = nil
-	} else {
-		_ggef._baaf.TooltipAttr = _af.String(text)
-	}
+// SetThemeShade sets the shade based off the theme color.
+func (_gfed Color) SetThemeShade(s uint8) {
+	_gac := _bd.Sprintf("\u0025\u0030\u0032\u0078", s)
+	_gfed._cbg.ThemeShadeAttr = &_gac
 }
 
-// X returns the inner wrapped XML type.
-func (_abb Cell) X() *_bea.CT_Tc { return _abb._gge }
-
-// SetStyle sets the style of a paragraph.
-func (_gbefd ParagraphProperties) SetStyle(s string) {
-	if s == "" {
-		_gbefd._dfaf.PStyle = nil
-	} else {
-		_gbefd._dfaf.PStyle = _bea.NewCT_String()
-		_gbefd._dfaf.PStyle.ValAttr = s
+// SetTextWrapThrough sets the text wrap to through with a give wrap type.
+func (_bdg AnchoredDrawing) SetTextWrapThrough(option *AnchorDrawWrapOptions) {
+	_bdg._cg.Choice = &_feg.WdEG_WrapTypeChoice{}
+	_bdg._cg.Choice.WrapThrough = _feg.NewWdCT_WrapThrough()
+	_bdg._cg.Choice.WrapThrough.WrapTextAttr = _feg.WdST_WrapTextBothSides
+	_gee := false
+	_bdg._cg.Choice.WrapThrough.WrapPolygon.EditedAttr = &_gee
+	if option == nil {
+		option = NewAnchorDrawWrapOptions()
 	}
-}
-func (_gfed *Document) appendTable(_bafc *Paragraph, _adab Table, _bcca bool) Table {
-	_gdff := _gfed._gdf.Body
-	_gfdc := _bea.NewEG_BlockLevelElts()
-	_gfed._gdf.Body.EG_BlockLevelElts = append(_gfed._gdf.Body.EG_BlockLevelElts, _gfdc)
-	_adee := _bea.NewEG_ContentBlockContent()
-	_gfdc.EG_ContentBlockContent = append(_gfdc.EG_ContentBlockContent, _adee)
-	if _bafc != nil {
-		_efed := _bafc.X()
-		for _ddc, _afc := range _gdff.EG_BlockLevelElts {
-			for _, _fde := range _afc.EG_ContentBlockContent {
-				for _cgd, _eddg := range _adee.P {
-					if _eddg == _efed {
-						_aef := _adab.X()
-						_ggaf := _bea.NewEG_BlockLevelElts()
-						_fdbe := _bea.NewEG_ContentBlockContent()
-						_ggaf.EG_ContentBlockContent = append(_ggaf.EG_ContentBlockContent, _fdbe)
-						_fdbe.Tbl = append(_fdbe.Tbl, _aef)
-						_gdff.EG_BlockLevelElts = append(_gdff.EG_BlockLevelElts, nil)
-						if _bcca {
-							copy(_gdff.EG_BlockLevelElts[_ddc+1:], _gdff.EG_BlockLevelElts[_ddc:])
-							_gdff.EG_BlockLevelElts[_ddc] = _ggaf
-							if _cgd != 0 {
-								_egdb := _bea.NewEG_BlockLevelElts()
-								_eadb := _bea.NewEG_ContentBlockContent()
-								_egdb.EG_ContentBlockContent = append(_egdb.EG_ContentBlockContent, _eadb)
-								_eadb.P = _fde.P[:_cgd]
-								_gdff.EG_BlockLevelElts = append(_gdff.EG_BlockLevelElts, nil)
-								copy(_gdff.EG_BlockLevelElts[_ddc+1:], _gdff.EG_BlockLevelElts[_ddc:])
-								_gdff.EG_BlockLevelElts[_ddc] = _egdb
-							}
-							_fde.P = _fde.P[_cgd:]
-						} else {
-							copy(_gdff.EG_BlockLevelElts[_ddc+2:], _gdff.EG_BlockLevelElts[_ddc+1:])
-							_gdff.EG_BlockLevelElts[_ddc+1] = _ggaf
-							if _cgd != len(_fde.P)-1 {
-								_ebeb := _bea.NewEG_BlockLevelElts()
-								_egea := _bea.NewEG_ContentBlockContent()
-								_ebeb.EG_ContentBlockContent = append(_ebeb.EG_ContentBlockContent, _egea)
-								_egea.P = _fde.P[_cgd+1:]
-								_gdff.EG_BlockLevelElts = append(_gdff.EG_BlockLevelElts, nil)
-								copy(_gdff.EG_BlockLevelElts[_ddc+3:], _gdff.EG_BlockLevelElts[_ddc+2:])
-								_gdff.EG_BlockLevelElts[_ddc+2] = _ebeb
-							}
-							_fde.P = _fde.P[:_cgd+1]
-						}
-						break
-					}
-				}
-				for _, _gdfg := range _fde.Tbl {
-					_dadc := _adaa(_gdfg, _efed, _bcca)
-					if _dadc != nil {
-						break
-					}
-				}
-			}
-		}
-	} else {
-		_adee.Tbl = append(_adee.Tbl, _adab.X())
-	}
-	return Table{_gfed, _adab.X()}
+	_bdg._cg.Choice.WrapThrough.WrapPolygon.Start = option.GetWrapPathStart()
+	_bdg._cg.Choice.WrapThrough.WrapPolygon.LineTo = option.GetWrapPathLineTo()
+	_bdg._cg.LayoutInCellAttr = true
+	_bdg._cg.AllowOverlapAttr = true
 }
 
-// FormFields extracts all of the fields from a document.  They can then be
-// manipulated via the methods on the field and the document saved.
-func (_abg *Document) FormFields() []FormField {
-	_dccf := []FormField{}
-	for _, _baea := range _abg.Paragraphs() {
-		_cfg := _baea.Runs()
-		for _bdga, _ecgd := range _cfg {
-			for _, _ffbgb := range _ecgd._adaad.EG_RunInnerContent {
-				if _ffbgb.FldChar == nil || _ffbgb.FldChar.FfData == nil {
-					continue
-				}
-				if _ffbgb.FldChar.FldCharTypeAttr == _bea.ST_FldCharTypeBegin {
-					if len(_ffbgb.FldChar.FfData.Name) == 0 || _ffbgb.FldChar.FfData.Name[0].ValAttr == nil {
-						continue
-					}
-					_ggdd := FormField{_cbde: _ffbgb.FldChar.FfData}
-					if _ffbgb.FldChar.FfData.TextInput != nil {
-						for _dbfff := _bdga + 1; _dbfff < len(_cfg)-1; _dbfff++ {
-							if len(_cfg[_dbfff]._adaad.EG_RunInnerContent) == 0 {
-								continue
-							}
-							_cdaa := _cfg[_dbfff]._adaad.EG_RunInnerContent[0]
-							if _cdaa.FldChar != nil && _cdaa.FldChar.FldCharTypeAttr == _bea.ST_FldCharTypeSeparate {
-								if len(_cfg[_dbfff+1]._adaad.EG_RunInnerContent) == 0 {
-									continue
-								}
-								if _cfg[_dbfff+1]._adaad.EG_RunInnerContent[0].FldChar == nil {
-									_ggdd._gcbd = _cfg[_dbfff+1]._adaad.EG_RunInnerContent[0]
-									break
-								}
-							}
-						}
-					}
-					_dccf = append(_dccf, _ggdd)
-				}
-			}
-		}
-	}
-	return _dccf
+// SetCellSpacingPercent sets the cell spacing within a table to a percent width.
+func (_egbg TableProperties) SetCellSpacingPercent(pct float64) {
+	_egbg._bgace.TblCellSpacing = _feg.NewCT_TblWidth()
+	_egbg._bgace.TblCellSpacing.TypeAttr = _feg.ST_TblWidthPct
+	_egbg._bgace.TblCellSpacing.WAttr = &_feg.ST_MeasurementOrPercent{}
+	_egbg._bgace.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent = &_feg.ST_DecimalNumberOrPercent{}
+	_egbg._bgace.TblCellSpacing.WAttr.ST_DecimalNumberOrPercent.ST_UnqualifiedPercentage = _d.Int64(int64(pct * 50))
+}
+
+// SetSize sets the size of the displayed image on the page.
+func (_dddc InlineDrawing) SetSize(w, h _ge.Distance) {
+	_dddc._feag.Extent.CxAttr = int64(float64(w*_ge.Pixel72) / _ge.EMU)
+	_dddc._feag.Extent.CyAttr = int64(float64(h*_ge.Pixel72) / _ge.EMU)
 }

@@ -1,443 +1,581 @@
 package terms
 
 import (
-	_bf "encoding/xml"
-	_c "fmt"
+	_d "encoding/xml"
+	_a "fmt"
 
-	_g "bitbucket.org/shenghui0779/gooffice"
-	_cc "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_e "bitbucket.org/shenghui0779/gooffice/schema/purl.org/dc/elements"
+	_f "bitbucket.org/shenghui0779/gooffice"
+	_e "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_c "bitbucket.org/shenghui0779/gooffice/schema/purl.org/dc/elements"
 )
 
-type ElementsAndRefinementsGroupChoice struct{ Any []*_e.Any }
+// Validate validates the ElementsAndRefinementsGroupChoice and its children
+func (_baa *ElementsAndRefinementsGroupChoice) Validate() error {
+	return _baa.ValidateWithPath("\u0045\u006c\u0065\u006d\u0065\u006et\u0073\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006et\u0073\u0047\u0072\u006f\u0075\u0070\u0043h\u006f\u0069\u0063\u0065")
+}
 
-func (_bad *W3CDTF) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
+// ValidateWithPath validates the W3CDTF and its children, prefixing error messages with path
+func (_ageb *W3CDTF) ValidateWithPath(path string) error { return nil }
+
+// Validate validates the ElementsAndRefinementsGroup and its children
+func (_ac *ElementsAndRefinementsGroup) Validate() error {
+	return _ac.ValidateWithPath("E\u006c\u0065\u006d\u0065\u006e\u0074s\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065m\u0065\u006e\u0074s\u0047r\u006f\u0075\u0070")
+}
+func (_efea *Point) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
 	for {
-		_affe, _cdff := d.Token()
-		if _cdff != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u00573\u0043\u0044T\u0046\u003a\u0020\u0025\u0073", _cdff)
+		_fba, _edc := d.Token()
+		if _edc != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0050\u006f\u0069\u006et\u003a\u0020\u0025\u0073", _edc)
 		}
-		if _eed, _cbfb := _affe.(_bf.EndElement); _cbfb && _eed.Name == start.Name {
+		if _gcgd, _cdc := _fba.(_d.EndElement); _cdc && _gcgd.Name == start.Name {
 			break
 		}
 	}
 	return nil
 }
-func (_adba *RFC1766) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0052F\u0043\u0031\u0037\u0036\u0036"
+func (_ab *ISO3166) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0049S\u004f\u0033\u0031\u0036\u0036"
 	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func (_edf *Point) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0050\u006f\u0069n\u0074"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
-// ValidateWithPath validates the ISO3166 and its children, prefixing error messages with path
-func (_efd *ISO3166) ValidateWithPath(path string) error { return nil }
+// Validate validates the URI and its children
+func (_dbe *URI) Validate() error { return _dbe.ValidateWithPath("\u0055\u0052\u0049") }
 
-// ValidateWithPath validates the ElementOrRefinementContainer and its children, prefixing error messages with path
-func (_de *ElementOrRefinementContainer) ValidateWithPath(path string) error {
-	for _bge, _ccf := range _de.Choice {
-		if _dbc := _ccf.ValidateWithPath(_c.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _bge)); _dbc != nil {
-			return _dbc
-		}
-	}
-	return nil
-}
-func (_gdbe *UDC) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
+type W3CDTF struct{}
+
+func (_fb *ISO639_2) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
 	for {
-		_dbd, _becg := d.Token()
-		if _becg != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0055\u0044\u0043\u003a\u0020\u0025\u0073", _becg)
+		_ggg, _acc := d.Token()
+		if _acc != nil {
+			return _a.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0049\u0053\u004f6\u0033\u0039\u005f\u0032: \u0025\u0073", _acc)
 		}
-		if _ddf, _cfa := _dbd.(_bf.EndElement); _cfa && _ddf.Name == start.Name {
+		if _beb, _ed := _ggg.(_d.EndElement); _ed && _beb.Name == start.Name {
 			break
 		}
 	}
 	return nil
 }
-func (_fg *DCMIType) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
+func (_ecf *LCC) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u004c\u0043\u0043"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_ga *DCMIType) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
 	start.Name.Local = "\u0044\u0043\u004d\u0049\u0054\u0079\u0070\u0065"
 	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
 type RFC3066 struct{}
-
-// Validate validates the LCSH and its children
-func (_eec *LCSH) Validate() error { return _eec.ValidateWithPath("\u004c\u0043\u0053\u0048") }
-func NewRFC3066() *RFC3066         { _eac := &RFC3066{}; return _eac }
-
-// Validate validates the MESH and its children
-func (_gfef *MESH) Validate() error { return _gfef.ValidateWithPath("\u004d\u0045\u0053\u0048") }
-func (_a *Box) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0042\u006f\u0078"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the DDC and its children
-func (_ae *DDC) Validate() error { return _ae.ValidateWithPath("\u0044\u0044\u0043") }
-
-// Validate validates the TGN and its children
-func (_fef *TGN) Validate() error { return _fef.ValidateWithPath("\u0054\u0047\u004e") }
-func (_ccd *DCMIType) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_gf, _bfgc := d.Token()
-		if _bfgc != nil {
-			return _c.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0044\u0043\u004dI\u0054\u0079\u0070\u0065: \u0025\u0073", _bfgc)
-		}
-		if _ccb, _cg := _gf.(_bf.EndElement); _cg && _ccb.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-type RFC1766 struct{}
+type LCC struct{}
 
 // Validate validates the ISO639_2 and its children
-func (_ce *ISO639_2) Validate() error {
-	return _ce.ValidateWithPath("\u0049\u0053\u004f\u0036\u0033\u0039\u005f\u0032")
+func (_bea *ISO639_2) Validate() error {
+	return _bea.ValidateWithPath("\u0049\u0053\u004f\u0036\u0033\u0039\u005f\u0032")
 }
-func (_bgee *RFC3066) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
+func NewDCMIType() *DCMIType { _da := &DCMIType{}; return _da }
+
+// ValidateWithPath validates the ISO3166 and its children, prefixing error messages with path
+func (_efed *ISO3166) ValidateWithPath(path string) error { return nil }
+
+// Validate validates the TGN and its children
+func (_accc *TGN) Validate() error { return _accc.ValidateWithPath("\u0054\u0047\u004e") }
+func (_gabe *ElementsAndRefinementsGroup) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_deb:
 	for {
-		_dbg, _bec := d.Token()
-		if _bec != nil {
-			return _c.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0052\u0046\u0043\u0033\u0030\u0036\u0036\u003a\u0020\u0025\u0073", _bec)
+		_fee, _cb := d.Token()
+		if _cb != nil {
+			return _cb
 		}
-		if _fee, _ade := _dbg.(_bf.EndElement); _ade && _fee.Name == start.Name {
+		switch _gabc := _fee.(type) {
+		case _d.StartElement:
+			switch _gabc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
+				_cfd := NewElementsAndRefinementsGroupChoice()
+				if _aaf := d.DecodeElement(&_cfd.Any, &_gabc); _aaf != nil {
+					return _aaf
+				}
+				_gabe.Choice = append(_gabe.Choice, _cfd)
+			default:
+				_e.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006ce\u006d\u0065\u006e\u0074\u0073\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006et\u0073\u0047\u0072\u006f\u0075\u0070\u0020\u0025\u0076", _gabc.Name)
+				if _gca := d.Skip(); _gca != nil {
+					return _gca
+				}
+			}
+		case _d.EndElement:
+			break _deb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_gbd *RFC3066) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_egf, _ceg := d.Token()
+		if _ceg != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0052\u0046\u0043\u0033\u0030\u0036\u0036\u003a\u0020\u0025\u0073", _ceg)
+		}
+		if _gce, _eae := _egf.(_d.EndElement); _eae && _gce.Name == start.Name {
 			break
 		}
 	}
 	return nil
 }
-
-type DCMIType struct{}
-
-func NewPoint() *Point { _afda := &Point{}; return _afda }
-
-type ISO3166 struct{}
-
-func (_eg *ElementOrRefinementContainer) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0065\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072"
+func (_gee *TGN) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0054\u0047\u004e"
 	e.EncodeToken(start)
-	if _eg.Choice != nil {
-		for _, _db := range _eg.Choice {
-			_db.MarshalXML(e, _bf.StartElement{})
-		}
-	}
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
-
-// ValidateWithPath validates the Point and its children, prefixing error messages with path
-func (_edfe *Point) ValidateWithPath(path string) error { return nil }
-
-// ValidateWithPath validates the DDC and its children, prefixing error messages with path
-func (_ccc *DDC) ValidateWithPath(path string) error { return nil }
-func (_efa *IMT) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_gg, _cda := d.Token()
-		if _cda != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0049\u004d\u0054\u003a\u0020\u0025\u0073", _cda)
-		}
-		if _aga, _ccdf := _gg.(_bf.EndElement); _ccdf && _aga.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the ElementsAndRefinementsGroup and its children, prefixing error messages with path
-func (_gff *ElementsAndRefinementsGroup) ValidateWithPath(path string) error {
-	for _gbg, _afd := range _gff.Choice {
-		if _be := _afd.ValidateWithPath(_c.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _gbg)); _be != nil {
-			return _be
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the UDC and its children, prefixing error messages with path
-func (_bab *UDC) ValidateWithPath(path string) error { return nil }
-
-// ValidateWithPath validates the LCC and its children, prefixing error messages with path
-func (_aea *LCC) ValidateWithPath(path string) error { return nil }
-
-type Point struct{}
-
-func (_bafg *MESH) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u004d\u0045\u0053\u0048"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func (_age *TGN) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_afb, _abc := d.Token()
-		if _abc != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0054\u0047\u004e\u003a\u0020\u0025\u0073", _abc)
-		}
-		if _abb, _add := _afb.(_bf.EndElement); _add && _abb.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-// Validate validates the W3CDTF and its children
-func (_afa *W3CDTF) Validate() error {
-	return _afa.ValidateWithPath("\u0057\u0033\u0043\u0044\u0054\u0046")
-}
-func (_bda *URI) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0055\u0052\u0049"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func NewDCMIType() *DCMIType { _ee := &DCMIType{}; return _ee }
-
-// Validate validates the ElementsAndRefinementsGroupChoice and its children
-func (_eef *ElementsAndRefinementsGroupChoice) Validate() error {
-	return _eef.ValidateWithPath("\u0045\u006c\u0065\u006d\u0065\u006et\u0073\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006et\u0073\u0047\u0072\u006f\u0075\u0070\u0043h\u006f\u0069\u0063\u0065")
-}
-
-type URI struct{}
-
-// ValidateWithPath validates the ElementsAndRefinementsGroupChoice and its children, prefixing error messages with path
-func (_ad *ElementsAndRefinementsGroupChoice) ValidateWithPath(path string) error {
-	for _dgg, _ebc := range _ad.Any {
-		if _cbf := _ebc.ValidateWithPath(_c.Sprintf("\u0025\u0073\u002f\u0041\u006e\u0079\u005b\u0025\u0064\u005d", path, _dgg)); _cbf != nil {
-			return _cbf
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the RFC1766 and its children, prefixing error messages with path
-func (_gfea *RFC1766) ValidateWithPath(path string) error { return nil }
-func (_baa *LCSH) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u004c\u0043\u0053\u0048"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func NewDDC() *DDC { _gb := &DDC{}; return _gb }
-
-// ValidateWithPath validates the URI and its children, prefixing error messages with path
-func (_ccccb *URI) ValidateWithPath(path string) error { return nil }
-func (_bb *DDC) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0044\u0044\u0043"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func (_dde *Point) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_cge, _eeb := d.Token()
-		if _eeb != nil {
-			return _c.Errorf("\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0050\u006f\u0069\u006et\u003a\u0020\u0025\u0073", _eeb)
-		}
-		if _ga, _cf := _cge.(_bf.EndElement); _cf && _ga.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func (_fed *URI) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_eea, _cbfd := d.Token()
-		if _cbfd != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0055\u0052\u0049\u003a\u0020\u0025\u0073", _cbfd)
-		}
-		if _eda, _cfe := _eea.(_bf.EndElement); _cfe && _eda.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func (_gfb *Period) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0050\u0065\u0072\u0069\u006f\u0064"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the Period and its children
-func (_ff *Period) Validate() error {
-	return _ff.ValidateWithPath("\u0050\u0065\u0072\u0069\u006f\u0064")
-}
-
-// ValidateWithPath validates the RFC3066 and its children, prefixing error messages with path
-func (_fbe *RFC3066) ValidateWithPath(path string) error { return nil }
-func NewLCSH() *LCSH                                     { _dcd := &LCSH{}; return _dcd }
-
-// Validate validates the Point and its children
-func (_acfe *Point) Validate() error { return _acfe.ValidateWithPath("\u0050\u006f\u0069n\u0074") }
-
-// ValidateWithPath validates the LCSH and its children, prefixing error messages with path
-func (_egeg *LCSH) ValidateWithPath(path string) error { return nil }
-func (_dae *ISO639_2) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0049\u0053\u004f\u0036\u0033\u0039\u002d\u0032"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the ElementOrRefinementContainer and its children
-func (_dd *ElementOrRefinementContainer) Validate() error {
-	return _dd.ValidateWithPath("\u0045\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072")
-}
-func NewElementOrRefinementContainer() *ElementOrRefinementContainer {
-	_d := &ElementOrRefinementContainer{}
-	return _d
-}
-func NewISO639_2() *ISO639_2 { _afdb := &ISO639_2{}; return _afdb }
-func (_geb *LCC) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_bagb, _fea := d.Token()
-		if _fea != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u004c\u0043\u0043\u003a\u0020\u0025\u0073", _fea)
-		}
-		if _geg, _gde := _bagb.(_bf.EndElement); _gde && _geg.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-type TGN struct{}
 
 // Validate validates the Box and its children
-func (_bga *Box) Validate() error { return _bga.ValidateWithPath("\u0042\u006f\u0078") }
-
-type MESH struct{}
-type Period struct{}
-
-func (_gba *Period) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_dce, _gfd := d.Token()
-		if _gfd != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0050e\u0072\u0069o\u0064\u003a\u0020\u0025\u0073", _gfd)
-		}
-		if _agab, _bdb := _dce.(_bf.EndElement); _bdb && _agab.Name == start.Name {
-			break
+func (_cgc *Box) Validate() error { return _cgc.ValidateWithPath("\u0042\u006f\u0078") }
+func (_ag *ElementsAndRefinementsGroup) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _ag.Choice != nil {
+		for _, _eed := range _ag.Choice {
+			_eed.MarshalXML(e, _d.StartElement{})
 		}
 	}
 	return nil
 }
-func (_gffg *RFC3066) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0052F\u0043\u0033\u0030\u0036\u0036"
+func NewISO3166() *ISO3166 { _agc := &ISO3166{}; return _agc }
+func NewPeriod() *Period   { _cbf := &Period{}; return _cbf }
+
+// Validate validates the DDC and its children
+func (_ad *DDC) Validate() error { return _ad.ValidateWithPath("\u0044\u0044\u0043") }
+
+// ValidateWithPath validates the LCC and its children, prefixing error messages with path
+func (_cfg *LCC) ValidateWithPath(path string) error { return nil }
+
+type ElementOrRefinementContainer struct {
+	Choice []*ElementsAndRefinementsGroupChoice
+}
+
+func (_gabf *Period) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0050\u0065\u0072\u0069\u006f\u0064"
 	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_fbe *Point) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0050\u006f\u0069n\u0074"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
 // Validate validates the ISO3166 and its children
-func (_fe *ISO3166) Validate() error {
-	return _fe.ValidateWithPath("\u0049S\u004f\u0033\u0031\u0036\u0036")
+func (_adf *ISO3166) Validate() error {
+	return _adf.ValidateWithPath("\u0049S\u004f\u0033\u0031\u0036\u0036")
 }
-
-type DDC struct{}
-
-func NewISO3166() *ISO3166 { _ge := &ISO3166{}; return _ge }
-
-type Box struct{}
-
-func (_ecg *LCSH) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_acfd, _fgd := d.Token()
-		if _fgd != nil {
-			return _c.Errorf("\u0070\u0061r\u0073\u0069\u006eg\u0020\u004c\u0043\u0053\u0048\u003a\u0020\u0025\u0073", _fgd)
+func NewElementsAndRefinementsGroupChoice() *ElementsAndRefinementsGroupChoice {
+	_fad := &ElementsAndRefinementsGroupChoice{}
+	return _fad
+}
+func (_cd *ElementOrRefinementContainer) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0065\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072"
+	e.EncodeToken(start)
+	if _cd.Choice != nil {
+		for _, _gfe := range _cd.Choice {
+			_gfe.MarshalXML(e, _d.StartElement{})
 		}
-		if _gea, _def := _acfd.(_bf.EndElement); _def && _gea.Name == start.Name {
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_ce *Box) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_ef, _ee := d.Token()
+		if _ee != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0042\u006f\u0078\u003a\u0020\u0025\u0073", _ee)
+		}
+		if _cf, _df := _ef.(_d.EndElement); _df && _cf.Name == start.Name {
 			break
 		}
 	}
 	return nil
 }
-func (_cba *TGN) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0054\u0047\u004e"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func (_acf *ElementsAndRefinementsGroupChoice) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	if _acf.Any != nil {
-		_ba := _bf.StartElement{Name: _bf.Name{Local: "\u0064\u0063\u003a\u0061\u006e\u0079"}}
-		for _, _edd := range _acf.Any {
-			e.EncodeElement(_edd, _ba)
-		}
-	}
-	return nil
-}
-func (_fgf *ElementsAndRefinementsGroup) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-_dfa:
-	for {
-		_fd, _cd := d.Token()
-		if _cd != nil {
-			return _cd
-		}
-		switch _ega := _fd.(type) {
-		case _bf.StartElement:
-			switch _ega.Name {
-			case _bf.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
-				_bce := NewElementsAndRefinementsGroupChoice()
-				if _dgb := d.DecodeElement(&_bce.Any, &_ega); _dgb != nil {
-					return _dgb
-				}
-				_fgf.Choice = append(_fgf.Choice, _bce)
-			default:
-				_cc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006ce\u006d\u0065\u006e\u0074\u0073\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006et\u0073\u0047\u0072\u006f\u0075\u0070\u0020\u0025\u0076", _ega.Name)
-				if _gfeg := d.Skip(); _gfeg != nil {
-					return _gfeg
-				}
-			}
-		case _bf.EndElement:
-			break _dfa
-		case _bf.CharData:
-		}
-	}
-	return nil
-}
-func (_bgc *W3CDTF) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0057\u0033\u0043\u0044\u0054\u0046"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
+
+type ISO3166 struct{}
+
+// ValidateWithPath validates the TGN and its children, prefixing error messages with path
+func (_cad *TGN) ValidateWithPath(path string) error { return nil }
+
+type RFC1766 struct{}
+
+// Validate validates the Period and its children
+func (_ccb *Period) Validate() error {
+	return _ccb.ValidateWithPath("\u0050\u0065\u0072\u0069\u006f\u0064")
 }
 
-// Validate validates the RFC1766 and its children
-func (_afc *RFC1766) Validate() error {
-	return _afc.ValidateWithPath("\u0052F\u0043\u0031\u0037\u0036\u0036")
-}
+type DCMIType struct{}
+
+func NewLCSH() *LCSH { _dbfa := &LCSH{}; return _dbfa }
 
 // Validate validates the IMT and its children
-func (_ggd *IMT) Validate() error { return _ggd.ValidateWithPath("\u0049\u004d\u0054") }
-func (_ddeg *UDC) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0055\u0044\u0043"
+func (_eb *IMT) Validate() error { return _eb.ValidateWithPath("\u0049\u004d\u0054") }
+func (_bc *ElementOrRefinementContainer) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_bb:
+	for {
+		_cc, _dba := d.Token()
+		if _dba != nil {
+			return _dba
+		}
+		switch _gd := _cc.(type) {
+		case _d.StartElement:
+			switch _gd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
+				_cca := NewElementsAndRefinementsGroupChoice()
+				if _ae := d.DecodeElement(&_cca.Any, &_gd); _ae != nil {
+					return _ae
+				}
+				_bc.Choice = append(_bc.Choice, _cca)
+			default:
+				_e.Log.Debug("\u0073k\u0069\u0070\u0070\u0069\u006e\u0067\u0020un\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006de\u006e\u0074 \u006f\u006e\u0020E\u006c\u0065\u006d\u0065\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065n\u0074\u0043on\u0074\u0061\u0069n\u0065\u0072\u0020\u0025\u0076", _gd.Name)
+				if _gga := d.Skip(); _gga != nil {
+					return _gga
+				}
+			}
+		case _d.EndElement:
+			break _bb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_ccaa *URI) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_eeg, _dbb := d.Token()
+		if _dbb != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0055\u0052\u0049\u003a\u0020\u0025\u0073", _dbb)
+		}
+		if _fda, _cag := _eeg.(_d.EndElement); _cag && _fda.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the ElementOrRefinementContainer and its children
+func (_gab *ElementOrRefinementContainer) Validate() error {
+	return _gab.ValidateWithPath("\u0045\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072")
+}
+func NewDDC() *DDC { _de := &DDC{}; return _de }
+func (_bcc *ElementsAndRefinementsGroupChoice) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _bcc.Any != nil {
+		_dcg := _d.StartElement{Name: _d.Name{Local: "\u0064\u0063\u003a\u0061\u006e\u0079"}}
+		for _, _fg := range _bcc.Any {
+			e.EncodeElement(_fg, _dcg)
+		}
+	}
+	return nil
+}
+func NewMESH() *MESH { _fdd := &MESH{}; return _fdd }
+
+type URI struct{}
+
+func NewIMT() *IMT { _ea := &IMT{}; return _ea }
+
+// Validate validates the LCC and its children
+func (_ega *LCC) Validate() error { return _ega.ValidateWithPath("\u004c\u0043\u0043") }
+func (_bd *LCSH) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_abc, _ddd := d.Token()
+		if _ddd != nil {
+			return _a.Errorf("\u0070\u0061r\u0073\u0069\u006eg\u0020\u004c\u0043\u0053\u0048\u003a\u0020\u0025\u0073", _ddd)
+		}
+		if _age, _gae := _abc.(_d.EndElement); _gae && _age.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the Point and its children, prefixing error messages with path
+func (_fgf *Point) ValidateWithPath(path string) error { return nil }
+func (_gdg *UDC) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_fagb, _fga := d.Token()
+		if _fga != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0055\u0044\u0043\u003a\u0020\u0025\u0073", _fga)
+		}
+		if _bbc, _edd := _fagb.(_d.EndElement); _edd && _bbc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+type IMT struct{}
+
+func NewElementOrRefinementContainer() *ElementOrRefinementContainer {
+	_adg := &ElementOrRefinementContainer{}
+	return _adg
+}
+func NewW3CDTF() *W3CDTF { _abe := &W3CDTF{}; return _abe }
+
+type LCSH struct{}
+
+func (_feg *IMT) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0049\u004d\u0054"
 	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
 // ValidateWithPath validates the DCMIType and its children, prefixing error messages with path
-func (_ac *DCMIType) ValidateWithPath(path string) error { return nil }
-func NewMESH() *MESH                                     { _dga := &MESH{}; return _dga }
-func (_fdc *RFC1766) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_egc, _dbb := d.Token()
-		if _dbb != nil {
-			return _c.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0052\u0046\u0043\u0031\u0037\u0036\u0036\u003a\u0020\u0025\u0073", _dbb)
+func (_bf *DCMIType) ValidateWithPath(path string) error { return nil }
+func NewLCC() *LCC                                       { _ccc := &LCC{}; return _ccc }
+
+// ValidateWithPath validates the ElementsAndRefinementsGroup and its children, prefixing error messages with path
+func (_fcc *ElementsAndRefinementsGroup) ValidateWithPath(path string) error {
+	for _ffd, _dcd := range _fcc.Choice {
+		if _efdd := _dcd.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _ffd)); _efdd != nil {
+			return _efdd
 		}
-		if _bgaf, _acfc := _egc.(_bf.EndElement); _acfc && _bgaf.Name == start.Name {
+	}
+	return nil
+}
+func (_dbf *ElementsAndRefinementsGroupChoice) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_cde:
+	for {
+		_fdb, _dad := d.Token()
+		if _dad != nil {
+			return _dad
+		}
+		switch _fgd := _fdb.(type) {
+		case _d.StartElement:
+			switch _fgd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
+				_ca := _c.NewAny()
+				if _dbc := d.DecodeElement(_ca, &_fgd); _dbc != nil {
+					return _dbc
+				}
+				_dbf.Any = append(_dbf.Any, _ca)
+			default:
+				_e.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0041\u006ed\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006fu\u0070\u0043\u0068o\u0069\u0063\u0065\u0020\u0025\u0076", _fgd.Name)
+				if _eea := d.Skip(); _eea != nil {
+					return _eea
+				}
+			}
+		case _d.EndElement:
+			break _cde
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cef *MESH) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u004d\u0045\u0053\u0048"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type ElementsAndRefinementsGroupChoice struct{ Any []*_c.Any }
+
+// Validate validates the MESH and its children
+func (_af *MESH) Validate() error { return _af.ValidateWithPath("\u004d\u0045\u0053\u0048") }
+
+// ValidateWithPath validates the URI and its children, prefixing error messages with path
+func (_fbg *URI) ValidateWithPath(path string) error { return nil }
+
+type Period struct{}
+
+// Validate validates the W3CDTF and its children
+func (_efa *W3CDTF) Validate() error {
+	return _efa.ValidateWithPath("\u0057\u0033\u0043\u0044\u0054\u0046")
+}
+
+// ValidateWithPath validates the ElementsAndRefinementsGroupChoice and its children, prefixing error messages with path
+func (_bgg *ElementsAndRefinementsGroupChoice) ValidateWithPath(path string) error {
+	for _fea, _ffc := range _bgg.Any {
+		if _gcg := _ffc.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0041\u006e\u0079\u005b\u0025\u0064\u005d", path, _fea)); _gcg != nil {
+			return _gcg
+		}
+	}
+	return nil
+}
+func (_bdg *W3CDTF) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_gag, _dcf := d.Token()
+		if _dcf != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u00573\u0043\u0044T\u0046\u003a\u0020\u0025\u0073", _dcf)
+		}
+		if _faf, _fbf := _gag.(_d.EndElement); _fbf && _faf.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// Validate validates the UDC and its children
+func (_bgc *UDC) Validate() error { return _bgc.ValidateWithPath("\u0055\u0044\u0043") }
+func (_cae *TGN) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_aef, _bac := d.Token()
+		if _bac != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0054\u0047\u004e\u003a\u0020\u0025\u0073", _bac)
+		}
+		if _ggd, _abd := _aef.(_d.EndElement); _abd && _ggd.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewUDC() *UDC { _fdbc := &UDC{}; return _fdbc }
+
+// Validate validates the Point and its children
+func (_ece *Point) Validate() error { return _ece.ValidateWithPath("\u0050\u006f\u0069n\u0074") }
+
+// Validate validates the DCMIType and its children
+func (_efd *DCMIType) Validate() error {
+	return _efd.ValidateWithPath("\u0044\u0043\u004d\u0049\u0054\u0079\u0070\u0065")
+}
+func (_ede *LCC) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_ebf, _eg := d.Token()
+		if _eg != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u004c\u0043\u0043\u003a\u0020\u0025\u0073", _eg)
+		}
+		if _bfg, _aea := _ebf.(_d.EndElement); _aea && _bfg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the MESH and its children, prefixing error messages with path
+func (_fag *MESH) ValidateWithPath(path string) error { return nil }
+func NewISO639_2() *ISO639_2                          { _dg := &ISO639_2{}; return _dg }
+
+type DDC struct{}
+type UDC struct{}
+
+// ValidateWithPath validates the ElementOrRefinementContainer and its children, prefixing error messages with path
+func (_dc *ElementOrRefinementContainer) ValidateWithPath(path string) error {
+	for _ada, _gdd := range _dc.Choice {
+		if _ge := _gdd.ValidateWithPath(_a.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _ada)); _ge != nil {
+			return _ge
+		}
+	}
+	return nil
+}
+func (_ged *URI) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0055\u0052\u0049"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_cg *Box) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0042\u006f\u0078"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewTGN() *TGN { _fcdg := &TGN{}; return _fcdg }
+func (_gfef *ISO3166) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_fcd, _bad := d.Token()
+		if _bad != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0049\u0053\u004f\u0033\u0031\u0036\u0036\u003a\u0020\u0025\u0073", _bad)
+		}
+		if _ggf, _gda := _fcd.(_d.EndElement); _gda && _ggf.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the IMT and its children, prefixing error messages with path
+func (_be *IMT) ValidateWithPath(path string) error { return nil }
+
+type ISO639_2 struct{}
+
+// Validate validates the LCSH and its children
+func (_dga *LCSH) Validate() error { return _dga.ValidateWithPath("\u004c\u0043\u0053\u0048") }
+func NewRFC3066() *RFC3066         { _bdaf := &RFC3066{}; return _bdaf }
+
+// ValidateWithPath validates the LCSH and its children, prefixing error messages with path
+func (_bdb *LCSH) ValidateWithPath(path string) error { return nil }
+
+// ValidateWithPath validates the RFC1766 and its children, prefixing error messages with path
+func (_fde *RFC1766) ValidateWithPath(path string) error { return nil }
+
+type TGN struct{}
+
+// ValidateWithPath validates the UDC and its children, prefixing error messages with path
+func (_cab *UDC) ValidateWithPath(path string) error { return nil }
+func NewPoint() *Point                               { _dcc := &Point{}; return _dcc }
+func (_fe *DDC) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_db, _fc := d.Token()
+		if _fc != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0044\u0044\u0043\u003a\u0020\u0025\u0073", _fc)
+		}
+		if _ced, _gg := _db.(_d.EndElement); _gg && _ced.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the ISO639_2 and its children, prefixing error messages with path
+func (_gb *ISO639_2) ValidateWithPath(path string) error { return nil }
+func (_dd *ISO639_2) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0049\u0053\u004f\u0036\u0033\u0039\u002d\u0032"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_aac *IMT) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_fdc, _dbcf := d.Token()
+		if _dbcf != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0049\u004d\u0054\u003a\u0020\u0025\u0073", _dbcf)
+		}
+		if _dbd, _efe := _fdc.(_d.EndElement); _efe && _dbd.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_cda *RFC1766) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_bebc, _bda := d.Token()
+		if _bda != nil {
+			return _a.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0052\u0046\u0043\u0031\u0037\u0036\u0036\u003a\u0020\u0025\u0073", _bda)
+		}
+		if _ddb, _gcc := _bebc.(_d.EndElement); _gcc && _ddb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_cfe *DCMIType) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_fd, _aa := d.Token()
+		if _aa != nil {
+			return _a.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0044\u0043\u004dI\u0054\u0079\u0070\u0065: \u0025\u0073", _aa)
+		}
+		if _b, _ec := _fd.(_d.EndElement); _ec && _b.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewRFC1766() *RFC1766 { _bge := &RFC1766{}; return _bge }
+func (_efc *Period) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_bfgd, _gfc := d.Token()
+		if _gfc != nil {
+			return _a.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0050e\u0072\u0069o\u0064\u003a\u0020\u0025\u0073", _gfc)
+		}
+		if _fab, _ceb := _bfgd.(_d.EndElement); _ceb && _fab.Name == start.Name {
 			break
 		}
 	}
@@ -445,249 +583,110 @@ func (_fdc *RFC1766) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error 
 }
 
 // Validate validates the RFC3066 and its children
-func (_cccc *RFC3066) Validate() error {
-	return _cccc.ValidateWithPath("\u0052F\u0043\u0033\u0030\u0036\u0036")
+func (_fef *RFC3066) Validate() error {
+	return _fef.ValidateWithPath("\u0052F\u0043\u0033\u0030\u0036\u0036")
 }
-
-type ElementOrRefinementContainer struct {
-	Choice []*ElementsAndRefinementsGroupChoice
-}
-
-func NewUDC() *UDC { _cbd := &UDC{}; return _cbd }
-
-// Validate validates the URI and its children
-func (_bdg *URI) Validate() error { return _bdg.ValidateWithPath("\u0055\u0052\u0049") }
-func NewURI() *URI                { _eeba := &URI{}; return _eeba }
-func (_bfcg *ISO639_2) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_dcf, _abg := d.Token()
-		if _abg != nil {
-			return _c.Errorf("p\u0061r\u0073\u0069\u006e\u0067\u0020\u0049\u0053\u004f6\u0033\u0039\u005f\u0032: \u0025\u0073", _abg)
-		}
-		if _bd, _bggb := _dcf.(_bf.EndElement); _bggb && _bd.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func NewIMT() *IMT { _affa := &IMT{}; return _affa }
-func NewTGN() *TGN { _ccg := &TGN{}; return _ccg }
-
-// ValidateWithPath validates the TGN and its children, prefixing error messages with path
-func (_fce *TGN) ValidateWithPath(path string) error { return nil }
-func (_ebe *MESH) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_edb, _gdb := d.Token()
-		if _gdb != nil {
-			return _c.Errorf("\u0070\u0061r\u0073\u0069\u006eg\u0020\u004d\u0045\u0053\u0048\u003a\u0020\u0025\u0073", _gdb)
-		}
-		if _bgea, _cdab := _edb.(_bf.EndElement); _cdab && _bgea.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func NewPeriod() *Period { _efdf := &Period{}; return _efdf }
-func NewElementsAndRefinementsGroup() *ElementsAndRefinementsGroup {
-	_aa := &ElementsAndRefinementsGroup{}
-	return _aa
-}
-func NewElementsAndRefinementsGroupChoice() *ElementsAndRefinementsGroupChoice {
-	_bgef := &ElementsAndRefinementsGroupChoice{}
-	return _bgef
-}
-func (_bba *IMT) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0049\u004d\u0054"
+func (_cdd *LCSH) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u004c\u0043\u0053\u0048"
 	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func (_dg *ElementOrRefinementContainer) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-_fc:
-	for {
-		_bbg, _fcd := d.Token()
-		if _fcd != nil {
-			return _fcd
-		}
-		switch _ea := _bbg.(type) {
-		case _bf.StartElement:
-			switch _ea.Name {
-			case _bf.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
-				_bfc := NewElementsAndRefinementsGroupChoice()
-				if _ege := d.DecodeElement(&_bfc.Any, &_ea); _ege != nil {
-					return _ege
-				}
-				_dg.Choice = append(_dg.Choice, _bfc)
-			default:
-				_cc.Log.Debug("\u0073k\u0069\u0070\u0070\u0069\u006e\u0067\u0020un\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006de\u006e\u0074 \u006f\u006e\u0020E\u006c\u0065\u006d\u0065\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065n\u0074\u0043on\u0074\u0061\u0069n\u0065\u0072\u0020\u0025\u0076", _ea.Name)
-				if _ef := d.Skip(); _ef != nil {
-					return _ef
-				}
-			}
-		case _bf.EndElement:
-			break _fc
-		case _bf.CharData:
-		}
-	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
-// ValidateWithPath validates the W3CDTF and its children, prefixing error messages with path
-func (_ddg *W3CDTF) ValidateWithPath(path string) error { return nil }
-
-// ValidateWithPath validates the MESH and its children, prefixing error messages with path
-func (_bed *MESH) ValidateWithPath(path string) error { return nil }
-func (_bfg *Box) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_f, _ca := d.Token()
-		if _ca != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0042\u006f\u0078\u003a\u0020\u0025\u0073", _ca)
-		}
-		if _bg, _bgd := _f.(_bf.EndElement); _bgd && _bg.Name == start.Name {
-			break
-		}
-	}
-	return nil
+// Validate validates the RFC1766 and its children
+func (_ege *RFC1766) Validate() error {
+	return _ege.ValidateWithPath("\u0052F\u0043\u0031\u0037\u0036\u0036")
 }
-
-type UDC struct{}
-
-func NewLCC() *LCC { _adb := &LCC{}; return _adb }
 
 // ValidateWithPath validates the Box and its children, prefixing error messages with path
-func (_bgg *Box) ValidateWithPath(path string) error { return nil }
+func (_ff *Box) ValidateWithPath(path string) error { return nil }
+
+type Point struct{}
+
+func (_beg *RFC1766) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0052F\u0043\u0031\u0037\u0036\u0036"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_aeg *W3CDTF) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0057\u0033\u0043\u0044\u0054\u0046"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_gc *DDC) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0044\u0044\u0043"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the RFC3066 and its children, prefixing error messages with path
+func (_efg *RFC3066) ValidateWithPath(path string) error { return nil }
+
+type Box struct{}
+
+func NewBox() *Box { _gf := &Box{}; return _gf }
+func (_bec *RFC3066) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0052F\u0043\u0033\u0030\u0036\u0036"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_dbg *UDC) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Name.Local = "\u0055\u0044\u0043"
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_eec *MESH) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for {
+		_daa, _eee := d.Token()
+		if _eee != nil {
+			return _a.Errorf("\u0070\u0061r\u0073\u0069\u006eg\u0020\u004d\u0045\u0053\u0048\u003a\u0020\u0025\u0073", _eee)
+		}
+		if _fbc, _gba := _daa.(_d.EndElement); _gba && _fbc.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewURI() *URI { _fagc := &URI{}; return _fagc }
 
 // ValidateWithPath validates the Period and its children, prefixing error messages with path
-func (_ead *Period) ValidateWithPath(path string) error { return nil }
-func (_fcf *ISO3166) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_cbe, _efc := d.Token()
-		if _efc != nil {
-			return _c.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0049\u0053\u004f\u0033\u0031\u0036\u0036\u003a\u0020\u0025\u0073", _efc)
-		}
-		if _da, _bag := _cbe.(_bf.EndElement); _bag && _da.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func (_acb *ElementsAndRefinementsGroup) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	if _acb.Choice != nil {
-		for _, _aff := range _acb.Choice {
-			_aff.MarshalXML(e, _bf.StartElement{})
-		}
-	}
-	return nil
-}
+func (_ggad *Period) ValidateWithPath(path string) error { return nil }
 
-// ValidateWithPath validates the IMT and its children, prefixing error messages with path
-func (_baf *IMT) ValidateWithPath(path string) error { return nil }
-func (_cdf *LCC) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u004c\u0043\u0043"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
+// ValidateWithPath validates the DDC and its children, prefixing error messages with path
+func (_ba *DDC) ValidateWithPath(path string) error { return nil }
 
-type W3CDTF struct{}
-type LCSH struct{}
-type ISO639_2 struct{}
-
-func NewW3CDTF() *W3CDTF   { _afgc := &W3CDTF{}; return _afgc }
-func NewRFC1766() *RFC1766 { _cfd := &RFC1766{}; return _cfd }
-
-// Validate validates the ElementsAndRefinementsGroup and its children
-func (_acbb *ElementsAndRefinementsGroup) Validate() error {
-	return _acbb.ValidateWithPath("E\u006c\u0065\u006d\u0065\u006e\u0074s\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065m\u0065\u006e\u0074s\u0047r\u006f\u0075\u0070")
-}
-
-// ValidateWithPath validates the ISO639_2 and its children, prefixing error messages with path
-func (_efg *ISO639_2) ValidateWithPath(path string) error { return nil }
-
-type IMT struct{}
-type LCC struct{}
-
-// Validate validates the LCC and its children
-func (_dee *LCC) Validate() error { return _dee.ValidateWithPath("\u004c\u0043\u0043") }
-
-// Validate validates the UDC and its children
-func (_gc *UDC) Validate() error { return _gc.ValidateWithPath("\u0055\u0044\u0043") }
-func (_ebd *ISO3166) MarshalXML(e *_bf.Encoder, start _bf.StartElement) error {
-	start.Name.Local = "\u0049S\u004f\u0033\u0031\u0036\u0036"
-	e.EncodeToken(start)
-	e.EncodeToken(_bf.EndElement{Name: start.Name})
-	return nil
-}
-func NewBox() *Box { _ed := &Box{}; return _ed }
-func (_gfe *DDC) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-	for {
-		_ec, _bc := d.Token()
-		if _bc != nil {
-			return _c.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0044\u0044\u0043\u003a\u0020\u0025\u0073", _bc)
-		}
-		if _fb, _bgf := _ec.(_bf.EndElement); _bgf && _fb.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
+type MESH struct{}
 type ElementsAndRefinementsGroup struct {
 	Choice []*ElementsAndRefinementsGroupChoice
 }
 
-func (_cb *ElementsAndRefinementsGroupChoice) UnmarshalXML(d *_bf.Decoder, start _bf.StartElement) error {
-_afg:
-	for {
-		_dc, _aeg := d.Token()
-		if _aeg != nil {
-			return _aeg
-		}
-		switch _eb := _dc.(type) {
-		case _bf.StartElement:
-			switch _eb.Name {
-			case _bf.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", Local: "\u0061\u006e\u0079"}:
-				_ab := _e.NewAny()
-				if _dbcc := d.DecodeElement(_ab, &_eb); _dbcc != nil {
-					return _dbcc
-				}
-				_cb.Any = append(_cb.Any, _ab)
-			default:
-				_cc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0041\u006ed\u0052\u0065\u0066\u0069\u006e\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006fu\u0070\u0043\u0068o\u0069\u0063\u0065\u0020\u0025\u0076", _eb.Name)
-				if _dgd := d.Skip(); _dgd != nil {
-					return _dgd
-				}
-			}
-		case _bf.EndElement:
-			break _afg
-		case _bf.CharData:
-		}
-	}
-	return nil
-}
-
-// Validate validates the DCMIType and its children
-func (_af *DCMIType) Validate() error {
-	return _af.ValidateWithPath("\u0044\u0043\u004d\u0049\u0054\u0079\u0070\u0065")
+func NewElementsAndRefinementsGroup() *ElementsAndRefinementsGroup {
+	_bg := &ElementsAndRefinementsGroup{}
+	return _bg
 }
 func init() {
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004c\u0043\u0053\u0048", NewLCSH)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004d\u0045\u0053\u0048", NewMESH)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0044\u0044\u0043", NewDDC)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004c\u0043\u0043", NewLCC)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0055\u0044\u0043", NewUDC)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0050\u0065\u0072\u0069\u006f\u0064", NewPeriod)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0057\u0033\u0043\u0044\u0054\u0046", NewW3CDTF)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0044\u0043\u004d\u0049\u0054\u0079\u0070\u0065", NewDCMIType)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049\u004d\u0054", NewIMT)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0055\u0052\u0049", NewURI)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049\u0053\u004f\u0036\u0033\u0039\u002d\u0032", NewISO639_2)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0052F\u0043\u0031\u0037\u0036\u0036", NewRFC1766)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0052F\u0043\u0033\u0030\u0036\u0036", NewRFC3066)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0050\u006f\u0069n\u0074", NewPoint)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049S\u004f\u0033\u0031\u0036\u0036", NewISO3166)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0042\u006f\u0078", NewBox)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0054\u0047\u004e", NewTGN)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0065\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072", NewElementOrRefinementContainer)
-	_g.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "e\u006c\u0065\u006d\u0065\u006e\u0074s\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065m\u0065\u006e\u0074s\u0047r\u006f\u0075\u0070", NewElementsAndRefinementsGroup)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004c\u0043\u0053\u0048", NewLCSH)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004d\u0045\u0053\u0048", NewMESH)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0044\u0044\u0043", NewDDC)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u004c\u0043\u0043", NewLCC)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0055\u0044\u0043", NewUDC)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0050\u0065\u0072\u0069\u006f\u0064", NewPeriod)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0057\u0033\u0043\u0044\u0054\u0046", NewW3CDTF)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0044\u0043\u004d\u0049\u0054\u0079\u0070\u0065", NewDCMIType)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049\u004d\u0054", NewIMT)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0055\u0052\u0049", NewURI)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049\u0053\u004f\u0036\u0033\u0039\u002d\u0032", NewISO639_2)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0052F\u0043\u0031\u0037\u0036\u0036", NewRFC1766)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0052F\u0043\u0033\u0030\u0036\u0036", NewRFC3066)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0050\u006f\u0069n\u0074", NewPoint)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0049S\u004f\u0033\u0031\u0036\u0036", NewISO3166)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0042\u006f\u0078", NewBox)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0054\u0047\u004e", NewTGN)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u0065\u006c\u0065\u006de\u006e\u0074\u004f\u0072\u0052\u0065\u0066\u0069\u006e\u0065m\u0065n\u0074\u0043\u006f\u006e\u0074\u0061\u0069n\u0065\u0072", NewElementOrRefinementContainer)
+	_f.RegisterConstructor("\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "e\u006c\u0065\u006d\u0065\u006e\u0074s\u0041\u006e\u0064\u0052\u0065\u0066\u0069\u006e\u0065m\u0065\u006e\u0074s\u0047r\u006f\u0075\u0070", NewElementsAndRefinementsGroup)
 }

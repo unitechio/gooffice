@@ -1,3098 +1,948 @@
 package formula
 
 import (
-	_ca "bytes"
-	_b "errors"
-	_cb "fmt"
-	_bg "io"
-	_cd "math"
-	_g "math/big"
-	_gf "math/rand"
-	_gd "regexp"
-	_e "sort"
-	_dd "strconv"
-	_ea "strings"
-	_ge "sync"
-	_ee "time"
-	_d "unicode"
+	_eb "bytes"
+	_e "errors"
+	_a "fmt"
+	_g "io"
+	_aca "math"
+	_b "math/big"
+	_gb "math/rand"
+	_bd "regexp"
+	_ac "sort"
+	_d "strconv"
+	_bf "strings"
+	_cb "sync"
+	_ad "time"
+	_c "unicode"
 
-	_db "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_a "bitbucket.org/shenghui0779/gooffice/internal/mergesort"
-	_geb "bitbucket.org/shenghui0779/gooffice/internal/wildcard"
-	_gdf "bitbucket.org/shenghui0779/gooffice/spreadsheet/format"
-	_f "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
-	_ef "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
+	_cc "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_bg "bitbucket.org/shenghui0779/gooffice/internal/mergesort"
+	_gf "bitbucket.org/shenghui0779/gooffice/internal/wildcard"
+	_gc "bitbucket.org/shenghui0779/gooffice/spreadsheet/format"
+	_de "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
+	_fe "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
 )
 
-// Update updates references in the BinaryExpr after removing a row/column.
-func (_gcf BinaryExpr) Update(q *_ef.UpdateQuery) Expression {
-	_afd := _gcf
-	_afd._ba = _gcf._ba.Update(q)
-	_afd._af = _gcf._af.Update(q)
-	return _afd
+// LookupFunctionComplex looks up and returns a complex function or nil.
+func LookupFunctionComplex(name string) FunctionComplex {
+	_gcdba.Lock()
+	defer _gcdba.Unlock()
+	if _eebeef, _cffe := _ffadf[name]; _cffe {
+		return _eebeef
+	}
+	return nil
 }
 
-// Duration implements the Excel DURATION function.
-func Duration(args []Result) Result {
-	_ecff, _dgefb := _ebaba(args, "\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e")
-	if _dgefb.Type == ResultTypeError {
-		return _dgefb
+// Round is an implementation of the Excel ROUND function that rounds a number
+// to a specified number of digits.
+func Round(args []Result) Result { return _dafdc(args, _ddgb) }
+
+// Xirr implements the Excel XIRR function.
+func Xirr(args []Result) Result {
+	_degfc := len(args)
+	if _degfc != 2 && _degfc != 3 {
+		return MakeErrorResult("\u0058\u0049RR\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0077o \u006f\u0072\u0020\u0074\u0068\u0072\u0065e \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
 	}
-	_dbed := _ecff._aabe
-	_ggg := _ecff._cgbe
-	_aeab := _ecff._fddf
-	_fcfdf := _ecff._fbgc
-	_fdacc := _ecff._adbc
-	_ggfga := _ecff._edcb
-	return _cgde(_dbed, _ggg, _aeab, _fcfdf, _fdacc, _ggfga)
+	_efed, _dabda := _ebfcde(args[0], args[1], "\u0058\u0049\u0052\u0052")
+	if _dabda.Type == ResultTypeError {
+		return _dabda
+	}
+	_cfea := _efed._fegg
+	_aegd := _efed._gfd
+	_egefg := 0.1
+	if _degfc == 3 && args[2].Type != ResultTypeEmpty {
+		if args[2].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0058\u0049\u0052\u0052\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_egefg = args[2].ValueNumber
+		if _egefg <= -1 {
+			return MakeErrorResult("\u0058\u0049\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020\u0074\u006f\u0020\u0062e\u0020\u006d\u006f\u0072\u0065 \u0074\u0068a\u006e\u0020\u002d\u0031")
+		}
+	}
+	return _gbab(_cfea, _aegd, _egefg)
 }
 
-var _acg = []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+const _gafb = 57377
 
-// Text is an implementation of the Excel TEXT function.
-func Text(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("T\u0045\u0058\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
-	}
-	_afbg := args[0]
-	if _afbg.Type != ResultTypeNumber && _afbg.Type != ResultTypeString && _afbg.Type != ResultTypeEmpty {
-		return MakeErrorResult("\u0054\u0045\u0058\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
-	}
-	if args[1].Type != ResultTypeString {
-		return MakeErrorResult("\u0054E\u0058\u0054 \u0072\u0065\u0071\u0075i\u0072\u0065\u0073 \u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072gu\u006d\u0065\u006et\u0020\u0074o\u0020\u0062\u0065\u0020\u0061\u0020s\u0074\u0072i\u006e\u0067")
-	}
-	_bcdg := args[1].ValueString
-	switch _afbg.Type {
-	case ResultTypeNumber:
-		return MakeStringResult(_gdf.Number(_afbg.ValueNumber, _bcdg))
-	case ResultTypeString:
-		return MakeStringResult(_gdf.String(_afbg.ValueString, _bcdg))
-	case ResultTypeEmpty:
-		return MakeStringResult(_gdf.Number(0, _bcdg))
-	case ResultTypeArray, ResultTypeList:
-		return MakeErrorResultType(ErrorTypeSpill, "\u0054\u0045X\u0054\u0020\u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u0077\u006f\u0072\u006b\u0020\u0077\u0069\u0074\u0068\u0020\u0061\u0072ra\u0079\u0073")
-	default:
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020T\u0045\u0058\u0054")
-	}
-}
+// SetLocked does nothing for the invalid reference context.
+func (_befg *ivr) SetLocked(cellRef string, locked bool) {}
 
-// T is an implementation of the Excel T function that returns whether the
-// argument is text.
-func T(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("T\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074r\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_ggaad := args[0]
-	if _ggaad.Type == ResultTypeError || _ggaad.Type == ResultTypeString {
-		return _ggaad
-	}
-	return _fcc
-}
-func _eaafc(_abbdf, _dcdeb int) string {
-	const TOKSTART = 4
-	if !_edag {
-		return "\u0073\u0079\u006et\u0061\u0078\u0020\u0065\u0072\u0072\u006f\u0072"
-	}
-	for _, _eccaa := range _acdc {
-		if _eccaa._badec == _abbdf && _eccaa._afcg == _dcdeb {
-			return "\u0073\u0079\u006e\u0074\u0061\u0078\u0020\u0065\u0072r\u006f\u0072\u003a\u0020" + _eccaa._abbb
-		}
-	}
-	_ggcfg := "\u0073y\u006e\u0074\u0061\u0078 \u0065\u0072\u0072\u006f\u0072:\u0020u\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064 " + _gecg(_dcdeb)
-	_bedgb := make([]int, 0, 4)
-	_eeegf := _bfcgd[_abbdf]
-	for _abdfe := TOKSTART; _abdfe-1 < len(_bgbcg); _abdfe++ {
-		if _eeaf := _eeegf + _abdfe; _eeaf >= 0 && _eeaf < _bdbb && _fagea[_ebbgg[_eeaf]] == _abdfe {
-			if len(_bedgb) == cap(_bedgb) {
-				return _ggcfg
-			}
-			_bedgb = append(_bedgb, _abdfe)
-		}
-	}
-	if _dgdfa[_abbdf] == -2 {
-		_cgbaa := 0
-		for _eceb[_cgbaa] != -1 || _eceb[_cgbaa+1] != _abbdf {
-			_cgbaa += 2
-		}
-		for _cgbaa += 2; _eceb[_cgbaa] >= 0; _cgbaa += 2 {
-			_gcab := _eceb[_cgbaa]
-			if _gcab < TOKSTART || _eceb[_cgbaa+1] == 0 {
-				continue
-			}
-			if len(_bedgb) == cap(_bedgb) {
-				return _ggcfg
-			}
-			_bedgb = append(_bedgb, _gcab)
-		}
-		if _eceb[_cgbaa+1] != 0 {
-			return _ggcfg
-		}
-	}
-	for _eede, _efggf := range _bedgb {
-		if _eede == 0 {
-			_ggcfg += "\u002c\u0020\u0065x\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020"
-		} else {
-			_ggcfg += "\u0020\u006f\u0072\u0020"
-		}
-		_ggcfg += _gecg(_efggf)
-	}
-	return _ggcfg
-}
-func _ddgdb(_gggd string, _abggg _ee.Time) (_ee.Time, error) {
-	_ddgb, _, _gfag := _g.ParseFloat(_gggd, 10, 128, _g.ToNearestEven)
-	if _gfag != nil {
-		return _ee.Time{}, _gfag
-	}
-	_deffec := new(_g.Float)
-	_deffec.SetUint64(uint64(24 * _ee.Hour))
-	_ddgb.Mul(_ddgb, _deffec)
-	_ccaaa, _ := _ddgb.Uint64()
-	_feccae := _abggg.Add(_ee.Duration(_ccaaa))
-	return _eegc(_feccae), nil
-}
-
-// Max is an implementation of the Excel MAX() function.
-func Max(args []Result) Result { return _dcaed(args, false) }
-
-// SumProduct is an implementation of the Excel SUMPRODUCT() function.
-func SumProduct(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004f\u0044U\u0043\u0054\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fgbgg := args[0].Type
-	for _, _cffbe := range args {
-		if _cffbe.Type != _fgbgg {
-			return MakeErrorResult("\u0053\u0055M\u0050\u0052\u004f\u0044\u0055C\u0054\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006c\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u006f\u0066\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065\u0020\u0074\u0079\u0070\u0065")
-		}
-	}
-	switch _fgbgg {
-	case ResultTypeNumber:
-		return Product(args)
-	case ResultTypeList, ResultTypeArray:
-		_bfead := len(args[0].ListValues())
-		_caaf := make([]float64, _bfead)
-		for _eddgf := range _caaf {
-			_caaf[_eddgf] = 1.0
-		}
-		for _, _efdb := range args {
-			if len(_efdb.ListValues()) != _bfead {
-				return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004f\u0044\u0055\u0043\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069re\u0073 \u0061\u006c\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074s\u0020\u0074\u006f\u0020\u0068\u0061\u0076\u0065\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065 \u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006f\u006e")
-			}
-			for _aagd, _bdcc := range _efdb.ListValues() {
-				_bdcc = _bdcc.AsNumber()
-				if _bdcc.Type != ResultTypeNumber {
-					return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004fD\u0055\u0043\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006c\u006c\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020n\u0075m\u0065\u0072\u0069\u0063")
-				}
-				_caaf[_aagd] = _caaf[_aagd] * _bdcc.ValueNumber
-			}
-		}
-		_ggbee := 0.0
-		for _, _baaf := range _caaf {
-			_ggbee += _baaf
-		}
-		return MakeNumberResult(_ggbee)
-	}
-	return MakeNumberResult(1.0)
-}
-
-// Reference returns a string reference value to a sheet.
-func (_eafg SheetPrefixExpr) Reference(ctx Context, ev Evaluator) Reference {
-	return Reference{Type: ReferenceTypeSheet, Value: _eafg._dcecf}
-}
-
-// Reference returns an invalid reference for Error.
-func (_fbe Error) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// Reference returns an invalid reference for Bool.
-func (_cce Bool) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// Ipmt implements the Excel IPMT function.
-func Ipmt(args []Result) Result {
-	_bbae := len(args)
-	if _bbae < 4 || _bbae > 6 {
-		return MakeErrorResult("\u0049P\u004d\u0054\u0020\u0072\u0065\u0071\u0075ir\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074s\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065n\u0020\u0066ou\u0072\u0020\u0061n\u0064\u0020\u0073\u0069\u0078")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("I\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_fadfc := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0050\u004dT\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cfcb := args[1].ValueNumber
-	if _cfcb <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0050\u004d\u0054\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_edcg := args[2].ValueNumber
-	if _edcg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062er\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fefd := args[3].ValueNumber
-	_bafg := 0.0
-	if _bbae > 4 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		}
-		_bafg = args[4].ValueNumber
-	}
-	_dab := 0
-	if _bbae == 6 && args[5].Type != ResultTypeEmpty {
-		if args[5].Type != ResultTypeNumber {
-			return MakeErrorResult("I\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-		}
-		_dab = int(args[5].ValueNumber)
-		if _dab != 0 {
-			_dab = 1
-		}
-	}
-	return MakeNumberResult(_agead(_fadfc, _cfcb, _edcg, _fefd, _bafg, _dab))
-}
-
-// Base is an implementation of the Excel BASE function that returns a string
-// form of an integer in a specified base and of a minimum length with padded
-// zeros.
-func Base(args []Result) Result {
+// Lookup implements the LOOKUP function that returns a matching value from a
+// column, or from the same index in a second column.
+func Lookup(args []Result) Result {
 	if len(args) < 2 {
-		return MakeErrorResult("\u0042\u0041\u0053\u0045\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
+		return MakeErrorResult("\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
 	if len(args) > 3 {
-		return MakeErrorResult("\u0042\u0041S\u0045\u0028\u0029\u0020a\u006c\u006co\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006fs\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+		return MakeErrorResult("\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0061\u0074\u0020\u006do\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_fbdcb := args[0].AsNumber()
-	if _fbdcb.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042A\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	_gcdffa := args[0]
+	_facd := args[1]
+	if _facd.Type != ResultTypeArray && _facd.Type != ResultTypeList {
+		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
 	}
-	_edcfd := args[1].AsNumber()
-	if _edcfd.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0073\u0065\u0063o\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042\u0041\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_cggga := int(_edcfd.ValueNumber)
-	if _cggga < 0 || _cggga > 36 {
-		return MakeErrorResult("\u0072\u0061\u0064\u0069\u0078\u0020m\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065 \u0072\u0061\u006e\u0067\u0065\u0020\u005b0\u002c\u0033\u0036\u005d")
-	}
-	_dabc := 0
-	if len(args) > 2 {
-		_ebabe := args[2].AsNumber()
-		if _ebabe.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0074\u0068\u0069\u0072\u0064 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042A\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	_daccc := _bgdf(_facd)
+	_bbeb := -1
+	for _daad, _edaa := range _daccc {
+		if _cacc(_gcdffa, _edaa, false, false) == _ageeb {
+			_bbeb = _daad
 		}
-		_dabc = int(_ebabe.ValueNumber)
 	}
-	_fafd := _dd.FormatInt(int64(_fbdcb.ValueNumber), _cggga)
-	if len(_fafd) < _dabc {
-		_fafd = _ea.Repeat("\u0030", _dabc-len(_fafd)) + _fafd
+	if _bbeb == -1 {
+		return MakeErrorResultType(ErrorTypeNA, "\u004c\u004f\u004f\u004bUP\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075n\u0064")
 	}
-	return MakeStringResult(_fafd)
-}
-func (_dfba *Lexer) Next() *node {
-	_dfba._dgcag.Lock()
-	defer _dfba._dgcag.Unlock()
-	if len(_dfba._aefbe) > 0 {
-		_bcfec := _dfba._aefbe[0]
-		_dfba._aefbe = _dfba._aefbe[1:]
-		return _bcfec
+	_fbdg := _daccc
+	if len(args) == 3 {
+		_fbdg = _bgdf(args[2])
 	}
-	return _dfba.nextRaw()
+	if _bbeb < 0 || _bbeb >= len(_fbdg) {
+		return MakeErrorResultType(ErrorTypeNA, "\u004c\u004f\u004f\u004bUP\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075n\u0064")
+	}
+	return _fbdg[_bbeb]
 }
 
-const _eagf = 57351
-
-var _bfd = map[string]int{"\u006aa\u006e\u0075\u0061\u0072\u0079": 1, "\u0066\u0065\u0062\u0072\u0075\u0061\u0072\u0079": 2, "\u006d\u0061\u0072c\u0068": 3, "\u0061\u0070\u0072i\u006c": 4, "\u006d\u0061\u0079": 5, "\u006a\u0075\u006e\u0065": 6, "\u006a\u0075\u006c\u0079": 7, "\u0061\u0075\u0067\u0075\u0073\u0074": 8, "\u0073e\u0070\u0074\u0065\u006d\u0070\u0065r": 9, "\u006fc\u0074\u006f\u0062\u0065\u0072": 10, "\u006e\u006f\u0076\u0065\u006d\u0062\u0065\u0072": 11, "\u0064\u0065\u0063\u0065\u006d\u0062\u0065\u0072": 12, "\u006a\u0061\u006e": 1, "\u0066\u0065\u0062": 2, "\u006d\u0061\u0072": 3, "\u0061\u0070\u0072": 4, "\u006a\u0075\u006e": 6, "\u006a\u0075\u006c": 7, "\u0061\u0075\u0067": 8, "\u0073\u0065\u0070": 9, "\u006f\u0063\u0074": 10, "\u006e\u006f\u0076": 11, "\u0064\u0065\u0063": 12}
-
-// ISBLANK is an implementation of the Excel ISBLANK() function.
-func IsBlank(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("I\u0053\u0042\u004c\u0041\u004e\u004b(\u0029\u0020\u0061\u0063\u0063\u0065p\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+// AsNumber attempts to intepret a string cell value as a number. Upon success,
+// it returns a new number result, upon  failure it returns the original result.
+// This is used as functions return strings that can then act like number (e.g.
+// LEFT(1.2345,3) + LEFT(1.2345,3) = 2.4)
+func (_ceae Result) AsNumber() Result {
+	if _ceae.Type == ResultTypeString {
+		_baeab, _beeec := _d.ParseFloat(_ceae.ValueString, 64)
+		if _beeec == nil {
+			return MakeNumberResult(_baeab)
+		}
 	}
-	return MakeBoolResult(args[0].Type == ResultTypeEmpty)
+	if _ceae.Type == ResultTypeEmpty {
+		return MakeNumberResult(0)
+	}
+	return _ceae
 }
 
-// MakeStringResult constructs a string result.
-func MakeStringResult(s string) Result { return Result{Type: ResultTypeString, ValueString: s} }
+// String returns a string representation of String.
+func (_fbaaf String) String() string { return "\u0022" + _fbaaf._edag + "\u0022" }
+func _fc(_dg BinOpType, _gfc, _bb []Result) Result {
+	_dec := []Result{}
+	for _ed := range _gfc {
+		_gfg := _gfc[_ed].AsNumber()
+		_fec := _bb[_ed].AsNumber()
+		if _gfg.Type != ResultTypeNumber || _fec.Type != ResultTypeNumber {
+			return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
+		}
+		switch _dg {
+		case BinOpTypePlus:
+			_dec = append(_dec, MakeNumberResult(_gfg.ValueNumber+_fec.ValueNumber))
+		case BinOpTypeMinus:
+			_dec = append(_dec, MakeNumberResult(_gfg.ValueNumber-_fec.ValueNumber))
+		case BinOpTypeMult:
+			_dec = append(_dec, MakeNumberResult(_gfg.ValueNumber*_fec.ValueNumber))
+		case BinOpTypeDiv:
+			if _fec.ValueNumber == 0 {
+				return MakeErrorResultType(ErrorTypeDivideByZero, "")
+			}
+			_dec = append(_dec, MakeNumberResult(_gfg.ValueNumber/_fec.ValueNumber))
+		case BinOpTypeExp:
+			_dec = append(_dec, MakeNumberResult(_aca.Pow(_gfg.ValueNumber, _fec.ValueNumber)))
+		case BinOpTypeLT:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber < _fec.ValueNumber))
+		case BinOpTypeGT:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber > _fec.ValueNumber))
+		case BinOpTypeEQ:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber == _fec.ValueNumber))
+		case BinOpTypeLEQ:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber <= _fec.ValueNumber))
+		case BinOpTypeGEQ:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber >= _fec.ValueNumber))
+		case BinOpTypeNE:
+			_dec = append(_dec, MakeBoolResult(_gfg.ValueNumber != _fec.ValueNumber))
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _dg))
+		}
+	}
+	return MakeListResult(_dec)
+}
 
-// Eval evaluates and returns an expression with prefix.
-func (_gagfe PrefixExpr) Eval(ctx Context, ev Evaluator) Result {
-	_fgdf := _gagfe._fefed.Reference(ctx, ev)
-	switch _fgdf.Type {
+// Eval evaluates and returns a boolean.
+func (_ffb Bool) Eval(ctx Context, ev Evaluator) Result { return MakeBoolResult(_ffb._efe) }
+
+// Eval evaluates a range with prefix returning a list of results or an error.
+func (_bdbd PrefixRangeExpr) Eval(ctx Context, ev Evaluator) Result {
+	_cfgff := _bdbd._fgead.Reference(ctx, ev)
+	_acbce := _bdbd._fbade.Reference(ctx, ev)
+	_bgbce := _bdbd._gdegd.Reference(ctx, ev)
+	switch _cfgff.Type {
 	case ReferenceTypeSheet:
-		if _eadf(_fgdf, ctx) {
-			return MakeErrorResultType(ErrorTypeName, _cb.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _fgdf.Value))
+		if _bedge(_cfgff, ctx) {
+			return MakeErrorResultType(ErrorTypeName, _a.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _cfgff.Value))
 		}
-		_efdga := ctx.Sheet(_fgdf.Value)
-		return _gagfe._dcec.Eval(_efdga, ev)
+		_gddae := _gegdg(_cfgff, _acbce, _bgbce)
+		if _acbce.Type == ReferenceTypeCell && _bgbce.Type == ReferenceTypeCell {
+			if _abec, _gaega := ev.GetFromCache(_gddae); _gaega {
+				return _abec
+			} else {
+				_faagd := _dbcgg(ctx.Sheet(_cfgff.Value), ev, _acbce.Value, _bgbce.Value)
+				ev.SetCache(_gddae, _faagd)
+				return _faagd
+			}
+		}
+		return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072a\u006e\u0067\u0065\u0020" + _gddae)
 	default:
-		return MakeErrorResult(_cb.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _fgdf.Type))
+		return MakeErrorResult(_a.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _cfgff.Type))
 	}
 }
-
-// Couppcd implements the Excel COUPPCD function.
-func Couppcd(args []Result) Result {
-	_ggfg, _daee := _gcbc(args, "\u0043O\u0055\u0050\u0050\u0043\u0044")
-	if _daee.Type == ResultTypeError {
-		return _daee
+func _gcfa(_cade string) *criteriaRegex {
+	_dacb := &criteriaRegex{}
+	if _cade == "" {
+		return _dacb
 	}
-	_fga := _cdb(_ggfg._bce)
-	_cbggg := _cdb(_ggfg._dgf)
-	_cfcg := _ggfg._fdef
-	_deeb := _ggfg._fab
-	_fbbf := _aed(_fga, _cbggg, _cfcg, _deeb)
-	_begc, _edd, _beeg := _fbbf.Date()
-	return MakeNumberResult(_decg(_begc, int(_edd), _beeg))
+	if _gefaa := _gdggf.FindStringSubmatch(_cade); len(_gefaa) > 1 {
+		_dacb._eaedc = _bfacb
+		_dacb._fbaad = _gefaa[1]
+	} else if _ceggc := _gaefc.FindStringSubmatch(_cade); len(_ceggc) > 1 {
+		_dacb._eaedc = _bfacb
+		_dacb._fbaad = _ceggc[1]
+	} else if _cfdaf := _bbabf.FindStringSubmatch(_cade); len(_cfdaf) > 1 {
+		_dacb._eaedc = _gdba
+		_dacb._fbaad = _cfdaf[1]
+	} else if _decd := _gfgef.FindStringSubmatch(_cade); len(_decd) > 1 {
+		_dacb._eaedc = _ecfgb
+		_dacb._fbaad = _decd[1]
+	} else if _gbbdb := _cdefe.FindStringSubmatch(_cade); len(_gbbdb) > 1 {
+		_dacb._eaedc = _cdfee
+		_dacb._fbaad = _gbbdb[1]
+	} else if _fbafe := _cgaag.FindStringSubmatch(_cade); len(_fbafe) > 1 {
+		_dacb._eaedc = _fcag
+		_dacb._fbaad = _fbafe[1]
+	}
+	return _dacb
 }
 
-const _geea = 57368
+const _fadab = 57371
 
-var _aceed = map[string]bool{"\u0049F\u0045\u0052\u0052\u004f\u0052": true, "\u0049\u0046\u004e\u0041": true, "\u005f\u0078\u006c\u0066\u006e\u002e\u0049\u0046\u004e\u0041": true, "\u0049\u0053\u0045R\u0052": true, "\u0049S\u0045\u0052\u0052\u004f\u0052": true, "\u0049\u0053\u004e\u0041": true, "\u0049\u0053\u0052E\u0046": true}
+// Concat is an implementation of the Excel CONCAT() and deprecated CONCATENATE() function.
+func Concat(args []Result) Result {
+	_decfe := _eb.Buffer{}
+	for _, _aadc := range args {
+		switch _aadc.Type {
+		case ResultTypeString:
+			_decfe.WriteString(_aadc.ValueString)
+		case ResultTypeNumber:
+			var _fgcbg string
+			if _aadc.IsBoolean {
+				if _aadc.ValueNumber == 0 {
+					_fgcbg = "\u0046\u0041\u004cS\u0045"
+				} else {
+					_fgcbg = "\u0054\u0052\u0055\u0045"
+				}
+			} else {
+				_fgcbg = _aadc.AsString().ValueString
+			}
+			_decfe.WriteString(_fgcbg)
+		default:
+			return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041T\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0073")
+		}
+	}
+	return MakeStringResult(_decfe.String())
+}
+func (_edab *ivr) NamedRange(ref string) Reference { return ReferenceInvalid }
 
-func _gefca(_fegfg string) string {
-	_fegfg = _ea.Replace(_fegfg, "\u000a", "\u005c\u006e", -1)
-	_fegfg = _ea.Replace(_fegfg, "\u000d", "\u005c\u0072", -1)
-	_fegfg = _ea.Replace(_fegfg, "\u0009", "\u005c\u0074", -1)
-	return _fegfg
+// MakeListResult constructs a list result.
+func MakeListResult(list []Result) Result { return Result{Type: ResultTypeList, ValueList: list} }
+
+// String returns a string representation of SheetPrefixExpr.
+func (_dceee SheetPrefixExpr) String() string { return _dceee._dcae }
+
+// Days is an implementation of the Excel DAYS() function.
+func Days(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("D\u0041\u0059\u0053\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+	}
+	var _dd, _adc float64
+	switch args[0].Type {
+	case ResultTypeNumber:
+		_adc = args[0].ValueNumber
+	case ResultTypeString:
+		_addb := DateValue([]Result{args[0]})
+		if _addb.Type == ResultTypeError {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0065\u006e\u0064\u0020\u0064\u0061\u0074e\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
+		}
+		_adc = _addb.ValueNumber
+	default:
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
+	}
+	switch args[1].Type {
+	case ResultTypeNumber:
+		_dd = args[1].ValueNumber
+		if _dd < 62 && _adc >= 62 {
+			_dd--
+		}
+	case ResultTypeString:
+		_ccd := DateValue([]Result{args[1]})
+		if _ccd.Type == ResultTypeError {
+			return MakeErrorResult("\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u0020DA\u0059\u0053")
+		}
+		_dd = _ccd.ValueNumber
+	default:
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
+	}
+	_ddf := float64(int(_adc - _dd))
+	return MakeNumberResult(_ddf)
 }
 
-// ISEVEN is an implementation of the Excel ISEVEN() function.
-func IsEven(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u0045VE\u004e\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070t\u0073 \u0061 \u0073i\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u0045\u0056\u0045\u004e \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_ddfc := int(args[0].ValueNumber)
-	return MakeBoolResult(_ddfc == _ddfc/2*2)
-}
-func (_fcefd *Lexer) lex(_dfff _bg.Reader) {
-	_caff, _acbg, _cfda := 0, 0, 0
-	_eeac := -1
-	_aabeg, _adda, _abbc := 0, 0, 0
-	_ = _abbc
-	_fbgda := 1
-	_ = _fbgda
-	_adef := make([]byte, 4096)
-	_aadfd := false
-	for !_aadfd {
-		_dgcda := 0
-		if _aabeg > 0 {
-			_dgcda = _acbg - _aabeg
-		}
-		_acbg = 0
-		_ggdf, _gffce := _dfff.Read(_adef[_dgcda:])
-		if _ggdf == 0 || _gffce != nil {
-			_aadfd = true
-		}
-		_cfda = _ggdf + _dgcda
-		if _cfda < len(_adef) {
-			_eeac = _cfda
-		}
-		{
-			_caff = _ebaaa
-			_aabeg = 0
-			_adda = 0
-			_abbc = 0
-		}
-		{
-			var _gbegf int
-			var _cfcef uint
-			if _acbg == _cfda {
-				goto _dcbed
-			}
-			if _caff == 0 {
-				goto _gged
-			}
-		_fbgcb:
-			_gbegf = int(_aeaf[_caff])
-			_cfcef = uint(_ggae[_gbegf])
-			_gbegf++
-			for ; _cfcef > 0; _cfcef-- {
-				_gbegf++
-				switch _ggae[_gbegf-1] {
-				case 2:
-					_aabeg = _acbg
-				}
-			}
-			switch _caff {
-			case 30:
-				switch _adef[_acbg] {
-				case 34:
-					goto _dbgf
-				case 35:
-					goto _fgbe
-				case 36:
-					goto _ebeb
-				case 38:
-					goto _gcaf
-				case 39:
-					goto _cfdg
-				case 40:
-					goto _fdbag
-				case 41:
-					goto _cgbb
-				case 42:
-					goto _fdbaf
-				case 43:
-					goto _egfd
-				case 44:
-					goto _agae
-				case 45:
-					goto _dgdcd
-				case 47:
-					goto _cadg
-				case 58:
-					goto _effce
-				case 59:
-					goto _dgee
-				case 60:
-					goto _gcaa
-				case 61:
-					goto _afab
-				case 62:
-					goto _fdefe
-				case 63:
-					goto _fbcd
-				case 70:
-					goto _fbcdc
-				case 84:
-					goto _afggba
-				case 92:
-					goto _bdgfd
-				case 94:
-					goto _ebde
-				case 95:
-					goto _ceegg
-				case 123:
-					goto _cdegg
-				case 125:
-					goto _gdaadg
-				}
-				switch {
-				case _adef[_acbg] < 65:
-					switch {
-					case _adef[_acbg] > 37:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _cbegg
-						}
-					case _adef[_acbg] >= 33:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 90:
-					switch {
-					case _adef[_acbg] > 93:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _ddce
-						}
-					case _adef[_acbg] >= 91:
-						goto _fbcd
-					}
-				default:
-					goto _defe
-				}
-				goto _fbgab
-			case 1:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _ggdd
-				case 123:
-					goto _ggdd
-				case 125:
-					goto _ggdd
-				}
-				switch {
-				case _adef[_acbg] < 37:
-					if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-						goto _ggdd
-					}
-				case _adef[_acbg] > 45:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _ggdd
-						}
-					case _adef[_acbg] >= 58:
-						goto _ggdd
-					}
-				default:
-					goto _ggdd
-				}
-				goto _fbgab
-			case 0:
-				goto _gged
-			case 2:
-				if _adef[_acbg] == 34 {
-					goto _cebd
-				}
-				goto _dbgf
-			case 31:
-				if _adef[_acbg] == 34 {
-					goto _dbgf
-				}
-				goto _gdag
-			case 3:
-				switch _adef[_acbg] {
-				case 78:
-					goto _ffcf
-				case 82:
-					goto _eegb
-				}
-				goto _fbcd
-			case 4:
-				switch _adef[_acbg] {
-				case 47:
-					goto _egcc
-				case 85:
-					goto _geca
-				}
-				goto _fbcd
-			case 5:
-				if _adef[_acbg] == 65 {
-					goto _acagg
-				}
-				goto _fbcd
-			case 6:
-				switch _adef[_acbg] {
-				case 76:
-					goto _gfbe
-				case 77:
-					goto _fceg
-				}
-				goto _fbcd
-			case 7:
-				if _adef[_acbg] == 76 {
-					goto _fceg
-				}
-				goto _fbcd
-			case 8:
-				if _adef[_acbg] == 33 {
-					goto _acagg
-				}
-				goto _fbcd
-			case 9:
-				if _adef[_acbg] == 69 {
-					goto _dbbgd
-				}
-				goto _fbcd
-			case 10:
-				if _adef[_acbg] == 70 {
-					goto _aafgg
-				}
-				goto _fbcd
-			case 11:
-				if _adef[_acbg] == 33 {
-					goto _eadeg
-				}
-				goto _fbcd
-			case 12:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _fbcd
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _fbcd
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] < 65:
-						if 58 <= _adef[_acbg] && _adef[_acbg] <= 63 {
-							goto _fbcd
-						}
-					case _adef[_acbg] > 90:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _fbcd
-						}
-					default:
-						goto _gbadf
-					}
-				default:
-					goto _cfagg
-				}
-				goto _fbgab
-			case 13:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _fbcd
-				case 58:
-					goto _begcd
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _fbcd
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _fbcd
-						}
-					case _adef[_acbg] >= 59:
-						goto _fbcd
-					}
-				default:
-					goto _cfagg
-				}
-				goto _fbgab
-			case 14:
-				if _adef[_acbg] == 36 {
-					goto _aafb
-				}
-				if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-					goto _cdcea
-				}
-				goto _ggdd
-			case 15:
-				if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-					goto _cdcea
-				}
-				goto _ggdd
-			case 32:
-				if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-					goto _cdcea
-				}
-				goto _acaab
-			case 16:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 47:
-					goto _fbcd
-				case 58:
-					goto _ccga
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 45:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _ggad
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] > 90:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _fbcd
-						}
-					case _adef[_acbg] >= 65:
-						goto _gbadf
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			case 17:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _ggdd
-				case 123:
-					goto _ggdd
-				case 125:
-					goto _ggdd
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _ggdd
-						}
-					case _adef[_acbg] >= 34:
-						goto _ggdd
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _ggdd
-						}
-					case _adef[_acbg] >= 58:
-						goto _ggdd
-					}
-				default:
-					goto _ggad
-				}
-				goto _fbgab
-			case 33:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _cgce
-				case 123:
-					goto _cgce
-				case 125:
-					goto _cgce
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _cgce
-						}
-					case _adef[_acbg] >= 34:
-						goto _cgce
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _cgce
-						}
-					case _adef[_acbg] >= 58:
-						goto _cgce
-					}
-				default:
-					goto _ggad
-				}
-				goto _fbgab
-			case 18:
-				if _adef[_acbg] == 36 {
-					goto _feggc
-				}
-				if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-					goto _dgfee
-				}
-				goto _ggdd
-			case 19:
-				if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-					goto _dgfee
-				}
-				goto _ggdd
-			case 34:
-				if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-					goto _dgfee
-				}
-				goto _aged
-			case 20:
-				switch _adef[_acbg] {
-				case 39:
-					goto _fbcd
-				case 42:
-					goto _fbcd
-				case 47:
-					goto _fbcd
-				case 58:
-					goto _fbcd
-				case 63:
-					goto _fbcd
-				}
-				if 91 <= _adef[_acbg] && _adef[_acbg] <= 93 {
-					goto _fbcd
-				}
-				goto _adab
-			case 21:
-				switch _adef[_acbg] {
-				case 39:
-					goto _fdgde
-				case 42:
-					goto _fbcd
-				case 47:
-					goto _fbcd
-				case 58:
-					goto _fbcd
-				case 63:
-					goto _fbcd
-				}
-				if 91 <= _adef[_acbg] && _adef[_acbg] <= 93 {
-					goto _fbcd
-				}
-				goto _adab
-			case 22:
-				if _adef[_acbg] == 33 {
-					goto _abbea
-				}
-				goto _fbcd
-			case 35:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _ggaec
-				case 58:
-					goto _begcd
-				case 101:
-					goto _gegcf
-				case 123:
-					goto _cdabg
-				case 125:
-					goto _cdabg
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 47 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 34:
-						goto _cdabg
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 59:
-						goto _cdabg
-					}
-				default:
-					goto _cbegg
-				}
-				goto _fbgab
-			case 36:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _cdabg
-				case 101:
-					goto _gegcf
-				case 123:
-					goto _cdabg
-				case 125:
-					goto _cdabg
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 34:
-						goto _cdabg
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 58:
-						goto _cdabg
-					}
-				default:
-					goto _ggaec
-				}
-				goto _fbgab
-			case 23:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _efega
-				case 123:
-					goto _efega
-				case 125:
-					goto _efega
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _efega
-						}
-					case _adef[_acbg] >= 34:
-						goto _efega
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _efega
-						}
-					case _adef[_acbg] >= 58:
-						goto _efega
-					}
-				default:
-					goto _eggaf
-				}
-				goto _fbgab
-			case 37:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 47:
-					goto _cdabg
-				case 123:
-					goto _cdabg
-				case 125:
-					goto _cdabg
-				}
-				switch {
-				case _adef[_acbg] < 48:
-					switch {
-					case _adef[_acbg] > 35:
-						if 37 <= _adef[_acbg] && _adef[_acbg] <= 45 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 34:
-						goto _cdabg
-					}
-				case _adef[_acbg] > 57:
-					switch {
-					case _adef[_acbg] > 63:
-						if 91 <= _adef[_acbg] && _adef[_acbg] <= 94 {
-							goto _cdabg
-						}
-					case _adef[_acbg] >= 58:
-						goto _cdabg
-					}
-				default:
-					goto _eggaf
-				}
-				goto _fbgab
-			case 38:
-				switch _adef[_acbg] {
-				case 61:
-					goto _bccbb
-				case 62:
-					goto _geffe
-				}
-				goto _gccc
-			case 39:
-				if _adef[_acbg] == 61 {
-					goto _fbgb
-				}
-				goto _ggcd
-			case 24:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			case 40:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _aecag
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _aecag
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 41:
-				switch _adef[_acbg] {
-				case 46:
-					goto _cfbaa
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _cfbaa
-				}
-				switch {
-				case _adef[_acbg] < 65:
-					if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-						goto _cfbaa
-					}
-				case _adef[_acbg] > 90:
-					if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-						goto _cfbaa
-					}
-				default:
-					goto _cfbaa
-				}
-				goto _bgdc
-			case 42:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 43:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _cgce
-				case 125:
-					goto _cgce
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _cgce
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					default:
-						goto _cgce
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _aecag
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _cgce
-					}
-				default:
-					goto _cgce
-				}
-				goto _fbgab
-			case 44:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _ggdd
-				case 125:
-					goto _ggdd
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _ggdd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _ggdd
-					}
-				default:
-					goto _ggdd
-				}
-				goto _fbgab
-			case 25:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 65:
-					goto _gdgfe
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 66 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			case 45:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 76:
-					goto _adaa
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 46:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 83:
-					goto _gffcd
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 47:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 69:
-					goto _ddae
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 26:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 79:
-					goto _bgddf
-				case 82:
-					goto _agcd
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			case 48:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 68:
-					goto _egfeb
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 49:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 79:
-					goto _baga
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 50:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 36:
-					goto _aggb
-				case 40:
-					goto _fbgg
-				case 46:
-					goto _aecag
-				case 58:
-					goto _ccga
-				case 85:
-					goto _gffcd
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 59:
-					switch {
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _eabe
-						}
-					case _adef[_acbg] >= 34:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dged
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 27:
-				switch _adef[_acbg] {
-				case 46:
-					goto _cfbaa
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _cfbaa
-				}
-				switch {
-				case _adef[_acbg] < 65:
-					if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-						goto _cfbaa
-					}
-				case _adef[_acbg] > 90:
-					if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-						goto _cfbaa
-					}
-				default:
-					goto _cfbaa
-				}
-				goto _fbcd
-			case 28:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 120:
-					goto _gedf
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _fbcd
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			case 51:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 108:
-					goto _gcdeb
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 52:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 102:
-					goto _cefde
-				case 110:
-					goto _fbcbe
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 53:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 110:
-					goto _ecbdbb
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 54:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _bgaa
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 55:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _dbdd
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dbdd
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 56:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 40:
-					goto _gdgec
-				case 46:
-					goto _dbdd
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _dbdd
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _dbdd
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 57:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 109:
-					goto _bafe
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 58:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gecb
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _bgdc
-				case 125:
-					goto _bgdc
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _bgdc
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _bgdc
-					}
-				default:
-					goto _bgdc
-				}
-				goto _fbgab
-			case 59:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _efdg
-				case 123:
-					goto _ggdd
-				case 125:
-					goto _ggdd
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _ggdd
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _ggdd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _efdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _ggdd
-					}
-				default:
-					goto _ggdd
-				}
-				goto _fbgab
-			case 29:
-				switch _adef[_acbg] {
-				case 33:
-					goto _dcfb
-				case 46:
-					goto _gbgdg
-				case 92:
-					goto _cfbaa
-				case 95:
-					goto _gbgdg
-				case 123:
-					goto _fbcd
-				case 125:
-					goto _fbcd
-				}
-				switch {
-				case _adef[_acbg] < 58:
-					switch {
-					case _adef[_acbg] < 37:
-						if 34 <= _adef[_acbg] && _adef[_acbg] <= 35 {
-							goto _fbcd
-						}
-					case _adef[_acbg] > 47:
-						if 48 <= _adef[_acbg] && _adef[_acbg] <= 57 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				case _adef[_acbg] > 63:
-					switch {
-					case _adef[_acbg] < 91:
-						if 65 <= _adef[_acbg] && _adef[_acbg] <= 90 {
-							goto _gbgdg
-						}
-					case _adef[_acbg] > 94:
-						if 97 <= _adef[_acbg] && _adef[_acbg] <= 122 {
-							goto _gbgdg
-						}
-					default:
-						goto _fbcd
-					}
-				default:
-					goto _fbcd
-				}
-				goto _fbgab
-			}
-		_fbcd:
-			_caff = 0
-			goto _egecb
-		_fbgab:
-			_caff = 1
-			goto _egecb
-		_dbgf:
-			_caff = 2
-			goto _egecb
-		_fgbe:
-			_caff = 3
-			goto _egecb
-		_ffcf:
-			_caff = 4
-			goto _egecb
-		_egcc:
-			_caff = 5
-			goto _egecb
-		_geca:
-			_caff = 6
-			goto _egecb
-		_gfbe:
-			_caff = 7
-			goto _egecb
-		_fceg:
-			_caff = 8
-			goto _egecb
-		_eegb:
-			_caff = 9
-			goto _egecb
-		_dbbgd:
-			_caff = 10
-			goto _egecb
-		_aafgg:
-			_caff = 11
-			goto _egecb
-		_ebeb:
-			_caff = 12
-			goto _egecb
-		_cfagg:
-			_caff = 13
-			goto _egecb
-		_begcd:
-			_caff = 14
-			goto _egecb
-		_aafb:
-			_caff = 15
-			goto _egecb
-		_gbadf:
-			_caff = 16
-			goto _egecb
-		_aggb:
-			_caff = 17
-			goto _egecb
-		_ccga:
-			_caff = 18
-			goto _egecb
-		_feggc:
-			_caff = 19
-			goto _egecb
-		_cfdg:
-			_caff = 20
-			goto _egecb
-		_adab:
-			_caff = 21
-			goto _egecb
-		_fdgde:
-			_caff = 22
-			goto _egecb
-		_gegcf:
-			_caff = 23
-			goto _egecb
-		_defe:
-			_caff = 24
-			goto _egecb
-		_fbcdc:
-			_caff = 25
-			goto _egecb
-		_afggba:
-			_caff = 26
-			goto _egecb
-		_bdgfd:
-			_caff = 27
-			goto _egecb
-		_ceegg:
-			_caff = 28
-			goto _egecb
-		_ddce:
-			_caff = 29
-			goto _egecb
-		_ggdd:
-			_caff = 30
-			goto _fcbf
-		_dcfb:
-			_caff = 30
-			goto _dgcad
-		_acagg:
-			_caff = 30
-			goto _cggaa
-		_eadeg:
-			_caff = 30
-			goto _dbcdf
-		_abbea:
-			_caff = 30
-			goto _dfgcc
-		_efega:
-			_caff = 30
-			goto _gcbba
-		_fbgg:
-			_caff = 30
-			goto _eebcg
-		_gcaf:
-			_caff = 30
-			goto _ebbeg
-		_fdbag:
-			_caff = 30
-			goto _bdac
-		_cgbb:
-			_caff = 30
-			goto _ccfa
-		_fdbaf:
-			_caff = 30
-			goto _cfcgg
-		_egfd:
-			_caff = 30
-			goto _dbde
-		_agae:
-			_caff = 30
-			goto _ebeg
-		_dgdcd:
-			_caff = 30
-			goto _fcag
-		_cadg:
-			_caff = 30
-			goto _gbfgd
-		_effce:
-			_caff = 30
-			goto _cbgec
-		_dgee:
-			_caff = 30
-			goto _abbeb
-		_afab:
-			_caff = 30
-			goto _gcccc
-		_ebde:
-			_caff = 30
-			goto _gcfgg
-		_cdegg:
-			_caff = 30
-			goto _debfg
-		_gdaadg:
-			_caff = 30
-			goto _cefaeg
-		_gdag:
-			_caff = 30
-			goto _dade
-		_acaab:
-			_caff = 30
-			goto _gcfae
-		_cgce:
-			_caff = 30
-			goto _aagbf
-		_aged:
-			_caff = 30
-			goto _efdc
-		_cdabg:
-			_caff = 30
-			goto _gcfc
-		_gccc:
-			_caff = 30
-			goto _bedd
-		_bccbb:
-			_caff = 30
-			goto _acbgg
-		_geffe:
-			_caff = 30
-			goto _egefb
-		_ggcd:
-			_caff = 30
-			goto _fgec
-		_fbgb:
-			_caff = 30
-			goto _cffdg
-		_bgdc:
-			_caff = 30
-			goto _dce
-		_gdgec:
-			_caff = 30
-			goto _eacc
-		_cebd:
-			_caff = 31
-			goto _caafd
-		_cdcea:
-			_caff = 32
-			goto _egecb
-		_ggad:
-			_caff = 33
-			goto _gacee
-		_dgfee:
-			_caff = 34
-			goto _egecb
-		_cbegg:
-			_caff = 35
-			goto _cdcc
-		_ggaec:
-			_caff = 36
-			goto _cdcc
-		_eggaf:
-			_caff = 37
-			goto _cdcc
-		_gcaa:
-			_caff = 38
-			goto _egecb
-		_fdefe:
-			_caff = 39
-			goto _egecb
-		_aecag:
-			_caff = 40
-			goto _fgab
-		_cfbaa:
-			_caff = 41
-			goto _egecb
-		_gbgdg:
-			_caff = 42
-			goto _fgab
-		_eabe:
-			_caff = 43
-			goto _gacee
-		_dged:
-			_caff = 44
-			goto _fgab
-		_ddae:
-			_caff = 44
-			goto _afadf
-		_baga:
-			_caff = 44
-			goto _aebcb
-		_gdgfe:
-			_caff = 45
-			goto _fgab
-		_adaa:
-			_caff = 46
-			goto _fgab
-		_gffcd:
-			_caff = 47
-			goto _fgab
-		_bgddf:
-			_caff = 48
-			goto _fgab
-		_egfeb:
-			_caff = 49
-			goto _fgab
-		_agcd:
-			_caff = 50
-			goto _fgab
-		_gedf:
-			_caff = 51
-			goto _fgab
-		_gcdeb:
-			_caff = 52
-			goto _fgab
-		_cefde:
-			_caff = 53
-			goto _fgab
-		_ecbdbb:
-			_caff = 54
-			goto _fgab
-		_bgaa:
-			_caff = 55
-			goto _fgab
-		_dbdd:
-			_caff = 56
-			goto _fgab
-		_fbcbe:
-			_caff = 57
-			goto _fgab
-		_bafe:
-			_caff = 58
-			goto _fgab
-		_gecb:
-			_caff = 59
-			goto _fgab
-		_efdg:
-			_caff = 59
-			goto _fccb
-		_cggaa:
-			_gbegf = 3
-			goto _dace
-		_dbcdf:
-			_gbegf = 5
-			goto _dace
-		_dgcad:
-			_gbegf = 7
-			goto _dace
-		_dfgcc:
-			_gbegf = 9
-			goto _dace
-		_eebcg:
-			_gbegf = 11
-			goto _dace
-		_eacc:
-			_gbegf = 13
-			goto _dace
-		_ebbeg:
-			_gbegf = 15
-			goto _dace
-		_debfg:
-			_gbegf = 17
-			goto _dace
-		_cefaeg:
-			_gbegf = 19
-			goto _dace
-		_bdac:
-			_gbegf = 21
-			goto _dace
-		_ccfa:
-			_gbegf = 23
-			goto _dace
-		_dbde:
-			_gbegf = 25
-			goto _dace
-		_fcag:
-			_gbegf = 27
-			goto _dace
-		_cfcgg:
-			_gbegf = 29
-			goto _dace
-		_gbfgd:
-			_gbegf = 31
-			goto _dace
-		_gcfgg:
-			_gbegf = 33
-			goto _dace
-		_gcccc:
-			_gbegf = 35
-			goto _dace
-		_acbgg:
-			_gbegf = 37
-			goto _dace
-		_cffdg:
-			_gbegf = 39
-			goto _dace
-		_egefb:
-			_gbegf = 41
-			goto _dace
-		_cbgec:
-			_gbegf = 43
-			goto _dace
-		_abbeb:
-			_gbegf = 45
-			goto _dace
-		_ebeg:
-			_gbegf = 47
-			goto _dace
-		_gcfc:
-			_gbegf = 49
-			goto _dace
-		_aagbf:
-			_gbegf = 51
-			goto _dace
-		_gcfae:
-			_gbegf = 53
-			goto _dace
-		_efdc:
-			_gbegf = 55
-			goto _dace
-		_dce:
-			_gbegf = 57
-			goto _dace
-		_dade:
-			_gbegf = 59
-			goto _dace
-		_bedd:
-			_gbegf = 61
-			goto _dace
-		_fgec:
-			_gbegf = 63
-			goto _dace
-		_gcbba:
-			_gbegf = 65
-			goto _dace
-		_fcbf:
-			_gbegf = 67
-			goto _dace
-		_afadf:
-			_gbegf = 72
-			goto _dace
-		_cdcc:
-			_gbegf = 75
-			goto _dace
-		_gacee:
-			_gbegf = 78
-			goto _dace
-		_aebcb:
-			_gbegf = 81
-			goto _dace
-		_fccb:
-			_gbegf = 84
-			goto _dace
-		_fgab:
-			_gbegf = 87
-			goto _dace
-		_caafd:
-			_gbegf = 90
-			goto _dace
-		_dace:
-			_cfcef = uint(_ggae[_gbegf])
-			_gbegf++
-			for ; _cfcef > 0; _cfcef-- {
-				_gbegf++
-				switch _ggae[_gbegf-1] {
-				case 3:
-					_adda = _acbg + 1
-				case 4:
-					_abbc = 1
-				case 5:
-					_abbc = 2
-				case 6:
-					_abbc = 3
-				case 7:
-					_abbc = 4
-				case 8:
-					_abbc = 11
-				case 9:
-					_abbc = 14
-				case 10:
-					_abbc = 15
-				case 11:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_eecea, _adef[_aabeg:_adda])
-					}
-				case 12:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_fdgc, _adef[_aabeg:_adda])
-					}
-				case 13:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_debg, _adef[_aabeg:_adda-1])
-					}
-				case 14:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_debg, _adef[_aabeg+1:_adda-2])
-					}
-				case 15:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_ecbb, _adef[_aabeg:_adda-1])
-					}
-				case 16:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_ecbb, _adef[_aabeg:_adda-1])
-					}
-				case 17:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_fbcfb, _adef[_aabeg:_adda])
-					}
-				case 18:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_gddd, _adef[_aabeg:_adda])
-					}
-				case 19:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_fgeg, _adef[_aabeg:_adda])
-					}
-				case 20:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_badd, _adef[_aabeg:_adda])
-					}
-				case 21:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_ecbfa, _adef[_aabeg:_adda])
-					}
-				case 22:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_egada, _adef[_aabeg:_adda])
-					}
-				case 23:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_bdgfb, _adef[_aabeg:_adda])
-					}
-				case 24:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_begf, _adef[_aabeg:_adda])
-					}
-				case 25:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_abgc, _adef[_aabeg:_adda])
-					}
-				case 26:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_geea, _adef[_aabeg:_adda])
-					}
-				case 27:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_eceg, _adef[_aabeg:_adda])
-					}
-				case 28:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_dcgb, _adef[_aabeg:_adda])
-					}
-				case 29:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_dgeg, _adef[_aabeg:_adda])
-					}
-				case 30:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_edbf, _adef[_aabeg:_adda])
-					}
-				case 31:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_eggaa, _adef[_aabeg:_adda])
-					}
-				case 32:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_cbfef, _adef[_aabeg:_adda])
-					}
-				case 33:
-					_adda = _acbg + 1
-					{
-						_fcefd.emit(_cbdf, _adef[_aabeg:_adda])
-					}
-				case 34:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_cdggf, _adef[_aabeg:_adda])
-					}
-				case 35:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_faacc, _adef[_aabeg:_adda])
-					}
-				case 36:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_ecaa, _adef[_aabeg:_adda])
-					}
-				case 37:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_deaf, _adef[_aabeg:_adda])
-					}
-				case 38:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_eagf, _adef[_aabeg:_adda])
-					}
-				case 39:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_cbgbb, _adef[_aabeg+1:_adda-1])
-					}
-				case 40:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_ggegg, _adef[_aabeg:_adda])
-					}
-				case 41:
-					_adda = _acbg
-					_acbg--
-					{
-						_fcefd.emit(_dddca, _adef[_aabeg:_adda])
-					}
-				case 42:
-					_acbg = (_adda) - 1
-					{
-						_fcefd.emit(_cdggf, _adef[_aabeg:_adda])
-					}
-				case 43:
-					switch _abbc {
-					case 0:
-						{
-							_caff = 0
-							goto _egecb
-						}
-					case 1:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_ccdba, _adef[_aabeg:_adda])
-						}
-					case 2:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_cdggf, _adef[_aabeg:_adda])
-						}
-					case 3:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_faacc, _adef[_aabeg:_adda])
-						}
-					case 4:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_cbfdd, _adef[_aabeg:_adda])
-						}
-					case 11:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_ccgbd, _adef[_aabeg:_adda])
-						}
-					case 14:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_eagf, _adef[_aabeg:_adda])
-						}
-					case 15:
-						{
-							_acbg = (_adda) - 1
-							_fcefd.emit(_cbgbb, _adef[_aabeg+1:_adda-1])
-						}
-					}
-				}
-			}
-			goto _egecb
-		_egecb:
-			_gbegf = int(_ffacfe[_caff])
-			_cfcef = uint(_ggae[_gbegf])
-			_gbegf++
-			for ; _cfcef > 0; _cfcef-- {
-				_gbegf++
-				switch _ggae[_gbegf-1] {
-				case 0:
-					_aabeg = 0
-				case 1:
-					_abbc = 0
-				}
-			}
-			if _caff == 0 {
-				goto _gged
-			}
-			if _acbg++; _acbg != _cfda {
-				goto _fbgcb
-			}
-		_dcbed:
-			{
-			}
-			if _acbg == _eeac {
-				switch _caff {
-				case 1:
-					goto _ggdd
-				case 2:
-					goto _ggdd
-				case 31:
-					goto _gdag
-				case 14:
-					goto _ggdd
-				case 15:
-					goto _ggdd
-				case 32:
-					goto _acaab
-				case 17:
-					goto _ggdd
-				case 33:
-					goto _cgce
-				case 18:
-					goto _ggdd
-				case 19:
-					goto _ggdd
-				case 34:
-					goto _aged
-				case 35:
-					goto _cdabg
-				case 36:
-					goto _cdabg
-				case 23:
-					goto _efega
-				case 37:
-					goto _cdabg
-				case 38:
-					goto _gccc
-				case 39:
-					goto _ggcd
-				case 40:
-					goto _bgdc
-				case 41:
-					goto _bgdc
-				case 42:
-					goto _bgdc
-				case 43:
-					goto _cgce
-				case 44:
-					goto _ggdd
-				case 45:
-					goto _bgdc
-				case 46:
-					goto _bgdc
-				case 47:
-					goto _bgdc
-				case 48:
-					goto _bgdc
-				case 49:
-					goto _bgdc
-				case 50:
-					goto _bgdc
-				case 51:
-					goto _bgdc
-				case 52:
-					goto _bgdc
-				case 53:
-					goto _bgdc
-				case 54:
-					goto _bgdc
-				case 55:
-					goto _bgdc
-				case 56:
-					goto _bgdc
-				case 57:
-					goto _bgdc
-				case 58:
-					goto _bgdc
-				case 59:
-					goto _ggdd
-				}
-			}
-		_gged:
-			{
-			}
-		}
-		if _aabeg > 0 {
-			copy(_adef[0:], _adef[_aabeg:])
-		}
-	}
-	_ = _eeac
-	if _caff == _dgcfg {
-		_fcefd.emit(_fbebc, nil)
-	}
-	close(_fcefd._aabcee)
-}
-
-// Eval evaluates and returns a number.
-func (_aaga Number) Eval(ctx Context, ev Evaluator) Result { return MakeNumberResult(_aaga._fcfe) }
-
-// Columns implements the Excel COLUMNS function.
-func Columns(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u0043\u004fL\u0055\u004d\u004e\u0053\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075me\u006e\u0074")
-	}
-	_aaed := args[0]
-	if _aaed.Type != ResultTypeArray && _aaed.Type != ResultTypeList {
-		return MakeErrorResult("\u0043O\u004c\u0055M\u004e\u0053\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020t\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_abdfd := _aaed.ValueArray
-	if len(_abdfd) == 0 {
-		return MakeErrorResult("\u0043\u004f\u004c\u0055\u004d\u004e\u0053\u0020r\u0065\u0071\u0075ir\u0065\u0073\u0020\u0061\u0072\u0072a\u0079\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0031\u0020r\u006f\u0077")
-	}
-	return MakeNumberResult(float64(len(_abdfd[0])))
-}
-
-// NewVerticalRange constructs a new full columns range.
-func NewVerticalRange(v string) Expression {
-	_eccae := _ea.Split(v, "\u003a")
-	if len(_eccae) != 2 {
+// NewHorizontalRange constructs a new full rows range.
+func NewHorizontalRange(v string) Expression {
+	_dcce := _bf.Split(v, "\u003a")
+	if len(_dcce) != 2 {
 		return nil
 	}
-	if _eccae[0] > _eccae[1] {
-		_eccae[0], _eccae[1] = _eccae[1], _eccae[0]
+	_dcfb, _ := _d.Atoi(_dcce[0])
+	_defe, _ := _d.Atoi(_dcce[1])
+	if _dcfb > _defe {
+		_dcfb, _defe = _defe, _dcfb
 	}
-	return VerticalRange{_ccdcd: _eccae[0], _ggfec: _eccae[1]}
+	return HorizontalRange{_dfga: _dcfb, _fgbbc: _defe}
+}
+
+// Mid is an implementation of the Excel MID function that returns a copy
+// of the string with each word capitalized.
+func Mid(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("\u004d\u0049\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+	}
+	_gagf := args[0]
+	if _gagf.Type == ResultTypeError {
+		return _gagf
+	}
+	if _gagf.Type != ResultTypeString && _gagf.Type != ResultTypeNumber && _gagf.Type != ResultTypeEmpty {
+		return MakeErrorResult("\u004d\u0049\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0065x\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	}
+	_cfeb := args[0].Value()
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004d\u0049D\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u005fn\u0075\u006d\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_fgafe := int(args[1].ValueNumber)
+	if _fgafe < 1 {
+		return MakeErrorResult("M\u0049\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u005fn\u0075\u006d\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006dor\u0065\u0020\u0074h\u0061n\u0020\u0030")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004d\u0049D\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u005f\u0063\u0068a\u0072\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_aeccc := int(args[2].ValueNumber)
+	if _aeccc < 0 {
+		return MakeErrorResult("\u004d\u0049\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u005f\u0063\u0068a\u0072\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
+	}
+	_ccf := len(_cfeb)
+	if _fgafe > _ccf {
+		return MakeStringResult("")
+	}
+	_fgafe--
+	_ceggca := _fgafe + _aeccc
+	if _ceggca > _ccf {
+		return MakeStringResult(_cfeb[_fgafe:])
+	} else {
+		return MakeStringResult(_cfeb[_fgafe:_ceggca])
+	}
+}
+
+var _acddb = [...]int{1}
+
+// SupportedFunctions returns a list of supported functions.
+func SupportedFunctions() []string {
+	_afceb := []string{}
+	for _ceecf := range _cggb {
+		_afceb = append(_afceb, _ceecf)
+	}
+	for _bcfdf := range _ffadf {
+		_afceb = append(_afceb, _bcfdf)
+	}
+	_ac.Strings(_afceb)
+	return _afceb
+}
+func _gacb(_dddb, _caab float64, _bgaf int) (float64, Result) {
+	_cegf, _dcfeb := _cgf(_dddb), _cgf(_caab)
+	_edfg := _cegf.Unix()
+	_bgab := _dcfeb.Unix()
+	if _edfg == _bgab {
+		return 0, _ebega
+	}
+	_adeg, _bgea, _agg := _cegf.Date()
+	_beda, _efad, _fdbb := _dcfeb.Date()
+	_afg, _cbda := int(_bgea), int(_efad)
+	var _cbb, _gcg float64
+	switch _bgaf {
+	case 0:
+		if _agg == 31 {
+			_agg--
+		}
+		if _agg == 30 && _fdbb == 31 {
+			_fdbb--
+		} else if _gee := _cgec(_adeg); _afg == 2 && ((_gee && _agg == 29) || (!_gee && _agg == 28)) {
+			_agg = 30
+			if _adeaf := _cgec(_beda); _cbda == 2 && ((_adeaf && _fdbb == 29) || (!_adeaf && _fdbb == 28)) {
+				_fdbb = 30
+			}
+		}
+		_cbb = float64((_beda-_adeg)*360 + (_cbda-_afg)*30 + (_fdbb - _agg))
+		_gcg = 360
+	case 1:
+		_cbb = _caab - _dddb
+		_eagf := _adeg != _beda
+		if _eagf && (_beda != _adeg+1 || _afg < _cbda || (_afg == _cbda && _agg < _fdbb)) {
+			_fgd := 0
+			for _cgdec := _adeg; _cgdec <= _beda; _cgdec++ {
+				_fgd += _ebfc(_cgdec, 1)
+			}
+			_gcg = float64(_fgd) / float64(_beda-_adeg+1)
+		} else {
+			if !_eagf && _cgec(_adeg) {
+				_gcg = 366
+			} else {
+				if _eagf && ((_cgec(_adeg) && (_afg < 2 || (_afg == 2 && _agg <= 29))) || (_cgec(_beda) && (_cbda > 2 || (_cbda == 2 && _fdbb == 29)))) {
+					_gcg = 366
+				} else {
+					_gcg = 365
+				}
+			}
+		}
+	case 2:
+		_cbb = _caab - _dddb
+		_gcg = 360
+	case 3:
+		_cbb = _caab - _dddb
+		_gcg = 365
+	case 4:
+		if _agg == 31 {
+			_agg--
+		}
+		if _fdbb == 31 {
+			_fdbb--
+		}
+		_cbb = float64((_beda-_adeg)*360 + (_cbda-_afg)*30 + (_fdbb - _agg))
+		_gcg = 360
+	default:
+		return 0, MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073 \u0066o\u0072\u0020\u0059\u0065\u0061\u0072\u0046r\u0061\u0063")
+	}
+	return _cbb / _gcg, _ebega
+}
+
+// IsLogical is an implementation of the Excel ISLOGICAL() function.
+func IsLogical(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u004c\u004f\u0047\u0049\u0043A\u004c\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ffbe := args[0].Ref
+	if _ffbe.Type != ReferenceTypeCell {
+		return MakeErrorResult("I\u0053\u004c\u004f\u0047\u0049\u0043\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072\u0067\u0075\u006de\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
+	}
+	return MakeBoolResult(ctx.Cell(_ffbe.Value, ev).IsBoolean)
 }
 
 type defEval struct {
 	evCache
-	_aeb bool
+	_bcaa bool
 }
 
-func _def(_abdf int, _gdfe _ee.Month, _fccf int) int64 {
-	if _abdf == 1900 && int(_gdfe) <= 2 {
-		_fccf--
-	}
-	_fbdc := _ee.Date(_abdf, _gdfe, _fccf, 0, 0, 0, 0, _ee.UTC)
-	return _fbdc.Unix()
-}
+var _gaffe = [...]int{0, 7, 3, 3, 3, 8, 8, 8, 8, 1, 1, 1, 2, 2, 2, 2, 2, 14, 15, 15, 17, 17, 4, 4, 4, 13, 5, 6, 6, 6, 6, 6, 6, 6, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 9, 9, 9, 16, 16, 11, 10, 10}
 
-// Eval evaluates a horizontal range returning a list of results or an error.
-func (_bcee HorizontalRange) Eval(ctx Context, ev Evaluator) Result {
-	_ebbab := _bcee.horizontalRangeReference()
-	if _daebc, _abcfg := ev.GetFromCache(_ebbab); _abcfg {
-		return _daebc
+func _gbddgb(_dcc Result) [][]Result {
+	switch _dcc.Type {
+	case ResultTypeArray:
+		return _dcc.ValueArray
+	case ResultTypeList:
+		return [][]Result{_dcc.ValueList}
+	default:
+		return [][]Result{}
 	}
-	_ffeca, _ecea := _fadgd(ctx, _bcee._cbgge, _bcee._faff)
-	_bdbge := _bgggd(ctx, ev, _ffeca, _ecea)
-	ev.SetCache(_ebbab, _bdbge)
-	return _bdbge
 }
-
-// Roman is an implementation of the Excel ROMAN function that convers numbers
-// to roman numerals in one of 5 formats.
-func Roman(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if len(args) > 2 {
-		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_dgecg := args[0].AsNumber()
-	if _dgecg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_feec := 0
-	if len(args) > 1 {
-		_cfced := args[1]
-		if _cfced.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063")
-		}
-		_feec = int(_cfced.ValueNumber)
-		if _feec < 0 {
-			_feec = 0
-		} else if _feec > 4 {
-			_feec = 4
+func _bccb(_aaddb []Result, _gfcc countMode) float64 {
+	_fgbg := 0.0
+	for _, _fdce := range _aaddb {
+		switch _fdce.Type {
+		case ResultTypeNumber:
+			if _gfcc == _eede || (_gfcc == _bcaf && !_fdce.IsBoolean) {
+				_fgbg++
+			}
+		case ResultTypeList, ResultTypeArray:
+			_fgbg += _bccb(_fdce.ListValues(), _gfcc)
+		case ResultTypeString:
+			if _gfcc == _eede {
+				_fgbg++
+			}
+		case ResultTypeEmpty:
+			if _gfcc == _efeff {
+				_fgbg++
+			}
 		}
 	}
-	_fefa := _bfdg
-	switch _feec {
+	return _fgbg
+}
+
+// YearFrac is an implementation of the Excel YEARFRAC() function.
+func YearFrac(args []Result) Result {
+	_ebcf := len(args)
+	if (_ebcf != 2 && _ebcf != 3) || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("Y\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006f\u0072 \u0074\u0068\u0072\u0065\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_adbc := 0
+	if _ebcf == 3 && args[2].Type != ResultTypeEmpty {
+		if args[2].Type != ResultTypeNumber {
+			return MakeErrorResult("Y\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020ba\u0073\u0069\u0073\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074o \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		}
+		_adbc = int(args[2].ValueNumber)
+		if !_facb(_adbc) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0059\u0045\u0041R\u0046\u0052\u0041\u0043")
+		}
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0074\u0061\u0072\u0074\u0020\u0064\u0061t\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_cgdeg := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0046\u0052\u0041\u0043 \u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0065\u006ed\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+	}
+	_cgdea := args[1].ValueNumber
+	_agc, _ggc := _gacb(_cgdeg, _cgdea, _adbc)
+	if _ggc.Type == ResultTypeError {
+		return _ggc
+	}
+	return MakeNumberResult(_agc)
+}
+
+// Right implements the Excel RIGHT(string,[n]) function which returns the
+// rightmost n characters.
+func Right(args []Result) Result {
+	_fdae := 1
+	switch len(args) {
 	case 1:
-		_fefa = _aada
 	case 2:
-		_fefa = _beb
-	case 3:
-		_fefa = _geaca
-	case 4:
-		_fefa = _eebg
+		if args[1].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0052\u0049\u0047\u0048\u0054\u0020\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_fdae = int(args[1].ValueNumber)
+		if _fdae < 0 {
+			return MakeErrorResult("R\u0049\u0047\u0048\u0054\u0020\u0065x\u0070\u0065\u0063\u0074\u0065\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u003e\u003d \u0030")
+		}
+		if _fdae == 0 {
+			return MakeStringResult("")
+		}
+	default:
+		return MakeErrorResult("\u0052\u0049\u0047HT\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_dgfe := _cd.Trunc(_dgecg.ValueNumber)
-	_edbe := _ca.Buffer{}
-	for _, _bfae := range _fefa {
-		for _dgfe >= _bfae._faba {
-			_edbe.WriteString(_bfae._begg)
-			_dgfe -= _bfae._faba
+	if args[0].Type == ResultTypeList {
+		return MakeErrorResult("\u0052\u0049\u0047\u0048\u0054\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020c\u0061l\u006c\u0065\u0064\u0020\u006f\u006e\u0020\u0061\u0020\u0072\u0061\u006e\u0067\u0065")
+	}
+	_afeb := args[0].Value()
+	_ceab := len(_afeb)
+	if _fdae > _ceab {
+		return MakeStringResult(_afeb)
+	}
+	return MakeStringResult(_afeb[_ceab-_fdae : _ceab])
+}
+func _dfgga(_dgfe []Result, _acef bool) Result {
+	_fgab := "\u004d\u0049\u004e"
+	if _acef {
+		_fgab = "\u004d\u0049\u004e\u0041"
+	}
+	if len(_dgfe) == 0 {
+		return MakeErrorResult(_fgab + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061s\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dgabc := _aca.MaxFloat64
+	for _, _abaf := range _dgfe {
+		switch _abaf.Type {
+		case ResultTypeNumber:
+			if (_acef || !_abaf.IsBoolean) && _abaf.ValueNumber < _dgabc {
+				_dgabc = _abaf.ValueNumber
+			}
+		case ResultTypeList, ResultTypeArray:
+			_aabd := _dfgga(_abaf.ListValues(), _acef)
+			if _aabd.ValueNumber < _dgabc {
+				_dgabc = _aabd.ValueNumber
+			}
+		case ResultTypeEmpty:
+		case ResultTypeString:
+			_gegac := 0.0
+			if _acef {
+				_gegac = _abaf.AsNumber().ValueNumber
+			}
+			if _gegac < _dgabc {
+				_dgabc = _gegac
+			}
+		default:
+			_cc.Log.Debug("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020"+_fgab+"\u0028\u0029\u0020\u0061rg\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _abaf.Type)
 		}
 	}
-	return MakeStringResult(_edbe.String())
+	if _dgabc == _aca.MaxFloat64 {
+		_dgabc = 0
+	}
+	return MakeNumberResult(_dgabc)
 }
 
-type durationArgs struct {
-	_aabe float64
-	_cgbe float64
-	_fddf float64
-	_fbgc float64
-	_adbc float64
-	_edcb int
-}
+const _dcbc = 86400000000000
 
-func Sign(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0053\u0049\u0047\u004e(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+// Rand is an implementation of the Excel RAND() function that returns random
+// numbers in the range [0,1).
+func Rand(args []Result) Result {
+	if len(args) != 0 {
+		return MakeErrorResult("R\u0041\u004e\u0044\u0028\u0029\u0020a\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u006e\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
 	}
-	_bgga := args[0].AsNumber()
-	if _bgga.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0049\u0047N(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020a\u0020n\u0075m\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if _bgga.ValueNumber < 0 {
-		return MakeNumberResult(-1)
-	} else if _bgga.ValueNumber > 0 {
-		return MakeNumberResult(1)
-	}
-	return MakeNumberResult(0)
+	return MakeNumberResult(_egcf.Float64())
 }
-
-const _fbcfb = 57377
 
 // Number is a nubmer expression.
-type Number struct{ _fcfe float64 }
+type Number struct{ _dadgc float64 }
+
+var _dcdff = [...]uint8{0, 17, 33, 49, 63, 78, 93, 108}
+
+func _bcbc(_gabggc, _cgcbc []string) []string {
+	for _, _cage := range _cgcbc {
+		_gabggc = append(_gabggc, _cage)
+	}
+	return _gabggc
+}
+
+// Choose implements the Excel CHOOSE function.
+func Choose(args []Result) Result {
+	if len(args) < 2 {
+		return MakeErrorResult("\u0043\u0048O\u004f\u0053\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+	}
+	_gbdg := args[0]
+	if _gbdg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0043H\u004f\u004fS\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_eaab := int(_gbdg.ValueNumber)
+	if _eaab < 1 {
+		return MakeErrorResult("\u0049\u006e\u0064\u0065\u0078\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u0061 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0076\u0061\u006c\u0075\u0065")
+	}
+	if len(args) <= _eaab {
+		return MakeErrorResult("\u0049\u006e\u0064\u0065\u0078\u0020\u0073\u0068\u006f\u0075\u006cd\u0020\u0062\u0065\u0020\u006c\u0065\u0073\u0073 \u006fr\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0066\u0020\u0076\u0061\u006c\u0075\u0065\u0073")
+	}
+	return args[_eaab]
+}
+
+// NewEmptyExpr constructs a new empty expression.
+func NewEmptyExpr() Expression { return EmptyExpr{} }
+
+// Char is an implementation of the Excel CHAR function that takes an integer in
+// the range [0,255] and returns the corresponding ASCII character.
+func Char(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cagcg := args[0].AsNumber()
+	if _cagcg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cgfg := int(_cagcg.ValueNumber)
+	if _cgfg < 0 || _cgfg > 255 {
+		return MakeErrorResult("\u0043H\u0041\u0052 \u0072\u0065\u0071\u0075i\u0072\u0065\u0073 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073 i\u006e\u0020\u0074h\u0065\u0020r\u0061\u006e\u0067\u0065\u0020\u005b0\u002c\u00325\u0035\u005d")
+	}
+	return MakeStringResult(_a.Sprintf("\u0025\u0063", _cgfg))
+}
+func _egg(_ffc string) (int, int, int, bool, Result) {
+	_egd := ""
+	_ace := []string{}
+	for _ecdc, _cbcc := range _afe {
+		_ace = _cbcc.FindStringSubmatch(_ffc)
+		if len(_ace) > 1 {
+			_egd = _ecdc
+			break
+		}
+	}
+	if _egd == "" {
+		return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+	}
+	_gfgd := false
+	var _gfce, _gdfc, _bfg int
+	var _dega error
+	switch _egd {
+	case "\u006d\u006d\u002f\u0064\u0064\u002f\u0079\u0079":
+		_gdfc, _dega = _d.Atoi(_ace[1])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_bfg, _dega = _d.Atoi(_ace[3])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfce, _dega = _d.Atoi(_ace[5])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		if _gfce < 0 || _gfce > 9999 || (_gfce > 99 && _gfce < 1900) {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfce = _edf(_gfce)
+		_gfgd = _ace[8] == ""
+	case "\u006dm\u0020\u0064\u0064\u002c\u0020\u0079y":
+		_gdfc = _gaa[_ace[1]]
+		_bfg, _dega = _d.Atoi(_ace[14])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfce, _dega = _d.Atoi(_ace[16])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		if _gfce < 0 || _gfce > 9999 || (_gfce > 99 && _gfce < 1900) {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfce = _edf(_gfce)
+		_gfgd = _ace[19] == ""
+	case "\u0079\u0079\u002d\u006d\u006d\u002d\u0064\u0064":
+		_fac, _cceg := _d.Atoi(_ace[1])
+		if _cceg != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_ageg, _cceg := _d.Atoi(_ace[3])
+		if _cceg != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_cdg, _cceg := _d.Atoi(_ace[5])
+		if _cceg != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		if _fac >= 1900 && _fac < 10000 {
+			_gfce = _fac
+			_gdfc = _ageg
+			_bfg = _cdg
+		} else if _fac > 0 && _fac < 13 {
+			_gdfc = _fac
+			_bfg = _ageg
+			_gfce = _cdg
+		} else {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfgd = _ace[8] == ""
+	case "y\u0079\u002d\u006d\u006d\u0053\u0074\u0072\u002d\u0064\u0064":
+		_gfce, _dega = _d.Atoi(_ace[16])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gdfc = _gaa[_ace[3]]
+		_bfg, _dega = _d.Atoi(_ace[1])
+		if _dega != nil {
+			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+		}
+		_gfgd = _ace[19] == ""
+	}
+	if !_ede(_gfce, _gdfc, _bfg) {
+		return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _eba)
+	}
+	return _gfce, _gdfc, _bfg, _gfgd, _ebega
+}
+func _ege(_afde, _edcc, _ddb, _cgdc int) int {
+	if !_agfb(_cgdc) {
+		return _ddb
+	}
+	_badg := _ddb
+	_dedd := _egdc(_afde, _edcc)
+	if _badg > 30 || _ddb >= _dedd || _badg >= _dedd {
+		_badg = 30
+	}
+	return _badg
+}
+func _gegdg(_dbdaa, _dadf, _efaec Reference) string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _dbdaa.Value, _dadf.Value, _efaec.Value)
+}
+
+// Xnpv implements the Excel XNPV function.
+func Xnpv(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("\u0058\u004eP\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("X\u004e\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_daga := args[0].ValueNumber
+	if _daga <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0058\u004e\u0050\u0056\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073i\u0074\u0069\u0076\u0065")
+	}
+	_egfg, _gbfda := _ebfcde(args[1], args[2], "\u0058\u004e\u0050\u0056")
+	if _gbfda.Type == ResultTypeError {
+		return _gbfda
+	}
+	_fdg := _egfg._fegg
+	_cgeef := _egfg._gfd
+	_bgbb := 0.0
+	_bcea := _cgeef[0]
+	for _cdcf, _cefgf := range _fdg {
+		_bgbb += _cefgf / _aca.Pow(1+_daga, (_cgeef[_cdcf]-_bcea)/365)
+	}
+	return MakeNumberResult(_bgbb)
+}
+
+var _fcd float64 = 25569.0
+
+func _cacd(_bfae, _gffg, _adbg, _ddaf float64, _ece int) float64 {
+	var _ecgg float64
+	if _bfae == 0 {
+		_ecgg = _ddaf + _adbg*_gffg
+	} else {
+		_ccec := _aca.Pow(1+_bfae, _gffg)
+		if _ece == 1 {
+			_ecgg = _ddaf*_ccec + _adbg*(1+_bfae)*(_ccec-1)/_bfae
+		} else {
+			_ecgg = _ddaf*_ccec + _adbg*(_ccec-1)/_bfae
+		}
+	}
+	return -_ecgg
+}
+
+const _fgbe = 16
+
+// Result is the result of a formula or cell evaluation .
+type Result struct {
+	ValueNumber  float64
+	ValueString  string
+	ValueList    []Result
+	ValueArray   [][]Result
+	IsBoolean    bool
+	ErrorMessage string
+	Type         ResultType
+	Ref          Reference
+}
+
+func _adcg(_cgbf, _cgbaa Expression) (Expression, Expression, error) {
+	_aefd, _fabf := _cgbf.(CellRef)
+	if !_fabf {
+		return nil, nil, _e.New(_a.Sprintf("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020%\u0073", _cgbf.String()))
+	}
+	_gcbgd, _fabf := _cgbaa.(CellRef)
+	if !_fabf {
+		return nil, nil, _e.New(_a.Sprintf("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020%\u0073", _cgbaa.String()))
+	}
+	_aaeag, _babaf := _de.ParseCellReference(_aefd._acbc)
+	if _babaf != nil {
+		return nil, nil, _babaf
+	}
+	_gfcdb, _cffdf := _de.ParseCellReference(_gcbgd._acbc)
+	if _cffdf != nil {
+		return nil, nil, _cffdf
+	}
+	_fgag := false
+	if _aaeag.RowIdx > _gfcdb.RowIdx {
+		_fgag = true
+		_aaeag.RowIdx, _gfcdb.RowIdx = _gfcdb.RowIdx, _aaeag.RowIdx
+	}
+	if _aaeag.ColumnIdx > _gfcdb.ColumnIdx {
+		_fgag = true
+		_aaeag.ColumnIdx, _gfcdb.ColumnIdx = _gfcdb.ColumnIdx, _aaeag.ColumnIdx
+		_aaeag.Column, _gfcdb.Column = _gfcdb.Column, _aaeag.Column
+	}
+	if _fgag {
+		return NewCellRef(_aaeag.String()), NewCellRef(_gfcdb.String()), nil
+	}
+	return _cgbf, _cgbaa, nil
+}
+
+const (
+	_bcaf countMode = iota
+	_eede
+	_efeff
+)
+
+func _gfge(_cabcd, _ddda, _efef, _fcbb, _bdc float64, _dcbf int) Result {
+	_agec, _bgb := _gacb(_cabcd, _ddda, _dcbf)
+	if _bgb.Type == ResultTypeError {
+		return _bgb
+	}
+	_agff, _ddgf := _fba(_cabcd, _ddda, int(_bdc), _dcbf)
+	if _ddgf.Type == ResultTypeError {
+		return _ddgf
+	}
+	_gdc := 0.0
+	_cad := 0.0
+	_efef *= 100 / _bdc
+	_fcbb /= _bdc
+	_fcbb++
+	_fbed := _agec*_bdc - _agff
+	for _febd := 1.0; _febd < _agff; _febd++ {
+		_cbe := _febd + _fbed
+		_afa := _efef / _aca.Pow(_fcbb, _cbe)
+		_cad += _afa
+		_gdc += _cbe * _afa
+	}
+	_beb := (_efef + 100) / _aca.Pow(_fcbb, _agff+_fbed)
+	_cad += _beb
+	_gdc += (_agff + _fbed) * _beb
+	_gdc /= _cad
+	_gdc /= _bdc
+	return MakeNumberResult(_gdc)
+}
+
+// Reference returns a string reference value to a horizontal range with prefix.
+func (_ffgc PrefixHorizontalRange) Reference(ctx Context, ev Evaluator) Reference {
+	_degg := _ffgc._aaaeb.Reference(ctx, ev)
+	return Reference{Type: ReferenceTypeHorizontalRange, Value: _ffgc.horizontalRangeReference(_degg.Value)}
+}
+func (_bfacd *ivr) Sheet(name string) Context { return _bfacd }
+
+// GetLabelPrefix returns an empty string for the invalid reference context.
+func (_daeed *ivr) GetLabelPrefix(cellRef string) string { return "" }
+func _gbab(_afdc, _eebee []float64, _bdda float64) Result {
+	_ffabd := false
+	_eecdd := false
+	for _ggfaf := 0; _ggfaf < len(_afdc); _ggfaf++ {
+		if _afdc[_ggfaf] > 0 {
+			_ffabd = true
+		}
+		if _afdc[_ggfaf] < 0 {
+			_eecdd = true
+		}
+	}
+	if !_ffabd || !_eecdd {
+		return MakeErrorResultType(ErrorTypeNum, "")
+	}
+	_adgd := _bdda
+	_cabf := 1e-10
+	_cdff := 0
+	_cgeed := 50
+	_beba := false
+	for {
+		_ggga := _ddbg(_afdc, _eebee, _adgd)
+		_dfbg := _adgd - _ggga/_aaad(_afdc, _eebee, _adgd)
+		_dddf := _aca.Abs(_dfbg - _adgd)
+		_adgd = _dfbg
+		_cdff++
+		if _dddf <= _cabf || _aca.Abs(_ggga) <= _cabf {
+			break
+		}
+		if _cdff > _cgeed {
+			_beba = true
+			break
+		}
+	}
+	if _beba || _aca.IsNaN(_adgd) || _aca.IsInf(_adgd, 0) {
+		return MakeErrorResultType(ErrorTypeNum, "")
+	}
+	return MakeNumberResult(_adgd)
+}
+
+const _gcd = "\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u005c\u002e\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u0028\u0020(\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"
+
+// Error is called in the case of parsing error and saves an error to a plex.
+func (_adbdg *plex) Error(s string) {
+	_cc.Log.Debug("\u0070a\u0072s\u0065\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0025\u0073", s)
+	_adbdg._aea = s
+}
+
+// Reference returns an invalid reference for EmptyExpr.
+func (_dbg EmptyExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+
+var _ecg = []*_bd.Regexp{}
+
+// String returns a string representation of a horizontal range with prefix.
+func (_eafe PrefixHorizontalRange) String() string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0064\u003a\u0025\u0064", _eafe._aaaeb.String(), _eafe._bfcaf, _eafe._geec)
+}
+
+// ISNUMBER is an implementation of the Excel ISNUMBER() function.
+func IsNumber(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053NU\u004d\u0042\u0045R\u0028\u0029\u0020\u0061cce\u0070ts\u0020\u0061\u0020\u0073\u0069\u006e\u0067le\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeNumber)
+}
 
 // Upper is an implementation of the Excel UPPER function that returns a upper
 // case version of a string.
@@ -3100,360 +950,23 @@ func Upper(args []Result) Result {
 	if len(args) != 1 {
 		return MakeErrorResult("\u0055\u0050\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_ceed := args[0].AsString()
-	if _ceed.Type != ResultTypeString {
+	_dcee := args[0].AsString()
+	if _dcee.Type != ResultTypeString {
 		return MakeErrorResult("\u0055\u0050\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	return MakeStringResult(_ea.ToUpper(_ceed.ValueString))
+	return MakeStringResult(_bf.ToUpper(_dcee.ValueString))
 }
-
-var _geaca = []ri{{1000, "\u004d"}, {995, "\u0056\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {495, "\u0056\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
-
-// Transpose implements the TRANSPOSE function that transposes a cell range.
-func Transpose(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0054\u0052AN\u0053\u0050\u004fS\u0045\u0020\u0072\u0065qui\u0072es\u0020\u0061\u0020\u0073\u0069\u006e\u0067le\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+func (_fbcf *plex) Lex(lval *yySymType) int {
+	_aegea = true
+	_acbcf := <-_fbcf._ecceb
+	if _acbcf != nil {
+		lval._ffef = _acbcf
+		return int(lval._ffef._eaacdb)
 	}
-	if args[0].Type != ResultTypeArray && args[0].Type != ResultTypeList {
-		return MakeErrorResult("T\u0052\u0041\u004e\u0053\u0050\u004fS\u0045\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0061\u0020\u0072a\u006e\u0067\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_ddbad := args[0]
-	if _ddbad.Type == ResultTypeList {
-		_eggd := [][]Result{}
-		for _, _cegd := range _ddbad.ValueList {
-			_eggd = append(_eggd, []Result{_cegd})
-		}
-		return MakeArrayResult(_eggd)
-	}
-	_cdaff := make([][]Result, len(_ddbad.ValueArray[0]))
-	for _, _ebec := range _ddbad.ValueArray {
-		for _efabb, _gaag := range _ebec {
-			_cdaff[_efabb] = append(_cdaff[_efabb], _gaag)
-		}
-	}
-	return MakeArrayResult(_cdaff)
+	return 0
 }
-func (_cabg Result) AsString() Result {
-	switch _cabg.Type {
-	case ResultTypeNumber:
-		return MakeStringResult(_cabg.Value())
-	default:
-		return _cabg
-	}
-}
-
-// ISNONTEXT is an implementation of the Excel ISNONTEXT() function.
-func IsNonText(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053N\u004f\u004e\u0054\u0045X\u0054\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073 \u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	return MakeBoolResult(args[0].Type != ResultTypeString)
-}
-
-// Combina is an implementation of the Excel COMBINA function whic returns the
-// number of combinations with repetitions.
-func Combina(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0043\u004f\u004dB\u0049\u004e\u0041\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_defd := args[0].AsNumber()
-	_bfgfa := args[1].AsNumber()
-	if _defd.Type != ResultTypeNumber || _bfgfa.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0043\u004fMB\u0049\u004e\u0041(\u0029\u0020\u0072\u0065qui\u0072es\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_fcgg := _cd.Trunc(_defd.ValueNumber)
-	_fabbcb := _cd.Trunc(_bfgfa.ValueNumber)
-	if _fcgg < _fabbcb {
-		return MakeErrorResult("\u0043O\u004d\u0042\u0049\u004e\u0041\u0028\u0029\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u006e\u0020\u003e\u0020\u006b")
-	}
-	if _fcgg == 0 {
-		return MakeNumberResult(0)
-	}
-	args[0] = MakeNumberResult(_fcgg + _fabbcb - 1)
-	args[1] = MakeNumberResult(_fcgg - 1)
-	return Combin(args)
-}
-
-// Indirect is an implementation of the Excel INDIRECT function that returns the
-// contents of a cell.
-func Indirect(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 && len(args) != 2 {
-		return MakeErrorResult("\u0049\u004e\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u006f\u0072 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_dddb := args[0].AsString()
-	if _dddb.Type != ResultTypeString {
-		return MakeErrorResult("\u0049\u004e\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069r\u0073t\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066 \u0074\u0079\u0070\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
-	}
-	return ctx.Cell(_dddb.ValueString, ev)
-}
-func _acedgd(_feeaa Result, _gfgc *criteriaParsed) bool {
-	if _feeaa.IsBoolean {
-		return false
-	}
-	_bebe := _feeaa.Type
-	if _gfgc._dggf {
-		return _bebe == ResultTypeNumber && _feeaa.ValueNumber == _gfgc._daab
-	} else if _bebe == ResultTypeNumber {
-		return _ccad(_feeaa.ValueNumber, _gfgc._gfac)
-	}
-	return _fcfde(_feeaa, _gfgc)
-}
-func _egec(_dabgf []Result) []rangeIndex {
-	_cddfg := []rangeIndex{}
-	_dcbe := len(_dabgf)
-	for _degece := 0; _degece < _dcbe-1; _degece += 2 {
-		_dadgb := []rangeIndex{}
-		_efee := _dacf(_dabgf[_degece])
-		_gceb := _cacde(_dabgf[_degece+1])
-		if _degece == 0 {
-			for _eggb, _daag := range _efee {
-				for _cgfcg, _bcdaaf := range _daag {
-					if _acedgd(_bcdaaf, _gceb) {
-						_dadgb = append(_dadgb, rangeIndex{_eggb, _cgfcg})
-					}
-				}
-			}
-		} else {
-			for _, _bccdg := range _cddfg {
-				_ffcgd := _efee[_bccdg._fedb][_bccdg._ggafd]
-				if _acedgd(_ffcgd, _gceb) {
-					_dadgb = append(_dadgb, _bccdg)
-				}
-			}
-		}
-		if len(_dadgb) == 0 {
-			return []rangeIndex{}
-		}
-		_cddfg = _dadgb[:]
-	}
-	return _cddfg
-}
-
-// Update returns the same object as updating sheet references does not affect Number.
-func (_efgbb Number) Update(q *_ef.UpdateQuery) Expression { return _efgbb }
-
-// Left implements the Excel LEFT(string,[n]) function which returns the
-// leftmost n characters.
-func Left(args []Result) Result {
-	_bgegf := 1
-	switch len(args) {
-	case 1:
-	case 2:
-		if args[1].Type != ResultTypeNumber {
-			return MakeErrorResult("\u004c\u0045F\u0054\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075me\u006e\u0074")
-		}
-		_bgegf = int(args[1].ValueNumber)
-		if _bgegf < 0 {
-			return MakeErrorResult("\u004c\u0045\u0046T \u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020n\u0075m\u0062e\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u003e\u003d\u0020\u0030")
-		}
-		if _bgegf == 0 {
-			return MakeStringResult("")
-		}
-	default:
-		return MakeErrorResult("\u004c\u0045\u0046T \u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type == ResultTypeList {
-		return MakeErrorResult("\u004c\u0045\u0046T\u0020\u0063\u0061\u006e'\u0074\u0020\u0062\u0065\u0020\u0063\u0061l\u006c\u0065\u0064\u0020\u006f\u006e\u0020\u0061\u0020\u0072\u0061\u006e\u0067\u0065")
-	}
-	_cffda := args[0].Value()
-	if _bgegf > len(_cffda) {
-		return MakeStringResult(_cffda)
-	}
-	return MakeStringResult(_cffda[0:_bgegf])
-}
-
-// Bool is a boolean expression.
-type Bool struct{ _cf bool }
-
-const (
-	_ byte = iota
-	_fafdf
-	_dgbg
-	_debfe
-	_acaaa
-	_ccedf
-)
-const _eag = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002d\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u002d\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
-
-func _cca(_dfca string) bool {
-	for _, _eca := range _fcg {
-		_egf := _eca.FindStringSubmatch(_dfca)
-		if len(_egf) > 1 {
-			return true
-		}
-	}
-	return false
-}
-func _gfde(_caeg, _fbf, _eead float64) float64 { return (_caeg*3600 + _fbf*60 + _eead) / 86400 }
-
-type parsedReplaceObject struct {
-	_ffge  string
-	_adagg int
-	_ccgg  int
-	_bcecb string
-}
-
-// NewHorizontalRange constructs a new full rows range.
-func NewHorizontalRange(v string) Expression {
-	_bdgc := _ea.Split(v, "\u003a")
-	if len(_bdgc) != 2 {
-		return nil
-	}
-	_ddec, _ := _dd.Atoi(_bdgc[0])
-	_ebcaf, _ := _dd.Atoi(_bdgc[1])
-	if _ddec > _ebcaf {
-		_ddec, _ebcaf = _ebcaf, _ddec
-	}
-	return HorizontalRange{_cbgge: _ddec, _faff: _ebcaf}
-}
-
-const _bdgfb = 57365
-
-var _cacg int64 = _def(1900, _ee.January, 1)
-
-func _agde(_caee, _ebaa _ee.Time) bool {
-	_fagg := _caee.Unix()
-	_cab := _ebaa.Unix()
-	_dee := _caee.Year()
-	_dbee := _def(_dee, _ee.March, 1)
-	if _eabc(_dee) && _fagg < _dbee && _cab >= _dbee {
-		return true
-	}
-	var _bdbgc = _ebaa.Year()
-	var _gebd = _def(_bdbgc, _ee.March, 1)
-	return (_eabc(_bdbgc) && _cab >= _gebd && _fagg < _gebd)
-}
-func _afaf(_febe []Result) Result {
-	_bcfe := _febe[0].ValueList
-	_cgeg := len(_bcfe)
-	switch len(_febe) {
-	case 1:
-		_fbbcd := []Result{}
-		for _, _ggbe := range _bcfe {
-			_fbbcd = append(_fbbcd, MakeBoolResult(_ggbe.ValueNumber != 0))
-		}
-		return MakeListResult(_fbbcd)
-	case 2:
-		_cedb := _febe[1]
-		switch _cedb.Type {
-		case ResultTypeNumber, ResultTypeString, ResultTypeEmpty:
-			_bddd := []Result{}
-			for _, _dbga := range _bcfe {
-				var _fbfcf Result
-				if _dbga.ValueNumber == 0 {
-					_fbfcf = MakeBoolResult(false)
-				} else {
-					_fbfcf = _cedb
-				}
-				_bddd = append(_bddd, _fbfcf)
-			}
-			return MakeListResult(_bddd)
-		case ResultTypeList:
-			_affd := _cdbdb(_cedb, _cgeg)
-			_eebb := []Result{}
-			for _bcgc, _ecac := range _bcfe {
-				var _bfbd Result
-				if _ecac.ValueNumber == 0 {
-					_bfbd = MakeBoolResult(false)
-				} else {
-					_bfbd = _affd[_bcgc]
-				}
-				_eebb = append(_eebb, _bfbd)
-			}
-			return MakeListResult(_eebb)
-		case ResultTypeArray:
-			_ddgee := _ceeeb(_cedb, len(_cedb.ValueArray), _cgeg)
-			_cfbf := [][]Result{}
-			for _, _cggf := range _ddgee {
-				_cbgbf := []Result{}
-				for _afdbb, _debfb := range _bcfe {
-					var _cacad Result
-					if _debfb.ValueNumber == 0 {
-						_cacad = MakeBoolResult(false)
-					} else {
-						_cacad = _cggf[_afdbb]
-					}
-					_cbgbf = append(_cbgbf, _cacad)
-				}
-				_cfbf = append(_cfbf, _cbgbf)
-			}
-			return MakeArrayResult(_cfbf)
-		}
-	case 3:
-		_fdaaa := _febe[1]
-		_fbaf := _febe[2]
-		_dedeg := _fdfd(_fdaaa)
-		_cdeeg := _fdfd(_fbaf)
-		if _dedeg && _cdeeg {
-			_cbec := []Result{}
-			for _, _geff := range _bcfe {
-				var _cdga Result
-				if _geff.ValueNumber == 0 {
-					_cdga = _fbaf
-				} else {
-					_cdga = _fdaaa
-				}
-				_cbec = append(_cbec, _cdga)
-			}
-			return MakeListResult(_cbec)
-		}
-		if _fdaaa.Type != ResultTypeArray && _fbaf.Type != ResultTypeArray {
-			_gbed := _cdbdb(_fdaaa, _cgeg)
-			_ddgdbc := _cdbdb(_fbaf, _cgeg)
-			_fdbe := []Result{}
-			for _cfbe, _dcag := range _bcfe {
-				var _dfgbf Result
-				if _dcag.ValueNumber == 0 {
-					_dfgbf = _ddgdbc[_cfbe]
-				} else {
-					_dfgbf = _gbed[_cfbe]
-				}
-				_fdbe = append(_fdbe, _dfgbf)
-			}
-			return MakeListResult(_fdbe)
-		}
-		_cabdb, _bfca := len(_fdaaa.ValueArray), len(_fbaf.ValueArray)
-		_dbgbf, _abcg := _cabdb, _bfca
-		if _bfca > _dbgbf {
-			_dbgbf, _abcg = _abcg, _dbgbf
-		}
-		_ffde := _ceeeb(_fdaaa, _dbgbf, _cgeg)
-		_gabc := _ceeeb(_fbaf, _dbgbf, _cgeg)
-		_fcfg := [][]Result{}
-		for _bdcab := 0; _bdcab < _dbgbf; _bdcab++ {
-			_ecddb := []Result{}
-			for _agff, _eced := range _bcfe {
-				var _cacd Result
-				if _eced.ValueNumber == 0 {
-					if _bdcab < _bfca {
-						_cacd = _gabc[_bdcab][_agff]
-					} else {
-						_cacd = MakeErrorResultType(ErrorTypeNA, "")
-					}
-				} else {
-					if _bdcab < _cabdb {
-						_cacd = _ffde[_bdcab][_agff]
-					} else {
-						_cacd = MakeErrorResultType(ErrorTypeNA, "")
-					}
-				}
-				_ecddb = append(_ecddb, _cacd)
-			}
-			_fcfg = append(_fcfg, _ecddb)
-		}
-		return MakeArrayResult(_fcfg)
-	}
-	return MakeErrorResult("")
-}
-func _adebg(_cdac yyLexer) int { return _aege().Parse(_cdac) }
-
-// Min is an implementation of the Excel MIN() function.
-func Min(args []Result) Result { return _edeb(args, false) }
-
-const _eceg = 57369
-
 func init() {
-	_abd()
+	_bee()
 	RegisterFunction("\u0044\u0041\u0054\u0045", Date)
 	RegisterFunction("\u0044A\u0054\u0045\u0044\u0049\u0046", DateDif)
 	RegisterFunction("\u0044A\u0054\u0045\u0056\u0041\u004c\u0055E", DateValue)
@@ -3472,620 +985,398 @@ func init() {
 	RegisterFunction("\u0059\u0045\u0041\u0052\u0046\u0052\u0041\u0043", YearFrac)
 }
 
-var _dgdfa = [...]int{0, -2, 1, 2, 0, 0, 0, 0, 11, 12, 13, 14, 0, 16, 5, 6, 7, 8, 22, 0, 24, 46, 0, 26, 25, 29, 30, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 18, 20, 9, 10, 0, 0, 23, 32, 33, 47, 0, 49, 51, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 0, 17, 0, 0, 15, 27, 0, 48, 53, 4, 19, 21, 28, 50, 52}
-
-type Expression interface {
-	Eval(_eae Context, _bfgd Evaluator) Result
-	Reference(_dagd Context, _ffdg Evaluator) Reference
-	String() string
-	Update(_bdb *_ef.UpdateQuery) Expression
+// CountIfs implements the COUNTIFS function.
+func CountIfs(args []Result) Result {
+	_gdaa := _aaea(args, false, "\u0043\u004f\u0055\u004e\u0054\u0049\u0046\u0053")
+	if _gdaa.Type != ResultTypeEmpty {
+		return _gdaa
+	}
+	_becbe := _cdgb(args)
+	return MakeNumberResult(float64(len(_becbe)))
 }
 
-// And is an implementation of the Excel AND() function.
-func And(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0041\u004e\u0044 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061t\u0020l\u0065a\u0073t\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+// Reference returns a string reference value to a sheet.
+func (_cabae SheetPrefixExpr) Reference(ctx Context, ev Evaluator) Reference {
+	return Reference{Type: ReferenceTypeSheet, Value: _cabae._dcae}
+}
+
+// Mduration implements the Excel MDURATION function.
+func Mduration(args []Result) Result {
+	_abgg, _baaf := _aedg(args, "\u004dD\u0055\u0052\u0041\u0054\u0049\u004fN")
+	if _baaf.Type == ResultTypeError {
+		return _baaf
 	}
-	_bgbf := true
-	for _, _ggeabb := range args {
-		_ggeabb = _ggeabb.AsNumber()
-		switch _ggeabb.Type {
-		case ResultTypeList, ResultTypeArray:
-			_dacg := And(_ggeabb.ListValues())
-			if _dacg.Type == ResultTypeError {
-				return _dacg
-			}
-			if _dacg.ValueNumber == 0 {
-				_bgbf = false
-			}
+	_bgddg := _abgg._cdbc
+	_dbef := _abgg._fef
+	_dbbe := _abgg._bgec
+	_cffd := _abgg._cgeb
+	_dedge := _abgg._fcgc
+	_eefa := _abgg._dfcb
+	_eaac := _gfge(_bgddg, _dbef, _dbbe, _cffd, _dedge, _eefa)
+	if _eaac.Type == ResultTypeError {
+		return _eaac
+	}
+	_babg := _eaac.ValueNumber / (1.0 + _cffd/_dedge)
+	return MakeNumberResult(_babg)
+}
+func _aabc(_dgcb string, _fecce func(_agbd float64) float64) Function {
+	return func(_beab []Result) Result {
+		if len(_beab) != 1 {
+			return MakeErrorResult(_dgcb + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+		}
+		_beefa := _beab[0].AsNumber()
+		switch _beefa.Type {
 		case ResultTypeNumber:
-			if _ggeabb.ValueNumber == 0 {
-				_bgbf = false
+			_faege := _fecce(_beefa.ValueNumber)
+			if _aca.IsNaN(_faege) {
+				return MakeErrorResult(_dgcb + "\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0065\u0064\u0020\u004e\u0061\u004e")
 			}
-		case ResultTypeString:
-			return MakeErrorResult("\u0041\u004e\u0044\u0020\u0064\u006f\u0065\u0073\u006e\u0027t\u0020\u006f\u0070\u0065\u0072\u0061\u0074e\u0020\u006f\u006e\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0073")
+			if _aca.IsInf(_faege, 0) {
+				return MakeErrorResult(_dgcb + "\u0020r\u0065t\u0075\u0072\u006e\u0065\u0064 \u0069\u006ef\u0069\u006e\u0069\u0074\u0079")
+			}
+			return MakeNumberResult(_faege)
+		case ResultTypeList, ResultTypeString:
+			return MakeErrorResult(_dgcb + "\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072i\u0063\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 		case ResultTypeError:
-			return _ggeabb
+			return _beefa
 		default:
-			return MakeErrorResult("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0061\u0072\u0067u\u006de\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0041\u004e\u0044")
+			return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068a\u006e\u0064\u006c\u0065d\u0020\u0025\u0073\u0028\u0029\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _dgcb, _beefa.Type))
 		}
 	}
-	return MakeBoolResult(_bgbf)
 }
 
-// Tbillprice implements the Excel TBILLPRICE function.
-func Tbillprice(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0050\u0052I\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+// Eval evaluates a horizontal range returning a list of results or an error.
+func (_dgga HorizontalRange) Eval(ctx Context, ev Evaluator) Result {
+	_efcc := _dgga.horizontalRangeReference()
+	if _dbce, _cdeag := ev.GetFromCache(_efcc); _cdeag {
+		return _dbce
 	}
-	_gacd, _gbee, _ddge := _fcfd(args[0], args[1], "\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045")
-	if _ddge.Type == ResultTypeError {
-		return _ddge
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0064\u0069\u0073\u0063\u006f\u0075n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cadb := _gbee - _gacd
-	if _cadb > 365 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004cP\u0052\u0049\u0043\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020t\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079e\u0061\u0072\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074")
-	}
-	_fgee := args[2].ValueNumber
-	if _fgee <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020d\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	return MakeNumberResult(100 * (1 - _fgee*_cadb/360))
+	_dfbged, _gbee := _daeef(ctx, _dgga._dfga, _dgga._fgbbc)
+	_gebf := _dbcgg(ctx, ev, _dfbged, _gbee)
+	ev.SetCache(_efcc, _gebf)
+	return _gebf
 }
 
-// Rri implements the Excel RRI function.
-func Rri(args []Result) Result {
+// Sln implements the Excel SLN function.
+func Sln(args []Result) Result {
 	if len(args) != 3 {
-		return MakeErrorResult("\u0052\u0052\u0049\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+		return MakeErrorResult("\u0053\u004c\u004e\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
 	}
 	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0052I\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_edfc := args[0].ValueNumber
-	if _edfc <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0052R\u0049\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062e\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
+	_aaac := args[0].ValueNumber
 	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0052\u0049\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073 p\u0072\u0065\u0073\u0065\u006e\u0074 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		return MakeErrorResult("\u0053\u004c\u004e \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_effee := args[1].ValueNumber
-	if _effee <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0052\u0049\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006et\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
+	_fbgc := args[1].ValueNumber
 	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("R\u0052\u0049\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0075\u0074\u0075\u0072e \u0076\u0061\u006c\u0075e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_bgba := args[2].ValueNumber
-	if _bgba < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0052R\u0049\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020f\u0075\u0074\u0075\u0072\u0065\u0020\u0076\u0061\u006cue\u0020\u0074\u006f \u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065g\u0061\u0074i\u0076\u0065")
+	_aeg := args[2].ValueNumber
+	if _aeg == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u007a\u0065\u0072\u006f")
 	}
-	return MakeNumberResult(_cd.Pow(_bgba/_effee, 1/_edfc) - 1)
+	return MakeNumberResult((_aaac - _fbgc) / _aeg)
 }
 
-// Irr implements the Excel IRR function.
-func Irr(args []Result) Result {
-	_egad := len(args)
-	if _egad == 0 || _egad > 2 {
-		return MakeErrorResult("\u0049\u0052\u0052\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u006f\u0072\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+// Couppcd implements the Excel COUPPCD function.
+func Couppcd(args []Result) Result {
+	_gggg, _bag := _fcdg(args, "\u0043O\u0055\u0050\u0050\u0043\u0044")
+	if _bag.Type == ResultTypeError {
+		return _bag
 	}
-	if args[0].Type != ResultTypeList && args[0].Type != ResultTypeArray {
-		return MakeErrorResult("\u0049\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020v\u0061\u006c\u0075\u0065\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0061\u0072\u0072\u0061\u0079 \u0074\u0079\u0070\u0065")
-	}
-	_aaa := _dacf(args[0])
-	_dddc := []float64{}
-	for _, _bdbf := range _aaa {
-		for _, _fbgcf := range _bdbf {
-			if _fbgcf.Type == ResultTypeNumber && !_fbgcf.IsBoolean {
-				_dddc = append(_dddc, _fbgcf.ValueNumber)
-			}
-		}
-	}
-	_ceeee := len(_dddc)
-	if len(_dddc) < 2 {
-		return MakeErrorResultType(ErrorTypeNum, "")
-	}
-	_gbbc := 0.1
-	if _egad == 2 && args[1].Type != ResultTypeEmpty {
-		if args[1].Type != ResultTypeNumber {
-			return MakeErrorResult("I\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-		}
-		_gbbc = args[1].ValueNumber
-		if _gbbc <= -1 {
-			return MakeErrorResult("\u0049\u0052R\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068a\u006e\u0020\u002d\u0031")
-		}
-	}
-	_bfgg := []float64{}
-	for _edcf := 0; _edcf < _ceeee; _edcf++ {
-		if _edcf == 0 {
-			_bfgg = append(_bfgg, 0)
-		} else {
-			_bfgg = append(_bfgg, _bfgg[_edcf-1]+365)
-		}
-	}
-	return _fcec(_dddc, _bfgg, _gbbc)
+	_ccca := _cgf(_gggg._cgfd)
+	_agab := _cgf(_gggg._fccg)
+	_fccge := _gggg._eccb
+	_eddg := _gggg._bgf
+	_bbga := _dda(_ccca, _agab, _fccge, _eddg)
+	_gde, _fgdg, _gggfb := _bbga.Date()
+	return MakeNumberResult(_dbeg(_gde, int(_fgdg), _gggfb))
 }
-func (_ffgeb *yyParserImpl) Parse(yylex yyLexer) int {
-	_dcfa := _ee.Now()
-	var _afgcaf int
-	var _abfb yySymType
-	var _gcgd []yySymType
-	_ = _gcgd
-	_acgac := _ffgeb._agaf[:]
-	Nerrs := 0
-	Errflag := 0
-	_fdfg := 0
-	_ffgeb._acegd = -1
-	_bacgg := -1
-	defer func() { _fdfg = -1; _ffgeb._acegd = -1; _bacgg = -1 }()
-	_dccf := -1
-	goto _agccg
-_ffec:
-	return 0
-_eagff:
-	return 1
-_agccg:
-	if _afaeg(_dcfa) {
-		_db.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
-		goto _eagff
+func _aedg(_bacd []Result, _becf string) (*durationArgs, Result) {
+	_cga := len(_bacd)
+	if _cga != 5 && _cga != 6 {
+		return nil, MakeErrorResult(_becf + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0066\u0069\u0076\u0065\u0020\u006fr\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	if _dbged >= 4 {
-		_cb.Printf("\u0063\u0068\u0061\u0072\u0020\u0025\u0076\u0020\u0069n\u0020\u0025\u0076\u000a", _gecg(_bacgg), _bbff(_fdfg))
+	_begc, _gcae, _aag := _dbda(_bacd[0], _bacd[1], _becf)
+	if _aag.Type == ResultTypeError {
+		return nil, _aag
 	}
-	_dccf++
-	if _dccf >= len(_acgac) {
-		_gdfd := make([]yySymType, len(_acgac)*2)
-		copy(_gdfd, _acgac)
-		_acgac = _gdfd
+	_fgde := _bacd[2]
+	if _fgde.Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_becf + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0063\u006fupo\u006e r\u0061\u0074\u0065\u0020\u006f\u0066\u0020ty\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
 	}
-	_acgac[_dccf] = _abfb
-	_acgac[_dccf]._ggbb = _fdfg
-_bagca:
-	if _afaeg(_dcfa) {
-		_db.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
-		goto _eagff
+	_dagg := _fgde.ValueNumber
+	if _dagg < 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, "\u0043\u006f\u0075po\u006e\u0020\u0072\u0061\u0074\u0065\u0020\u0073\u0068o\u0075l\u0064 \u006eo\u0074\u0020\u0062\u0065\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
 	}
-	_afgcaf = _bfcgd[_fdfg]
-	if _afgcaf <= _ddfde {
-		goto _efegb
+	_bfbc := _bacd[3]
+	if _bfbc.Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_becf + " \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0079\u0069\u0065\u006cd\u0020\u0072\u0061\u0074\u0065\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
 	}
-	if _ffgeb._acegd < 0 {
-		_ffgeb._acegd, _bacgg = _ceba(yylex, &_ffgeb._dbffd)
+	_edg := _bfbc.ValueNumber
+	if _edg < 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006c\u0064\u0020r\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u006ft\u0020\u0062\u0065\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
 	}
-	_afgcaf += _bacgg
-	if _afgcaf < 0 || _afgcaf >= _bdbb {
-		goto _efegb
+	_fcba := _bacd[4]
+	if _fcba.Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_becf + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u0065\u0071u\u0065n\u0063y\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	_afgcaf = _ebbgg[_afgcaf]
-	if _fagea[_afgcaf] == _bacgg {
-		_ffgeb._acegd = -1
-		_bacgg = -1
-		_abfb = _ffgeb._dbffd
-		_fdfg = _afgcaf
-		if Errflag > 0 {
-			Errflag--
+	_dce := float64(int(_fcba.ValueNumber))
+	if !_baeg(_dce) {
+		return nil, MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
+	}
+	_bddgb := 0
+	if _cga == 6 && _bacd[5].Type != ResultTypeEmpty {
+		_gcc := _bacd[5]
+		if _gcc.Type != ResultTypeNumber {
+			return nil, MakeErrorResult(_becf + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u006f\u0066 \u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 		}
-		goto _agccg
-	}
-_efegb:
-	if _afaeg(_dcfa) {
-		_db.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
-		goto _eagff
-	}
-	_afgcaf = _dgdfa[_fdfg]
-	if _afgcaf == -2 {
-		if _ffgeb._acegd < 0 {
-			_ffgeb._acegd, _bacgg = _ceba(yylex, &_ffgeb._dbffd)
-		}
-		_eeded := 0
-		for {
-			if _eceb[_eeded+0] == -1 && _eceb[_eeded+1] == _fdfg {
-				break
-			}
-			_eeded += 2
-		}
-		for _eeded += 2; ; _eeded += 2 {
-			_afgcaf = _eceb[_eeded+0]
-			if _afgcaf < 0 || _afgcaf == _bacgg {
-				break
-			}
-		}
-		_afgcaf = _eceb[_eeded+1]
-		if _afgcaf < 0 {
-			goto _ffec
+		_bddgb = int(_gcc.ValueNumber)
+		if !_facb(_bddgb) {
+			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062a\u0073\u0069\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020"+_becf)
 		}
 	}
-	if _afgcaf == 0 {
-		switch Errflag {
-		case 0:
-			yylex.Error(_eaafc(_fdfg, _bacgg))
-			Nerrs++
-			if _dbged >= 1 {
-				_cb.Printf("\u0025\u0073", _bbff(_fdfg))
-				_cb.Printf("\u0020\u0073\u0061\u0077\u0020\u0025\u0073\u000a", _gecg(_bacgg))
-			}
-			fallthrough
-		case 1, 2:
-			Errflag = 3
-			for _dccf >= 0 {
-				_afgcaf = _bfcgd[_acgac[_dccf]._ggbb] + _gdgc
-				if _afgcaf >= 0 && _afgcaf < _bdbb {
-					_fdfg = _ebbgg[_afgcaf]
-					if _fagea[_fdfg] == _gdgc {
-						goto _agccg
-					}
-				}
-				if _dbged >= 2 {
-					_cb.Printf("\u0065\u0072r\u006f\u0072\u0020\u0072\u0065\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u0070\u006f\u0070\u0073\u0020\u0073\u0074\u0061\u0074\u0065 %\u0064\u000a", _acgac[_dccf]._ggbb)
-				}
-				_dccf--
-			}
-			goto _eagff
-		case 3:
-			if _dbged >= 2 {
-				_cb.Printf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u0064\u0069s\u0063\u0061\u0072d\u0073 \u0025\u0073\u000a", _gecg(_bacgg))
-			}
-			if _bacgg == _eaafg {
-				goto _eagff
-			}
-			_ffgeb._acegd = -1
-			_bacgg = -1
-			goto _bagca
-		}
-	}
-	if _dbged >= 2 {
-		_cb.Printf("\u0072e\u0064u\u0063\u0065\u0020\u0025\u0076 \u0069\u006e:\u000a\u0009\u0025\u0076\u000a", _afgcaf, _bbff(_fdfg))
-	}
-	_affb := _afgcaf
-	_fgdc := _dccf
-	_ = _fgdc
-	_dccf -= _ddfe[_afgcaf]
-	if _dccf+1 >= len(_acgac) {
-		_fgff := make([]yySymType, len(_acgac)*2)
-		copy(_fgff, _acgac)
-		_acgac = _fgff
-	}
-	_abfb = _acgac[_dccf+1]
-	_afgcaf = _dgfa[_afgcaf]
-	_egea := _cdbaa[_afgcaf]
-	_cabce := _egea + _acgac[_dccf]._ggbb + 1
-	if _cabce >= _bdbb {
-		_fdfg = _ebbgg[_egea]
-	} else {
-		_fdfg = _ebbgg[_cabce]
-		if _fagea[_fdfg] != -_afgcaf {
-			_fdfg = _ebbgg[_egea]
-		}
-	}
-	switch _affb {
-	case 1:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			yylex.(*plex)._addfd = _abfb._fadga
-		}
-	case 3:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = _gcgd[2]._fadga
-		}
-	case 4:
-		_gcgd = _acgac[_fgdc-4 : _fgdc+1]
-		{
-		}
-	case 5:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewBool(_gcgd[1]._dfee._acfe)
-		}
-	case 6:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewNumber(_gcgd[1]._dfee._acfe)
-		}
-	case 7:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewString(_gcgd[1]._dfee._acfe)
-		}
-	case 8:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewError(_gcgd[1]._dfee._acfe)
-		}
-	case 9:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = _gcgd[2]._fadga
-		}
-	case 10:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = NewNegate(_gcgd[2]._fadga)
-		}
-	case 15:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = _gcgd[2]._fadga
-		}
-	case 17:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewConstArrayExpr(_gcgd[2]._afadd)
-		}
-	case 18:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._afadd = append(_abfb._afadd, _gcgd[1]._cageb)
-		}
-	case 19:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._afadd = append(_gcgd[1]._afadd, _gcgd[3]._cageb)
-		}
-	case 20:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._cageb = append(_abfb._cageb, _gcgd[1]._fadga)
-		}
-	case 21:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._cageb = append(_gcgd[1]._cageb, _gcgd[3]._fadga)
-		}
-	case 23:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = NewPrefixExpr(_gcgd[1]._fadga, _gcgd[2]._fadga)
-		}
-	case 25:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewSheetPrefixExpr(_gcgd[1]._dfee._acfe)
-		}
-	case 26:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewCellRef(_gcgd[1]._dfee._acfe)
-		}
-	case 27:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewRange(_gcgd[1]._fadga, _gcgd[3]._fadga)
-		}
-	case 28:
-		_gcgd = _acgac[_fgdc-4 : _fgdc+1]
-		{
-			_abfb._fadga = NewPrefixRangeExpr(_gcgd[1]._fadga, _gcgd[2]._fadga, _gcgd[4]._fadga)
-		}
-	case 29:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewNamedRangeRef(_gcgd[1]._dfee._acfe)
-		}
-	case 30:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewHorizontalRange(_gcgd[1]._dfee._acfe)
-		}
-	case 31:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._fadga = NewVerticalRange(_gcgd[1]._dfee._acfe)
-		}
-	case 32:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = NewPrefixHorizontalRange(_gcgd[1]._fadga, _gcgd[2]._dfee._acfe)
-		}
-	case 33:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = NewPrefixVerticalRange(_gcgd[1]._fadga, _gcgd[2]._dfee._acfe)
-		}
-	case 34:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypePlus, _gcgd[3]._fadga)
-		}
-	case 35:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeMinus, _gcgd[3]._fadga)
-		}
-	case 36:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeMult, _gcgd[3]._fadga)
-		}
-	case 37:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeDiv, _gcgd[3]._fadga)
-		}
-	case 38:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeExp, _gcgd[3]._fadga)
-		}
-	case 39:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeLT, _gcgd[3]._fadga)
-		}
-	case 40:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeGT, _gcgd[3]._fadga)
-		}
-	case 41:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeLEQ, _gcgd[3]._fadga)
-		}
-	case 42:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeGEQ, _gcgd[3]._fadga)
-		}
-	case 43:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeEQ, _gcgd[3]._fadga)
-		}
-	case 44:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeNE, _gcgd[3]._fadga)
-		}
-	case 45:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewBinaryExpr(_gcgd[1]._fadga, BinOpTypeConcat, _gcgd[3]._fadga)
-		}
-	case 47:
-		_gcgd = _acgac[_fgdc-2 : _fgdc+1]
-		{
-			_abfb._fadga = NewFunction(_gcgd[1]._dfee._acfe, nil)
-		}
-	case 48:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._fadga = NewFunction(_gcgd[1]._dfee._acfe, _gcgd[2]._cageb)
-		}
-	case 49:
-		_gcgd = _acgac[_fgdc-1 : _fgdc+1]
-		{
-			_abfb._cageb = append(_abfb._cageb, _gcgd[1]._fadga)
-		}
-	case 50:
-		_gcgd = _acgac[_fgdc-3 : _fgdc+1]
-		{
-			_abfb._cageb = append(_gcgd[1]._cageb, _gcgd[3]._fadga)
-		}
-	case 53:
-		_gcgd = _acgac[_fgdc-0 : _fgdc+1]
-		{
-			_abfb._fadga = NewEmptyExpr()
-		}
-	}
-	goto _agccg
+	return &durationArgs{_begc, _gcae, _dagg, _edg, _dce, _bddgb}, _ebega
 }
 
-// Concat is an implementation of the Excel CONCAT() and deprecated CONCATENATE() function.
-func Concat(args []Result) Result {
-	_cdgd := _ca.Buffer{}
-	for _, _eeba := range args {
-		switch _eeba.Type {
-		case ResultTypeString:
-			_cdgd.WriteString(_eeba.ValueString)
-		case ResultTypeNumber:
-			var _ecde string
-			if _eeba.IsBoolean {
-				if _eeba.ValueNumber == 0 {
-					_ecde = "\u0046\u0041\u004cS\u0045"
-				} else {
-					_ecde = "\u0054\u0052\u0055\u0045"
-				}
-			} else {
-				_ecde = _eeba.AsString().ValueString
-			}
-			_cdgd.WriteString(_ecde)
-		default:
-			return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041T\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0073")
-		}
-	}
-	return MakeStringResult(_cdgd.String())
-}
+// Reference returns an invalid reference for Bool.
+func (_bge Bool) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
 
-// GetFormat returns an empty string for the invalid reference context.
-func (_affeb *ivr) GetFormat(cellRef string) string { return "" }
-
-const _cbdf = 57376
-
-// MaxA is an implementation of the Excel MAXA() function.
-func MaxA(args []Result) Result { return _dcaed(args, true) }
-
-// Not is an implementation of the Excel NOT() function and takes a single
-// argument.
-func Not(args []Result) Result {
+// ISFORMULA is an implementation of the Excel ISFORMULA() function.
+func IsFormula(ctx Context, ev Evaluator, args []Result) Result {
 	if len(args) != 1 {
-		return MakeErrorResult("\u004eO\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+		return MakeErrorResult("\u0049\u0053F\u004f\u0052\u004d\u0055L\u0041\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073 \u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	switch args[0].Type {
-	case ResultTypeError:
-		return args[0]
-	case ResultTypeString, ResultTypeList:
-		return MakeErrorResult("\u004e\u004f\u0054\u0020\u0065\u0078\u0070\u0065\u0063\u0074s\u0020\u0061\u0020\u006e\u0075\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	case ResultTypeNumber:
-		return MakeBoolResult(!(args[0].ValueNumber != 0))
-	default:
-		return MakeErrorResult("u\u006e\u0068\u0061\u006e\u0064\u006ce\u0064\u0020\u004e\u004f\u0054\u0020\u0061\u0072\u0067u\u006d\u0065\u006et\u0020t\u0079\u0070\u0065")
+	_eacge := args[0].Ref
+	if _eacge.Type != ReferenceTypeCell {
+		return MakeErrorResult("I\u0053\u0046\u004f\u0052\u004d\u0055\u004c\u0041\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072\u0067\u0075\u006de\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
 	}
+	return MakeBoolResult(ctx.HasFormula(_eacge.Value))
 }
 
-// RandBetween is an implementation of the Excel RANDBETWEEN() function that returns a random
-// integer in the range specified.
-func RandBetween(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0052A\u004e\u0044B\u0045\u0054\u0057\u0045E\u004e\u0028\u0029 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006eu\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+// RoundUp is an implementation of the Excel ROUNDUP function that rounds a number
+// up to a specified number of digits.
+func RoundUp(args []Result) Result { return _dafdc(args, _dcfec) }
+
+var _efaed = [...]int{0}
+
+// Oddlyield implements the Excel ODDLYIELD function.
+func Oddlyield(args []Result) Result {
+	if len(args) != 7 && len(args) != 8 {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u006f\u0072\u0020\u0065\u0069\u0067\u0068\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_cbd := args[0].AsNumber()
-	_ebca := args[1].AsNumber()
-	if _cbd.Type != ResultTypeNumber || _ebca.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052A\u004e\u0044B\u0045\u0054\u0057\u0045E\u004e\u0028\u0029 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006eu\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+	_gdgfg, _adbd, _dadg := _dbda(args[0], args[1], "\u004fD\u0044\u004c\u0059\u0049\u0045\u004cD")
+	if _dadg.Type == ResultTypeError {
+		return _dadg
 	}
-	if _ebca.ValueNumber < _cbd.ValueNumber {
-		return MakeErrorResult("\u0052\u0041\u004e\u0044\u0042E\u0054\u0057\u0045\u0045\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0061\u0072\u0067\u0065r")
+	_bbaa, _dadg := _ged(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
+	if _dadg.Type == ResultTypeError {
+		return _dadg
 	}
-	_ffgbc := int64(_cbd.ValueNumber)
-	_ecfbd := int64(_ebca.ValueNumber)
-	return MakeNumberResult(float64(_ffefa.Int63n(_ecfbd-_ffgbc+1) + _ffgbc))
+	if _bbaa >= _gdgfg {
+		return MakeErrorResultType(ErrorTypeNum, "\u004c\u0061\u0073\u0074\u0020i\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0064\u0061\u0074\u0065\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074e")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_fbaa := args[3].ValueNumber
+	if _fbaa < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
+	}
+	if args[4].Type != ResultTypeNumber {
+		return MakeErrorResult("O\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 p\u0072\u0065\u0073\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u006ff \u0074\u0079p\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_cfc := args[4].ValueNumber
+	if _cfc <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0073h\u006fu\u006c\u0064\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[5].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004fD\u0044\u004cY\u0049\u0045\u004c\u0044 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
+	}
+	_eacgg := args[5].ValueNumber
+	if _eacgg < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
+	}
+	if args[6].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_gbed := float64(int(args[6].ValueNumber))
+	if !_baeg(_gbed) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
+	}
+	_edcf := 0
+	if len(args) == 8 && args[7].Type != ResultTypeEmpty {
+		if args[7].Type != ResultTypeNumber {
+			return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0062a\u0073\u0069\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+		}
+		_edcf = int(args[7].ValueNumber)
+		if !_facb(_edcf) {
+			return MakeErrorResultType(ErrorTypeNum, "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0062\u0061\u0073\u0069s\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044")
+		}
+	}
+	_cgcaeb, _dadg := _gacb(_bbaa, _adbd, _edcf)
+	if _dadg.Type == ResultTypeError {
+		return _dadg
+	}
+	_cgcaeb *= _gbed
+	_fbbe, _dadg := _gacb(_gdgfg, _adbd, _edcf)
+	if _dadg.Type == ResultTypeError {
+		return _dadg
+	}
+	_fbbe *= _gbed
+	_agda, _dadg := _gacb(_bbaa, _gdgfg, _edcf)
+	if _dadg.Type == ResultTypeError {
+		return _dadg
+	}
+	_agda *= _gbed
+	_ead := _eacgg + _cgcaeb*100*_fbaa/_gbed
+	_ead /= _cfc + _agda*100*_fbaa/_gbed
+	_ead--
+	_ead *= _gbed / _fbbe
+	return MakeNumberResult(_ead)
 }
 
-// Amorlinc implements the Excel AMORLINC function.
-func Amorlinc(args []Result) Result {
-	_ffdb, _bdfad := _ccde(args, "\u0041\u004d\u004f\u0052\u004c\u0049\u004e\u0043")
-	if _bdfad.Type == ResultTypeError {
-		return _bdfad
+// Degrees is an implementation of the Excel function DEGREES() that converts
+// radians to degrees.
+func Degrees(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0044\u0045\u0047R\u0045\u0045\u0053\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_ead := _ffdb._ccdc
-	_fgd := _ffdb._bde
-	_cabd := _ffdb._gedc
-	_cgfbc := _ffdb._abag
-	_ada := _ffdb._ffdbd
-	_agfa := _ffdb._ege
-	_cdbc := _ffdb._befe
-	_caca, _eace := _bgae(_fgd, _cabd, _cdbc)
-	if _eace.Type == ResultTypeError {
-		return MakeErrorResult("\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0064\u0061\u0074\u0065\u0073 \u0066o\u0072\u0020\u0041\u004d\u004f\u0052\u004cI\u004e\u0043")
+	_edec := args[0].AsNumber()
+	if _edec.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0045\u0047RE\u0045\u0053\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u006eu\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_edcd := _caca * _agfa * _ead
-	if _ada == 0 {
-		return MakeNumberResult(_edcd)
-	}
-	_abgb := _ead * _agfa
-	_faad := _ead - _cgfbc
-	_fffa := int((_faad - _edcd) / _abgb)
-	if _ada <= _fffa {
-		return MakeNumberResult(_abgb)
-	} else if _ada == _fffa+1 {
-		return MakeNumberResult(_faad - _abgb*float64(_fffa) - _edcd)
-	} else {
-		return MakeNumberResult(0)
-	}
+	return MakeNumberResult(180.0 / _aca.Pi * _edec.ValueNumber)
 }
 
-// NewBinaryExpr constructs a new binary expression with a given operator.
-func NewBinaryExpr(lhs Expression, op BinOpType, rhs Expression) Expression {
-	return BinaryExpr{_ba: lhs, _af: rhs, _ad: op}
-}
-func (_ffaac ReferenceType) String() string {
-	if _ffaac >= ReferenceType(len(_cfbac)-1) {
-		return _cb.Sprintf("\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _ffaac)
+// Parse parses a string to get an Expression.
+func ParseString(s string) Expression {
+	if s == "" {
+		return NewEmptyExpr()
 	}
-	return _fggb[_cfbac[_ffaac]:_cfbac[_ffaac+1]]
+	return Parse(_bf.NewReader(s))
+}
+
+type Expression interface {
+	Eval(_dcg Context, _afc Evaluator) Result
+	Reference(_adb Context, _acd Evaluator) Reference
+	String() string
+	Update(_gdgf *_fe.UpdateQuery) Expression
+}
+
+var _afe = map[string]*_bd.Regexp{}
+
+// Replace is an implementation of the Excel REPLACE().
+func Replace(args []Result) Result {
+	_bcbdc, _gfef := _cgcb("\u0052E\u0050\u004c\u0041\u0043\u0045", args)
+	if _gfef.Type != ResultTypeEmpty {
+		return _gfef
+	}
+	_dbfb := _bcbdc._ebagf
+	_bggd := _bcbdc._fdaaa
+	_cgcg := _bcbdc._ddfb
+	_gcca := _bcbdc._fdgb
+	_fbba := len(_dbfb)
+	if _bggd > _fbba {
+		_bggd = _fbba
+	}
+	_bbdaa := _bggd + _cgcg
+	if _bbdaa > _fbba {
+		_bbdaa = _fbba
+	}
+	_bfaac := _dbfb[0:_bggd] + _gcca + _dbfb[_bbdaa:]
+	return MakeStringResult(_bfaac)
+}
+
+// NewSheetPrefixExpr constructs a new prefix expression.
+func NewSheetPrefixExpr(s string) Expression { return &SheetPrefixExpr{_dcae: s} }
+
+const _acaee = 57362
+
+// Evaluator is the interface for a formula evaluator.  This is needed so we can
+// pass it to the spreadsheet to let it evaluate formula cells before returning
+// the results.
+// NOTE: in order to implement Evaluator without cache embed noCache in it.
+type Evaluator interface {
+	Eval(_bcb Context, formula string) Result
+	SetCache(_cgg string, _dfb Result)
+	GetFromCache(_bae string) (Result, bool)
+	LastEvalIsRef() bool
+}
+
+func _cgf(_geg float64) _ad.Time {
+	_eacb := int64((_geg - _fcd) * _dcbc)
+	return _ad.Unix(0, _eacb).UTC()
+}
+func _degbc() {
+	_bdbb = _bd.MustCompile("\u005e\u0030\u002b\u0024")
+	_cagfe = _bd.MustCompile("\u005e\u0028\u0028\u0023|0\u0029\u002b\u002c\u0029\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u0028\u003b\u007c$\u0029")
+	_gecf = _bd.MustCompile("\u005e\u0028\u0023\u007c\u0030\u007c\u002c\u0029\u002a\u005f\u005c\u0029\u003b")
+	_cbea = _bd.MustCompile("\u005e\u0030\u002b\u005c\u002e\u0028\u0030\u002b\u0029\u0024")
+	_dgfge = _bd.MustCompile("\u005e\u0028\u0028\u0023\u007c\u0030\u0029\u002b\u002c\u0029+\u0028\u0023\u007c\u0030\u0029\u002b\u005c.\u0028\u0030\u002b\u0029\u002e\u002a\u0028\u003b\u007c\u0024\u0029")
+	_egdgg = _bd.MustCompile("^\u0028\u005f\u007c\u002d\u007c\u0020)\u002b\u005c\u002a\u0020\u0023\u002b\u002c\u0023\u002b0\u005c\u002e\u00280\u002b)\u002e\u002a\u003b")
+	_adeb = _bd.MustCompile("\u005e\u0028\u0028\u0023\u007c\u0030)\u002b\u002c\u0029\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u005c\u002e\u0028(\u0023\u007c\u0030\u0029\u002b\u0029\u005f\\\u0029\u002e\u002a\u003b")
+	_ddgd = _bd.MustCompile("\u005e\u0028\u0023\u007c0)\u002b\u005c\u002e\u0028\u0028\u0023\u007c\u0030\u0029\u002b\u0029\u0025\u0024")
+	_bdba = _bd.MustCompile("\u005c\u005b\u005c$\u005c\u0024\u002d\u002e+\u005c\u005d\u0028\u005c\u002a\u0020\u0029?\u0028\u0023\u007c\u0030\u0029\u002b\u002c\u0028\u0023\u007c\u0030\u0029\u002b\u003b")
+	_beac = _bd.MustCompile("\u005c[\u005c\u0024\\\u0024\u002d\u002e+\u005c\u005d\u0028\u005c\u002a\u0020\u0029?\u0028\u0023\u007c\u0030\u0029\u002b,\u0028\u0023\u007c\u0030\u0029\u002b\u005c\u002e\u0028\u0028\u0023|\u0030\u007c\u002d\u0029\u002b\u0029\u002e\u002a\u003b")
+	_eaed = _bd.MustCompile("\u005e(\u0028\u0023|\u0030\u0029\u002b,\u0029\u002b\u0028\u0023\u007c\u0030\u0029+\u0028\u005c\u002e\u0028\u0028\u0023|\u0030\u007c\u002d\u0029\u002b\u0029\u0029\u003f\u002e\u002b\u005c[\u005c\u0024\u002e\u002b\u005c\u005d\u002e\u002a\u003b")
+	_gecg = _bd.MustCompile("\u005e\u004d\u002b(\u002f\u007c\u0020\u007c\u002c\u007c\u0022\u007c" + _afcbe + _afcbe + "\u0029\u002b\u0044\u002b\u0028\u002f\u007c\u0020\u007c\u002c\u007c\u0022\u007c" + _afcbe + _afcbe + "\u0029\u002b\u0059+\u0024")
+	_bcgfa = _bd.MustCompile("\u005e\u0044\u002b\u0028\u002f\u007c\u0020\u007c\u005c\u002e\u007c\u0022\u007c" + _afcbe + _afcbe + "\u0029\u002b\u004d\u002b\u0028\u002f\u007c\u0020\u007c\\\u002e\u007c\u0022\u007c" + _afcbe + _afcbe + "\u0029\u002b\u0059+\u0024")
+	_cfdb = _bd.MustCompile("\u005e\u0028\u0023|\u0030\u0029\u002b\u005c.\u0028\u0028\u0023\u007c\u0030\u0029\u002a)\u0045\u005c\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u0028\u003b\u007c\u0024\u0029")
+	_ebed = _bd.MustCompile("\u005e.\u002a\u005f\u005c\u0029\u002e\u002a;")
+}
+
+const _gdbg = 57368
+const _cee = "\u0028\u0020\u0028" + _bda + "\u007c" + _efc + "\u007c" + _gcd + "\u007c" + _bcbg + "\u0029\u0029\u003f\u0024"
+
+// Coupdaybs implements the Excel COUPDAYBS function.
+func Coupdaybs(args []Result) Result {
+	_cag, _gab := _fcdg(args, "\u0043O\u0055\u0050\u0044\u0041\u0059\u0042S")
+	if _gab.Type == ResultTypeError {
+		return _gab
+	}
+	return MakeNumberResult(_feba(_cag._cgfd, _cag._fccg, _cag._eccb, _cag._bgf))
+}
+
+// SumSquares is an implementation of the Excel SUMSQ() function.
+func SumSquares(args []Result) Result {
+	_affcc := MakeNumberResult(0)
+	for _, _ecbg := range args {
+		_ecbg = _ecbg.AsNumber()
+		switch _ecbg.Type {
+		case ResultTypeNumber:
+			_affcc.ValueNumber += _ecbg.ValueNumber * _ecbg.ValueNumber
+		case ResultTypeList, ResultTypeArray:
+			_fgggg := SumSquares(_ecbg.ListValues())
+			if _fgggg.Type != ResultTypeNumber {
+				return _fgggg
+			}
+			_affcc.ValueNumber += _fgggg.ValueNumber
+		case ResultTypeString:
+		case ResultTypeError:
+			return _ecbg
+		case ResultTypeEmpty:
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u0053\u0055\u004dS\u0051\u0055\u0041\u0052\u0045\u0053(\u0029\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079p\u0065\u0020\u0025\u0073", _ecbg.Type))
+		}
+	}
+	return _affcc
+}
+
+const _bggg = 57374
+
+var _dgca = [...]int{0, 0, 71, 70, 69, 4, 67, 66, 53, 51, 50, 49, 48, 47, 46, 45, 44, 2}
+
+type countMode byte
+
+// ISTEXT is an implementation of the Excel ISTEXT() function.
+func IsText(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u0054EX\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070t\u0073 \u0061 \u0073i\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeString)
 }
 
 // IfError is an implementation of the Excel IFERROR() function. It takes two arguments.
@@ -4102,137 +1393,83 @@ func IfError(args []Result) Result {
 	return args[1]
 }
 
-// Reference returns a string reference value to an expression with prefix.
-func (_gfbba PrefixExpr) Reference(ctx Context, ev Evaluator) Reference {
-	_fdaad := _gfbba._fefed.Reference(ctx, ev)
-	_bbda := _gfbba._dcec.Reference(ctx, ev)
-	if _fdaad.Type == ReferenceTypeSheet && _bbda.Type == ReferenceTypeCell {
-		return Reference{Type: ReferenceTypeCell, Value: _fdaad.Value + "\u0021" + _bbda.Value}
-	}
-	return ReferenceInvalid
-}
-func _cgdea(_ceffe, _bfeg float64) float64 {
-	_ceffe = _cd.Trunc(_ceffe)
-	_bfeg = _cd.Trunc(_bfeg)
-	if _ceffe == 0 && _bfeg == 0 {
-		return 0
-	}
-	return _ceffe * _bfeg / _bcad(_ceffe, _bfeg)
-}
+var _ecacg = []ri{{1000, "\u004d"}, {999, "\u0049\u004d"}, {995, "\u0056\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {499, "\u0049\u0044"}, {495, "\u0056\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
 
-// Multinomial implements the excel MULTINOMIAL function.
-func Multinomial(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u004d\u0055\u004c\u0054\u0049\u004eO\u004d\u0049\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006ce\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c\u0020i\u006e\u0070\u0075\u0074")
-	}
-	_bcde, _accc, _bcfbg := _dgaf(args)
-	if _bcfbg.Type == ResultTypeError {
-		return _bcfbg
-	}
-	return MakeNumberResult(_gfbce(_bcde) / _accc)
-}
-func (_agcbe *Lexer) nextRaw() *node {
-	for len(_agcbe._cbce) != 0 {
-		_dcbf := <-_agcbe._cbce[len(_agcbe._cbce)-1]
-		if _dcbf != nil {
-			return _dcbf
-		}
-		_agcbe._cbce = _agcbe._cbce[0 : len(_agcbe._cbce)-1]
-	}
-	return <-_agcbe._aabcee
-}
-
-// Today is an implementation of the Excel TODAY() function.
-func Today(args []Result) Result {
-	if len(args) > 0 {
-		return MakeErrorResult("\u0054\u004f\u0044A\u0059\u0020\u0064\u006fe\u0073\u006e\u0027\u0074\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_fagb := _ee.Now()
-	_, _bad := _fagb.Zone()
-	_feabd := _ggee(_cacg, _fagb.Unix()+int64(_bad)) + 1
-	return MakeNumberResult(_feabd)
-}
-
-var _eb = map[string]*_gd.Regexp{}
-
-// Substitute is an implementation of the Excel SUBSTITUTE function.
-func Substitute(args []Result) Result {
-	_dffe := len(args)
-	if _dffe != 3 && _dffe != 4 {
-		return MakeErrorResult("\u0053\u0055\u0042\u0053\u0054\u0049\u0054U\u0054\u0045\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_cdfdd, _eafed := _ccdeb(args[0], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u0074\u0065\u0078\u0074")
-	if _eafed.Type == ResultTypeError {
-		return _eafed
-	}
-	_eedb, _eafed := _ccdeb(args[1], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u006f\u006c\u0064\u0020\u0074\u0065\u0078\u0074")
-	if _eafed.Type == ResultTypeError {
-		return _eafed
-	}
-	_dbecf, _eafed := _ccdeb(args[2], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u006e\u0065\u0077\u0020\u0074\u0065\u0078\u0074")
-	if _eafed.Type == ResultTypeError {
-		return _eafed
-	}
-	_dgagc := 0
-	if _dffe == 3 {
-		return MakeStringResult(_ea.Replace(_cdfdd, _eedb, _dbecf, -1))
-	} else {
-		_bbgfe, _ccega := _gdgf(args[3], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u0069\u006e\u0073t\u0061\u006e\u0063\u0065\u005f\u006e\u0075\u006d")
-		if _ccega.Type == ResultTypeError {
-			return _ccega
-		}
-		_dgagc = int(_bbgfe)
-		if _dgagc < 1 {
-			return MakeErrorResult("\u0069\u006es\u0074\u0061\u006e\u0063e\u005f\u006eu\u006d\u0020\u0073\u0068\u006f\u0075\u006c\u0064 \u0062\u0065\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e \u007a\u0065\u0072\u006f")
-		}
-		_gfbcg := _cdfdd
-		_ggeg := _dgagc
-		_eefeb := -1
-		_caega := len(_eedb)
-		_eacde := 0
-		for {
-			_ggeg--
-			_ebabc := _ea.Index(_gfbcg, _eedb)
-			if _ebabc == -1 {
-				_eefeb = -1
-				break
-			} else {
-				_eefeb = _ebabc + _eacde
-				if _ggeg == 0 {
-					break
-				}
-				_bffd := _caega + _ebabc
-				_eacde += _bffd
-				_gfbcg = _gfbcg[_bffd:]
-			}
-		}
-		if _eefeb == -1 {
-			return MakeStringResult(_cdfdd)
+func _ebfc(_dabd, _fbgb int) int {
+	switch _fbgb {
+	case 1:
+		if _cgec(_dabd) {
+			return 366
 		} else {
-			_cddfa := _cdfdd[:_eefeb]
-			_aefcb := _cdfdd[_eefeb+_caega:]
-			return MakeStringResult(_cddfa + _dbecf + _aefcb)
+			return 365
 		}
+	case 3:
+		return 365
+	default:
+		return 360
 	}
 }
 
-var _gdbfb = [...]int{1}
-
-// Quotient is an implementation of the Excel QUOTIENT function that returns the
-// integer portion of division.
-func Quotient(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0051\u0055\u004f\u0054\u0049E\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+// HLookup implements the HLOOKUP function that returns a matching value from a
+// row in an array.
+func HLookup(args []Result) Result {
+	if len(args) < 3 {
+		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004bU\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_gbad := args[0].AsNumber()
-	_bagc := args[1].AsNumber()
-	if _gbad.Type != ResultTypeNumber || _bagc.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0051\u0055\u004f\u0054\u0049E\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	if len(args) > 4 {
+		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0074\u0020m\u006f\u0073\u0074\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	if _bagc.ValueNumber == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0051U\u004f\u0054\u0049\u0045N\u0054\u0028\u0029\u0020\u0064i\u0076i\u0064e\u0020\u0062\u0079\u0020\u007a\u0065\u0072o")
+	_cdca := args[0]
+	_fagce := args[1]
+	if _fagce.Type != ResultTypeArray {
+		return MakeErrorResult("\u0048\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
 	}
-	return MakeNumberResult(_cd.Trunc(_gbad.ValueNumber / _bagc.ValueNumber))
+	_eace := args[2].AsNumber()
+	if _eace.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0048\u004cO\u004f\u004b\u0055\u0050 \u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0072\u006f\u0077\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cdce := false
+	if len(args) == 4 {
+		_eaagd := args[3].AsNumber()
+		if _eaagd.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		if _eaagd.ValueNumber == 0 {
+			_cdce = true
+		}
+	}
+	_gbece := -1
+	_fecbc := false
+	if len(_fagce.ValueArray) == 0 {
+		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u006f\u006e\u002d\u0065\u006d\u0070\u0074\u0079\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_ggbc := _fagce.ValueArray[0]
+_eacaf:
+	for _acaa, _ecef := range _ggbc {
+		switch _cacc(_ecef, _cdca, false, _cdce) {
+		case _bgaeg:
+			_gbece = _acaa
+		case _ageeb:
+			_gbece = _acaa
+			_fecbc = true
+			break _eacaf
+		}
+	}
+	if _gbece == -1 {
+		return MakeErrorResultType(ErrorTypeNA, "\u0048\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
+	}
+	_eeec := int(_eace.ValueNumber) - 1
+	if _eeec < 0 || _eeec > len(_fagce.ValueArray) {
+		return MakeErrorResult("\u0048L\u004f\u004f\u004b\u0055P\u0020\u0068\u0061\u0064\u0020i\u006ev\u0061l\u0069\u0064\u0020\u0069\u006e\u0064\u0065x")
+	}
+	_ggbc = _fagce.ValueArray[_eeec]
+	if _gbece < 0 || _gbece >= len(_ggbc) {
+		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076a\u006ci\u0064\u0020\u0063\u006f\u006c\u0075\u006d\u006e\u0020\u0069\u006e\u0064\u0065\u0078")
+	}
+	if _fecbc || !_cdce {
+		return _ggbc[_gbece]
+	}
+	return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
 }
 
 // Fvschedule implements the Excel FVSCHEDULE function.
@@ -4243,637 +1480,314 @@ func Fvschedule(args []Result) Result {
 	if args[0].Type != ResultTypeNumber {
 		return MakeErrorResult("\u0046\u0056\u0053\u0043\u0048E\u0044\u0055\u004c\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0070\u0072\u0069\u006e\u0063\u0069\u0070\u0061\u006c\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
 	}
-	_efaeg := args[0].ValueNumber
+	_gbffa := args[0].ValueNumber
 	switch args[1].Type {
 	case ResultTypeNumber:
-		return MakeNumberResult(_efaeg * (args[1].ValueNumber + 1))
+		return MakeNumberResult(_gbffa * (args[1].ValueNumber + 1))
 	case ResultTypeList, ResultTypeArray:
-		_cdfd := _dacf(args[1])
-		for _, _abagf := range _cdfd {
-			for _, _bgc := range _abagf {
-				if _bgc.Type != ResultTypeNumber || _bgc.IsBoolean {
+		_fbfc := _gbddgb(args[1])
+		for _, _cff := range _fbfc {
+			for _, _fege := range _cff {
+				if _fege.Type != ResultTypeNumber || _fege.IsBoolean {
 					return MakeErrorResult("\u0046\u0056\u0053\u0043\u0048\u0045\u0044\u0055\u004c\u0045\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020r\u0061\u0074\u0065\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075m\u0062\u0065\u0072\u0073")
 				}
-				_efaeg *= 1.0 + _bgc.ValueNumber
+				_gbffa *= 1.0 + _fege.ValueNumber
 			}
 		}
-		return MakeNumberResult(_efaeg)
+		return MakeNumberResult(_gbffa)
 	default:
 		return MakeErrorResult("\u0046\u0056\u0053\u0043\u0048\u0045\u0044\u0055\u004c\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0063\u0068\u0065\u0064\u0075\u006c\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0072\u0020\u0061\u0072\u0072a\u0079\u0020\u0074y\u0070\u0065")
 	}
 }
 
-// FunctionCall is a function call expression.
-type FunctionCall struct {
-	_aebg   string
-	_ebeeae []Expression
-}
-
-func _fcfde(_gaeec Result, _egcfe *criteriaParsed) bool {
-	_bddea := _ea.ToLower(_gaeec.ValueString)
-	_bgdd := _egcfe._gfac._bfbg
-	_debfc := _egcfe._gfac._cgfbcc
-	if _bgdd == _fafdf {
-		return _bddea == _debfc || _geb.Match(_debfc, _bddea)
-	}
-	if _gaeec.Type != ResultTypeEmpty {
-		if _bddea == _egcfe._ddfcf || _geb.Match(_egcfe._ddfcf, _bddea) {
-			return true
-		}
-		if _, _ffff := _dd.ParseFloat(_debfc, 64); _ffff == nil {
-			return false
-		}
-		switch _bgdd {
-		case _dgbg:
-			return _bddea <= _debfc
-		case _debfe:
-			return _bddea >= _debfc
-		case _acaaa:
-			return _bddea < _debfc
-		case _ccedf:
-			return _bddea > _debfc
-		}
-	}
-	return false
-}
-
-// Reference returns a string reference value to a range.
-func (_fdfb Range) Reference(ctx Context, ev Evaluator) Reference {
-	_ddaeb := _fdfb._bgaad.Reference(ctx, ev)
-	_gdecc := _fdfb._eeebc.Reference(ctx, ev)
-	if _ddaeb.Type == ReferenceTypeCell && _gdecc.Type == ReferenceTypeCell {
-		return MakeRangeReference(_fbfa(_ddaeb, _gdecc))
-	}
-	return ReferenceInvalid
-}
-
-type countMode byte
-
-func (_bede tokenType) String() string { return _gecg(int(_bede)) }
-
-const _ccgbd = 57348
-
-// LastRow returns 0 for the invalid reference context.
-func (_acdfd *ivr) LastRow(colFrom string) int { return 0 }
-
-const _dgeg = 57373
-
-// SupportedFunctions returns a list of supported functions.
-func SupportedFunctions() []string {
-	_cfgac := []string{}
-	for _fedc := range _deffb {
-		_cfgac = append(_cfgac, _fedc)
-	}
-	for _cdece := range _gecbg {
-		_cfgac = append(_cfgac, _cdece)
-	}
-	_e.Strings(_cfgac)
-	return _cfgac
-}
-
-// Combin is an implementation of the Excel COMBINA function whic returns the
-// number of combinations.
-func Combin(args []Result) Result {
+// Mod is an implementation of the Excel MOD function which returns the
+// remainder after division. It requires two numeric argumnts.
+func Mod(args []Result) Result {
 	if len(args) != 2 {
-		return MakeErrorResult("\u0043\u004f\u004d\u0042\u0049\u004e\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u004d\u004fD(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0074wo\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
 	}
-	_gaca := args[0].AsNumber()
-	_aabed := args[1].AsNumber()
-	if _gaca.Type != ResultTypeNumber || _aabed.Type != ResultTypeNumber {
-		return MakeErrorResult("C\u004f\u004d\u0042\u0049\u004e\u0028)\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	_dfgc := args[0].AsNumber()
+	_fcee := args[1].AsNumber()
+	if _dfgc.Type != ResultTypeNumber || _fcee.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004d\u004fD(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0074wo\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
 	}
-	_gfeaf := _cd.Trunc(_gaca.ValueNumber)
-	_eadbb := _cd.Trunc(_aabed.ValueNumber)
-	if _eadbb > _gfeaf {
-		return MakeErrorResult("\u0043O\u004d\u0042\u0049\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006b\u0020\u003c\u003d\u0020\u006e")
+	if _fcee.ValueNumber == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "M\u004fD\u0028\u0029\u0020\u0064\u0069\u0076\u0069\u0064e\u0020\u0062\u0079\u0020ze\u0072\u006f")
 	}
-	if _eadbb == _gfeaf || _eadbb == 0 {
-		return MakeNumberResult(1)
+	_dgaa, _abgc := _aca.Modf(_dfgc.ValueNumber / _fcee.ValueNumber)
+	if _abgc < 0 {
+		_dgaa--
 	}
-	_gecf := float64(1)
-	for _fdcc := float64(1); _fdcc <= _eadbb; _fdcc++ {
-		_gecf *= (_gfeaf + 1 - _fdcc) / _fdcc
-	}
-	return MakeNumberResult(_gecf)
+	return MakeNumberResult(_dfgc.ValueNumber - _fcee.ValueNumber*_dgaa)
 }
 
-type cumulArgs struct {
-	_cdee float64
-	_dgdf float64
-	_eeab float64
-	_bdgg float64
-	_ceaf float64
-	_fbgd int
+// SeriesSum implements the Excel SERIESSUM function.
+func SeriesSum(args []Result) Result {
+	if len(args) != 4 {
+		return MakeErrorResult("\u0053\u0045\u0052\u0049\u0045\u0053\u0053\u0055\u004d\u0028\u0029\u0020\u0072\u0065\u0071u\u0069r\u0065\u0073\u0020\u0034\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_dgede := args[0].AsNumber()
+	_bfef := args[1].AsNumber()
+	_bdeeb := args[2].AsNumber()
+	_dbgc := args[3].ListValues()
+	if _dgede.Type != ResultTypeNumber || _bfef.Type != ResultTypeNumber || _bdeeb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0045\u0052\u0049\u0045\u0053S\u0055\u004d\u0028)\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073t\u0020\u0074\u0068\u0072\u0065e \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063")
+	}
+	_gefda := float64(0)
+	for _begd, _dcdfb := range _dbgc {
+		_gefda += _dcdfb.ValueNumber * _aca.Pow(_dgede.ValueNumber, _bfef.ValueNumber+float64(_begd)*_bdeeb.ValueNumber)
+	}
+	return MakeNumberResult(_gefda)
+}
+func (_gced PrefixHorizontalRange) horizontalRangeReference(_bgbe string) string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0064\u003a\u0025\u0064", _bgbe, _gced._bfcaf, _gced._geec)
 }
 
-// Error is called in the case of parsing error and saves an error to a plex.
-func (_adabf *plex) Error(s string) {
-	_db.Log.Debug("\u0070a\u0072s\u0065\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0025\u0073", s)
-	_adabf._bbabd = s
-}
-func _gcbc(_ebc []Result, _dgfc string) (*couponArgs, Result) {
-	_bfaa := len(_ebc)
-	if _bfaa != 3 && _bfaa != 4 {
-		return nil, MakeErrorResult(_dgfc + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u0066o\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_edca, _ced, _gagg := _fcfd(_ebc[0], _ebc[1], _dgfc)
-	if _gagg.Type == ResultTypeError {
-		return nil, _gagg
-	}
-	if _ebc[2].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_dgfc + "\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_ebcb := _ebc[2].ValueNumber
-	if !_egcf(_ebcb) {
-		return nil, MakeErrorResult("\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0065q\u0075\u0065\u006e\u0063\u0079\u0020\u0066\u006f\u0072\u0020" + _dgfc)
-	}
-	_bdd := 0
-	if _bfaa == 4 && _ebc[3].Type != ResultTypeEmpty {
-		if _ebc[3].Type != ResultTypeNumber {
-			return nil, MakeErrorResult(_dgfc + "\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		_bdd = int(_ebc[3].ValueNumber)
-		if !_dca(_bdd) {
-			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020"+_dgfc)
-		}
-	}
-	return &couponArgs{_edca, _ced, int(_ebcb), _bdd}, _fcc
-}
-
-type ri struct {
-	_faba float64
-	_begg string
-}
-
-// NewPrefixRangeExpr constructs a new range with prefix.
-func NewPrefixRangeExpr(pfx, from, to Expression) Expression {
-	_bgea, _eadc, _ddgbe := _egca(from, to)
-	if _ddgbe != nil {
-		_db.Log.Debug(_ddgbe.Error())
-		return NewError(_ddgbe.Error())
-	}
-	return PrefixRangeExpr{_aecbe: pfx, _acdg: _bgea, _adeff: _eadc}
-}
-
-type evCache struct {
-	_fa map[string]Result
-	_gg *_ge.Mutex
-}
-
-// Row implements the Excel ROW function.
-func Row(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u0052O\u0057\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	_agcc := args[0].Ref
-	if _agcc.Type != ReferenceTypeCell {
-		return MakeErrorResult("\u0052\u004f\u0057\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073 a\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065")
-	}
-	_dega, _ebfb := _f.ParseCellReference(_agcc.Value)
-	if _ebfb != nil {
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _agcc.Value)
-	}
-	return MakeNumberResult(float64(_dega.RowIdx))
-}
-
-var _bgbcg = [...]string{"\u0024\u0065\u006e\u0064", "\u0065\u0072\u0072o\u0072", "\u0024\u0075\u006e\u006b", "t\u006fk\u0065\u006e\u0048\u006f\u0072\u0069\u007a\u006fn\u0074\u0061\u006c\u0052an\u0067\u0065", "\u0074o\u006be\u006e\u0056\u0065\u0072\u0074i\u0063\u0061l\u0052\u0061\u006e\u0067\u0065", "\u0074\u006f\u006b\u0065\u006e\u0052\u0065\u0073\u0065\u0072\u0076\u0065d\u004e\u0061\u006d\u0065", "\u0074\u006f\u006be\u006e\u0044\u0044\u0045\u0043\u0061\u006c\u006c", "\u0074\u006f\u006b\u0065\u006e\u004c\u0065\u0078\u0045\u0072\u0072\u006f\u0072", "\u0074o\u006be\u006e\u004e\u0061\u006d\u0065\u0064\u0052\u0061\u006e\u0067\u0065", "\u0074o\u006b\u0065\u006e\u0042\u006f\u006fl", "t\u006f\u006b\u0065\u006e\u004e\u0075\u006d\u0062\u0065\u0072", "t\u006f\u006b\u0065\u006e\u0053\u0074\u0072\u0069\u006e\u0067", "\u0074\u006f\u006b\u0065\u006e\u0045\u0072\u0072\u006f\u0072", "\u0074\u006f\u006b\u0065\u006e\u0045\u0072\u0072\u006f\u0072\u0052\u0065\u0066", "\u0074\u006f\u006b\u0065\u006e\u0053\u0068\u0065\u0065\u0074", "\u0074o\u006b\u0065\u006e\u0043\u0065\u006cl", "t\u006fk\u0065\u006e\u0046\u0075\u006e\u0063\u0074\u0069o\u006e\u0042\u0075\u0069lt\u0069\u006e", "t\u006f\u006b\u0065\u006e\u004c\u0042\u0072\u0061\u0063\u0065", "t\u006f\u006b\u0065\u006e\u0052\u0042\u0072\u0061\u0063\u0065", "t\u006f\u006b\u0065\u006e\u004c\u0050\u0061\u0072\u0065\u006e", "t\u006f\u006b\u0065\u006e\u0052\u0050\u0061\u0072\u0065\u006e", "\u0074o\u006b\u0065\u006e\u0050\u006c\u0075s", "\u0074\u006f\u006b\u0065\u006e\u004d\u0069\u006e\u0075\u0073", "\u0074o\u006b\u0065\u006e\u004d\u0075\u006ct", "\u0074\u006f\u006b\u0065\u006e\u0044\u0069\u0076", "\u0074\u006f\u006b\u0065\u006e\u0045\u0078\u0070", "\u0074o\u006b\u0065\u006e\u0045\u0051", "\u0074o\u006b\u0065\u006e\u004c\u0054", "\u0074o\u006b\u0065\u006e\u0047\u0054", "\u0074\u006f\u006b\u0065\u006e\u004c\u0045\u0051", "\u0074\u006f\u006b\u0065\u006e\u0047\u0045\u0051", "\u0074o\u006b\u0065\u006e\u004e\u0045", "\u0074\u006f\u006b\u0065\u006e\u0043\u006f\u006c\u006f\u006e", "\u0074\u006f\u006b\u0065\u006e\u0043\u006f\u006d\u006d\u0061", "\u0074\u006f\u006b\u0065\u006e\u0041\u006d\u0070\u0065r\u0073\u0061\u006e\u0064", "\u0074o\u006b\u0065\u006e\u0053\u0065\u006di"}
-
-// Oddlprice implements the Excel ODDLPRICE function.
-func Oddlprice(args []Result) Result {
-	if len(args) != 8 && len(args) != 9 {
-		return MakeErrorResult("\u004f\u0044\u0044L\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u006e\u0069\u006e\u0065\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_bedb, _dbgg, _bbfc := _fcfd(args[0], args[1], "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
-	if _bbfc.Type == ResultTypeError {
-		return _bbfc
-	}
-	_fgaga, _bbfc := _bgg(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
-	if _bbfc.Type == ResultTypeError {
-		return _bbfc
-	}
-	if _fgaga >= _bedb {
-		return MakeErrorResultType(ErrorTypeNum, "\u004c\u0061\u0073\u0074\u0020i\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0064\u0061\u0074\u0065\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074e")
-	}
-	_deca := args[3]
-	if _deca.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_abgg := _deca.ValueNumber
-	if _abgg < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
-	}
-	_aaaf := args[4]
-	if _aaaf.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0079i\u0065\u006c\u0064\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_ffcde := _aaaf.ValueNumber
-	if _ffcde < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
-	}
-	_feaac := args[5]
-	if _feaac.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004fD\u0044\u004cP\u0052\u0049\u0043\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
-	}
-	_edec := _feaac.ValueNumber
-	if _edec < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
-	}
-	_bgeg := args[6]
-	if _bgeg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049C\u0045\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_dgdc := float64(int(_bgeg.ValueNumber))
-	if !_egcf(_dgdc) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
-	}
-	_edce := 0
-	if len(args) == 8 && args[7].Type != ResultTypeEmpty {
-		_bdaa := args[7]
-		if _bdaa.Type != ResultTypeNumber {
-			return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0062a\u0073\u0069\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-		}
-		_edce = int(_bdaa.ValueNumber)
-		if !_dca(_edce) {
-			return MakeErrorResultType(ErrorTypeNum, "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0062\u0061\u0073\u0069s\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020\u004f\u0044\u0044\u004c\u0050\u0052\u0049C\u0045")
-		}
-	}
-	_cafe, _bbfc := _bgae(_fgaga, _dbgg, _edce)
-	if _bbfc.Type == ResultTypeError {
-		return _bbfc
-	}
-	_cafe *= _dgdc
-	_fge, _bbfc := _bgae(_bedb, _dbgg, _edce)
-	if _bbfc.Type == ResultTypeError {
-		return _bbfc
-	}
-	_fge *= _dgdc
-	_defbc, _bbfc := _bgae(_fgaga, _bedb, _edce)
-	if _bbfc.Type == ResultTypeError {
-		return _bbfc
-	}
-	_defbc *= _dgdc
-	_cdce := _edec + _cafe*100*_abgg/_dgdc
-	_cdce /= _fge*_ffcde/_dgdc + 1
-	_cdce -= _defbc * 100 * _abgg / _dgdc
-	return MakeNumberResult(_cdce)
-}
-
-// NewCellRef constructs a new cell reference.
-func NewCellRef(v string) Expression { return CellRef{_ecg: v} }
-
-// Product is an implementation of the Excel PRODUCT() function.
-func Product(args []Result) Result {
-	_dabg := 1.0
-	for _, _bbba := range args {
-		_bbba = _bbba.AsNumber()
-		switch _bbba.Type {
-		case ResultTypeNumber:
-			_dabg *= _bbba.ValueNumber
-		case ResultTypeList, ResultTypeArray:
-			_dfeg := Product(_bbba.ListValues())
-			if _dfeg.Type != ResultTypeNumber {
-				return _dfeg
-			}
-			_dabg *= _dfeg.ValueNumber
-		case ResultTypeString:
-		case ResultTypeError:
-			return _bbba
+// Reference returns an invalid reference for Error.
+func (_dgb Error) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+func _effe(_fbabe []Result, _gdbc []string, _agccc bool) []string {
+	for _, _cdbcd := range _fbabe {
+		switch _cdbcd.Type {
 		case ResultTypeEmpty:
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006eha\u006e\u0064\u006ce\u0064\u0020\u0050\u0052ODU\u0043T(\u0029\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0020\u0074\u0079\u0070\u0065\u0020%\u0073", _bbba.Type))
-		}
-	}
-	return MakeNumberResult(_dabg)
-}
-
-// Or is an implementation of the Excel OR() function and takes a variable
-// number of arguments.
-func Or(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u004f\u0052\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u006f\u006e\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_aecb := false
-	for _, _eece := range args {
-		switch _eece.Type {
-		case ResultTypeList, ResultTypeArray:
-			_agce := Or(_eece.ListValues())
-			if _agce.Type == ResultTypeError {
-				return _agce
-			}
-			if _agce.ValueNumber != 0 {
-				_aecb = true
-			}
-		case ResultTypeNumber:
-			if _eece.ValueNumber != 0 {
-				_aecb = true
+			if !_agccc {
+				_gdbc = append(_gdbc, "")
 			}
 		case ResultTypeString:
-			return MakeErrorResult("\u004f\u0052 \u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u006f\u0070\u0065\u0072\u0061\u0074\u0065\u0020\u006f\u006e\u0020\u0073\u0074\u0072in\u0067\u0073")
-		case ResultTypeError:
-			return _eece
-		default:
-			return MakeErrorResult("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u004f\u0052")
+			if _cdbcd.ValueString != "" || !_agccc {
+				_gdbc = append(_gdbc, _cdbcd.ValueString)
+			}
+		case ResultTypeNumber:
+			_gdbc = append(_gdbc, _cdbcd.Value())
+		case ResultTypeList:
+			_gdbc = _bcbc(_gdbc, _effe(_cdbcd.ValueList, []string{}, _agccc))
+		case ResultTypeArray:
+			for _, _cdgd := range _cdbcd.ValueArray {
+				_gdbc = _bcbc(_gdbc, _effe(_cdgd, []string{}, _agccc))
+			}
 		}
 	}
-	return MakeBoolResult(_aecb)
+	return _gdbc
 }
 
-// Power is an implementation of the Excel POWER function that raises a number
-// to a power. It requires two numeric arguments.
-func Power(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_gegf := args[0].AsNumber()
-	if _gegf.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_efcd := args[1].AsNumber()
-	if _efcd.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	return MakeNumberResult(_cd.Pow(_gegf.ValueNumber, _efcd.ValueNumber))
-}
-
-// TextJoin is an implementation of the Excel TEXTJOIN function.
-func TextJoin(args []Result) Result {
-	if len(args) < 3 {
-		return MakeErrorResult("\u0054\u0045\u0058\u0054\u004aO\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074h\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeString {
-		return MakeErrorResult("\u0054\u0045\u0058T\u004a\u004f\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0065\u006c\u0069\u006d\u0069\u0074\u0065\u0072\u0020\u0074\u006f\u0020\u0062\u0065 \u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
-	}
-	_gbec := args[0].ValueString
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0054\u0045\u0058\u0054\u004a\u004f\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065c\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0072 \u0062\u006f\u006f\u006c\u0065a\u006e")
-	}
-	_edbee := args[1].ValueNumber != 0
-	_cgbab := _egeef(args[2:], []string{}, _edbee)
-	return MakeStringResult(_ea.Join(_cgbab, _gbec))
-}
-
-var _bbfe string = string([]byte{92})
-
-func (_cdca VerticalRange) verticalRangeReference() string {
-	return _cb.Sprintf("\u0025\u0073\u003a%\u0073", _cdca._ccdcd, _cdca._ggfec)
-}
-
-// Eval evaluates a horizontal range with prefix returning a list of results or an error.
-func (_ebfcb PrefixHorizontalRange) Eval(ctx Context, ev Evaluator) Result {
-	_eedec := _ebfcb._edfe.Reference(ctx, ev)
-	switch _eedec.Type {
-	case ReferenceTypeSheet:
-		if _eadf(_eedec, ctx) {
-			return MakeErrorResultType(ErrorTypeName, _cb.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _eedec.Value))
-		}
-		_gegfc := _ebfcb.horizontalRangeReference(_eedec.Value)
-		if _ceec, _efcf := ev.GetFromCache(_gegfc); _efcf {
-			return _ceec
-		}
-		_aagf := ctx.Sheet(_eedec.Value)
-		_ggaade, _fegce := _fadgd(_aagf, _ebfcb._ddaba, _ebfcb._aageg)
-		_dafg := _bgggd(_aagf, ev, _ggaade, _fegce)
-		ev.SetCache(_gegfc, _dafg)
-		return _dafg
-	default:
-		return MakeErrorResult(_cb.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _eedec.Type))
-	}
-}
-
-// Days is an implementation of the Excel DAYS() function.
-func Days(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("D\u0041\u0059\u0053\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
-	}
-	var _daa, _aef float64
-	switch args[0].Type {
-	case ResultTypeNumber:
-		_aef = args[0].ValueNumber
-	case ResultTypeString:
-		_eaf := DateValue([]Result{args[0]})
-		if _eaf.Type == ResultTypeError {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0065\u006e\u0064\u0020\u0064\u0061\u0074e\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
-		}
-		_aef = _eaf.ValueNumber
-	default:
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
-	}
-	switch args[1].Type {
-	case ResultTypeNumber:
-		_daa = args[1].ValueNumber
-		if _daa < 62 && _aef >= 62 {
-			_daa--
-		}
-	case ResultTypeString:
-		_bfdb := DateValue([]Result{args[1]})
-		if _bfdb.Type == ResultTypeError {
-			return MakeErrorResult("\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u0020DA\u0059\u0053")
-		}
-		_daa = _bfdb.ValueNumber
-	default:
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020D\u0041\u0059\u0053")
-	}
-	_dde := float64(int(_aef - _daa))
-	return MakeNumberResult(_dde)
-}
-func _aaab(_beegd, _aegfg []float64, _acade float64) float64 {
-	_ggd := _acade + 1
-	_agfd := 0.0
-	_ebf := len(_beegd)
-	_eaeg := _aegfg[0]
-	for _ffea := 1; _ffea < _ebf; _ffea++ {
-		_dad := (_aegfg[_ffea] - _eaeg) / 365
-		_agfd -= _dad * _beegd[_ffea] / _cd.Pow(_ggd, _dad+1)
-	}
-	return _agfd
-}
-
-// ISERROR is an implementation of the Excel ISERROR() function.
-func IsError(args []Result) Result {
+// T is an implementation of the Excel T function that returns whether the
+// argument is text.
+func T(args []Result) Result {
 	if len(args) != 1 {
-		return MakeErrorResult("I\u0053\u0045\u0052\u0052\u004f\u0052(\u0029\u0020\u0061\u0063\u0063\u0065p\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+		return MakeErrorResult("T\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074r\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
 	}
-	return MakeBoolResult(args[0].Type == ResultTypeError)
+	_fgeeb := args[0]
+	if _fgeeb.Type == ResultTypeError || _fgeeb.Type == ResultTypeString {
+		return _fgeeb
+	}
+	return _ebega
 }
 
-// Db implements the Excel DB function.
-func Db(args []Result) Result {
-	_bcea := len(args)
-	if _bcea != 4 && _bcea != 5 {
-		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u006f\u0072 \u0066\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+type Reference struct {
+	Type  ReferenceType
+	Value string
+}
+
+const _eba = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0044\u0041\u0054\u0045\u0056\u0041\u004c\u0055\u0045"
+
+func NewLexer() *Lexer { return &Lexer{_ggdfc: make(chan *node)} }
+
+// Min is an implementation of the Excel MIN() function.
+func Min(args []Result) Result { return _dfgga(args, false) }
+
+const (
+	ErrorTypeValue ErrorType = iota
+	ErrorTypeNull
+	ErrorTypeRef
+	ErrorTypeName
+	ErrorTypeNum
+	ErrorTypeSpill
+	ErrorTypeNA
+	ErrorTypeDivideByZero
+)
+
+type criteriaParsed struct {
+	_ddefc bool
+	_geab  float64
+	_daafa string
+	_gggb  *criteriaRegex
+}
+
+// Day is an implementation of the Excel DAY() function.
+func Day(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0044A\u0059\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	_bcd := args[0]
+	switch _bcd.Type {
+	case ResultTypeEmpty:
+		return MakeNumberResult(0)
+	case ResultTypeNumber:
+		_dcb := _cgf(_bcd.ValueNumber)
+		return MakeNumberResult(float64(_dcb.Day()))
+	case ResultTypeString:
+		_fcdc := _bf.ToLower(_bcd.ValueString)
+		if !_cce(_fcdc) {
+			_, _, _, _, _fggb, _bff := _fgfe(_fcdc)
+			if _bff.Type == ResultTypeError {
+				_bff.ErrorMessage = "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073\u0020\u0066o\u0072 \u0044\u0041\u0059"
+				return _bff
+			}
+			if _fggb {
+				return MakeNumberResult(0)
+			}
+		}
+		_, _, _ade, _, _aga := _egg(_fcdc)
+		if _aga.Type == ResultTypeError {
+			return _aga
+		}
+		return MakeNumberResult(float64(_ade))
+	default:
+		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072 \u0044\u0041\u0059")
+	}
+}
+
+var _fdd = []*_bd.Regexp{}
+
+type yyLexer interface {
+	Lex(_feae *yySymType) int
+	Error(_dbee string)
+}
+
+// CellRef is a reference to a single cell
+type CellRef struct{ _acbc string }
+
+// Pduration implements the Excel PDURATION function.
+func Pduration(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("\u0050\u0044\u0055RA\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u0074h\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
 	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0063\u006f\u0073\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0050D\u0055\u0052A\u0054\u0049\u004fN\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_cgee := args[0].ValueNumber
-	if _cgee < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "D\u0042\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0063\u006fs\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	_abad := args[0].ValueNumber
+	if _abad <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020p\u006f\u0073i\u0074\u0069\u0076\u0065")
 	}
 	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0050\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0063\u0075\u0072\u0072\u0065\u006e\u0074\u0020\u0076\u0061l\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_gde := args[1].ValueNumber
-	if _gde < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+	_bfdg := args[1].ValueNumber
+	if _bfdg <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "P\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 c\u0075\u0072\u0072\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074o \u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
 	}
 	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069\u0066\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0050\u0044\u0055\u0052\u0041\u0054I\u004f\u004e\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0070\u0065\u0063\u0069\u0066i\u0065\u0064\u0020\u0076\u0061lu\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_addg := args[2].ValueNumber
-	if _addg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006c\u0069\u0066\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	_bcef := args[2].ValueNumber
+	if _bcef <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0044\u0055\u0052\u0041\u0054I\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070o\u0073i\u0074\u0069\u0076\u0065")
 	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("D\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_dgfd := args[3].ValueNumber
-	if _dgfd <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073i\u0074\u0069\u0076\u0065")
-	}
-	if _dgfd-_addg > 1 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0042")
-	}
-	_eggc := 12.0
-	if _bcea == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006do\u006e\u0074\u0068\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		_eggc = args[4].ValueNumber
-		if _eggc < 1 || _eggc > 12 {
-			return MakeErrorResultType(ErrorTypeNum, "\u0044B\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u006do\u006e\u0074\u0068\u0020\u0074\u006f\u0020\u0062\u0065 i\u006e\u0020\u0072a\u006e\u0067e\u0020\u006f\u0066\u0020\u0031\u0020a\u006e\u0064 \u0031\u0032")
-		}
-	}
-	if _eggc == 12 && _dgfd > _addg {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0042")
-	}
-	if _gde >= _cgee {
-		return MakeNumberResult(0)
-	}
-	_dfcad := 1 - _cd.Pow(_gde/_cgee, 1/_addg)
-	_dfcad = float64(int(_dfcad*1000+0.5)) / 1000
-	_ecda := _cgee * _dfcad * _eggc / 12
-	if _dgfd == 1 {
-		return MakeNumberResult(_ecda)
-	}
-	_dgcg := _ecda
-	_ggfc := 0.0
-	_agb := _addg
-	if _agb > _dgfd {
-		_agb = _dgfd
-	}
-	for _eaae := 2.0; _eaae <= _agb; _eaae++ {
-		_ggfc = (_cgee - _dgcg) * _dfcad
-		_dgcg += _ggfc
-	}
-	if _dgfd > _addg {
-		return MakeNumberResult((_cgee - _dgcg) * _dfcad * (12 - _eggc) / 12)
-	}
-	return MakeNumberResult(_ggfc)
+	return MakeNumberResult((_aca.Log10(_bcef) - _aca.Log10(_bfdg)) / _aca.Log10(1+_abad))
 }
 
-// Oddlyield implements the Excel ODDLYIELD function.
-func Oddlyield(args []Result) Result {
-	if len(args) != 7 && len(args) != 8 {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u006f\u0072\u0020\u0065\u0069\u0067\u0068\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_dfae, _dacc, _cefd := _fcfd(args[0], args[1], "\u004fD\u0044\u004c\u0059\u0049\u0045\u004cD")
-	if _cefd.Type == ResultTypeError {
-		return _cefd
-	}
-	_bafa, _cefd := _bgg(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
-	if _cefd.Type == ResultTypeError {
-		return _cefd
-	}
-	if _bafa >= _dfae {
-		return MakeErrorResultType(ErrorTypeNum, "\u004c\u0061\u0073\u0074\u0020i\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0064\u0061\u0074\u0065\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074e")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_fegc := args[3].ValueNumber
-	if _fegc < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
-	}
-	if args[4].Type != ResultTypeNumber {
-		return MakeErrorResult("O\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 p\u0072\u0065\u0073\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u006ff \u0074\u0079p\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_dcge := args[4].ValueNumber
-	if _dcge <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0073h\u006fu\u006c\u0064\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[5].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004fD\u0044\u004cY\u0049\u0045\u004c\u0044 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
-	}
-	_efge := args[5].ValueNumber
-	if _efge < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
-	}
-	if args[6].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_fcbc := float64(int(args[6].ValueNumber))
-	if !_egcf(_fcbc) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
-	}
-	_dbgbd := 0
-	if len(args) == 8 && args[7].Type != ResultTypeEmpty {
-		if args[7].Type != ResultTypeNumber {
-			return MakeErrorResult("\u004f\u0044\u0044\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0062a\u0073\u0069\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-		}
-		_dbgbd = int(args[7].ValueNumber)
-		if !_dca(_dbgbd) {
-			return MakeErrorResultType(ErrorTypeNum, "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0062\u0061\u0073\u0069s\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020\u004f\u0044\u0044\u004c\u0059\u0049\u0045L\u0044")
-		}
-	}
-	_fefdc, _cefd := _bgae(_bafa, _dacc, _dbgbd)
-	if _cefd.Type == ResultTypeError {
-		return _cefd
-	}
-	_fefdc *= _fcbc
-	_bbbb, _cefd := _bgae(_dfae, _dacc, _dbgbd)
-	if _cefd.Type == ResultTypeError {
-		return _cefd
-	}
-	_bbbb *= _fcbc
-	_gdec, _cefd := _bgae(_bafa, _dfae, _dbgbd)
-	if _cefd.Type == ResultTypeError {
-		return _cefd
-	}
-	_gdec *= _fcbc
-	_eaed := _efge + _fefdc*100*_fegc/_fcbc
-	_eaed /= _dcge + _gdec*100*_fegc/_fcbc
-	_eaed--
-	_eaed *= _fcbc / _bbbb
-	return MakeNumberResult(_eaed)
-}
-func (_fbad *noCache) SetCache(key string, value Result) {}
+// String returns a string representation of a named range.
+func (_dgbb NamedRangeRef) String() string { return _dgbb._ggbf }
 
-// Floor is an implementation of the FlOOR function.
-func Floor(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_bcebd := args[0].AsNumber()
-	if _bcebd.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	var _cgafc float64
-	_gggf := args[1].AsNumber()
-	if _gggf.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_cgafc = _gggf.ValueNumber
-	if _cgafc < 0 && _bcebd.ValueNumber >= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0046L\u004f\u004f\u0052")
-	}
-	_ccgb := _bcebd.ValueNumber
-	_ccgb, _cdcbga := _cd.Modf(_ccgb / _cgafc)
-	if _cdcbga != 0 {
-		if _bcebd.ValueNumber < 0 && _cdcbga < 0 {
-			_ccgb--
+// Sum is an implementation of the Excel SUM() function.
+func Sum(args []Result) Result {
+	_afba := MakeNumberResult(0)
+	for _, _fede := range args {
+		_fede = _fede.AsNumber()
+		switch _fede.Type {
+		case ResultTypeNumber:
+			_afba.ValueNumber += _fede.ValueNumber
+		case ResultTypeList, ResultTypeArray:
+			_bgead := Sum(_fede.ListValues())
+			if _bgead.Type != ResultTypeNumber {
+				return _bgead
+			}
+			_afba.ValueNumber += _bgead.ValueNumber
+		case ResultTypeString:
+		case ResultTypeError:
+			return _fede
+		case ResultTypeEmpty:
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u0053\u0055\u004d\u0028\u0029 \u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _fede.Type))
 		}
 	}
-	return MakeNumberResult(_ccgb * _cgafc)
+	return _afba
+}
+
+type couponArgs struct {
+	_cgfd float64
+	_fccg float64
+	_eccb int
+	_bgf  int
+}
+
+// MakeBoolResult constructs a boolean result (internally a number).
+func MakeBoolResult(b bool) Result {
+	if b {
+		return Result{Type: ResultTypeNumber, ValueNumber: 1, IsBoolean: true}
+	}
+	return Result{Type: ResultTypeNumber, ValueNumber: 0, IsBoolean: true}
+}
+
+// Irr implements the Excel IRR function.
+func Irr(args []Result) Result {
+	_baec := len(args)
+	if _baec == 0 || _baec > 2 {
+		return MakeErrorResult("\u0049\u0052\u0052\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u006f\u0072\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeList && args[0].Type != ResultTypeArray {
+		return MakeErrorResult("\u0049\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020v\u0061\u006c\u0075\u0065\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0061\u0072\u0072\u0061\u0079 \u0074\u0079\u0070\u0065")
+	}
+	_ecda := _gbddgb(args[0])
+	_addf := []float64{}
+	for _, _gafc := range _ecda {
+		for _, _gbdd := range _gafc {
+			if _gbdd.Type == ResultTypeNumber && !_gbdd.IsBoolean {
+				_addf = append(_addf, _gbdd.ValueNumber)
+			}
+		}
+	}
+	_fcga := len(_addf)
+	if len(_addf) < 2 {
+		return MakeErrorResultType(ErrorTypeNum, "")
+	}
+	_gag := 0.1
+	if _baec == 2 && args[1].Type != ResultTypeEmpty {
+		if args[1].Type != ResultTypeNumber {
+			return MakeErrorResult("I\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+		}
+		_gag = args[1].ValueNumber
+		if _gag <= -1 {
+			return MakeErrorResult("\u0049\u0052R\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020t\u006f\u0020\u0062\u0065\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068a\u006e\u0020\u002d\u0031")
+		}
+	}
+	_bedg := []float64{}
+	for _dedc := 0; _dedc < _fcga; _dedc++ {
+		if _dedc == 0 {
+			_bedg = append(_bedg, 0)
+		} else {
+			_bedg = append(_bedg, _bedg[_dedc-1]+365)
+		}
+	}
+	return _gbab(_addf, _bedg, _gag)
+}
+
+// String returns a string of a range.
+func (_gbade Range) String() string {
+	return _a.Sprintf("\u0025\u0073\u003a%\u0073", _gbade._gdefe.String(), _gbade._daea.String())
+}
+func _facb(_ebaea int) bool { return _ebaea >= 0 && _ebaea <= 4 }
+
+// Eval evaluates and returns the result of a constant array expression.
+func (_gebd ConstArrayExpr) Eval(ctx Context, ev Evaluator) Result {
+	_cd := [][]Result{}
+	for _, _bbb := range _gebd._fee {
+		_bgg := []Result{}
+		for _, _dc := range _bbb {
+			_bgg = append(_bgg, _dc.Eval(ctx, ev))
+		}
+		_cd = append(_cd, _bgg)
+	}
+	return MakeArrayResult(_cd)
 }
 func init() {
 	RegisterFunction("\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d", Accrintm)
@@ -4932,147 +1846,836 @@ func init() {
 	RegisterFunction("\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054", Yieldmat)
 }
 
-type yySymType struct {
-	_ggbb  int
-	_dfee  *node
-	_fadga Expression
-	_cageb []Expression
-	_afadd [][]Expression
+const _affea = _ad.Millisecond * 1000
+
+func _dda(_fcdgd, _ddfd _ad.Time, _gaeb, _adbe int) _ad.Time {
+	_ddde := _ddfd
+	_aedd := _fcdgd.Year() - _ddfd.Year()
+	_ddde = _ddde.AddDate(_aedd, 0, 0)
+	if _fcdgd.After(_ddde) {
+		_ddde = _ddde.AddDate(1, 0, 0)
+	}
+	_gbdc := -12 / _gaeb
+	for _ddde.After(_fcdgd) {
+		_ddde = _ddde.AddDate(0, _gbdc, 0)
+	}
+	return _ddde
 }
 
-// String returns a string representation of FunctionCall expression.
-func (_egadb FunctionCall) String() string {
-	_gdbb := _ca.Buffer{}
-	_gdbb.WriteString(_egadb._aebg)
-	_gdbb.WriteString("\u0028")
-	_dgca := len(_egadb._ebeeae) - 1
-	for _bgge, _dbcac := range _egadb._ebeeae {
-		_gdbb.WriteString(_dbcac.String())
-		if _bgge != _dgca {
-			_gdbb.WriteString("\u002c")
+const _beag = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002d\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u002d\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
+
+// NewFunction constructs a new function call expression.
+func NewFunction(name string, args []Expression) Expression {
+	return FunctionCall{_fcgae: name, _agdag: args}
+}
+
+// String returns a string representation of Number.
+func (_ceccc Number) String() string { return _d.FormatFloat(_ceccc._dadgc, 'f', -1, 64) }
+
+var _fadbc = map[string]bool{"\u0049F\u0045\u0052\u0052\u004f\u0052": true, "\u0049\u0046\u004e\u0041": true, "\u005f\u0078\u006c\u0066\u006e\u002e\u0049\u0046\u004e\u0041": true, "\u0049\u0053\u0045R\u0052": true, "\u0049S\u0045\u0052\u0052\u004f\u0052": true, "\u0049\u0053\u004e\u0041": true, "\u0049\u0053\u0052E\u0046": true}
+
+func _ebfcde(_fcfb, _egee Result, _aaed string) (*xargs, Result) {
+	if _fcfb.Type != ResultTypeList && _fcfb.Type != ResultTypeArray {
+		return nil, MakeErrorResult(_aaed + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0076\u0061lue\u0073 t\u006f\u0020\u0062\u0065\u0020\u006f\u0066 a\u0072\u0072\u0061\u0079\u0020\u0074\u0079p\u0065")
+	}
+	_bagb := _gbddgb(_fcfb)
+	_agae := []float64{}
+	for _, _gfdd := range _bagb {
+		for _, _bebg := range _gfdd {
+			if _bebg.Type == ResultTypeNumber && !_bebg.IsBoolean {
+				_agae = append(_agae, _bebg.ValueNumber)
+			} else {
+				return nil, MakeErrorResult(_aaed + "\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0073")
+			}
 		}
 	}
-	_gdbb.WriteString("\u0029")
-	return _gdbb.String()
-}
-func _ccad(_ccda float64, _dacfg *criteriaRegex) bool {
-	_eda, _dbebc := _dd.ParseFloat(_dacfg._cgfbcc, 64)
-	if _dbebc != nil {
-		return false
+	_acga := len(_agae)
+	if len(_agae) < 2 {
+		return nil, MakeErrorResultType(ErrorTypeNum, "")
 	}
-	switch _dacfg._bfbg {
-	case _fafdf:
-		return _ccda == _eda
-	case _dgbg:
-		return _ccda <= _eda
-	case _debfe:
-		return _ccda >= _eda
-	case _acaaa:
-		return _ccda < _eda
-	case _ccedf:
-		return _ccda > _eda
+	if _egee.Type != ResultTypeList && _egee.Type != ResultTypeArray {
+		return nil, MakeErrorResult(_aaed + " \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0064\u0061\u0074\u0065s\u0020\u0074\u006f\u0020\u0062\u0065\u0020o\u0066\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0074\u0079p\u0065")
 	}
-	return false
+	_cbcfc := _gbddgb(_egee)
+	_ecgb := []float64{}
+	_bfac := 0.0
+	for _, _egde := range _cbcfc {
+		for _, _dcedc := range _egde {
+			if _dcedc.Type == ResultTypeNumber && !_dcedc.IsBoolean {
+				_ecb := float64(int(_dcedc.ValueNumber))
+				if _ecb < _bfac {
+					return nil, MakeErrorResultType(ErrorTypeNum, _aaed+" \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0061\u0074\u0065\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u0069\u006e\u0020\u0061\u0073\u0063\u0065\u006edi\u006e\u0067\u0020o\u0072d\u0065\u0072")
+				}
+				_ecgb = append(_ecgb, _ecb)
+				_bfac = _ecb
+			} else {
+				return nil, MakeErrorResult(_aaed + "\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0064\u0061\u0074\u0065\u0073\u0020t\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0073")
+			}
+		}
+	}
+	if len(_ecgb) != _acga {
+		return nil, MakeErrorResultType(ErrorTypeNum, "")
+	}
+	return &xargs{_agae, _ecgb}, MakeEmptyResult()
 }
 
-// Price implements the Excel PRICE function.
-func Price(args []Result) Result {
-	_fgdb := len(args)
-	if _fgdb != 6 && _fgdb != 7 {
-		return MakeErrorResult("\u0050\u0052I\u0043\u0045\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020o\u0072\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+const _fgb = "\u0028\u0028\u006a\u0061\u006e|\u006a\u0061\u006e\u0075\u0061\u0072\u0079\u0029\u007c\u0028\u0066\u0065\u0062\u007c\u0066\u0065\u0062\u0072\u0075a\u0072\u0079\u0029\u007c\u0028\u006da\u0072\u007c\u006da\u0072\u0063\u0068\u0029\u007c\u0028\u0061\u0070\u0072\u007c\u0061\u0070\u0072\u0069\u006c\u0029\u007c\u0028\u006d\u0061\u0079\u0029\u007c\u0028j\u0075\u006e\u007cj\u0075\u006e\u0065\u0029\u007c\u0028\u006a\u0075\u006c\u007c\u006a\u0075\u006c\u0079\u0029\u007c\u0028a\u0075\u0067\u007c\u0061\u0075\u0067\u0075\u0073t\u0029\u007c\u0028\u0073\u0065\u0070\u007c\u0073\u0065\u0070\u0074\u0065\u006d\u0062\u0065\u0072\u0029\u007c\u0028o\u0063\u0074\u007c\u006f\u0063\u0074\u006f\u0062\u0065\u0072\u0029\u007c\u0028\u006e\u006f\u0076\u007c\u006e\u006f\u0076\u0065\u006d\u0062e\u0072\u0029\u007c\u0028\u0064\u0065\u0063\u007c\u0064\u0065\u0063\u0065\u006d\u0062\u0065\u0072\u0029\u0029"
+const _ebaeg = 57358
+const _fffb = 187
+
+// VLookup implements the VLOOKUP function that returns a matching value from a
+// column in an array.
+func VLookup(args []Result) Result {
+	_egdb := len(args)
+	if _egdb < 3 {
+		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004bU\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_bafac, _fcdd, _dfef := _fcfd(args[0], args[1], "\u0050\u0052\u0049C\u0045")
-	if _dfef.Type == ResultTypeError {
-		return _dfef
+	if _egdb > 4 {
+		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0074\u0020m\u006f\u0073\u0074\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_aecbe := args[0]
+	_dcgfe := args[1]
+	if _dcgfe.Type != ResultTypeArray {
+		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_dffd := args[2].AsNumber()
+	if _dffd.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050 \u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0063\u006f\u006c\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_eefda := false
+	if _egdb == 4 && args[3].Type != ResultTypeEmpty {
+		_addbe := args[3].AsNumber()
+		if _addbe.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		if _addbe.ValueNumber == 0 {
+			_eefda = true
+		}
+	}
+	_adggc := int(_dffd.ValueNumber) - 1
+	_ggcdg := -1
+	_bfcbd := false
+_abeb:
+	for _edaf, _gbad := range _dcgfe.ValueArray {
+		if len(_gbad) == 0 {
+			continue
+		}
+		_deab := _gbad[0]
+		switch _cacc(_deab, _aecbe, false, _eefda) {
+		case _bgaeg:
+			_ggcdg = _edaf
+		case _ageeb:
+			_ggcdg = _edaf
+			_bfcbd = true
+			break _abeb
+		}
+	}
+	if _ggcdg == -1 {
+		return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
+	}
+	_baddd := _dcgfe.ValueArray[_ggcdg]
+	if _adggc < 0 || _adggc >= len(_baddd) {
+		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076a\u006ci\u0064\u0020\u0063\u006f\u006c\u0075\u006d\u006e\u0020\u0069\u006e\u0064\u0065\u0078")
+	}
+	if _bfcbd || !_eefda {
+		return _baddd[_adggc]
+	}
+	return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
+}
+
+// Update returns the same object as updating sheet references does not affect ConstArrayExpr.
+func (_bgdb ConstArrayExpr) Update(q *_fe.UpdateQuery) Expression { return _bgdb }
+
+// CountIf implements the COUNTIF function.
+func CountIf(args []Result) Result {
+	if len(args) < 2 {
+		return MakeErrorResult("\u0043\u004f\u0055N\u0054\u0049\u0046\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0073")
+	}
+	_bfda := args[0]
+	if _bfda.Type != ResultTypeArray && _bfda.Type != ResultTypeList {
+		return MakeErrorResult("\u0043O\u0055\u004eT\u0049\u0046\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020t\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_eabe := _cebfd(args[1])
+	_ddcf := 0
+	for _, _aagag := range _gbddgb(_bfda) {
+		for _, _egbaee := range _aagag {
+			if _gfddg(_egbaee, _eabe) {
+				_ddcf++
+			}
+		}
+	}
+	return MakeNumberResult(float64(_ddcf))
+}
+
+// String returns a string representation of PrefixExpr.
+func (_bedgc PrefixExpr) String() string {
+	return _a.Sprintf("\u0025\u0073\u0021%\u0073", _bedgc._dbfebd.String(), _bedgc._afed.String())
+}
+
+// Trim is an implementation of the Excel TRIM function that removes leading,
+// trailing and consecutive spaces.
+func Trim(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0054\u0052\u0049\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cbgg := args[0].AsString()
+	if _cbgg.Type != ResultTypeString {
+		return MakeErrorResult("\u0054\u0052\u0049\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_gagd := _eb.Buffer{}
+	_aedc := false
+	_fbbc := false
+	_gdag := 0
+	for _, _dbag := range _cbgg.ValueString {
+		_cbaff := _dbag == ' '
+		if _cbaff {
+			if !_aedc {
+				continue
+			}
+			if !_fbbc {
+				_gdag++
+				_gagd.WriteRune(_dbag)
+			}
+		} else {
+			_gdag = 0
+			_aedc = true
+			_gagd.WriteRune(_dbag)
+		}
+		_fbbc = _cbaff
+	}
+	_gagd.Truncate(_gagd.Len() - _gdag)
+	return MakeStringResult(_gagd.String())
+}
+
+// Floor is an implementation of the FlOOR function.
+func Floor(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_ccce := args[0].AsNumber()
+	if _ccce.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	var _cbag float64
+	_fbga := args[1].AsNumber()
+	if _fbga.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0046\u004c\u004f\u004f\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_cbag = _fbga.ValueNumber
+	if _cbag < 0 && _ccce.ValueNumber >= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0046L\u004f\u004f\u0052")
+	}
+	_gdgff := _ccce.ValueNumber
+	_gdgff, _eceff := _aca.Modf(_gdgff / _cbag)
+	if _eceff != 0 {
+		if _ccce.ValueNumber < 0 && _eceff < 0 {
+			_gdgff--
+		}
+	}
+	return MakeNumberResult(_gdgff * _cbag)
+}
+
+// NewBool constructs a new boolean expression.
+func NewBool(v string) Expression {
+	_dfa, _adg := _d.ParseBool(v)
+	if _adg != nil {
+		_cc.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020p\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u006d\u0075\u006ca\u0020\u0062\u006f\u006f\u006c\u0020\u0025s\u003a\u0020\u0025\u0076", v, _adg)
+	}
+	return Bool{_efe: _dfa}
+}
+
+// Now is an implementation of the Excel NOW() function.
+func Now(args []Result) Result {
+	if len(args) > 0 {
+		return MakeErrorResult("\u004e\u004fW\u0020\u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+	}
+	_ddd := _ad.Now()
+	_, _eaf := _ddd.Zone()
+	_fag := _fcd + float64(_ddd.Unix()+int64(_eaf))/86400
+	return MakeNumberResult(_fag)
+}
+
+// Received implements the Excel RECEIVED function.
+func Received(args []Result) Result {
+	_febe := len(args)
+	if _febe != 4 && _febe != 5 {
+		return MakeErrorResult("R\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066o\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
+	}
+	_egab, _cdga, _bcgf := _dbda(args[0], args[1], "\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044")
+	if _bcgf.Type == ResultTypeError {
+		return _bcgf
 	}
 	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052\u0049CE\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072a\u0074e\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		return MakeErrorResult("\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020i\u006e\u0076\u0065\u0073\u0074\u006d\u0065n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_bbfb := args[2].ValueNumber
-	if _bbfb < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u006eo\u0074\u0020\u0062\u0065\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+	_cggc := args[2].ValueNumber
+	if _cggc <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006ev\u0065\u0073\u0074\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
 	}
 	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("P\u0052\u0049\u0043\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0079\u0069\u0065\u006c\u0064\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
+		return MakeErrorResult("\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044 \u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0064\u0069s\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 	}
-	_caec := args[3].ValueNumber
-	if _caec < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0079\u0069\u0065\u006c\u0064 \u0074\u006f\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	_ggbg := args[3].ValueNumber
+	if _ggbg <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0045\u0043\u0045I\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020p\u006f\u0073\u0069\u0074\u0069v\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	if args[4].Type != ResultTypeNumber {
-		return MakeErrorResult("P\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0065\u0064em\u0070\u0074\u0069\u006fn\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_ebfd := args[4].ValueNumber
-	if _ebfd <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073 \u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e \u0074\u006f\u0020\u0062\u0065 p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_eegg := args[5]
-	if _eegg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0066\u0072\u0065\u0071\u0075e\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_aaeb := _eegg.ValueNumber
-	if !_egcf(_aaeb) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
-	}
-	_ggdg := 0
-	if _fgdb == 7 && args[6].Type != ResultTypeEmpty {
-		if args[6].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050\u0052\u0049C\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	_ebcb := 0
+	if _febe == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0052E\u0043\u0045I\u0056\u0045\u0044 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 		}
-		_ggdg = int(args[6].ValueNumber)
-		if !_dca(_ggdg) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069s\u0020a\u0072g\u0075m\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0050\u0052\u0049\u0043\u0045")
+		_ebcb = int(args[4].ValueNumber)
+		if !_facb(_ebcb) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0052\u0045\u0043E\u0049\u0056\u0045\u0044")
 		}
 	}
-	_bdfbf, _dfef := _cgfc(_bafac, _fcdd, _bbfb, _caec, _ebfd, _aaeb, _ggdg)
-	if _dfef.Type == ResultTypeError {
-		return _dfef
+	_edcfb, _bcgf := _gacb(_egab, _cdga, _ebcb)
+	if _bcgf.Type == ResultTypeError {
+		return _bcgf
 	}
-	return MakeNumberResult(_bdfbf)
+	return MakeNumberResult(_cggc / (1 - _ggbg*_edcfb))
 }
-func _ceeeb(_cbegc Result, _addgb, _ebfc int) [][]Result {
-	_fdge := [][]Result{}
-	switch _cbegc.Type {
+
+// If is an implementation of the Excel IF() function. It takes one, two or
+// three arguments.
+func If(args []Result) Result {
+	if len(args) < 2 {
+		return MakeErrorResult("\u0049\u0046\u0020re\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006ce\u0061s\u0074 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if len(args) > 3 {
+		return MakeErrorResult("\u0049\u0046\u0020ac\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0074\u0020m\u006fs\u0074 \u0074h\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_dgfca := args[0]
+	switch _dgfca.Type {
+	case ResultTypeError:
+		return _dgfca
+	case ResultTypeNumber:
+		if len(args) == 1 {
+			return MakeBoolResult(_dgfca.ValueNumber != 0)
+		}
+		if _dgfca.ValueNumber != 0 {
+			return args[1]
+		}
+		if len(args) == 3 {
+			return args[2]
+		} else {
+			return MakeBoolResult(false)
+		}
+	case ResultTypeList:
+		return _dafb(args)
 	case ResultTypeArray:
-		for _dagggg, _bgec := range _cbegc.ValueArray {
-			if _dagggg < _addgb {
-				_fdge = append(_fdge, _cdbdb(MakeListResult(_bgec), _ebfc))
+		return _fbef(args)
+	default:
+		return MakeErrorResult("\u0049F\u0020\u0069n\u0069\u0074\u0069\u0061l\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u006d\u0075\u0073t \u0062\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u006f\u0072 \u0061\u0072r\u0061\u0079")
+	}
+}
+
+// Decimal is an implementation of the Excel function DECIMAL() that parses a string
+// in a given base and returns the numeric result.
+func Decimal(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0044\u0045\u0043\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065s\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_dcecg := args[0].AsString()
+	if _dcecg.Type != ResultTypeString {
+		return MakeErrorResult("D\u0045\u0043\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0074\u0072\u0069\u006e\u0067\u0020\u0066\u0069\u0072\u0073t \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_dafbg := args[1].AsNumber()
+	if _dafbg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0045\u0043\u0049\u004dA\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_facga := _dcecg.ValueString
+	if len(_facga) > 2 && (_bf.HasPrefix(_facga, "\u0030\u0078") || _bf.HasPrefix(_facga, "\u0030\u0058")) {
+		_facga = _facga[2:]
+	}
+	_cffa, _adge := _d.ParseInt(_facga, int(_dafbg.ValueNumber), 64)
+	if _adge != nil {
+		return MakeErrorResult("\u0044\u0045C\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0069\u006e\u0020\u0063\u006f\u006e\u0076\u0065\u0072si\u006f\u006e")
+	}
+	return MakeNumberResult(float64(_cffa))
+}
+func _da(_ba string, _daf uint32) string {
+	_adf := _de.ColumnToIndex(_ba)
+	if _adf == _daf {
+		return "\u0023\u0052\u0045F\u0021"
+	} else if _adf > _daf {
+		return _de.IndexToColumn(_adf - 1)
+	} else {
+		return _ba
+	}
+}
+
+// String returns an empty string for Error.
+func (_ceg Error) String() string { return "" }
+func _ffee(_gbe float64) float64  { return float64(int(_gbe + 0.5)) }
+
+// Average implements the AVERAGE function. It differs slightly from Excel (and
+// agrees with LibreOffice) in that boolean values are counted. As an example,
+// AVERAGE of two cells containing TRUE & FALSE is 0.5 in LibreOffice and
+// #DIV/0! in Excel. unioffice will return 0.5 in this case.
+func Average(args []Result) Result {
+	_edgce, _eeaa := _gcdg(args, false)
+	if _eeaa == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0041\u0056\u0045\u0052AG\u0045\u0020\u0064\u0069\u0076\u0069\u0064\u0065\u0020\u0062\u0079\u0020\u007a\u0065r\u006f")
+	}
+	return MakeNumberResult(_edgce / _eeaa)
+}
+func _dbfd(_aaeg Result, _egbae, _cgaa int) [][]Result {
+	_bedd := [][]Result{}
+	switch _aaeg.Type {
+	case ResultTypeArray:
+		for _eccf, _cafeg := range _aaeg.ValueArray {
+			if _eccf < _egbae {
+				_bedd = append(_bedd, _badgg(MakeListResult(_cafeg), _cgaa))
 			} else {
-				_fdge = append(_fdge, _cdbdb(MakeErrorResultType(ErrorTypeNA, ""), _ebfc))
+				_bedd = append(_bedd, _badgg(MakeErrorResultType(ErrorTypeNA, ""), _cgaa))
 			}
 		}
 	case ResultTypeList:
-		_cbab := _cdbdb(_cbegc, _ebfc)
-		for _ggdc := 0; _ggdc < _addgb; _ggdc++ {
-			_fdge = append(_fdge, _cbab)
+		_gdcfd := _badgg(_aaeg, _cgaa)
+		for _acfe := 0; _acfe < _egbae; _acfe++ {
+			_bedd = append(_bedd, _gdcfd)
 		}
 	case ResultTypeNumber, ResultTypeString, ResultTypeError, ResultTypeEmpty:
-		for _cdggb := 0; _cdggb < _addgb; _cdggb++ {
-			_ffbg := _cdbdb(_cbegc, _ebfc)
-			_fdge = append(_fdge, _ffbg)
+		for _agce := 0; _agce < _egbae; _agce++ {
+			_dddc := _badgg(_aaeg, _cgaa)
+			_bedd = append(_bedd, _dddc)
 		}
 	}
-	return _fdge
+	return _bedd
 }
 
-// GetFilename returns an empty string for the invalid reference context.
-func (_efdfg *ivr) GetFilename() string { return "" }
+var _gcdba _cb.Mutex
 
-// GetWidth returns 0 for the invalid reference context.
-func (_adbg *ivr) GetWidth(colIdx int) float64 { return float64(0) }
+func _ddbg(_cedg, _ffg []float64, _deae float64) float64 {
+	_bfcd := _deae + 1
+	_fggc := _cedg[0]
+	_agcf := len(_cedg)
+	_fce := _ffg[0]
+	for _fbcb := 1; _fbcb < _agcf; _fbcb++ {
+		_fggc += _cedg[_fbcb] / _aca.Pow(_bfcd, (_ffg[_fbcb]-_fce)/365)
+	}
+	return _fggc
+}
 
-// String returns a string representation for Bool.
-func (_gfe Bool) String() string {
-	if _gfe._cf {
-		return "\u0054\u0052\u0055\u0045"
-	} else {
-		return "\u0046\u0041\u004cS\u0045"
+// MinA is an implementation of the Excel MINA() function.
+func MinA(args []Result) Result { return _dfgga(args, true) }
+
+// Update makes a reference to point to one of the neighboring cells after removing a row/column with respect to the update type.
+func (_decg CellRef) Update(q *_fe.UpdateQuery) Expression {
+	if q.UpdateCurrentSheet {
+		_decg._acbc = _bbc(_decg._acbc, q)
+	}
+	return _decg
+}
+func _ecfg(_dgfad, _gdcf float64) bool { return _aca.Abs(_dgfad-_gdcf) < 1.0e-6 }
+
+// Rows implements the Excel ROWS function.
+func Rows(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u0052\u004f\u0057\u0053\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
+	}
+	_gffb := args[0]
+	if _gffb.Type != ResultTypeArray && _gffb.Type != ResultTypeList {
+		return MakeErrorResult("\u0052\u004f\u0057S\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_fbdbd := _gffb.ValueArray
+	if len(_fbdbd) == 0 {
+		return MakeErrorResult("\u0052O\u0057\u0053 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0074\u006f\u0020c\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074\u0020\u006ce\u0061\u0073\u0074\u0020\u0031\u0020\u0072\u006f\u0077")
+	}
+	return MakeNumberResult(float64(len(_fbdbd)))
+}
+
+// LastEvalIsRef returns if last evaluation with the evaluator was a reference.
+func (_bgdg *defEval) LastEvalIsRef() bool { return _bgdg._bcaa }
+
+// MakeEmptyResult is ued when parsing an empty argument.
+func MakeEmptyResult() Result { return Result{Type: ResultTypeEmpty} }
+
+// String returns a string representation of ConstArrayExpr.
+func (_bdd ConstArrayExpr) String() string { return "" }
+
+// Negate is a negate expression like -A1.
+type Negate struct{ _feaegg Expression }
+
+// Int is an implementation of the Excel INT() function that rounds a number
+// down to an integer.
+func Int(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("I\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_bfaee := args[0].AsNumber()
+	if _bfaee.Type != ResultTypeNumber {
+		return MakeErrorResult("I\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_fffef, _bfgg := _aca.Modf(_bfaee.ValueNumber)
+	if _bfgg < 0 {
+		_fffef--
+	}
+	return MakeNumberResult(_fffef)
+}
+
+// Lower is an implementation of the Excel LOWER function that returns a lower
+// case version of a string.
+func Lower(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u004c\u004f\u0057\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_abgb := args[0]
+	switch _abgb.Type {
+	case ResultTypeError:
+		return _abgb
+	case ResultTypeNumber, ResultTypeString:
+		return _afdcg(args[0])
+	case ResultTypeList:
+		_dfba := _abgb.ValueList
+		_ebee := []Result{}
+		for _, _fddc := range _dfba {
+			_ebgf := _afdcg(_fddc)
+			if _ebgf.Type == ResultTypeError {
+				return _ebgf
+			}
+			_ebee = append(_ebee, _ebgf)
+		}
+		return MakeListResult(_ebee)
+	case ResultTypeArray:
+		_bcff := _abgb.ValueArray
+		_beddf := [][]Result{}
+		for _, _fdaa := range _bcff {
+			_bdde := []Result{}
+			for _, _fagb := range _fdaa {
+				_caeac := _afdcg(_fagb)
+				if _caeac.Type == ResultTypeError {
+					return _caeac
+				}
+				_bdde = append(_bdde, _caeac)
+			}
+			_beddf = append(_beddf, _bdde)
+		}
+		return MakeArrayResult(_beddf)
+	default:
+		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u004c\u004fW\u0045\u0052")
 	}
 }
 
-// HorizontalRange is a range expression that when evaluated returns a list of Results from references like 1:4 (all cells from rows 1 to 4).
-type HorizontalRange struct{ _cbgge, _faff int }
-type ivr struct{}
+var _egcf *_gb.Rand
+
+func _adgac(_addd Result, _egbb, _gfgbb string) (float64, Result) {
+	switch _addd.Type {
+	case ResultTypeEmpty:
+		return 0, _ebega
+	case ResultTypeNumber:
+		return _addd.ValueNumber, _ebega
+	case ResultTypeString:
+		_dcea, _fffda := _d.ParseFloat(_addd.ValueString, 64)
+		if _fffda != nil {
+			return 0, MakeErrorResult(_gfgbb + "\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0066\u006f\u0072\u0020" + _egbb)
+		}
+		return _dcea, _ebega
+	default:
+		return 0, MakeErrorResult(_egbb + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _gfgbb + "\u0020t\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0065\u006d\u0070\u0074\u0079")
+	}
+}
+
+// ISBLANK is an implementation of the Excel ISBLANK() function.
+func IsBlank(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("I\u0053\u0042\u004c\u0041\u004e\u004b(\u0029\u0020\u0061\u0063\u0063\u0065p\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeEmpty)
+}
+
+const _dccd = 57354
+
+// FloorMath implements _xlfn.FLOOR.MATH which rounds numbers down to the
+// nearest multiple of the second argument, toward or away from zero as
+// specified by the third argument.
+func FloorMath(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u002e\u004dA\u0054\u0048\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if len(args) > 3 {
+		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u002e\u004dA\u0054\u0048\u0028)\u0020\u0061\u006c\u006co\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_ffbd := args[0].AsNumber()
+	if _ffbd.Type != ResultTypeNumber {
+		return MakeErrorResult("f\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020FL\u004f\u004f\u0052\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073t \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_ffec := float64(1)
+	if _ffbd.ValueNumber < 0 {
+		_ffec = -1
+	}
+	if len(args) > 1 {
+		_fbdbf := args[1].AsNumber()
+		if _fbdbf.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061r\u0067\u0075\u006den\u0074\u0020\u0074\u006f\u0020\u0046L\u004f\u004f\u0052\u002e\u004d\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006db\u0065\u0072")
+		}
+		_ffec = _fbdbf.ValueNumber
+	}
+	_dcff := float64(1)
+	if len(args) > 2 {
+		_cabce := args[2].AsNumber()
+		if _cabce.Type != ResultTypeNumber {
+			return MakeErrorResult("t\u0068\u0069\u0072\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020FL\u004f\u004f\u0052\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073t \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		}
+		_dcff = _cabce.ValueNumber
+	}
+	if len(args) == 1 {
+		return MakeNumberResult(_aca.Floor(_ffbd.ValueNumber))
+	}
+	_bgcg := _ffbd.ValueNumber
+	_bgcg, _degd := _aca.Modf(_bgcg / _ffec)
+	if _degd != 0 && _ffbd.ValueNumber < 0 && _dcff > 0 {
+		_bgcg++
+	}
+	return MakeNumberResult(_bgcg * _ffec)
+}
+func (_gbcaf *noCache) SetCache(key string, value Result) {}
+
+var _ga = [...]uint8{0, 16, 29, 43, 56, 68, 80, 91, 102, 113, 125, 137, 148, 163}
+
+// LastRow returns 0 for the invalid reference context.
+func (_cbggb *ivr) LastRow(colFrom string) int { return 0 }
+
+// Columns implements the Excel COLUMNS function.
+func Columns(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u0043\u004fL\u0055\u004d\u004e\u0053\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075me\u006e\u0074")
+	}
+	_dadga := args[0]
+	if _dadga.Type != ResultTypeArray && _dadga.Type != ResultTypeList {
+		return MakeErrorResult("\u0043O\u004c\u0055M\u004e\u0053\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020t\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_aecc := _dadga.ValueArray
+	if len(_aecc) == 0 {
+		return MakeErrorResult("\u0043\u004f\u004c\u0055\u004d\u004e\u0053\u0020r\u0065\u0071\u0075ir\u0065\u0073\u0020\u0061\u0072\u0072a\u0079\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0031\u0020r\u006f\u0077")
+	}
+	return MakeNumberResult(float64(len(_aecc[0])))
+}
+
+// Arabic implements the Excel ARABIC function which parses roman numerals.  It
+// accepts one numeric argument.
+func Arabic(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0041\u0052\u0041\u0042I\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+	}
+	_fefcg := args[0]
+	switch _fefcg.Type {
+	case ResultTypeNumber, ResultTypeList, ResultTypeEmpty:
+		return MakeErrorResult("\u0041\u0052\u0041B\u0049\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	case ResultTypeString:
+		_bebgd := 0.0
+		_gge := 0.0
+		for _, _gcad := range _fefcg.ValueString {
+			_afddf := 0.0
+			switch _gcad {
+			case 'I':
+				_afddf = 1
+			case 'V':
+				_afddf = 5
+			case 'X':
+				_afddf = 10
+			case 'L':
+				_afddf = 50
+			case 'C':
+				_afddf = 100
+			case 'D':
+				_afddf = 500
+			case 'M':
+				_afddf = 1000
+			}
+			_bebgd += _afddf
+			switch {
+			case _gge == _afddf && (_gge == 5 || _gge == 50 || _gge == 500):
+				return MakeErrorResult("i\u006e\u0076\u0061\u006cid\u0020A\u0052\u0041\u0042\u0049\u0043 \u0066\u006f\u0072\u006d\u0061\u0074")
+			case 2*_gge == _afddf:
+				return MakeErrorResult("i\u006e\u0076\u0061\u006cid\u0020A\u0052\u0041\u0042\u0049\u0043 \u0066\u006f\u0072\u006d\u0061\u0074")
+			}
+			if _gge < _afddf {
+				_bebgd -= 2 * _gge
+			}
+			_gge = _afddf
+		}
+		return MakeNumberResult(_bebgd)
+	case ResultTypeError:
+		return _fefcg
+	default:
+		return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068an\u0064\u006c\u0065\u0064\u0020\u0041\u0043\u004f\u0053H\u0028)\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _fefcg.Type))
+	}
+}
+
+// MakeErrorResultType makes an error result of a given type with a specified
+// debug message
+func MakeErrorResultType(t ErrorType, msg string) Result {
+	switch t {
+	case ErrorTypeNull:
+		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0055\u004c\u004c\u0021", ErrorMessage: msg}
+	case ErrorTypeValue:
+		return Result{Type: ResultTypeError, ValueString: "\u0023V\u0041\u004c\u0055\u0045\u0021", ErrorMessage: msg}
+	case ErrorTypeRef:
+		return Result{Type: ResultTypeError, ValueString: "\u0023\u0052\u0045F\u0021", ErrorMessage: msg}
+	case ErrorTypeName:
+		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0041\u004d\u0045\u003f", ErrorMessage: msg}
+	case ErrorTypeNum:
+		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0055M\u0021", ErrorMessage: msg}
+	case ErrorTypeSpill:
+		return Result{Type: ResultTypeError, ValueString: "\u0023S\u0050\u0049\u004c\u004c\u0021", ErrorMessage: msg}
+	case ErrorTypeNA:
+		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u002f\u0041", ErrorMessage: msg}
+	case ErrorTypeDivideByZero:
+		return Result{Type: ResultTypeError, ValueString: "\u0023D\u0049\u0056\u002f\u0030\u0021", ErrorMessage: msg}
+	default:
+		return Result{Type: ResultTypeError, ValueString: "\u0023V\u0041\u004c\u0055\u0045\u0021", ErrorMessage: msg}
+	}
+}
+
+// Offset is an implementation of the Excel OFFSET function.
+func Offset(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 3 && len(args) != 5 {
+		return MakeErrorResult("\u004f\u0046\u0046\u0053\u0045\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0068\u0072\u0065e\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_afcg := args[0].Ref
+	for _afcg.Type == ReferenceTypeNamedRange {
+		_afcg = ctx.NamedRange(_afcg.Value)
+	}
+	_cdgf := ""
+	switch _afcg.Type {
+	case ReferenceTypeCell:
+		_cdgf = _afcg.Value
+	case ReferenceTypeRange:
+		_caafb := _bf.Split(_afcg.Value, "\u003a")
+		if len(_caafb) == 2 {
+			_cdgf = _caafb[0]
+		}
+	default:
+		return MakeErrorResult(_a.Sprintf("\u0049\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0069\u006e\u0020\u004f\u0046\u0046\u0053\u0045\u0054\u0028\u0029: \u0025\u0073", _afcg.Type))
+	}
+	_cdcb, _ebfb := _de.ParseCellReference(_cdgf)
+	if _ebfb != nil {
+		return MakeErrorResult(_a.Sprintf("\u0070\u0061\u0072s\u0065\u0020\u006f\u0072i\u0067\u0069\u006e\u0020\u0065\u0072\u0072o\u0072\u0020\u004f\u0046\u0046\u0053\u0045\u0054\u0028\u0029\u003a\u0020\u0025\u0073", _ebfb.Error()))
+	}
+	_gdeac, _gbbde, _decf := _cdcb.Column, _cdcb.RowIdx, _cdcb.SheetName
+	_edfab := args[1].AsNumber()
+	if _edfab.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0046\u0046SE\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u0075m\u0065r\u0069\u0063\u0020\u0072\u006f\u0077\u0020\u006f\u0066\u0066\u0073\u0065\u0074")
+	}
+	_gggfg := args[2].AsNumber()
+	if _gggfg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0046\u0046SE\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u0075m\u0065r\u0069\u0063\u0020\u0063\u006f\u006c\u0020\u006f\u0066\u0066\u0073\u0065\u0074")
+	}
+	var _fggd, _fdcf Result
+	if len(args) == 3 {
+		_fggd = MakeNumberResult(1)
+		_fdcf = MakeNumberResult(1)
+	} else {
+		_fggd = args[3].AsNumber()
+		if _fggd.Type != ResultTypeNumber {
+			return MakeErrorResult("\u004f\u0046\u0046\u0053\u0045\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0068\u0065\u0069\u0067\u0068\u0074")
+		}
+		if _fggd.ValueNumber == 0 {
+			return MakeErrorResultType(ErrorTypeRef, "")
+		}
+		_fdcf = args[4].AsNumber()
+		if _fdcf.Type != ResultTypeNumber {
+			return MakeErrorResult("\u004f\u0046F\u0053\u0045\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0077id\u0074\u0068")
+		}
+		if _fdcf.ValueNumber == 0 {
+			return MakeErrorResultType(ErrorTypeRef, "")
+		}
+	}
+	_afaf := _de.ColumnToIndex(_gdeac)
+	_ecaf := _gbbde + uint32(_edfab.ValueNumber)
+	_degb := _afaf + uint32(_gggfg.ValueNumber)
+	_abab := _ecaf + uint32(_fggd.ValueNumber)
+	_cbfda := _degb + uint32(_fdcf.ValueNumber)
+	if _fggd.ValueNumber > 0 {
+		_abab--
+	} else {
+		_abab++
+		_ecaf, _abab = _abab, _ecaf
+	}
+	if _fdcf.ValueNumber > 0 {
+		_cbfda--
+	} else {
+		_cbfda++
+		_degb, _cbfda = _cbfda, _degb
+	}
+	_aefe := _a.Sprintf("\u0025\u0073\u0025\u0064", _de.IndexToColumn(_degb), _ecaf)
+	_caea := _a.Sprintf("\u0025\u0073\u0025\u0064", _de.IndexToColumn(_cbfda), _abab)
+	if _decf == "" {
+		return _dbcgg(ctx, ev, _aefe, _caea)
+	} else {
+		return _dbcgg(ctx.Sheet(_decf), ev, _aefe, _caea)
+	}
+}
+
+var _edbfa []byte = []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+// Reference returns an invalid reference for String.
+func (_cccfb String) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+
+// String returns a string representation of a vertical range with prefix.
+func (_bbcdf PrefixVerticalRange) String() string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _bbcdf._geaee.String(), _bbcdf._adebd, _bbcdf._bgdac)
+}
+
+// Eval evaluates and returns the result of the cell reference.
+func (_bgd CellRef) Eval(ctx Context, ev Evaluator) Result { return ctx.Cell(_bgd._acbc, ev) }
+func _bbcd(_gadb []Result, _fcgcb bool) Result {
+	var _bgeeg string
+	if _fcgcb {
+		_bgeeg = "\u004c\u0041\u0052G\u0045"
+	} else {
+		_bgeeg = "\u0053\u004d\u0041L\u004c"
+	}
+	if len(_gadb) != 2 {
+		return MakeErrorResult(_bgeeg + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_adbb := _gadb[0]
+	var _fefc [][]Result
+	switch _adbb.Type {
+	case ResultTypeArray:
+		_fefc = _adbb.ValueArray
+	case ResultTypeList:
+		_fefc = [][]Result{_adbb.ValueList}
+	default:
+		return MakeErrorResult(_bgeeg + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u006f\u0066\u0020\u0074\u0079p\u0065\u0020a\u0072\u0072\u0061\u0079")
+	}
+	if len(_fefc) == 0 {
+		return MakeErrorResult(_bgeeg + "\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0074\u006f\u0020c\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0031\u0020\u0072\u006f\u0077")
+	}
+	if _gadb[1].Type != ResultTypeNumber {
+		return MakeErrorResult(_bgeeg + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074yp\u0065\u0020\u006eu\u006db\u0065\u0072")
+	}
+	_dede := _gadb[1].ValueNumber
+	if _dede < 1 {
+		return MakeErrorResultType(ErrorTypeNum, _bgeeg+"\u0020\u0072e\u0071\u0075\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006fn\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030")
+	}
+	_cfcca := int(_dede)
+	if float64(_cfcca) != _dede {
+		return MakeErrorResultType(ErrorTypeNum, _bgeeg+"\u0020\u0072e\u0071\u0075\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006fn\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030")
+	}
+	_cabdb := []float64{}
+	for _, _bdfdb := range _fefc {
+		for _, _ggfgg := range _bdfdb {
+			if _ggfgg.Type == ResultTypeNumber {
+				_cabdb = append(_cabdb, _ggfgg.ValueNumber)
+			}
+		}
+	}
+	if _cfcca > len(_cabdb) {
+		return MakeErrorResultType(ErrorTypeNum, _bgeeg+" \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u006c\u0065s\u0073\u0020\u006f\u0072\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u0074\u0068\u0061\u006e\u0020t\u0068\u0065\u0020\u006e\u0075m\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072s\u0020\u0069\u006e\u0020t\u0068\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_cfca := _bg.MergeSort(_cabdb)
+	if _fcgcb {
+		return MakeNumberResult(_cfca[len(_cfca)-_cfcca])
+	} else {
+		return MakeNumberResult(_cfca[_cfcca-1])
+	}
+}
+
+// Function is a standard function whose result only depends on its arguments.
+type Function func(_ecdcb []Result) Result
 
 // False is an implementation of the Excel FALSE() function. It takes no
 // arguments.
@@ -5083,1059 +2686,463 @@ func False(args []Result) Result {
 	return MakeBoolResult(false)
 }
 
-// MinIfs implements the MINIFS function.
-func MinIfs(args []Result) Result {
-	_cfcf := _cafb(args, true, "\u004d\u0049\u004e\u0049\u0046\u0053")
-	if _cfcf.Type != ResultTypeEmpty {
-		return _cfcf
+// Update updates references in the VerticalRange after removing a row/column.
+func (_cfeca VerticalRange) Update(q *_fe.UpdateQuery) Expression {
+	if q.UpdateType == _fe.UpdateActionRemoveColumn {
+		_bgdfb := _cfeca
+		if q.UpdateCurrentSheet {
+			_edecf := q.ColumnIdx
+			_bgdfb._bbcff = _da(_cfeca._bbcff, _edecf)
+			_bgdfb._gebgf = _da(_cfeca._gebgf, _edecf)
+		}
+		return _bgdfb
 	}
-	_fdaaad := _egec(args[1:])
-	_eefbf := _cd.MaxFloat64
-	_cagd := _dacf(args[0])
-	for _, _cceg := range _fdaaad {
-		_cbad := _cagd[_cceg._fedb][_cceg._ggafd].ValueNumber
-		if _eefbf > _cbad {
-			_eefbf = _cbad
+	return _cfeca
+}
+func _beg() evCache {
+	_dbd := evCache{}
+	_dbd._fa = make(map[string]Result)
+	_dbd._eagc = &_cb.Mutex{}
+	return _dbd
+}
+func _bdgb(_caba, _gdcd int) string {
+	const TOKSTART = 4
+	if !_aegea {
+		return "\u0073\u0079\u006et\u0061\u0078\u0020\u0065\u0072\u0072\u006f\u0072"
+	}
+	for _, _edca := range _cgff {
+		if _edca._aaaa == _caba && _edca._debd == _gdcd {
+			return "\u0073\u0079\u006e\u0074\u0061\u0078\u0020\u0065\u0072r\u006f\u0072\u003a\u0020" + _edca._bbggc
 		}
 	}
-	if _eefbf == _cd.MaxFloat64 {
-		_eefbf = 0
+	_cgcac := "\u0073y\u006e\u0074\u0061\u0078 \u0065\u0072\u0072\u006f\u0072:\u0020u\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064 " + _bbdb(_gdcd)
+	_bgag := make([]int, 0, 4)
+	_dfed := _fggcg[_caba]
+	for _dfbd := TOKSTART; _dfbd-1 < len(_egdbd); _dfbd++ {
+		if _beae := _dfed + _dfbd; _beae >= 0 && _beae < _fffb && _aaee[_ccee[_beae]] == _dfbd {
+			if len(_bgag) == cap(_bgag) {
+				return _cgcac
+			}
+			_bgag = append(_bgag, _dfbd)
+		}
 	}
-	return MakeNumberResult(float64(_eefbf))
+	if _bdfb[_caba] == -2 {
+		_bcdb := 0
+		for _ccaa[_bcdb] != -1 || _ccaa[_bcdb+1] != _caba {
+			_bcdb += 2
+		}
+		for _bcdb += 2; _ccaa[_bcdb] >= 0; _bcdb += 2 {
+			_bddc := _ccaa[_bcdb]
+			if _bddc < TOKSTART || _ccaa[_bcdb+1] == 0 {
+				continue
+			}
+			if len(_bgag) == cap(_bgag) {
+				return _cgcac
+			}
+			_bgag = append(_bgag, _bddc)
+		}
+		if _ccaa[_bcdb+1] != 0 {
+			return _cgcac
+		}
+	}
+	for _cfbc, _fbec := range _bgag {
+		if _cfbc == 0 {
+			_cgcac += "\u002c\u0020\u0065x\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020"
+		} else {
+			_cgcac += "\u0020\u006f\u0072\u0020"
+		}
+		_cgcac += _bbdb(_fbec)
+	}
+	return _cgcac
 }
 
-// Arabic implements the Excel ARABIC function which parses roman numerals.  It
-// accepts one numeric argument.
-func Arabic(args []Result) Result {
+const _fdda = 57378
+
+// Munit is an implementation of the Excel MUNIT function that returns an
+// identity matrix.
+func Munit(args []Result) Result {
 	if len(args) != 1 {
-		return MakeErrorResult("\u0041\u0052\u0041\u0042I\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		return MakeErrorResult("\u004d\u0055\u004eIT\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073 \u006fn\u0065 \u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069\u006e\u0070\u0075\u0074")
 	}
-	_feggd := args[0]
-	switch _feggd.Type {
-	case ResultTypeNumber, ResultTypeList, ResultTypeEmpty:
-		return MakeErrorResult("\u0041\u0052\u0041B\u0049\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	case ResultTypeString:
-		_dcfc := 0.0
-		_eggf := 0.0
-		for _, _ecefe := range _feggd.ValueString {
-			_adeca := 0.0
-			switch _ecefe {
-			case 'I':
-				_adeca = 1
-			case 'V':
-				_adeca = 5
-			case 'X':
-				_adeca = 10
-			case 'L':
-				_adeca = 50
-			case 'C':
-				_adeca = 100
-			case 'D':
-				_adeca = 500
-			case 'M':
-				_adeca = 1000
+	_bffdc := args[0].AsNumber()
+	if _bffdc.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004d\u0055\u004eIT\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073 \u006fn\u0065 \u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069\u006e\u0070\u0075\u0074")
+	}
+	_gcgac := int(_bffdc.ValueNumber)
+	_cega := make([][]Result, 0, _gcgac)
+	for _deegb := 0; _deegb < _gcgac; _deegb++ {
+		_bgdea := make([]Result, _gcgac)
+		for _bfdd := 0; _bfdd < _gcgac; _bfdd++ {
+			if _deegb == _bfdd {
+				_bgdea[_bfdd] = MakeNumberResult(1.0)
+			} else {
+				_bgdea[_bfdd] = MakeNumberResult(0.0)
 			}
-			_dcfc += _adeca
-			switch {
-			case _eggf == _adeca && (_eggf == 5 || _eggf == 50 || _eggf == 500):
-				return MakeErrorResult("i\u006e\u0076\u0061\u006cid\u0020A\u0052\u0041\u0042\u0049\u0043 \u0066\u006f\u0072\u006d\u0061\u0074")
-			case 2*_eggf == _adeca:
-				return MakeErrorResult("i\u006e\u0076\u0061\u006cid\u0020A\u0052\u0041\u0042\u0049\u0043 \u0066\u006f\u0072\u006d\u0061\u0074")
-			}
-			if _eggf < _adeca {
-				_dcfc -= 2 * _eggf
-			}
-			_eggf = _adeca
 		}
-		return MakeNumberResult(_dcfc)
-	case ResultTypeError:
-		return _feggd
-	default:
-		return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068an\u0064\u006c\u0065\u0064\u0020\u0041\u0043\u004f\u0053H\u0028)\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _feggd.Type))
+		_cega = append(_cega, _bgdea)
 	}
+	return MakeArrayResult(_cega)
 }
 
-// Rept is an implementation of the Excel REPT function that returns n copies of
-// a string.
-func Rept(args []Result) Result {
+// Search is an implementation of the Excel SEARCH().
+func Search(args []Result) Result {
+	_eada, _fgdd := _eade("\u0046\u0049\u004e\u0044", args)
+	if _fgdd.Type != ResultTypeEmpty {
+		return _fgdd
+	}
+	_bbda := _bf.ToLower(_eada._fbdf)
+	if _bbda == "" {
+		return MakeNumberResult(1.0)
+	}
+	_fadb := _bf.ToLower(_eada._bdec)
+	_beecb := _eada._dcbg
+	_ebbd := 1
+	for _gdge := range _fadb {
+		if _ebbd < _beecb {
+			_ebbd++
+			continue
+		}
+		_baea := _gf.Index(_bbda, _fadb[_gdge:])
+		if _baea == 0 {
+			return MakeNumberResult(float64(_ebbd))
+		}
+		_ebbd++
+	}
+	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
+}
+func _dbda(_edad, _ggcd Result, _bce string) (float64, float64, Result) {
+	_gfe, _dcbb := _ged(_edad, "\u0073e\u0074t\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065", _bce)
+	if _dcbb.Type == ResultTypeError {
+		return 0, 0, _dcbb
+	}
+	_ccbb, _dcbb := _ged(_ggcd, "\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065", _bce)
+	if _dcbb.Type == ResultTypeError {
+		return 0, 0, _dcbb
+	}
+	if _gfe >= _ccbb {
+		return 0, 0, MakeErrorResultType(ErrorTypeNum, _bce+"\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u006cat\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
+	}
+	return _gfe, _ccbb, _ebega
+}
+
+// MDeterm is an implementation of the Excel MDETERM which finds the determinant
+// of a matrix.
+func MDeterm(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u004d\u0044\u0045T\u0045\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0072\u0061\u0079 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ffed := args[0]
+	if _ffed.Type != ResultTypeArray {
+		return MakeErrorResult("\u004d\u0044\u0045T\u0045\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0072\u0061\u0079 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_becb := len(_ffed.ValueArray)
+	for _, _ddgg := range _ffed.ValueArray {
+		if len(_ddgg) != _becb {
+			return MakeErrorResult("\u004d\u0044\u0045TE\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u0061 \u0073\u0071\u0075\u0061\u0072\u0065\u0020\u006d\u0061\u0074\u0072\u0069\u0078")
+		}
+	}
+	return MakeNumberResult(_faaab(_ffed.ValueArray))
+}
+
+var _aaee = [...]int{-1000, -7, -3, -1, 27, 18, 22, 23, -2, -8, -4, -9, 20, -14, 10, 11, 12, 13, -5, -13, -6, -12, 17, 16, 15, 9, 4, 5, 22, 23, 24, 25, 26, 28, 29, 30, 31, 27, 32, 35, -1, 18, 27, -15, -17, -1, -1, -1, -1, 33, -5, 4, 5, 21, -16, -11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19, 36, 34, 21, -5, 33, 21, 34, 19, -17, -1, -5, -10, -1}
+
+// Radians is an implementation of the Excel function RADIANS() that converts
+// degrees to radians.
+func Radians(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0052\u0041\u0044I\u0041\u004e\u0053\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_fdbc := args[0].AsNumber()
+	if _fdbc.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u0041\u0044IA\u004e\u0053\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u006eu\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	return MakeNumberResult(_aca.Pi / 180.0 * _fdbc.ValueNumber)
+}
+
+// Effect implements the Excel EFFECT function.
+func Effect(args []Result) Result {
 	if len(args) != 2 {
-		return MakeErrorResult("R\u0045\u0050\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+		return MakeErrorResult("\u0045\u0046F\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
 	}
-	_cdabe := args[0].AsString()
-	if _cdabe.Type != ResultTypeString {
-		return MakeErrorResult("\u0050R\u004f\u0050E\u0052\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0045\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u006f\u006d\u0069n\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
 	}
-	_gaab := args[1].AsNumber()
-	if _gaab.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052O\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	_deef := args[0].ValueNumber
+	if _deef <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0045\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u006f\u006d\u0069n\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	if _gaab.ValueNumber < 0 {
-		return MakeErrorResult("\u0050\u0052\u004fP\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074o\u0020\u0062\u0065\u0020\u003e\u003d\u0020\u0030")
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0045\u0046\u0046\u0045\u0043\u0054 \u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066 \u0063\u006f\u006d\u0070\u006f\u0075\u006e\u0064\u0069\u006e\u0067\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
 	}
-	if _gaab.ValueNumber == 0 {
-		return MakeStringResult("")
+	_ecff := float64(int(args[1].ValueNumber))
+	if _ecff < 1 {
+		return MakeErrorResultType(ErrorTypeNum, "E\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063o\u006dp\u006f\u0075\u006e\u0064i\u006e\u0067 \u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0031\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065")
 	}
-	_degc := _ca.Buffer{}
-	for _gfaef := 0; _gfaef < int(_gaab.ValueNumber); _gfaef++ {
-		_degc.WriteString(_cdabe.ValueString)
-	}
-	return MakeStringResult(_degc.String())
+	return MakeNumberResult(_aca.Pow((1+_deef/_ecff), _ecff) - 1)
 }
 
-const (
-	ResultTypeUnknown ResultType = iota
-	ResultTypeNumber
-	ResultTypeString
-	ResultTypeList
-	ResultTypeArray
-	ResultTypeError
-	ResultTypeEmpty
-)
-const _ecaa = 57346
-
-// Amordegrc implements the Excel AMORDEGRC function.
-func Amordegrc(args []Result) Result {
-	_ceeg, _acad := _ccde(args, "\u0041M\u004f\u0052\u0044\u0045\u0047\u0052C")
-	if _acad.Type == ResultTypeError {
-		return _acad
+// Cumprinc implements the Excel CUMPRINC function.
+func Cumprinc(args []Result) Result {
+	_efcd, _efbe := _bcc(args, "\u0043\u0055\u004d\u0050\u0052\u0049\u004e\u0043")
+	if _efbe.Type == ResultTypeError {
+		return _efbe
 	}
-	_beed := _ceeg._ccdc
-	_adgg := _ceeg._bde
-	_cbge := _ceeg._gedc
-	_dbce := _ceeg._abag
-	_aceee := _ceeg._ffdbd
-	_cecf := _ceeg._ege
-	if _cecf >= 0.5 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0041\u004d\u004f\u0052\u0044\u0045\u0047R\u0043\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068\u0061\u006e\u0020\u0030\u002e\u0035")
-	}
-	_ffad := _ceeg._befe
-	_fgg := 1.0 / _cecf
-	_bccc := 2.5
-	if _fgg < 3 {
-		_bccc = 1
-	} else if _fgg < 5 {
-		_bccc = 1.5
-	} else if _fgg <= 6 {
-		_bccc = 2
-	}
-	_cecf *= _bccc
-	_gaba, _gfab := _bgae(_adgg, _cbge, _ffad)
-	if _gfab.Type == ResultTypeError {
-		return MakeErrorResult("\u0069\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0064\u0061\u0074\u0065\u0073\u0020\u0066\u006f\u0072\u0020\u0041\u004d\u004f\u0052\u0044EG\u0052\u0043")
-	}
-	_afbc := _geba(_gaba * _cecf * _beed)
-	_beed -= _afbc
-	_faa := _beed - _dbce
-	for _decge := 0; _decge < _aceee; _decge++ {
-		_afbc = _geba(_cecf * _beed)
-		_faa -= _afbc
-		if _faa < 0 {
-			switch _aceee - _decge {
-			case 0:
-			case 1:
-				return MakeNumberResult(_geba(_beed * 0.5))
-			default:
-				return MakeNumberResult(0)
-			}
+	_eeb := _efcd._cbdfc
+	_afdg := _efcd._acg
+	_bbeec := _efcd._fbc
+	_fccb := _efcd._cefb
+	_eebe := _efcd._cfae
+	_bdfc := _efcd._gabc
+	_bgce := _agee(_eeb, _afdg, _bbeec, 0, _bdfc)
+	_eaegc := 0.0
+	if _fccb == 1 {
+		if _bdfc == 0 {
+			_eaegc = _bgce + _bbeec*_eeb
+		} else {
+			_eaegc = _bgce
 		}
-		_beed -= _afbc
+		_fccb++
 	}
-	return MakeNumberResult(_afbc)
-}
-
-const _fgc = "\u0028\u0028\u005b\u0030\u002d\u0039]\u0029\u002b\u0029:\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b(\\\u002e\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u003f\u0029\u0028\u0020\u0028\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"
-
-func (_feg *defEval) checkLastEvalIsRef(_bbf Context, _dc Expression) {
-	switch _dc.(type) {
-	case FunctionCall:
-		switch _dc.(FunctionCall)._aebg {
-		case "\u0049\u0053\u0052E\u0046":
-			for _, _ecf := range _dc.(FunctionCall)._ebeeae {
-				switch _ecf.(type) {
-				case CellRef, Range, HorizontalRange, VerticalRange, NamedRangeRef, PrefixExpr, PrefixRangeExpr, PrefixHorizontalRange, PrefixVerticalRange:
-					_cacb := _ecf.Eval(_bbf, _feg)
-					_feg._aeb = !(_cacb.Type == ResultTypeError && _cacb.ValueString == "\u0023\u004e\u0041\u004d\u0045\u003f")
-				default:
-					_feg._aeb = false
-				}
-			}
+	for _dfeg := _fccb; _dfeg <= _eebe; _dfeg++ {
+		if _bdfc == 1 {
+			_eaegc += _bgce - (_cacd(_eeb, _dfeg-2, _bgce, _bbeec, 1)-_bgce)*_eeb
+		} else {
+			_eaegc += _bgce - _cacd(_eeb, _dfeg-1, _bgce, _bbeec, 0)*_eeb
 		}
 	}
+	return MakeNumberResult(_eaegc)
 }
 
-// GetEpoch returns a null time object for the invalid reference context.
-func (_cbgbc *ivr) GetEpoch() _ee.Time { return _ee.Time{} }
-func _feca(_fdecb []Result, _cdfb bool) (float64, float64) {
-	_bdegb := 0.0
-	_debdb := 0.0
-	for _, _gdfgf := range _fdecb {
-		switch _gdfgf.Type {
-		case ResultTypeNumber:
-			if _cdfb || !_gdfgf.IsBoolean {
-				_debdb += _gdfgf.ValueNumber
-				_bdegb++
-			}
-		case ResultTypeList, ResultTypeArray:
-			_bcba, _afdad := _feca(_gdfgf.ListValues(), _cdfb)
-			_debdb += _bcba
-			_bdegb += _afdad
-		case ResultTypeString:
-			if _cdfb {
-				_bdegb++
-			}
-		case ResultTypeEmpty:
+// Counta implements the COUNTA function.
+func Counta(args []Result) Result { return MakeNumberResult(_bccb(args, _eede)) }
+
+type evCache struct {
+	_fa   map[string]Result
+	_eagc *_cb.Mutex
+}
+
+// RandBetween is an implementation of the Excel RANDBETWEEN() function that returns a random
+// integer in the range specified.
+func RandBetween(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0052A\u004e\u0044B\u0045\u0054\u0057\u0045E\u004e\u0028\u0029 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006eu\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+	}
+	_acagf := args[0].AsNumber()
+	_egabg := args[1].AsNumber()
+	if _acagf.Type != ResultTypeNumber || _egabg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052A\u004e\u0044B\u0045\u0054\u0057\u0045E\u004e\u0028\u0029 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006eu\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+	}
+	if _egabg.ValueNumber < _acagf.ValueNumber {
+		return MakeErrorResult("\u0052\u0041\u004e\u0044\u0042E\u0054\u0057\u0045\u0045\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0061\u0072\u0067\u0065r")
+	}
+	_beabb := int64(_acagf.ValueNumber)
+	_gda := int64(_egabg.ValueNumber)
+	return MakeNumberResult(float64(_egcf.Int63n(_gda-_beabb+1) + _beabb))
+}
+func _bbf(_gff BinOpType, _efa [][]Result, _af Result) Result {
+	_abf := [][]Result{}
+	for _eg := range _efa {
+		_bba := _bea(_gff, _efa[_eg], _af)
+		if _bba.Type == ResultTypeError {
+			return _bba
 		}
+		_abf = append(_abf, _bba.ValueList)
 	}
-	return _debdb, _bdegb
+	return MakeArrayResult(_abf)
 }
 
-// String returns a string representation of Number.
-func (_daf Number) String() string { return _dd.FormatFloat(_daf._fcfe, 'f', -1, 64) }
-
-// LastColumn returns empty string for the invalid reference context.
-func (_fbdd *ivr) LastColumn(rowFrom, rowTo int) string { return "" }
-func _agbgb(_addfe Result) Result {
-	if _addfe.Type == ResultTypeEmpty {
-		return _addfe
+// Coupnum implements the Excel COUPNUM function.
+func Coupnum(args []Result) Result {
+	_faeg, _dac := _fcdg(args, "\u0043O\u0055\u0050\u004e\u0055\u004d")
+	if _dac.Type == ResultTypeError {
+		return _dac
 	}
-	_afgg := _addfe.AsString()
-	if _afgg.Type != ResultTypeString {
+	_dcdf := _faeg._eccb
+	_fadc := _faeg._bgf
+	_bgeb, _dac := _fba(_faeg._cgfd, _faeg._fccg, _dcdf, _fadc)
+	if _dac.Type == ResultTypeError {
+		return _dac
+	}
+	return MakeNumberResult(_bgeb)
+}
+func _afdcg(_bbae Result) Result {
+	if _bbae.Type == ResultTypeEmpty {
+		return _bbae
+	}
+	_acee := _bbae.AsString()
+	if _acee.Type != ResultTypeString {
 		return MakeErrorResult("\u004c\u004f\u0057\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	if _addfe.IsBoolean {
-		if _afgg.ValueString == "\u0031" {
+	if _bbae.IsBoolean {
+		if _acee.ValueString == "\u0031" {
 			return MakeStringResult("\u0074\u0072\u0075\u0065")
-		} else if _afgg.ValueString == "\u0030" {
+		} else if _acee.ValueString == "\u0030" {
 			return MakeStringResult("\u0066\u0061\u006cs\u0065")
 		} else {
 			return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u004c\u004fW\u0045\u0052")
 		}
 	} else {
-		return MakeStringResult(_ea.ToLower(_afgg.ValueString))
+		return MakeStringResult(_bf.ToLower(_acee.ValueString))
 	}
 }
-func _gfbce(_dfaaf float64) float64 {
-	_gfeae := float64(1)
-	for _aeaa := float64(2); _aeaa <= _dfaaf; _aeaa++ {
-		_gfeae *= _aeaa
+
+const _cddb = 57344
+
+// Median implements the MEDIAN function that returns the median of a range of
+// values.
+func Median(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u004d\u0045D\u0049\u0041\u004e\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020l\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	return _gfeae
+	_fefg := _dgaef(args)
+	_ac.Float64s(_fefg)
+	var _feda float64
+	if len(_fefg)%2 == 0 {
+		_feda = (_fefg[len(_fefg)/2-1] + _fefg[len(_fefg)/2]) / 2
+	} else {
+		_feda = _fefg[len(_fefg)/2]
+	}
+	return MakeNumberResult(_feda)
 }
 
-const _cdcg = "\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u005c\u002e\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u0028\u0020(\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"
+// ReferenceType is a type of reference
+//go:generate stringer -type=ReferenceType
+type ReferenceType byte
 
-var _ebbgg = [...]int{45, 3, 44, 32, 18, 40, 72, 46, 47, 30, 31, 32, 39, 48, 28, 29, 30, 31, 32, 75, 39, 49, 32, 56, 50, 70, 23, 39, 76, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 77, 71, 69, 54, 43, 13, 19, 21, 55, 82, 11, 78, 9, 74, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 1, 20, 39, 10, 2, 8, 0, 80, 79, 0, 0, 0, 83, 0, 81, 73, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 0, 0, 39, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 26, 27, 39, 51, 52, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 23, 12, 0, 6, 7, 26, 27, 0, 42, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 5, 0, 12, 0, 6, 7, 26, 27, 0, 4, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 0, 12, 53, 6, 7, 26, 27, 0, 0, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 0, 12, 0, 6, 7}
-
-func _dec(_acc string, _ed *_ef.UpdateQuery) string {
-	_cg, _aea := _f.ParseCellReference(_acc)
-	if _aea != nil {
-		return "\u0023\u0052\u0045F\u0021"
+// Update returns the same object as updating sheet references does not affect Error.
+func (_abfce Error) Update(q *_fe.UpdateQuery) Expression { return _abfce }
+func _ecde(_fcgf, _bede float64) float64 {
+	_fcgf = _aca.Trunc(_fcgf)
+	_bede = _aca.Trunc(_bede)
+	if _fcgf == 0 {
+		return _bede
 	}
-	if _ed.UpdateType == _ef.UpdateActionRemoveColumn {
-		_df := _ed.ColumnIdx
-		_egc := _cg.ColumnIdx
-		if _egc < _df {
-			return _acc
-		} else if _egc == _df {
-			return "\u0023\u0052\u0045F\u0021"
+	if _bede == 0 {
+		return _fcgf
+	}
+	for _fcgf != _bede {
+		if _fcgf > _bede {
+			_fcgf = _fcgf - _bede
 		} else {
-			return _cg.Update(_ef.UpdateActionRemoveColumn).String()
+			_bede = _bede - _fcgf
 		}
 	}
-	return _acc
-}
-func _afaeg(_cgbc _ee.Time) bool { return _ee.Now().Sub(_cgbc) >= _ggdcg }
-func _eggad(_cfee []Result) (bool, Result) {
-	for _, _fgad := range _cfee {
-		if _fgad.Type == ResultTypeError {
-			return true, _fgad
-		}
-	}
-	return false, MakeEmptyResult()
+	return _fcgf
 }
 
-// Eval evaluates and returns the result of a function call.
-func (_aacg FunctionCall) Eval(ctx Context, ev Evaluator) Result {
-	_ffggb := LookupFunction(_aacg._aebg)
-	if _ffggb != nil {
-		_fbab := make([]Result, len(_aacg._ebeeae))
-		for _fgfb, _abbe := range _aacg._ebeeae {
-			_fbab[_fgfb] = _abbe.Eval(ctx, ev)
-			_fbab[_fgfb].Ref = _abbe.Reference(ctx, ev)
+// HorizontalRange is a range expression that when evaluated returns a list of Results from references like 1:4 (all cells from rows 1 to 4).
+type HorizontalRange struct{ _dfga, _fgbbc int }
+
+func LexReader(r _g.Reader) chan *node { _addfd := NewLexer(); go _addfd.lex(r); return _addfd._ggdfc }
+func _bee() {
+	_afe["\u006d\u006d\u002f\u0064\u0064\u002f\u0079\u0079"] = _bd.MustCompile("\u005e" + _fff + _cee)
+	_afe["\u006dm\u0020\u0064\u0064\u002c\u0020\u0079y"] = _bd.MustCompile("\u005e" + _aee + _cee)
+	_afe["\u0079\u0079\u002d\u006d\u006d\u002d\u0064\u0064"] = _bd.MustCompile("\u005e" + _beag + _cee)
+	_afe["y\u0079\u002d\u006d\u006d\u0053\u0074\u0072\u002d\u0064\u0064"] = _bd.MustCompile("\u005e" + _ebd + _cee)
+	_eef["\u0068\u0068"] = _bd.MustCompile(_efb + _bda + "\u0024")
+	_eef["\u0068\u0068\u003am\u006d"] = _bd.MustCompile(_efb + _efc + "\u0024")
+	_eef["\u006d\u006d\u003as\u0073"] = _bd.MustCompile(_efb + _gcd + "\u0024")
+	_eef["\u0068\u0068\u003a\u006d\u006d\u003a\u0073\u0073"] = _bd.MustCompile(_efb + _bcbg + "\u0024")
+	_fdd = []*_bd.Regexp{_bd.MustCompile("\u005e" + _fff + "\u0024"), _bd.MustCompile("\u005e" + _aee + "\u0024"), _bd.MustCompile("\u005e" + _beag + "\u0024"), _bd.MustCompile("\u005e" + _ebd + "\u0024")}
+	_ecg = []*_bd.Regexp{_bd.MustCompile("\u005e" + _bda + "\u0024"), _bd.MustCompile("\u005e" + _efc + "\u0024"), _bd.MustCompile("\u005e" + _gcd + "\u0024"), _bd.MustCompile("\u005e" + _bcbg + "\u0024")}
+}
+
+// Yield implements the Excel YIELD function.
+func Yield(args []Result) Result {
+	_ggfd := len(args)
+	if _ggfd != 6 && _ggfd != 7 {
+		return MakeErrorResult("\u0059\u0049E\u004c\u0044\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020o\u0072\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_dgfc, _gdca, _eecb := _dbda(args[0], args[1], "\u0059\u0049\u0045L\u0044")
+	if _eecb.Type == ResultTypeError {
+		return _eecb
+	}
+	_ggba := args[2]
+	if _ggba.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045LD\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072a\u0074e\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_gage := _ggba.ValueNumber
+	if _gage < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
+	}
+	_agbf := args[3]
+	if _agbf.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020p\u0072 \u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_dadd := _agbf.ValueNumber
+	if _dadd <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "p\u0072\u0020\u0073\u0068ou\u006cd\u0020\u0062\u0065\u0020\u0070o\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	_baad := args[4]
+	if _baad.Type != ResultTypeNumber {
+		return MakeErrorResult("Y\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065m\u0070\u0074\u0069\u006f\u006e\u0020\u006f\u0066\u0020\u0074yp\u0065\u0020\u006eu\u006db\u0065\u0072")
+	}
+	_fgdfa := _baad.ValueNumber
+	if _fgdfa < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
+	}
+	_degae := args[5]
+	if _degae.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0066\u0072\u0065\u0071\u0075e\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_edga := float64(int(_degae.ValueNumber))
+	if !_baeg(_edga) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
+	}
+	_bceg := 0
+	if _ggfd == 7 && args[6].Type != ResultTypeEmpty {
+		_gdfa := args[6]
+		if _gdfa.Type != ResultTypeNumber {
+			return MakeErrorResult("Y\u0049\u0045\u004c\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0062\u0061\u0073\u0069\u0073\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
 		}
-		if _, _bgggf := _aceed[_aacg._aebg]; !_bgggf {
-			if _geabe, _eabb := _eggad(_fbab); _geabe {
-				return _eabb
+		_bceg = int(_gdfa.ValueNumber)
+		if !_facb(_bceg) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063o\u0072\u0072\u0065\u0063t\u0020\u0062\u0061\u0073\u0069\u0073\u0020v\u0061\u006c\u0075\u0065\u0020\u0066\u006f\u0072\u0020\u0059\u0049\u0045\u004c\u0044")
+		}
+	}
+	_bcegf := 0.0
+	_adae := 0.0
+	_ccegb := 1.0
+	_bceb, _eecb := _ffd(_dgfc, _gdca, _gage, _adae, _fgdfa, _edga, _bceg)
+	if _eecb.Type == ResultTypeError {
+		return _eecb
+	}
+	_ceaa, _eecb := _ffd(_dgfc, _gdca, _gage, _ccegb, _fgdfa, _edga, _bceg)
+	if _eecb.Type == ResultTypeError {
+		return _eecb
+	}
+	_bgef := (_ccegb - _adae) * 0.5
+	for _fgfcb := 0; _fgfcb < 100 && _bcegf != _dadd; _fgfcb++ {
+		_bcegf, _eecb = _ffd(_dgfc, _gdca, _gage, _bgef, _fgdfa, _edga, _bceg)
+		if _eecb.Type == ResultTypeError {
+			return _eecb
+		}
+		if _dadd == _bceb {
+			return MakeNumberResult(_adae)
+		} else if _dadd == _ceaa {
+			return MakeNumberResult(_ccegb)
+		} else if _dadd == _bcegf {
+			return MakeNumberResult(_bgef)
+		} else if _dadd < _ceaa {
+			_ccegb *= 2.0
+			_ceaa, _eecb = _ffd(_dgfc, _gdca, _gage, _ccegb, _fgdfa, _edga, _bceg)
+			if _eecb.Type == ResultTypeError {
+				return _eecb
 			}
-		}
-		return _ffggb(_fbab)
-	}
-	_fceed := LookupFunctionComplex(_aacg._aebg)
-	if _fceed != nil {
-		_bfeb := make([]Result, len(_aacg._ebeeae))
-		for _cfaa, _edcgb := range _aacg._ebeeae {
-			_bfeb[_cfaa] = _edcgb.Eval(ctx, ev)
-			_bfeb[_cfaa].Ref = _edcgb.Reference(ctx, ev)
-		}
-		if _, _ccdb := _aceed[_aacg._aebg]; !_ccdb {
-			if _ffeaa, _bccg := _eggad(_bfeb); _ffeaa {
-				return _bccg
+			_bgef = (_ccegb - _adae) * 0.5
+		} else {
+			if _dadd < _bcegf {
+				_adae = _bgef
+				_bceb = _bcegf
+			} else {
+				_ccegb = _bgef
+				_ceaa = _bcegf
 			}
-		}
-		return _fceed(ctx, ev, _bfeb)
-	}
-	return MakeErrorResult("\u0075\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0066\u0075\u006e\u0063t\u0069\u006f\u006e\u0020" + _aacg._aebg)
-}
-
-// Range is a range expression that when evaluated returns a list of Results.
-type Range struct{ _bgaad, _eeebc Expression }
-
-func Unicode(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004fD\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fcbca := args[0].AsString()
-	if _fcbca.Type != ResultTypeString {
-		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004fD\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if len(_fcbca.ValueString) == 0 {
-		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004f\u0044\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 \u0061\u0020\u006e\u006f\u006e\u002d\u007a\u0065\u0072\u006f\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	return MakeNumberResult(float64(_fcbca.ValueString[0]))
-}
-
-// Column implements the Excel COLUMN function.
-func Column(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u0043\u004f\u004c\u0055M\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-	}
-	_gbbcf := args[0].Ref
-	if _gbbcf.Type != ReferenceTypeCell {
-		return MakeErrorResult("\u0043\u004f\u004c\u0055\u004dN\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063e")
-	}
-	_eacg, _fccd := _f.ParseCellReference(_gbbcf.Value)
-	if _fccd != nil {
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _gbbcf.Value)
-	}
-	return MakeNumberResult(float64(_eacg.ColumnIdx + 1))
-}
-
-// Update updates the horizontal range references after removing a row/column.
-func (_cgcde HorizontalRange) Update(q *_ef.UpdateQuery) Expression { return _cgcde }
-
-// Edate is an implementation of the Excel EDATE() function.
-func Edate(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0045\u0044\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077o\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
-	}
-	_cgf := args[1].ValueNumber
-	_fdaa := args[0]
-	var _bfc float64
-	switch _fdaa.Type {
-	case ResultTypeEmpty:
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
-	case ResultTypeNumber:
-		_bfc = _fdaa.ValueNumber
-	case ResultTypeString:
-		_acee := DateValue([]Result{args[0]})
-		if _acee.Type == ResultTypeError {
-			return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
-		}
-		_bfc = _acee.ValueNumber
-	default:
-		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
-	}
-	_cgc := _cdb(_bfc)
-	_deac := _cgc.AddDate(0, int(_cgf), 0)
-	_dedd, _fbdb, _edf := _deac.Date()
-	_fadf := _decg(_dedd, int(_fbdb), _edf)
-	if _fadf < 1 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
-	}
-	return MakeNumberResult(_fadf)
-}
-
-// Context is a formula execution context.  Formula evaluation uses the context
-// to retreive information from sheets.
-type Context interface {
-
-	// Cell returns the result of evaluating a cell.
-	Cell(_gbf string, _cfd Evaluator) Result
-
-	// Sheet returns an evaluation context for a given sheet name.  This is used
-	// when evaluating cells that pull data from other sheets (e.g. ='Sheet 2'!A1).
-	Sheet(_bcce string) Context
-
-	// GetEpoch returns the time epoch of the context's Workbook.
-	GetEpoch() _ee.Time
-
-	// GetFilename returns the full filename of the context's Workbook.
-	GetFilename() string
-
-	// GetWidth returns a worksheet's column width.
-	GetWidth(_cge int) float64
-
-	// GetFormat returns a cell's format.
-	GetFormat(_be string) string
-
-	// GetLabelPrefix returns cell's label prefix dependent on cell horizontal alignment.
-	GetLabelPrefix(_cda string) string
-
-	// GetFormat returns if cell is protected.
-	GetLocked(_fb string) bool
-
-	// HasFormula returns if cell contains formula.
-	HasFormula(_cbg string) bool
-
-	// IsBool returns if cell contains boolean value.
-	IsBool(_cgaf string) bool
-
-	// IsDBCS returns if workbook default language is among DBCS.
-	IsDBCS() bool
-
-	// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
-	LastColumn(_ffac, _beg int) string
-
-	// LastRow returns the name of last row which contains data in range of context sheet's given columns.
-	LastRow(_dbg string) int
-
-	// SetLocked returns sets cell's protected attribute.
-	SetLocked(_add string, _afg bool)
-
-	// NamedRange returns a named range.
-	NamedRange(_bba string) Reference
-
-	// SetOffset is used so that the Context can evaluate cell references
-	// differently when they are not absolute (e.g. not like '$A$5').  See the
-	// shared formula support in Cell for usage.
-	SetOffset(_deb, _fda uint32)
-}
-
-// NewEvaluator constructs a new defEval object which is the default formula evaluator.
-func NewEvaluator() Evaluator { _bcf := &defEval{}; _bcf.evCache = _dfg(); return _bcf }
-
-// Syd implements the Excel SYD function.
-func Syd(args []Result) Result {
-	if len(args) != 4 {
-		return MakeErrorResult("S\u0059\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072 \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_abac := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0059\u0044 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_eaeaf := args[1].ValueNumber
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_afae := args[2].ValueNumber
-	if _afae <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_ffdac := args[3].ValueNumber
-	if _ffdac <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070e\u0072i\u006fd\u0020t\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if _ffdac > _afae {
-		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0065q\u0075\u0061\u006c\u0020\u006f\u0072\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068a\u006e \u006c\u0069\u0066\u0065")
-	}
-	_gaff := (_abac - _eaeaf) * (_afae - _ffdac + 1) * 2
-	_ffaf := _afae * (_afae + 1)
-	return MakeNumberResult(_gaff / _ffaf)
-}
-
-const _begf = 57366
-
-var _ddfe = [...]int{0, 1, 1, 2, 4, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 3, 1, 3, 1, 3, 1, 3, 1, 2, 1, 1, 1, 3, 4, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 1, 3, 1, 1, 0}
-
-const _cdggf = 57353
-
-// Update updates the FunctionCall references after removing a row/column.
-func (_acbd FunctionCall) Update(q *_ef.UpdateQuery) Expression {
-	_aaefgb := []Expression{}
-	for _, _addeb := range _acbd._ebeeae {
-		_cagba := _addeb.Update(q)
-		_aaefgb = append(_aaefgb, _cagba)
-	}
-	return FunctionCall{_aebg: _acbd._aebg, _ebeeae: _aaefgb}
-}
-
-// NewNamedRangeRef constructs a new named range reference.
-func NewNamedRangeRef(v string) Expression { return NamedRangeRef{_ffead: v} }
-func _egeef(_gfcg []Result, _bdga []string, _cabca bool) []string {
-	for _, _ceag := range _gfcg {
-		switch _ceag.Type {
-		case ResultTypeEmpty:
-			if !_cabca {
-				_bdga = append(_bdga, "")
-			}
-		case ResultTypeString:
-			if _ceag.ValueString != "" || !_cabca {
-				_bdga = append(_bdga, _ceag.ValueString)
-			}
-		case ResultTypeNumber:
-			_bdga = append(_bdga, _ceag.Value())
-		case ResultTypeList:
-			_bdga = _ebed(_bdga, _egeef(_ceag.ValueList, []string{}, _cabca))
-		case ResultTypeArray:
-			for _, _dfdcg := range _ceag.ValueArray {
-				_bdga = _ebed(_bdga, _egeef(_dfdcg, []string{}, _cabca))
-			}
+			_bgef = _ccegb - (_ccegb-_adae)*((_dadd-_ceaa)/(_bceb-_ceaa))
 		}
 	}
-	return _bdga
+	return MakeNumberResult(_bgef)
 }
-
-// Decimal is an implementation of the Excel function DECIMAL() that parses a string
-// in a given base and returns the numeric result.
-func Decimal(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0044\u0045\u0043\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065s\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_gdaad := args[0].AsString()
-	if _gdaad.Type != ResultTypeString {
-		return MakeErrorResult("D\u0045\u0043\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0074\u0072\u0069\u006e\u0067\u0020\u0066\u0069\u0072\u0073t \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_ecdf := args[1].AsNumber()
-	if _ecdf.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0045\u0043\u0049\u004dA\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_egbg := _gdaad.ValueString
-	if len(_egbg) > 2 && (_ea.HasPrefix(_egbg, "\u0030\u0078") || _ea.HasPrefix(_egbg, "\u0030\u0058")) {
-		_egbg = _egbg[2:]
-	}
-	_baca, _gegc := _dd.ParseInt(_egbg, int(_ecdf.ValueNumber), 64)
-	if _gegc != nil {
-		return MakeErrorResult("\u0044\u0045C\u0049\u004d\u0041\u004c\u0028\u0029\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0069\u006e\u0020\u0063\u006f\u006e\u0076\u0065\u0072si\u006f\u006e")
-	}
-	return MakeNumberResult(float64(_baca))
-}
-
-// RegisterFunction registers a standard function.
-func RegisterFunction(name string, fn Function) {
-	_febda.Lock()
-	defer _febda.Unlock()
-	if _, _egbc := _deffb[name]; _egbc {
-		_db.Log.Debug("\u0064\u0075p\u006c\u0069\u0063\u0061t\u0065\u0020r\u0065\u0067\u0069\u0073\u0074\u0072\u0061\u0074i\u006f\u006e\u0020\u006f\u0066\u0020\u0066\u0075\u006e\u0063\u0074\u0069o\u006e\u0020\u0025\u0073", name)
-	}
-	_deffb[name] = fn
-}
-
-var _deffb = map[string]Function{}
-
-const _fggb = "\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070\u0065\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070\u0065\u0043\u0065\u006c\u006c\u0052\u0065\u0066\u0065r\u0065\u006ec\u0065\u0054\u0079\u0070e\u004e\u0061\u006d\u0065\u0064\u0052\u0061\u006e\u0067\u0065R\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054y\u0070\u0065\u0052\u0061\u006e\u0067\u0065\u0052\u0065\u0066e\u0072\u0065\u006ec\u0065\u0054\u0079\u0070\u0065\u0053\u0068e\u0065\u0074"
-
-var _bfdg = []ri{{1000, "\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
-var _ffefa *_gf.Rand
-
-// ListValues converts an array to a list or returns a lists values. This is used
-// for functions that can accept an array, but don't care about ordering to
-// reuse the list function logic.
-func (_abdfc Result) ListValues() []Result {
-	if _abdfc.Type == ResultTypeArray {
-		_deffd := []Result{}
-		for _, _dfece := range _abdfc.ValueArray {
-			for _, _geaff := range _dfece {
-				_deffd = append(_deffd, _geaff)
-			}
-		}
-		return _deffd
-	}
-	if _abdfc.Type == ResultTypeList {
-		return _abdfc.ValueList
-	}
-	return nil
-}
-
-// Coupdaybs implements the Excel COUPDAYBS function.
-func Coupdaybs(args []Result) Result {
-	_cfg, _gega := _gcbc(args, "\u0043O\u0055\u0050\u0044\u0041\u0059\u0042S")
-	if _gega.Type == ResultTypeError {
-		return _gega
-	}
-	return MakeNumberResult(_effe(_cfg._bce, _cfg._dgf, _cfg._fdef, _cfg._fab))
-}
-func _fdbd(_cfead string, _gdfbc func(_bbcg float64) float64) Function {
-	return func(_dfadb []Result) Result {
-		if len(_dfadb) != 1 {
-			return MakeErrorResult(_cfead + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-		}
-		_fbeca := _dfadb[0].AsNumber()
-		switch _fbeca.Type {
-		case ResultTypeNumber:
-			_fefg := _gdfbc(_fbeca.ValueNumber)
-			if _cd.IsNaN(_fefg) {
-				return MakeErrorResult(_cfead + "\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0065\u0064\u0020\u004e\u0061\u004e")
-			}
-			if _cd.IsInf(_fefg, 0) {
-				return MakeErrorResult(_cfead + "\u0020r\u0065t\u0075\u0072\u006e\u0065\u0064 \u0069\u006ef\u0069\u006e\u0069\u0074\u0079")
-			}
-			if _fefg == 0 {
-				return MakeErrorResultType(ErrorTypeDivideByZero, _cfead+"\u0020d\u0069v\u0069\u0064\u0065\u0020\u0062\u0079\u0020\u007a\u0065\u0072\u006f")
-			}
-			return MakeNumberResult(1 / _fefg)
-		case ResultTypeList, ResultTypeString:
-			return MakeErrorResult(_cfead + "\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072i\u0063\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		case ResultTypeError:
-			return _fbeca
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068a\u006e\u0064\u006c\u0065d\u0020\u0025\u0073\u0028\u0029\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _cfead, _fbeca.Type))
-		}
-	}
-}
-
-// Rate implements the Excel RATE function.
-func Rate(args []Result) Result {
-	_gcfga := len(args)
-	if _gcfga < 3 || _gcfga > 6 {
-		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0074\u0068\u0072\u0065\u0065 \u0061\u006e\u0064\u0020\u0073i\u0078")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cadd := args[0].ValueNumber
-	if _cadd != float64(int(_cadd)) {
-		return MakeErrorResultType(ErrorTypeNum, "R\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072i\u006fd\u0073\u0020\u0074\u006f \u0062\u0065 \u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0070\u0061y\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_aeec := args[1].ValueNumber
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_affe := args[2].ValueNumber
-	_cfca := 0.0
-	if _gcfga >= 4 && args[3].Type != ResultTypeEmpty {
-		if args[3].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		}
-		_cfca = args[3].ValueNumber
-	}
-	_cgcd := 0.0
-	if _gcfga >= 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("R\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-		}
-		_cgcd = args[4].ValueNumber
-		if _cgcd != 0 {
-			_cgcd = 1
-		}
-	}
-	_ddab := 0.1
-	if _gcfga >= 6 && args[5].Type != ResultTypeEmpty {
-		if args[5].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_ddab = args[5].ValueNumber
-	}
-	_aebc := 100
-	_aeac := 0
-	_dccg := false
-	_fecf := 1e-6
-	_eacd := _ddab
-	for _aeac < _aebc && !_dccg {
-		_agfc := _cd.Pow(_eacd+1, _cadd)
-		_fcdc := _cd.Pow(_eacd+1, _cadd-1)
-		_gga := _eacd*_cgcd + 1
-		_egbd := _aeec * (_agfc - 1)
-		_cdaf := _cfca + _agfc*_affe + _egbd*_gga/_eacd
-		_ece := _cadd*_fcdc*_affe - _egbd*_gga/_cd.Pow(_eacd, 2)
-		_gfba := (_cadd*_aeec*_fcdc*_gga + _egbd*_cgcd) / _eacd
-		_cdd := _cdaf / (_ece + _gfba)
-		if _cd.Abs(_cdd) < _fecf {
-			_dccg = true
-		}
-		_aeac++
-		_eacd -= _cdd
-	}
-	return MakeNumberResult(_eacd)
-}
-
-// ISERR is an implementation of the Excel ISERR() function.
-func IsErr(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u0045\u0052\u0052\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	return MakeBoolResult(args[0].Type == ResultTypeError && args[0].ValueString != "\u0023\u004e\u002f\u0041")
-}
-
-const _egada = 57364
-
-// Find is an implementation of the Excel FIND().
-func Find(args []Result) Result {
-	_acac, _gcbae := _dcfcb("\u0046\u0049\u004e\u0044", args)
-	if _gcbae.Type != ResultTypeEmpty {
-		return _gcbae
-	}
-	_fdbgf := _acac._bfdbg
-	if _fdbgf == "" {
-		return MakeNumberResult(1.0)
-	}
-	_abda := _acac._egge
-	_dfcd := _acac._daeag
-	_edebg := 1
-	for _fage := range _abda {
-		if _edebg < _dfcd {
-			_edebg++
-			continue
-		}
-		_eebc := _ea.Index(_abda[_fage:], _fdbgf)
-		if _eebc == 0 {
-			return MakeNumberResult(float64(_edebg))
-		}
-		_edebg++
-	}
-	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
-}
-
-// Code is an implementation of the Excel CODE function that returns the first
-// character of the string as a number.
-func Code(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0043\u004f\u0044\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_afbbc := args[0].AsString()
-	if _afbbc.Type != ResultTypeString {
-		return MakeErrorResult("\u0043\u004f\u0044\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	if len(_afbbc.ValueString) == 0 {
-		return MakeNumberResult(0)
-	}
-	return MakeNumberResult(float64(_afbbc.ValueString[0]))
-}
-
-// Ifs is an implementation of the Excel IFS() function.
-func Ifs(args []Result) Result {
-	if len(args) < 2 {
-		return MakeErrorResult("I\u0046\u0053\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061t\u0020\u006c\u0065\u0061\u0073\u0074\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	for _gebdf := 0; _gebdf < len(args)-1; _gebdf += 2 {
-		if args[_gebdf].ValueNumber == 1 {
-			return args[_gebdf+1]
-		}
-	}
-	return MakeErrorResultType(ErrorTypeNA, "")
-}
-
-var _bbfce = [...]string{}
-
-type rangeIndex struct {
-	_fedb  int
-	_ggafd int
-}
-
-// IsNA is an implementation of the Excel ISNA() function.
-func IsNA(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u004e\u0041\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
-	}
-	return MakeBoolResult(args[0].Type == ResultTypeError && args[0].ValueString == "\u0023\u004e\u002f\u0041")
-}
-
-// NewPrefixExpr constructs an expression with prefix.
-func NewPrefixExpr(pfx, exp Expression) Expression { return &PrefixExpr{_fefed: pfx, _dcec: exp} }
-
-type amorArgs struct {
-	_ccdc  float64
-	_bde   float64
-	_gedc  float64
-	_abag  float64
-	_ffdbd int
-	_ege   float64
-	_befe  int
-}
-
-// Update returns the same object as updating sheet references does not affect String.
-func (_afec String) Update(q *_ef.UpdateQuery) Expression { return _afec }
-
-const _dgcfg int = 0
-
-// VLookup implements the VLOOKUP function that returns a matching value from a
-// column in an array.
-func VLookup(args []Result) Result {
-	_bbfa := len(args)
-	if _bbfa < 3 {
-		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004bU\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if _bbfa > 4 {
-		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0074\u0020m\u006f\u0073\u0074\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_cfag := args[0]
-	_cddg := args[1]
-	if _cddg.Type != ResultTypeArray {
-		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_gaffc := args[2].AsNumber()
-	if _gaffc.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050 \u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0063\u006f\u006c\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_dabe := false
-	if _bbfa == 4 && args[3].Type != ResultTypeEmpty {
-		_gcde := args[3].AsNumber()
-		if _gcde.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		if _gcde.ValueNumber == 0 {
-			_dabe = true
-		}
-	}
-	_fbbb := int(_gaffc.ValueNumber) - 1
-	_cgff := -1
-	_aaef := false
-_fadfcb:
-	for _cdebg, _fgaf := range _cddg.ValueArray {
-		if len(_fgaf) == 0 {
-			continue
-		}
-		_ceaa := _fgaf[0]
-		switch _fdacce(_ceaa, _cfag, false, _dabe) {
-		case _degec:
-			_cgff = _cdebg
-		case _gabf:
-			_cgff = _cdebg
-			_aaef = true
-			break _fadfcb
-		}
-	}
-	if _cgff == -1 {
-		return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
-	}
-	_affg := _cddg.ValueArray[_cgff]
-	if _fbbb < 0 || _fbbb >= len(_affg) {
-		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076a\u006ci\u0064\u0020\u0063\u006f\u006c\u0075\u006d\u006e\u0020\u0069\u006e\u0064\u0065\u0078")
-	}
-	if _aaef || !_dabe {
-		return _affg[_fbbb]
-	}
-	return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
-}
-
-// Error is an error expression.
-type Error struct{ _aebf string }
-
-// Yielddisc implements the Excel YIELDDISC function.
-func Yielddisc(args []Result) Result {
-	_dgcd := len(args)
-	if _dgcd != 4 && _dgcd != 5 {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_cgaed, _addf, _dbfbg := _fcfd(args[0], args[1], "\u0059I\u0045\u004c\u0044\u0044\u0049\u0053C")
-	if _dbfbg.Type == ResultTypeError {
-		return _dbfbg
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0044\u0049S\u0043\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_adaf := args[2].ValueNumber
-	if _adaf <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0049E\u004c\u0044\u0044\u0049\u0053C\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020r\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	_bbdbf := args[3].ValueNumber
-	if _bbdbf <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "YI\u0045\u004cD\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076e\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072g\u0075m\u0065\u006et")
-	}
-	_gdaec := 0
-	if _dgcd == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0059\u0049E\u004c\u0044\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_gdaec = int(args[4].ValueNumber)
-		if !_dca(_gdaec) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0059I\u0045\u004cD\u0044\u0049\u0053\u0043")
-		}
-	}
-	_dffg, _dbfbg := _bgae(_cgaed, _addf, _gdaec)
-	if _dbfbg.Type == ResultTypeError {
-		return _dbfbg
-	}
-	return MakeNumberResult((_bbdbf/_adaf - 1) / _dffg)
-}
-
-type tokenType int
-
-func _bff(_gdae BinOpType, _bc []Result, _eff Result) Result {
-	_ffe := []Result{}
-	switch _eff.Type {
-	case ResultTypeNumber:
-		_bae := _eff.ValueNumber
-		for _dbe := range _bc {
-			_gfa := _bc[_dbe].AsNumber()
-			if _gfa.Type != ResultTypeNumber {
-				return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
-			}
-			switch _gdae {
-			case BinOpTypePlus:
-				_ffe = append(_ffe, MakeNumberResult(_gfa.ValueNumber+_bae))
-			case BinOpTypeMinus:
-				_ffe = append(_ffe, MakeNumberResult(_gfa.ValueNumber-_bae))
-			case BinOpTypeMult:
-				_ffe = append(_ffe, MakeNumberResult(_gfa.ValueNumber*_bae))
-			case BinOpTypeDiv:
-				if _bae == 0 {
-					return MakeErrorResultType(ErrorTypeDivideByZero, "")
-				}
-				_ffe = append(_ffe, MakeNumberResult(_gfa.ValueNumber/_bae))
-			case BinOpTypeExp:
-				_ffe = append(_ffe, MakeNumberResult(_cd.Pow(_gfa.ValueNumber, _bae)))
-			case BinOpTypeLT:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber < _bae))
-			case BinOpTypeGT:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber > _bae))
-			case BinOpTypeEQ:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber == _bae))
-			case BinOpTypeLEQ:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber <= _bae))
-			case BinOpTypeGEQ:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber >= _bae))
-			case BinOpTypeNE:
-				_ffe = append(_ffe, MakeBoolResult(_gfa.ValueNumber != _bae))
-			default:
-				return MakeErrorResult(_cb.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _gdae))
-			}
-		}
-	case ResultTypeString:
-		_dag := _eff.ValueString
-		for _eg := range _bc {
-			_ag := _bc[_eg].AsString()
-			if _ag.Type != ResultTypeString {
-				return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
-			}
-			switch _gdae {
-			case BinOpTypeLT:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString < _dag))
-			case BinOpTypeGT:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString > _dag))
-			case BinOpTypeEQ:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString == _dag))
-			case BinOpTypeLEQ:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString <= _dag))
-			case BinOpTypeGEQ:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString >= _dag))
-			case BinOpTypeNE:
-				_ffe = append(_ffe, MakeBoolResult(_ag.ValueString != _dag))
-			default:
-				return MakeErrorResult(_cb.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _gdae))
-			}
-		}
-	default:
-		return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069c\u0020\u0061\u006e\u0064\u0020\u006e\u006f\u006e-\u0073t\u0072\u0069\u006e\u0067\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069\u006e\u0061r\u0079\u0020\u006f\u0070\u0065\u0072\u0061\u0074\u0069\u006f\u006e")
-	}
-	return MakeListResult(_ffe)
-}
-
-var _aacb = [...]int{0}
-var (
-	_dbged = 0
-	_edag  = false
-)
-
-// MakeErrorResult constructs a #VALUE! error with a given extra error message.
-// The error message is for debugging formula evaluation only and is not stored
-// in the sheet.
-func MakeErrorResult(msg string) Result { return MakeErrorResultType(ErrorTypeValue, msg) }
-
-// ISFORMULA is an implementation of the Excel ISFORMULA() function.
-func IsFormula(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053F\u004f\u0052\u004d\u0055L\u0041\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073 \u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_dgffa := args[0].Ref
-	if _dgffa.Type != ReferenceTypeCell {
-		return MakeErrorResult("I\u0053\u0046\u004f\u0052\u004d\u0055\u004c\u0041\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072\u0067\u0075\u006de\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
-	}
-	return MakeBoolResult(ctx.HasFormula(_dgffa.Value))
-}
-
-const _gad = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0054\u0049\u004d\u0045\u0056\u0041\u004c\u0055\u0045"
-
-// Update updates references in the PrefixRangeExpr after removing a row/column.
-func (_cfage PrefixRangeExpr) Update(q *_ef.UpdateQuery) Expression {
-	_bcbaf := _cfage
-	_cddcg := _cfage._aecbe.String()
-	if _cddcg == q.SheetToUpdate {
-		_fbadf := *q
-		_fbadf.UpdateCurrentSheet = true
-		_bcbaf._acdg = _cfage._acdg.Update(&_fbadf)
-		_bcbaf._adeff = _cfage._adeff.Update(&_fbadf)
-	}
-	return _bcbaf
-}
-
-// Year is an implementation of the Excel YEAR() function.
-func Year(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 || args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fbdf := ctx.GetEpoch()
-	_gcg, _fafa := _ddgdb(args[0].Value(), _fbdf)
-	if _fafa != nil {
-		return MakeErrorResult("\u0059\u0045AR\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s a\u0020si\u006e\u0067\u006c\u0065\u0020\u0064\u0061te\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	return MakeNumberResult(float64(_gcg.Year()))
-}
-func _bgg(_ddfd Result, _adgb, _aceeb string) (float64, Result) {
-	var _ebe float64
-	switch _ddfd.Type {
-	case ResultTypeNumber:
-		_ebe = float64(int(_ddfd.ValueNumber))
-	case ResultTypeString:
-		_bdca := DateValue([]Result{_ddfd})
-		if _bdca.Type == ResultTypeError {
-			return 0, MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020" + _adgb + "\u0020\u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u0020" + _aceeb)
-		}
-		_ebe = _bdca.ValueNumber
-	default:
-		return 0, MakeErrorResult("\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020" + _aceeb)
-	}
-	if _ebe < 0 {
-		return 0, MakeErrorResultType(ErrorTypeNum, _adgb+"\u0020\u0073\u0068ou\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	return _ebe, _fcc
-}
-
-const _ffef = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u0028\u0020\u0028\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"
-
-// CountIf implements the COUNTIF function.
-func CountIf(args []Result) Result {
-	if len(args) < 2 {
-		return MakeErrorResult("\u0043\u004f\u0055N\u0054\u0049\u0046\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0073")
-	}
-	_dbeb := args[0]
-	if _dbeb.Type != ResultTypeArray && _dbeb.Type != ResultTypeList {
-		return MakeErrorResult("\u0043O\u0055\u004eT\u0049\u0046\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020t\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_daaf := _cacde(args[1])
-	_eabd := 0
-	for _, _gfegf := range _dacf(_dbeb) {
-		for _, _febc := range _gfegf {
-			if _acedgd(_febc, _daaf) {
-				_eabd++
-			}
-		}
-	}
-	return MakeNumberResult(float64(_eabd))
-}
-
-// String returns a string representation of PrefixExpr.
-func (_dgeda PrefixExpr) String() string {
-	return _cb.Sprintf("\u0025\u0073\u0021%\u0073", _dgeda._fefed.String(), _dgeda._dcec.String())
-}
-
-// String is a string expression.
-type String struct{ _dfcbb string }
-
 func init() {
 	RegisterFunction("\u0043\u0048\u004f\u004f\u0053\u0045", Choose)
 	RegisterFunction("\u0043\u004f\u004c\u0055\u004d\u004e", Column)
@@ -6153,352 +3160,275 @@ func init() {
 	RegisterFunction("\u0056L\u004f\u004f\u004b\u0055\u0050", VLookup)
 	RegisterFunction("\u0054R\u0041\u004e\u0053\u0050\u004f\u0053E", Transpose)
 }
-func _ccee(_fcgcd, _abc int) int {
-	switch _abc {
-	case 1:
-		if _eabc(_fcgcd) {
-			return 366
-		} else {
-			return 365
-		}
-	case 3:
-		return 365
-	default:
-		return 360
+
+// Update updates the FunctionCall references after removing a row/column.
+func (_fggaf FunctionCall) Update(q *_fe.UpdateQuery) Expression {
+	_addgf := []Expression{}
+	for _, _bdbf := range _fggaf._agdag {
+		_ffcf := _bdbf.Update(q)
+		_addgf = append(_addgf, _ffcf)
 	}
+	return FunctionCall{_fcgae: _fggaf._fcgae, _agdag: _addgf}
 }
 
-// String returns a string representation of CellRef.
-func (_aad CellRef) String() string { return _aad._ecg }
-
-var _acdc = [...]struct {
-	_badec int
-	_afcg  int
-	_abbb  string
-}{}
-
-// ISODD is an implementation of the Excel ISODD() function.
-func IsOdd(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u004f\u0044\u0044\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u004f\u0044\u0044\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061 \u006eu\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_afgca := int(args[0].ValueNumber)
-	return MakeBoolResult(_afgca != _afgca/2*2)
-}
-
-// Reference returns an invalid reference for BinaryExpr.
-func (_ddd BinaryExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// SumIf implements the SUMIF function.
-func SumIf(args []Result) Result {
-	if len(args) < 3 {
-		return MakeErrorResult("\u0053\u0055\u004d\u0049\u0046\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0068\u0072e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_ceaad := args[0]
-	if _ceaad.Type != ResultTypeArray && _ceaad.Type != ResultTypeList {
-		return MakeErrorResult("\u0053\u0055\u004d\u0049\u0046\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0066i\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_baeb := _dacf(_ceaad)
-	_dagc := args[2]
-	if _dagc.Type != ResultTypeArray && _dagc.Type != ResultTypeList {
-		return MakeErrorResult("\u0053\u0055\u004dI\u0046\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0061\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_bgcc := _dacf(_dagc)
-	_dffcf := _cacde(args[1])
-	_gaea := 0.0
-	for _cfde, _dfdg := range _baeb {
-		for _adce, _aac := range _dfdg {
-			if _acedgd(_aac, _dffcf) {
-				_gaea += _bgcc[_cfde][_adce].ValueNumber
-			}
-		}
-	}
-	return MakeNumberResult(_gaea)
-}
-
-// Trim is an implementation of the Excel TRIM function that removes leading,
-// trailing and consecutive spaces.
-func Trim(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0054\u0052\u0049\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_eefaa := args[0].AsString()
-	if _eefaa.Type != ResultTypeString {
-		return MakeErrorResult("\u0054\u0052\u0049\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_cgbag := _ca.Buffer{}
-	_bffce := false
-	_edfac := false
-	_ggde := 0
-	for _, _fcgef := range _eefaa.ValueString {
-		_accb := _fcgef == ' '
-		if _accb {
-			if !_bffce {
-				continue
-			}
-			if !_edfac {
-				_ggde++
-				_cgbag.WriteRune(_fcgef)
-			}
-		} else {
-			_ggde = 0
-			_bffce = true
-			_cgbag.WriteRune(_fcgef)
-		}
-		_edfac = _accb
-	}
-	_cgbag.Truncate(_cgbag.Len() - _ggde)
-	return MakeStringResult(_cgbag.String())
-}
-func _dfb() {
-	_bgca = _gd.MustCompile("\u005e\u0030\u002b\u0024")
-	_eeeg = _gd.MustCompile("\u005e\u0028\u0028\u0023|0\u0029\u002b\u002c\u0029\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u0028\u003b\u007c$\u0029")
-	_dgaa = _gd.MustCompile("\u005e\u0028\u0023\u007c\u0030\u007c\u002c\u0029\u002a\u005f\u005c\u0029\u003b")
-	_cbbg = _gd.MustCompile("\u005e\u0030\u002b\u005c\u002e\u0028\u0030\u002b\u0029\u0024")
-	_fcbg = _gd.MustCompile("\u005e\u0028\u0028\u0023\u007c\u0030\u0029\u002b\u002c\u0029+\u0028\u0023\u007c\u0030\u0029\u002b\u005c.\u0028\u0030\u002b\u0029\u002e\u002a\u0028\u003b\u007c\u0024\u0029")
-	_gggc = _gd.MustCompile("^\u0028\u005f\u007c\u002d\u007c\u0020)\u002b\u005c\u002a\u0020\u0023\u002b\u002c\u0023\u002b0\u005c\u002e\u00280\u002b)\u002e\u002a\u003b")
-	_cgebb = _gd.MustCompile("\u005e\u0028\u0028\u0023\u007c\u0030)\u002b\u002c\u0029\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u005c\u002e\u0028(\u0023\u007c\u0030\u0029\u002b\u0029\u005f\\\u0029\u002e\u002a\u003b")
-	_gbfc = _gd.MustCompile("\u005e\u0028\u0023\u007c0)\u002b\u005c\u002e\u0028\u0028\u0023\u007c\u0030\u0029\u002b\u0029\u0025\u0024")
-	_faac = _gd.MustCompile("\u005c\u005b\u005c$\u005c\u0024\u002d\u002e+\u005c\u005d\u0028\u005c\u002a\u0020\u0029?\u0028\u0023\u007c\u0030\u0029\u002b\u002c\u0028\u0023\u007c\u0030\u0029\u002b\u003b")
-	_bcbf = _gd.MustCompile("\u005c[\u005c\u0024\\\u0024\u002d\u002e+\u005c\u005d\u0028\u005c\u002a\u0020\u0029?\u0028\u0023\u007c\u0030\u0029\u002b,\u0028\u0023\u007c\u0030\u0029\u002b\u005c\u002e\u0028\u0028\u0023|\u0030\u007c\u002d\u0029\u002b\u0029\u002e\u002a\u003b")
-	_gefc = _gd.MustCompile("\u005e(\u0028\u0023|\u0030\u0029\u002b,\u0029\u002b\u0028\u0023\u007c\u0030\u0029+\u0028\u005c\u002e\u0028\u0028\u0023|\u0030\u007c\u002d\u0029\u002b\u0029\u0029\u003f\u002e\u002b\u005c[\u005c\u0024\u002e\u002b\u005c\u005d\u002e\u002a\u003b")
-	_ebaab = _gd.MustCompile("\u005e\u004d\u002b(\u002f\u007c\u0020\u007c\u002c\u007c\u0022\u007c" + _bbfe + _bbfe + "\u0029\u002b\u0044\u002b\u0028\u002f\u007c\u0020\u007c\u002c\u007c\u0022\u007c" + _bbfe + _bbfe + "\u0029\u002b\u0059+\u0024")
-	_ecef = _gd.MustCompile("\u005e\u0044\u002b\u0028\u002f\u007c\u0020\u007c\u005c\u002e\u007c\u0022\u007c" + _bbfe + _bbfe + "\u0029\u002b\u004d\u002b\u0028\u002f\u007c\u0020\u007c\\\u002e\u007c\u0022\u007c" + _bbfe + _bbfe + "\u0029\u002b\u0059+\u0024")
-	_aebce = _gd.MustCompile("\u005e\u0028\u0023|\u0030\u0029\u002b\u005c.\u0028\u0028\u0023\u007c\u0030\u0029\u002a)\u0045\u005c\u002b\u0028\u0023\u007c\u0030\u0029\u002b\u0028\u003b\u007c\u0024\u0029")
-	_eabac = _gd.MustCompile("\u005e.\u002a\u005f\u005c\u0029\u002e\u002a;")
-}
-
-// String returns a string representation of a named range.
-func (_bafeb NamedRangeRef) String() string { return _bafeb._ffead }
-
-var _aaede = [...]int{2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36}
-
-// YearFrac is an implementation of the Excel YEARFRAC() function.
-func YearFrac(args []Result) Result {
-	_adf := len(args)
-	if (_adf != 2 && _adf != 3) || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("Y\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020tw\u006f\u0020\u006f\u0072 \u0074\u0068\u0072\u0065\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_eded := 0
-	if _adf == 3 && args[2].Type != ResultTypeEmpty {
-		if args[2].Type != ResultTypeNumber {
-			return MakeErrorResult("Y\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020ba\u0073\u0069\u0073\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074o \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-		}
-		_eded = int(args[2].ValueNumber)
-		if !_dca(_eded) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0059\u0045\u0041R\u0046\u0052\u0041\u0043")
-		}
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0046\u0052\u0041\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0074\u0061\u0072\u0074\u0020\u0064\u0061t\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_badga := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0046\u0052\u0041\u0043 \u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0065\u006ed\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-	}
-	_cccg := args[1].ValueNumber
-	_bdfb, _gage := _bgae(_badga, _cccg, _eded)
-	if _gage.Type == ResultTypeError {
-		return _gage
-	}
-	return MakeNumberResult(_bdfb)
-}
-
-// Date is an implementation of the Excel DATE() function.
-func Date(args []Result) Result {
-	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0041TE\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0068re\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_feb := int(args[0].ValueNumber)
-	if _feb < 0 || _feb >= 10000 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074 \u0064\u0061\u0074\u0065")
-	} else if _feb <= 1899 {
-		_feb += 1900
-	}
-	_efe := _ee.Month(args[1].ValueNumber)
-	_fbd := int(args[2].ValueNumber)
-	_dbc := _def(_feb, _efe, _fbd)
-	_cefc := _ggee(_cacg, _dbc) + 1
-	if _cefc < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074 \u0064\u0061\u0074\u0065")
-	}
-	return MakeNumberResult(_cefc)
-}
-
-var _bdeg, _bgfda, _gafg, _ccgc, _ceda, _faecc *_gd.Regexp
-
-const _eddfd = 57344
-const (
-	_gabf  cmpResult = 0
-	_degec cmpResult = -1
-	_aeccf cmpResult = 1
-	_eccb  cmpResult = 2
-)
-
-func Trunc(args []Result) Result {
+// CeilingMath implements _xlfn.CEILING.MATH which rounds numbers to the nearest
+// multiple of the second argument, toward or away from zero as specified by the
+// third argument.
+func CeilingMath(args []Result) Result {
 	if len(args) == 0 {
-		return MakeErrorResult("T\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061t \u006c\u0065\u0061\u0073t\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065ri\u0063\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+		return MakeErrorResult("\u0043E\u0049\u004cI\u004e\u0047\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006ee\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_acedg := args[0].AsNumber()
-	if _acedg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0054\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	if len(args) > 3 {
+		return MakeErrorResult("\u0043E\u0049\u004cI\u004e\u0047\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u0061l\u006c\u006f\u0077\u0073\u0020\u0061t\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_abfc := float64(0)
+	_ggd := args[0].AsNumber()
+	if _ggd.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u002e\u004dA\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061 \u006eu\u006d\u0062\u0065\u0072")
+	}
+	_geae := float64(1)
+	if _ggd.ValueNumber < 0 {
+		_geae = -1
+	}
 	if len(args) > 1 {
-		_dbbb := args[1].AsNumber()
-		if _dbbb.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0054\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		_fbgd := args[1].AsNumber()
+		if _fbgd.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0043\u0045\u0049\u004c\u0049\u004e\u0047.\u004d\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 		}
-		_abfc = _dbbb.ValueNumber
+		_geae = _fbgd.ValueNumber
 	}
-	_gebaaa := _acedg.ValueNumber
-	_dcaa := 1.0
-	if _abfc >= 0 {
-		_dcaa = _cd.Pow(1/10.0, _abfc)
-	} else {
-		return MakeNumberResult(0)
+	_fdabe := float64(1)
+	if len(args) > 2 {
+		_agbc := args[2].AsNumber()
+		if _agbc.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0074\u0068\u0069\u0072\u0064\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u002e\u004dA\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061 \u006eu\u006d\u0062\u0065\u0072")
+		}
+		_fdabe = _agbc.ValueNumber
 	}
-	_gebaaa, _gbeb := _cd.Modf(_gebaaa / _dcaa)
-	_cfaf := 0.99999
-	if _gbeb > _cfaf {
-		_gebaaa++
-	} else if _gbeb < -_cfaf {
-		_gebaaa--
+	if len(args) == 1 {
+		return MakeNumberResult(_aca.Ceil(_ggd.ValueNumber))
 	}
-	_ = _gbeb
-	return MakeNumberResult(_gebaaa * _dcaa)
+	_bfe := _ggd.ValueNumber
+	_bfe, _fbbge := _aca.Modf(_bfe / _geae)
+	if _fbbge != 0 {
+		if _ggd.ValueNumber > 0 {
+			_bfe++
+		} else if _fdabe < 0 {
+			_bfe--
+		}
+	}
+	return MakeNumberResult(_bfe * _geae)
 }
 
-// Reference returns an invalid reference for ConstArrayExpr.
-func (_agf ConstArrayExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-func _bgae(_bfa, _cdbd float64, _bea int) (float64, Result) {
-	_gdc, _fcgc := _cdb(_bfa), _cdb(_cdbd)
-	_afb := _gdc.Unix()
-	_egfbg := _fcgc.Unix()
-	if _afb == _egfbg {
-		return 0, _fcc
-	}
-	_ceee, _cbe, _bdbg := _gdc.Date()
-	_aeg, _cbb, _gcb := _fcgc.Date()
-	_fgce, _ebab := int(_cbe), int(_cbb)
-	var _eaea, _caag float64
-	switch _bea {
-	case 0:
-		if _bdbg == 31 {
-			_bdbg--
-		}
-		if _bdbg == 30 && _gcb == 31 {
-			_gcb--
-		} else if _ecfa := _eabc(_ceee); _fgce == 2 && ((_ecfa && _bdbg == 29) || (!_ecfa && _bdbg == 28)) {
-			_bdbg = 30
-			if _bgdg := _eabc(_aeg); _ebab == 2 && ((_bgdg && _gcb == 29) || (!_bgdg && _gcb == 28)) {
-				_gcb = 30
-			}
-		}
-		_eaea = float64((_aeg-_ceee)*360 + (_ebab-_fgce)*30 + (_gcb - _bdbg))
-		_caag = 360
-	case 1:
-		_eaea = _cdbd - _bfa
-		_bfgdf := _ceee != _aeg
-		if _bfgdf && (_aeg != _ceee+1 || _fgce < _ebab || (_fgce == _ebab && _bdbg < _gcb)) {
-			_fff := 0
-			for _efaf := _ceee; _efaf <= _aeg; _efaf++ {
-				_fff += _ccee(_efaf, 1)
-			}
-			_caag = float64(_fff) / float64(_aeg-_ceee+1)
-		} else {
-			if !_bfgdf && _eabc(_ceee) {
-				_caag = 366
+// MakeErrorResult constructs a #VALUE! error with a given extra error message.
+// The error message is for debugging formula evaluation only and is not stored
+// in the sheet.
+func MakeErrorResult(msg string) Result { return MakeErrorResultType(ErrorTypeValue, msg) }
+
+// MaxA is an implementation of the Excel MAXA() function.
+func MaxA(args []Result) Result { return _ggaf(args, true) }
+
+const _cege = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0054\u0049\u004d\u0045\u0056\u0041\u004c\u0055\u0045"
+const _ddbb = 2
+
+type criteriaRegex struct {
+	_eaedc byte
+	_fbaad string
+}
+
+// Eval evaluates and returns a number.
+func (_cbef Number) Eval(ctx Context, ev Evaluator) Result { return MakeNumberResult(_cbef._dadgc) }
+func _bgdf(_affcf Result) []Result {
+	_eaaa := _affcf.ValueList
+	if _affcf.Type == ResultTypeArray {
+		_eaaa = nil
+		for _, _aebf := range _affcf.ValueArray {
+			if len(_aebf) > 0 {
+				_eaaa = append(_eaaa, _aebf[0])
 			} else {
-				if _bfgdf && ((_eabc(_ceee) && (_fgce < 2 || (_fgce == 2 && _bdbg <= 29))) || (_eabc(_aeg) && (_ebab > 2 || (_ebab == 2 && _gcb == 29)))) {
-					_caag = 366
-				} else {
-					_caag = 365
-				}
+				_eaaa = append(_eaaa, _ebega)
 			}
 		}
-	case 2:
-		_eaea = _cdbd - _bfa
-		_caag = 360
-	case 3:
-		_eaea = _cdbd - _bfa
-		_caag = 365
-	case 4:
-		if _bdbg == 31 {
-			_bdbg--
+	}
+	return _eaaa
+}
+
+// NewConstArrayExpr constructs a new constant array expression with a given data.
+func NewConstArrayExpr(data [][]Expression) Expression { return &ConstArrayExpr{_fee: data} }
+
+// Multinomial implements the excel MULTINOMIAL function.
+func Multinomial(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u004d\u0055\u004c\u0054\u0049\u004eO\u004d\u0049\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006ce\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c\u0020i\u006e\u0070\u0075\u0074")
+	}
+	_gcgc, _efeg, _fcbc := _efbf(args)
+	if _fcbc.Type == ResultTypeError {
+		return _fcbc
+	}
+	return MakeNumberResult(_gfgg(_gcgc) / _efeg)
+}
+
+var _dgf int64 = _gega(1900, _ad.January, 1)
+var _ccaa = [...]int{-1, 1, 1, -1, -2, 0}
+
+// PrefixExpr is an expression containing reference to another sheet like Sheet1!A1 (the value of the cell A1 from sheet 'Sheet1').
+type PrefixExpr struct {
+	_dbfebd Expression
+	_afed   Expression
+}
+
+var _agcd = []ri{{1000, "\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
+
+// Atan2 implements the Excel ATAN2 function.  It accepts two numeric arguments,
+// and the arguments are (x,y), reversed from normal to match Excel's behaviour.
+func Atan2(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0041\u0054\u0041\u004e2\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077o\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+	}
+	_bfge := args[0].AsNumber()
+	_eaee := args[1].AsNumber()
+	if _bfge.Type == ResultTypeNumber && _eaee.Type == ResultTypeNumber {
+		_bded := _aca.Atan2(_eaee.ValueNumber, _bfge.ValueNumber)
+		if _bded != _bded {
+			return MakeErrorResult("\u0041T\u0041N\u0032\u0020\u0072\u0065\u0074u\u0072\u006ee\u0064\u0020\u004e\u0061\u004e")
 		}
-		if _gcb == 31 {
-			_gcb--
+		return MakeNumberResult(_bded)
+	}
+	for _, _bgda := range []ResultType{_bfge.Type, _eaee.Type} {
+		switch _bgda {
+		case ResultTypeList, ResultTypeString:
+			return MakeErrorResult("\u0041\u0054\u0041\u004e\u0032\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		case ResultTypeError:
+			return _bfge
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068an\u0064\u006c\u0065\u0064\u0020\u0041\u0054\u0041\u004e2\u0028)\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _bgda))
 		}
-		_eaea = float64((_aeg-_ceee)*360 + (_ebab-_fgce)*30 + (_gcb - _bdbg))
-		_caag = 360
+	}
+	return MakeErrorResult("u\u006e\u0068\u0061\u006e\u0064\u006ce\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0066o\u0072\u0020\u0041T\u0041N\u0032\u0028\u0029")
+}
+
+// MinIfs implements the MINIFS function.
+func MinIfs(args []Result) Result {
+	_aecba := _aaea(args, true, "\u004d\u0049\u004e\u0049\u0046\u0053")
+	if _aecba.Type != ResultTypeEmpty {
+		return _aecba
+	}
+	_agcg := _cdgb(args[1:])
+	_fgeab := _aca.MaxFloat64
+	_daee := _gbddgb(args[0])
+	for _, _dfae := range _agcg {
+		_gdde := _daee[_dfae._daffc][_dfae._gbebc].ValueNumber
+		if _fgeab > _gdde {
+			_fgeab = _gdde
+		}
+	}
+	if _fgeab == _aca.MaxFloat64 {
+		_fgeab = 0
+	}
+	return MakeNumberResult(float64(_fgeab))
+}
+
+// Match implements the MATCH function.
+func Match(args []Result) Result {
+	_cdda := len(args)
+	if _cdda != 2 && _cdda != 3 {
+		return MakeErrorResult("\u004d\u0041T\u0043\u0048\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020o\u0072\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_baee := 1
+	if _cdda == 3 && args[2].Type != ResultTypeEmpty {
+		if args[2].Type != ResultTypeNumber {
+			return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065q\u0075\u0069\u0072es\u0020\u0074\u0068\u0065\u0020\u0074h\u0069\u0072\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006db\u0065\u0072")
+		}
+		_gacfb := args[2].ValueNumber
+		if _gacfb == -1 || _gacfb == 0 {
+			_baee = int(_gacfb)
+		}
+	}
+	_gbdge := args[1]
+	var _afda []Result
+	switch _gbdge.Type {
+	case ResultTypeList:
+		_afda = _gbdge.ValueList
+	case ResultTypeArray:
+		_aceg := _gbdge.ValueArray
+		for _, _fded := range _aceg {
+			if len(_fded) != 1 {
+				return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068e\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006f\u006e\u0065\u002dd\u0069\u006d\u0065\u006e\u0073\u0069o\u006e\u0061l\u0020\u0072a\u006eg\u0065")
+			}
+			_afda = append(_afda, _fded[0])
+		}
 	default:
-		return 0, MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073 \u0066o\u0072\u0020\u0059\u0065\u0061\u0072\u0046r\u0061\u0063")
+		return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068e\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006f\u006e\u0065\u002dd\u0069\u006d\u0065\u006e\u0073\u0069o\u006e\u0061l\u0020\u0072a\u006eg\u0065")
 	}
-	return _eaea / _caag, _fcc
+	_bgde := _cebfd(args[0])
+	switch _baee {
+	case 0:
+		for _bbec, _gdcbc := range _afda {
+			if _abceg(_gdcbc, _bgde) {
+				return MakeNumberResult(float64(_bbec + 1))
+			}
+		}
+	case -1:
+		for _bdga := 0; _bdga < len(_afda); _bdga++ {
+			if _abceg(_afda[_bdga], _bgde) {
+				return MakeNumberResult(float64(_bdga + 1))
+			}
+			if _bgde._ddefc && (_afda[_bdga].ValueNumber < _bgde._geab) {
+				if _bdga == 0 {
+					return MakeErrorResultType(ErrorTypeNA, "")
+				}
+				return MakeNumberResult(float64(_bdga))
+			}
+		}
+	case 1:
+		for _dgfg := 0; _dgfg < len(_afda); _dgfg++ {
+			if _abceg(_afda[_dgfg], _bgde) {
+				return MakeNumberResult(float64(_dgfg + 1))
+			}
+			if _bgde._ddefc && (_afda[_dgfg].ValueNumber > _bgde._geab) {
+				if _dgfg == 0 {
+					return MakeErrorResultType(ErrorTypeNA, "")
+				}
+				return MakeNumberResult(float64(_dgfg))
+			}
+		}
+	}
+	return MakeErrorResultType(ErrorTypeNA, "")
 }
 
-const _bccee = _ee.Second * 1
-
-func _bcb(_dge []Result, _cad string) (*cumulArgs, Result) {
-	if len(_dge) != 6 {
-		return nil, MakeErrorResult(_cad + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+// Even is an implementation of the Excel EVEN() that rounds a number to the
+// nearest even integer.
+func Even(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0045\u0056\u0045\u004e(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 	}
-	if _dge[0].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_cad + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0072\u0061te \u0074o \u0062\u0065\u0020\u006e\u0075\u006d\u0062er\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	_eabg := args[0].AsNumber()
+	if _eabg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0045\u0056\u0045N\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_dcg := _dge[0].ValueNumber
-	if _dcg <= 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020r\u0065\u0071u\u0069\u0072\u0065s\u0020\u0072\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006fs\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	_dace := _aca.Signbit(_eabg.ValueNumber)
+	_dagf, _bgddgf := _aca.Modf(_eabg.ValueNumber / 2)
+	_eefaf := _dagf * 2
+	if _bgddgf != 0 {
+		if !_dace {
+			_eefaf += 2
+		} else {
+			_eefaf -= 2
+		}
 	}
-	if _dge[1].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_cad + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_cbaf := _dge[1].ValueNumber
-	if _cbaf <= 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
-	}
-	if _dge[2].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_cad + "\u0020r\u0065\u0071u\u0069\u0072\u0065s\u0020\u0070\u0072\u0065\u0073\u0065\u006et\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_bfgf := _dge[2].ValueNumber
-	if _bfgf <= 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if _dge[3].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_cad + "\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073 \u0073\u0074\u0061r\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-	}
-	_dcga := _dge[3].ValueNumber
-	if _dcga <= 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073t\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069o\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if _dge[4].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_cad + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_edge := _dge[4].ValueNumber
-	if _edge <= 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020\u0070\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	if _edge < _dcga {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+"\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020p\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0061\u0074\u0065\u0072\u0020o\u0072\u0020\u0065\u0071\u0075a\u006c\u0020\u0074\u006f\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064")
-	}
-	if _edge > _cbaf {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+" \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074o\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0070\u0065\u0072io\u0064\u0073\u0020r\u0061n\u0067\u0065")
-	}
-	_edde := int(_dge[5].ValueNumber)
-	if _edde != 0 && _edde != 1 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _cad+" \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f \u0062\u0065\u00200\u0020o\u0072\u0020\u0031")
-	}
-	return &cumulArgs{_dcg, _cbaf, _bfgf, _dcga, _edge, _edde}, _fcc
+	return MakeNumberResult(_eefaf)
+}
+func (_dfc *evCache) GetFromCache(key string) (Result, bool) {
+	_dfc._eagc.Lock()
+	_aa, _gfb := _dfc._fa[key]
+	_dfc._eagc.Unlock()
+	return _aa, _gfb
 }
 
-// GetLocked returns FALSE for the invalid reference context.
-func (_aefcd *ivr) GetLocked(cellRef string) bool { return false }
+// RoundDown is an implementation of the Excel ROUNDDOWN function that rounds a number
+// down to a specified number of digits.
+func RoundDown(args []Result) Result { return _dafdc(args, _ggdc) }
 func init() {
-	_dfb()
+	_degbc()
 	RegisterFunction("\u004e\u0041", NA)
 	RegisterFunction("\u0049S\u0042\u004c\u0041\u004e\u004b", IsBlank)
 	RegisterFunction("\u0049\u0053\u0045R\u0052", IsErr)
@@ -6516,390 +3446,404 @@ func init() {
 	RegisterFunctionComplex("\u0043\u0045\u004c\u004c", Cell)
 }
 
-// BinaryExpr is a binary expression.
-type BinaryExpr struct {
-	_ba, _af Expression
-	_ad      BinOpType
+// RegisterFunctionComplex registers a standard function.
+func RegisterFunctionComplex(name string, fn FunctionComplex) {
+	_gcdba.Lock()
+	defer _gcdba.Unlock()
+	if _, _bbfag := _ffadf[name]; _bbfag {
+		_cc.Log.Debug("\u0064\u0075p\u006c\u0069\u0063\u0061t\u0065\u0020r\u0065\u0067\u0069\u0073\u0074\u0072\u0061\u0074i\u006f\u006e\u0020\u006f\u0066\u0020\u0066\u0075\u006e\u0063\u0074\u0069o\u006e\u0020\u0025\u0073", name)
+	}
+	_ffadf[name] = fn
 }
 
-var ReferenceInvalid = Reference{Type: ReferenceTypeInvalid}
+const _fabbg = 57346
 
-func _dbggd(_eeef string, _eddf []Result) (*parsedReplaceObject, Result) {
-	if len(_eddf) != 4 {
-		return nil, MakeErrorResult(_eeef + "\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if _eddf[0].Type != ResultTypeString {
-		return nil, MakeErrorResult(_eeef + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u0073t\u0072\u0069\u006e\u0067")
-	}
-	_gggfb := _eddf[0].ValueString
-	if _eddf[1].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_eeef + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e \u0061\u0020\u006eu\u006db\u0065\u0072")
-	}
-	_bfde := int(_eddf[1].ValueNumber) - 1
-	if _eddf[2].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_eeef + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0069r\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_ggge := int(_eddf[2].ValueNumber)
-	if _eddf[3].Type != ResultTypeString {
-		return nil, MakeErrorResult(_eeef + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0074\u0068\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e \u0061\u0020\u0073t\u0072i\u006e\u0067")
-	}
-	_cefae := _eddf[3].ValueString
-	return &parsedReplaceObject{_gggfb, _bfde, _ggge, _cefae}, _fcc
-}
+// MakeStringResult constructs a string result.
+func MakeStringResult(s string) Result { return Result{Type: ResultTypeString, ValueString: s} }
 
-// ISNUMBER is an implementation of the Excel ISNUMBER() function.
-func IsNumber(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053NU\u004d\u0042\u0045R\u0028\u0029\u0020\u0061cce\u0070ts\u0020\u0061\u0020\u0073\u0069\u006e\u0067le\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+// Cumipmt implements the Excel CUMIPMT function.
+func Cumipmt(args []Result) Result {
+	_ggad, _eggb := _bcc(args, "\u0043U\u004d\u0049\u0050\u004d\u0054")
+	if _eggb.Type == ResultTypeError {
+		return _eggb
 	}
-	return MakeBoolResult(args[0].Type == ResultTypeNumber)
-}
-
-//go:generate ragel -G2 -Z lexer.rl
-//go:generate goimports -w lexer.go
-type Lexer struct {
-	_aabcee chan *node
-	_dgcag  _ge.Mutex
-	_cbce   []chan *node
-	_aefbe  []*node
-}
-
-// Atan2 implements the Excel ATAN2 function.  It accepts two numeric arguments,
-// and the arguments are (x,y), reversed from normal to match Excel's behaviour.
-func Atan2(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0041\u0054\u0041\u004e2\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077o\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
-	}
-	_deed := args[0].AsNumber()
-	_fgfe := args[1].AsNumber()
-	if _deed.Type == ResultTypeNumber && _fgfe.Type == ResultTypeNumber {
-		_gce := _cd.Atan2(_fgfe.ValueNumber, _deed.ValueNumber)
-		if _gce != _gce {
-			return MakeErrorResult("\u0041T\u0041N\u0032\u0020\u0072\u0065\u0074u\u0072\u006ee\u0064\u0020\u004e\u0061\u004e")
+	_bffd := _ggad._cbdfc
+	_acdg := _ggad._acg
+	_gacf := _ggad._fbc
+	_begf := _ggad._cefb
+	_aaab := _ggad._cfae
+	_gef := _ggad._gabc
+	_bbd := _agee(_bffd, _acdg, _gacf, 0, _gef)
+	_bef := 0.0
+	if _begf == 1 {
+		if _gef == 0 {
+			_bef = -_gacf
+			_begf++
 		}
-		return MakeNumberResult(_gce)
 	}
-	for _, _egdaa := range []ResultType{_deed.Type, _fgfe.Type} {
-		switch _egdaa {
-		case ResultTypeList, ResultTypeString:
-			return MakeErrorResult("\u0041\u0054\u0041\u004e\u0032\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	for _abe := _begf; _abe <= _aaab; _abe++ {
+		if _gef == 1 {
+			_bef += _cacd(_bffd, _abe-2, _bbd, _gacf, 1) - _bbd
+		} else {
+			_bef += _cacd(_bffd, _abe-1, _bbd, _gacf, 0)
+		}
+	}
+	_bef *= _bffd
+	return MakeNumberResult(_bef)
+}
+
+const _bcfa = 57375
+
+// GCD implements the Excel GCD() function which returns the greatest common
+// divisor of a range of numbers.
+func GCD(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0047\u0043D(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0061t \u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_efac := []float64{}
+	for _, _eaef := range args {
+		switch _eaef.Type {
+		case ResultTypeString:
+			_adecc := _eaef.AsNumber()
+			if _adecc.Type != ResultTypeNumber {
+				return MakeErrorResult("\u0047\u0043D(\u0029\u0020\u006fn\u006c\u0079\u0020\u0061cce\u0070ts\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+			}
+			_efac = append(_efac, _adecc.ValueNumber)
+		case ResultTypeList, ResultTypeArray:
+			_dfeebf := GCD(_eaef.ListValues())
+			if _dfeebf.Type != ResultTypeNumber {
+				return _dfeebf
+			}
+			_efac = append(_efac, _dfeebf.ValueNumber)
+		case ResultTypeNumber:
+			_efac = append(_efac, _eaef.ValueNumber)
 		case ResultTypeError:
-			return _deed
+			return _eaef
 		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068an\u0064\u006c\u0065\u0064\u0020\u0041\u0054\u0041\u004e2\u0028)\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _egdaa))
+			return MakeErrorResult(_a.Sprintf("\u0047\u0043\u0044()\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072t\u0065d\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _eaef.Type))
 		}
 	}
-	return MakeErrorResult("u\u006e\u0068\u0061\u006e\u0064\u006ce\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0066o\u0072\u0020\u0041T\u0041N\u0032\u0028\u0029")
+	if _efac[0] < 0 {
+		return MakeErrorResult("\u0047\u0043D\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	if len(_efac) == 1 {
+		return MakeNumberResult(_efac[0])
+	}
+	_dadc := _efac[0]
+	for _eggba := 1; _eggba < len(_efac); _eggba++ {
+		if _efac[_eggba] < 0 {
+			return MakeErrorResult("\u0047\u0043D\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+		}
+		_dadc = _ecde(_dadc, _efac[_eggba])
+	}
+	return MakeNumberResult(_dadc)
 }
 
-// Pi is an implementation of the Excel Pi() function that just returns the Pi
-// constant.
-func Pi(args []Result) Result {
-	if len(args) != 0 {
-		return MakeErrorResult("\u0050I\u0028\u0029\u0020\u0061c\u0063\u0065\u0070\u0074\u0073 \u006eo\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s")
+// Max is an implementation of the Excel MAX() function.
+func Max(args []Result) Result { return _ggaf(args, false) }
+
+// Row implements the Excel ROW function.
+func Row(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u0052O\u0057\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
 	}
-	return MakeNumberResult(_cd.Pi)
+	_geade := args[0].Ref
+	if _geade.Type != ReferenceTypeCell {
+		return MakeErrorResult("\u0052\u004f\u0057\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073 a\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065n\u0063\u0065")
+	}
+	_caegf, _efcfb := _de.ParseCellReference(_geade.Value)
+	if _efcfb != nil {
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _geade.Value)
+	}
+	return MakeNumberResult(float64(_caegf.RowIdx))
 }
-func _gcfgb(_edcbg []Result) Result {
-	_acbc := _edcbg[0].ValueArray
-	if len(_edcbg) == 1 {
-		_adcd := [][]Result{}
-		for _, _fadfg := range _acbc {
-			_adcd = append(_adcd, _afaf([]Result{MakeListResult(_fadfg)}).ValueList)
-		}
-		return MakeArrayResult(_adcd)
-	} else if len(_edcbg) == 2 {
-		_cdbdba := len(_acbc)
-		_egdgb := len(_acbc[0])
-		_fdab := _ceeeb(_edcbg[1], _cdbdba, _egdgb)
-		_gdge := len(_fdab)
-		_cgec := [][]Result{}
-		var _aadc []Result
-		for _dbff, _bgdbe := range _acbc {
-			if _dbff < _gdge {
-				_aadc = _fdab[_dbff]
-			} else {
-				_aadc = _cdbdb(MakeErrorResultType(ErrorTypeNA, ""), _egdgb)
+
+// MakeNumberResult constructs a number result.
+func MakeNumberResult(v float64) Result {
+	if v == _aca.Copysign(0, -1) {
+		v = 0
+	}
+	return Result{Type: ResultTypeNumber, ValueNumber: v}
+}
+
+// LCM implements the Excel LCM() function which returns the least common
+// multiple of a range of numbers.
+func LCM(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u004c\u0043M(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0061t \u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_dbaa := []float64{}
+	for _, _dedeg := range args {
+		switch _dedeg.Type {
+		case ResultTypeString:
+			_daade := _dedeg.AsNumber()
+			if _daade.Type != ResultTypeNumber {
+				return MakeErrorResult("\u004c\u0043M(\u0029\u0020\u006fn\u006c\u0079\u0020\u0061cce\u0070ts\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
 			}
-			_cgec = append(_cgec, _afaf([]Result{MakeListResult(_bgdbe), MakeListResult(_aadc)}).ValueList)
-		}
-		return MakeArrayResult(_cgec)
-	} else if len(_edcbg) == 3 {
-		_dcfg := len(_acbc)
-		_gaeb := len(_acbc[0])
-		_edbdd := _ceeeb(_edcbg[1], _dcfg, _gaeb)
-		_eacae := _ceeeb(_edcbg[2], _dcfg, _gaeb)
-		_fdcb := len(_edbdd)
-		_bcfb := len(_eacae)
-		_bdgb := [][]Result{}
-		var _gbgbf, _ebbg []Result
-		for _fcecd, _ccef := range _acbc {
-			if _fcecd < _fdcb {
-				_gbgbf = _edbdd[_fcecd]
-			} else {
-				_gbgbf = _cdbdb(MakeErrorResultType(ErrorTypeNA, ""), _gaeb)
+			_dbaa = append(_dbaa, _daade.ValueNumber)
+		case ResultTypeList:
+			_gaffa := LCM(_dedeg.ValueList)
+			if _gaffa.Type != ResultTypeNumber {
+				return _gaffa
 			}
-			if _fcecd < _bcfb {
-				_ebbg = _eacae[_fcecd]
-			} else {
-				_ebbg = _cdbdb(MakeErrorResultType(ErrorTypeNA, ""), _gaeb)
-			}
-			_bdgb = append(_bdgb, _afaf([]Result{MakeListResult(_ccef), MakeListResult(_gbgbf), MakeListResult(_ebbg)}).ValueList)
+			_dbaa = append(_dbaa, _gaffa.ValueNumber)
+		case ResultTypeNumber:
+			_dbaa = append(_dbaa, _dedeg.ValueNumber)
+		case ResultTypeEmpty:
+		case ResultTypeError:
+			return _dedeg
 		}
-		return MakeArrayResult(_bdgb)
+	}
+	if len(_dbaa) == 0 {
+		return MakeErrorResult("\u004cC\u004d\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u006e\u006fn\u002d\u0065m\u0070\u0074\u0079\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	if _dbaa[0] < 0 {
+		return MakeErrorResult("\u004c\u0043M\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	if len(_dbaa) == 1 {
+		return MakeNumberResult(_dbaa[0])
+	}
+	_aadg := _dbaa[0]
+	for _bdgg := 1; _bdgg < len(_dbaa); _bdgg++ {
+		if _dbaa[_bdgg] < 0 {
+			return MakeErrorResult("\u004c\u0043M\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+		}
+		_aadg = _ddea(_aadg, _dbaa[_bdgg])
+	}
+	return MakeNumberResult(_aadg)
+}
+
+// Eval evaluates a vertical range returning a list of results or an error.
+func (_gcgdc VerticalRange) Eval(ctx Context, ev Evaluator) Result {
+	_fcef := _gcgdc.verticalRangeReference()
+	if _ccegc, _dgdf := ev.GetFromCache(_fcef); _dgdf {
+		return _ccegc
+	}
+	_gged, _eecdf := _eceg(ctx, _gcgdc._bbcff, _gcgdc._gebgf)
+	_caaae := _dbcgg(ctx, ev, _gged, _eecdf)
+	ev.SetCache(_fcef, _caaae)
+	return _caaae
+}
+func (_afebb *Lexer) nextRaw() *node {
+	for len(_afebb._gefef) != 0 {
+		_dcbfef := <-_afebb._gefef[len(_afebb._gefef)-1]
+		if _dcbfef != nil {
+			return _dcbfef
+		}
+		_afebb._gefef = _afebb._gefef[0 : len(_afebb._gefef)-1]
+	}
+	return <-_afebb._ggdfc
+}
+
+// ISREF is an implementation of the Excel ISREF() function.
+func IsRef(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u0052\u0045\u0046\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	return MakeBoolResult(ev.LastEvalIsRef())
+}
+
+// Update updates references in the Range after removing a row/column.
+func (_dadff Range) Update(q *_fe.UpdateQuery) Expression {
+	_feaef := _dadff
+	if q.UpdateCurrentSheet {
+		_feaef._gdefe = _dadff._gdefe.Update(q)
+		_feaef._daea = _dadff._daea.Update(q)
+	}
+	return _feaef
+}
+
+const _gade = 57353
+
+func _fbef(_cbac []Result) Result {
+	_bbeef := _cbac[0].ValueArray
+	if len(_cbac) == 1 {
+		_cbcca := [][]Result{}
+		for _, _bddd := range _bbeef {
+			_cbcca = append(_cbcca, _dafb([]Result{MakeListResult(_bddd)}).ValueList)
+		}
+		return MakeArrayResult(_cbcca)
+	} else if len(_cbac) == 2 {
+		_cada := len(_bbeef)
+		_aagdc := len(_bbeef[0])
+		_bcca := _dbfd(_cbac[1], _cada, _aagdc)
+		_dbdbf := len(_bcca)
+		_bgfd := [][]Result{}
+		var _ffcce []Result
+		for _cdcec, _egga := range _bbeef {
+			if _cdcec < _dbdbf {
+				_ffcce = _bcca[_cdcec]
+			} else {
+				_ffcce = _badgg(MakeErrorResultType(ErrorTypeNA, ""), _aagdc)
+			}
+			_bgfd = append(_bgfd, _dafb([]Result{MakeListResult(_egga), MakeListResult(_ffcce)}).ValueList)
+		}
+		return MakeArrayResult(_bgfd)
+	} else if len(_cbac) == 3 {
+		_debe := len(_bbeef)
+		_ddge := len(_bbeef[0])
+		_gaead := _dbfd(_cbac[1], _debe, _ddge)
+		_bccf := _dbfd(_cbac[2], _debe, _ddge)
+		_gggd := len(_gaead)
+		_eceab := len(_bccf)
+		_dgfb := [][]Result{}
+		var _cabfb, _fcce []Result
+		for _gefa, _cggca := range _bbeef {
+			if _gefa < _gggd {
+				_cabfb = _gaead[_gefa]
+			} else {
+				_cabfb = _badgg(MakeErrorResultType(ErrorTypeNA, ""), _ddge)
+			}
+			if _gefa < _eceab {
+				_fcce = _bccf[_gefa]
+			} else {
+				_fcce = _badgg(MakeErrorResultType(ErrorTypeNA, ""), _ddge)
+			}
+			_dgfb = append(_dgfb, _dafb([]Result{MakeListResult(_cggca), MakeListResult(_cabfb), MakeListResult(_fcce)}).ValueList)
+		}
+		return MakeArrayResult(_dgfb)
 	}
 	return MakeErrorResultType(ErrorTypeValue, "")
 }
 
-// Vdb implements the Excel VDB function.
-func Vdb(args []Result) Result {
-	_gfbbc := len(args)
-	if _gfbbc < 5 || _gfbbc > 7 {
-		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0066\u0069\u0076\u0065\u0020a\u006e\u0064\u0020\u0073\u0065v\u0065\u006e")
+// DateDif is an implementation of the Excel DATEDIF() function.
+func DateDif(args []Result) Result {
+	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeString {
+		return MakeErrorResult("\u0044\u0041\u0054\u0045\u0044I\u0046\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077o\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u006e\u0064\u0020\u006f\u006e\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
 	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	_ceb := args[0].ValueNumber
+	_gce := args[1].ValueNumber
+	if _gce < _ceb {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0068\u0065\u0020\u0073\u0074\u0061r\u0074\u0020\u0064a\u0074\u0065\u0020\u0069s\u0020\u0067\u0072\u0065\u0061\u0074\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0074\u0068\u0065\u0020\u0065\u006e\u0064\u0020\u0064\u0061\u0074\u0065")
 	}
-	_bcec := args[0].ValueNumber
-	if _bcec < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044B \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 co\u0073t \u0074\u006f\u0020\u0062\u0065\u0020\u006eon\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0056\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_egcfc := args[1].ValueNumber
-	if _egcfc < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fbbe := args[2].ValueNumber
-	if _fbbe == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if _fbbe < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("V\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0074\u0061\u0072\u0074 p\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_bfge := args[3].ValueNumber
-	if _bfge < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065\u0073\u0073\u0020\u0074h\u0061n\u0020\u006f\u006e\u0065")
-	}
-	if args[4].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0056D\u0042\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0065\u006e\u0064 \u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_eeddd := args[4].ValueNumber
-	if _bfge > _eeddd {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020s\u0074\u0061\u0072\u0074\u0020\u0070\u0065r\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0056\u0044\u0042")
-	}
-	if _eeddd > _fbbe {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0065\u006e\u0064\u0020\u0070e\u0072i\u006f\u0064\u0020\u0066\u006f\u0072\u0020V\u0044\u0042")
-	}
-	_dffca := 2.0
-	if _gfbbc > 5 {
-		if args[5].Type == ResultTypeEmpty {
-			_dffca = 0.0
-		} else {
-			if args[5].Type != ResultTypeNumber {
-				return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-			}
-			_dffca = args[5].ValueNumber
-			if _dffca < 0 {
-				return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
-			}
-		}
-	}
-	_geab := false
-	if _gfbbc > 6 && args[6].Type != ResultTypeEmpty {
-		if args[6].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0056D\u0042\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020n\u006f\u005f\u0073\u0077\u0069\u0074\u0063\u0068\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-		}
-		_geab = args[6].ValueNumber != 0
-	}
-	_aagb := 0.0
-	_dfde := _cd.Floor(_bfge)
-	_efedf := _cd.Ceil(_eeddd)
-	if _geab {
-		for _fafb := _dfde + 1; _fafb <= _efedf; _fafb++ {
-			_efgc := _dfad(_bcec, _egcfc, _fbbe, _fafb, _dffca)
-			if _fafb == _dfde+1 {
-				_efgc *= _cd.Min(_eeddd, _dfde+1) - _bfge
-			} else if _fafb == _efedf {
-				_efgc *= _eeddd + 1 - _efedf
-			}
-			_aagb += _efgc
-		}
-	} else {
-		_fgaa := _fbbe
-		var _gafd float64
-		if !_dfgc(_bfge, _cd.Floor(_bfge)) {
-			if _dffca == 1 {
-				_aagc := _fbbe / 2
-				if _bfge > _aagc || _dfgc(_bfge, _aagc) {
-					_gafd = _bfge - _aagc
-					_bfge = _aagc
-					_eeddd -= _gafd
-					_fgaa++
-				}
-			}
-		}
-		if _dffca != 0 {
-			_bcec -= _gaed(_bcec, _egcfc, _fbbe, _fgaa, _bfge, _dffca)
-		}
-		_aagb = _gaed(_bcec, _egcfc, _fbbe, _fbbe-_bfge, _eeddd-_bfge, _dffca)
-	}
-	return MakeNumberResult(_aagb)
-}
-func _geba(_aead float64) float64 { return float64(int(_aead + 0.5)) }
-
-const _fdgc = 57356
-
-func _dacf(_ecfd Result) [][]Result {
-	switch _ecfd.Type {
-	case ResultTypeArray:
-		return _ecfd.ValueArray
-	case ResultTypeList:
-		return [][]Result{_ecfd.ValueList}
-	default:
-		return [][]Result{}
-	}
-}
-
-// Update returns the same object as updating sheet references does not affect ConstArrayExpr.
-func (_baa ConstArrayExpr) Update(q *_ef.UpdateQuery) Expression { return _baa }
-func _aceda(_fabb, _gdg float64, _gbg, _dbd int) float64 {
-	_cdag := _cdb(_fabb)
-	_bef := _cdb(_gdg)
-	_afbb := _bagf(_cdag, _bef, _gbg)
-	return _bed(_cdag, _afbb, _dbd)
-}
-
-// Update makes a reference to point to one of the neighboring cells after removing a row/column with respect to the update type.
-func (_dae CellRef) Update(q *_ef.UpdateQuery) Expression {
-	if q.UpdateCurrentSheet {
-		_dae._ecg = _dec(_dae._ecg, q)
-	}
-	return _dae
-}
-
-// Reference returns an invalid reference for Negate.
-func (_cgaee Negate) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-func (_afdg *plex) Lex(lval *yySymType) int {
-	_edag = true
-	_gbede := <-_afdg._afgb
-	if _gbede != nil {
-		lval._dfee = _gbede
-		return int(lval._dfee._dgfdea)
-	}
-	return 0
-}
-
-// Index implements the Excel INDEX function.
-func Index(args []Result) Result {
-	_bbgg := len(args)
-	if _bbgg < 2 || _bbgg > 3 {
-		return MakeErrorResult("\u0049\u004e\u0044E\u0058\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u006f\u006d\u0020\u006f\u006e\u0065\u0020\u0074\u006f\u0020\u0074\u0068\u0072\u0065\u0065\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_agcb := args[0]
-	if _agcb.Type != ResultTypeArray && _agcb.Type != ResultTypeList {
-		return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0066i\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_deda := args[1].AsNumber()
-	if _deda.Type != ResultTypeNumber {
-		return MakeErrorResult("I\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u006e\u0075\u006d\u0065\u0072\u0069\u0063 \u0072\u006f\u0077\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_egfc := int(_deda.ValueNumber) - 1
-	_beag := -1
-	if _bbgg == 3 && args[2].Type != ResultTypeEmpty {
-		_cggg := args[2].AsNumber()
-		if _cggg.Type != ResultTypeNumber {
-			return MakeErrorResult("I\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u006e\u0075\u006d\u0065\u0072\u0069\u0063 \u0063\u006f\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-		}
-		_beag = int(_cggg.ValueNumber) - 1
-	}
-	if _egfc == -1 && _beag == -1 {
-		return MakeErrorResult("\u0049\u004e\u0044EX\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072o\u0077 \u006fr\u0020\u0063\u006f\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	var _ebba []Result
-	if _agcb.Type == ResultTypeArray {
-		_gcgc := _agcb.ValueArray
-		if _egfc < -1 || _egfc >= len(_gcgc) {
-			return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0072o\u0077\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
-		}
-		if _egfc == -1 {
-			if _beag >= len(_gcgc[0]) {
-				return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
-			}
-			_fdbg := [][]Result{}
-			for _, _cgaede := range _gcgc {
-				_daggg := _cgaede[_beag]
-				if _daggg.Type == ResultTypeEmpty {
-					_daggg = MakeNumberResult(0)
-				}
-				_fdbg = append(_fdbg, []Result{_daggg})
-			}
-			return MakeArrayResult(_fdbg)
-		}
-		_ebba = _gcgc[_egfc]
-	} else {
-		_faeg := _agcb.ValueList
-		if _egfc < -1 || _egfc >= 1 {
-			return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0072o\u0077\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
-		}
-		if _egfc == -1 {
-			if _beag >= len(_faeg) {
-				return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
-			}
-			_bbge := _faeg[_beag]
-			if _bbge.Type == ResultTypeEmpty {
-				_bbge = MakeNumberResult(0)
-			}
-			return _bbge
-		}
-		_ebba = _faeg
-	}
-	if _beag < -1 || _beag > len(_ebba) {
-		return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
-	}
-	if _beag == -1 {
-		_ggea := []Result{}
-		for _, _bcga := range _ebba {
-			if _bcga.Type == ResultTypeEmpty {
-				_ggea = append(_ggea, MakeNumberResult(0))
-			} else {
-				_ggea = append(_ggea, _bcga)
-			}
-		}
-		return MakeArrayResult([][]Result{_ggea})
-	}
-	_bgag := _ebba[_beag]
-	if _bgag.Type == ResultTypeEmpty {
+	if _gce == _ceb {
 		return MakeNumberResult(0)
 	}
-	return _bgag
-}
-
-const _abgc = 57367
-
-func (_ffb BinOpType) String() string {
-	if _ffb >= BinOpType(len(_bgd)-1) {
-		return _cb.Sprintf("\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0028\u0025\u0064\u0029", _ffb)
+	_cea := _bf.ToLower(args[2].ValueString)
+	if _cea == "\u0064" {
+		return MakeNumberResult(_gce - _ceb)
 	}
-	return _bcc[_bgd[_ffb]:_bgd[_ffb+1]]
+	_efg := _cgf(_ceb)
+	_gga := _cgf(_gce)
+	_aab, _abc, _fgc := _efg.Date()
+	_gaed, _ggf, _fcb := _gga.Date()
+	_bdb := int(_abc)
+	_bcf := int(_ggf)
+	var _faf float64
+	switch _cea {
+	case "\u0079":
+		_faf = float64(_gaed - _aab)
+		if _bcf < _bdb || (_bcf == _bdb && _fcb < _fgc) {
+			_faf--
+		}
+	case "\u006d":
+		_ffbg := _gaed - _aab
+		_cbc := _bcf - _bdb
+		if _fcb < _fgc {
+			_cbc--
+		}
+		if _cbc < 0 {
+			_ffbg--
+			_cbc += 12
+		}
+		_faf = float64(_ffbg*12 + _cbc)
+	case "\u006d\u0064":
+		_cec := _bcf
+		if _fcb < _fgc {
+			_cec--
+		}
+		_faf = float64(int(_gce - _dbeg(_gaed, _cec, _fgc)))
+	case "\u0079\u006d":
+		_faf = float64(_bcf - _bdb)
+		if _fcb < _fgc {
+			_faf--
+		}
+		if _faf < 0 {
+			_faf += 12
+		}
+	case "\u0079\u0064":
+		_fcg := _gaed
+		if _bcf < _bdb || (_bcf == _bdb && _fcb < _fgc) {
+			_fcg--
+		}
+		_faf = float64(int(_gce - _dbeg(_fcg, _bdb, _fgc)))
+	default:
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0069\u006e\u0074e\u0072\u0076\u0061\u006c\u0020\u0076\u0061\u006c\u0075\u0065")
+	}
+	return MakeNumberResult(_faf)
 }
 
-// LookupFunctionComplex looks up and returns a complex function or nil.
-func LookupFunctionComplex(name string) FunctionComplex {
-	_febda.Lock()
-	defer _febda.Unlock()
-	if _fadbb, _bgcae := _gecbg[name]; _bgcae {
-		return _fadbb
+var _aebe = [...]uint8{0, 20, 37, 60, 78, 96}
+
+func (_gggbb *Lexer) Next() *node {
+	_gggbb._fffg.Lock()
+	defer _gggbb._fffg.Unlock()
+	if len(_gggbb._bacc) > 0 {
+		_faae := _gggbb._bacc[0]
+		_gggbb._bacc = _gggbb._bacc[1:]
+		return _faae
 	}
-	return nil
+	return _gggbb.nextRaw()
 }
+
+// Price implements the Excel PRICE function.
+func Price(args []Result) Result {
+	_gaeg := len(args)
+	if _gaeg != 6 && _gaeg != 7 {
+		return MakeErrorResult("\u0050\u0052I\u0043\u0045\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020o\u0072\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_aaebd, _gafd, _adef := _dbda(args[0], args[1], "\u0050\u0052\u0049C\u0045")
+	if _adef.Type == ResultTypeError {
+		return _adef
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052\u0049CE\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072a\u0074e\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_fabd := args[2].ValueNumber
+	if _fabd < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u006eo\u0074\u0020\u0062\u0065\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("P\u0052\u0049\u0043\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0079\u0069\u0065\u006c\u0064\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
+	}
+	_bcgd := args[3].ValueNumber
+	if _bcgd < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0079\u0069\u0065\u006c\u0064 \u0074\u006f\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	if args[4].Type != ResultTypeNumber {
+		return MakeErrorResult("P\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0065\u0064em\u0070\u0074\u0069\u006fn\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_bcbd := args[4].ValueNumber
+	if _bcbd <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073 \u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e \u0074\u006f\u0020\u0062\u0065 p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ebaa := args[5]
+	if _ebaa.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0066\u0072\u0065\u0071\u0075e\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_gcafb := _ebaa.ValueNumber
+	if !_baeg(_gcafb) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
+	}
+	_bbgc := 0
+	if _gaeg == 7 && args[6].Type != ResultTypeEmpty {
+		if args[6].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050\u0052\u0049C\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_bbgc = int(args[6].ValueNumber)
+		if !_facb(_bbgc) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069s\u0020a\u0072g\u0075m\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0050\u0052\u0049\u0043\u0045")
+		}
+	}
+	_eegd, _adef := _ffd(_aaebd, _gafd, _fabd, _bcgd, _bcbd, _gcafb, _bbgc)
+	if _adef.Type == ResultTypeError {
+		return _adef
+	}
+	return MakeNumberResult(_eegd)
+}
+
+var _caabd = [...]int{2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36}
+
 func init() {
 	RegisterFunction("\u0041\u004e\u0044", And)
 	RegisterFunction("\u0046\u0041\u004cS\u0045", False)
@@ -6914,219 +3858,456 @@ func init() {
 	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0058\u004fR", Xor)
 }
 
-// GetLabelPrefix returns an empty string for the invalid reference context.
-func (_ebgd *ivr) GetLabelPrefix(cellRef string) string { return "" }
+const _aee = _fgb + "\u0020\u0028\u0028[0\u002d\u0039\u005d\u0029\u002b\u0029\u002c\u0020\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
 
-// Mduration implements the Excel MDURATION function.
-func Mduration(args []Result) Result {
-	_fdee, _eeg := _ebaba(args, "\u004dD\u0055\u0052\u0041\u0054\u0049\u004fN")
-	if _eeg.Type == ResultTypeError {
-		return _eeg
+// SumIfs implements the SUMIFS function.
+func SumIfs(args []Result) Result {
+	_gecd := _aaea(args, true, "\u0053\u0055\u004d\u0049\u0046\u0053")
+	if _gecd.Type != ResultTypeEmpty {
+		return _gecd
 	}
-	_fgf := _fdee._aabe
-	_cfga := _fdee._cgbe
-	_aefbc := _fdee._fddf
-	_cffb := _fdee._fbgc
-	_afad := _fdee._adbc
-	_dgdg := _fdee._edcb
-	_fddc := _cgde(_fgf, _cfga, _aefbc, _cffb, _afad, _dgdg)
-	if _fddc.Type == ResultTypeError {
-		return _fddc
+	_dacf := _cdgb(args[1:])
+	_cagb := 0.0
+	_dfegg := _gbddgb(args[0])
+	for _, _gfag := range _dacf {
+		_cagb += _dfegg[_gfag._daffc][_gfag._gbebc].ValueNumber
 	}
-	_egcgc := _fddc.ValueNumber / (1.0 + _cffb/_afad)
-	return MakeNumberResult(_egcgc)
+	return MakeNumberResult(float64(_cagb))
 }
 
-const _faacc = 57358
-const _gddd = 57360
+// IsNA is an implementation of the Excel ISNA() function.
+func IsNA(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u004e\u0041\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeError && args[0].ValueString == "\u0023\u004e\u002f\u0041")
+}
 
-func _ecgb(_bedgf []Result, _bgaf countMode) float64 {
-	_bgfe := 0.0
-	for _, _aceeg := range _bedgf {
-		switch _aceeg.Type {
-		case ResultTypeNumber:
-			if _bgaf == _eaafe || (_bgaf == _cgegb && !_aceeg.IsBoolean) {
-				_bgfe++
+// Dollarfr implements the Excel DOLLARFR function.
+func Dollarfr(args []Result) Result {
+	_bfbf, _ggae, _abdf := _dbad(args, "\u0044\u004f\u004c\u004c\u0041\u0052\u0046\u0052")
+	if _abdf.Type == ResultTypeError {
+		return _abdf
+	}
+	if _ggae == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0044\u004f\u004c\u004c\u0041R\u0046\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066r\u0061\u0063\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if _bfbf == 0 {
+		return MakeNumberResult(0)
+	}
+	_ebagg := _bfbf < 0
+	if _ebagg {
+		_bfbf = -_bfbf
+	}
+	_afaa := float64(int(_bfbf))
+	_dfee := args[0].Value()
+	_bffdb := _bf.Split(_dfee, "\u002e")
+	_cdfc := 0.0
+	if len(_bffdb) > 1 {
+		var _fagg error
+		_cdbca := _bffdb[1]
+		_cdfc, _fagg = _d.ParseFloat(_cdbca, 64)
+		if _fagg != nil {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006fr \u0044\u004f\u004cL\u0041R\u0046\u0052")
+		}
+		_dfgg := float64(len(_cdbca))
+		_cdfc /= _aca.Pow(10, _dfgg)
+	}
+	_fgff := _cdfc*_ggae/_aca.Pow(10, float64(int(_aca.Log10(_ggae)))+1) + _afaa
+	if _ebagg {
+		_fgff = -_fgff
+	}
+	return MakeNumberResult(_fgff)
+}
+
+// ListValues converts an array to a list or returns a lists values. This is used
+// for functions that can accept an array, but don't care about ordering to
+// reuse the list function logic.
+func (_geef Result) ListValues() []Result {
+	if _geef.Type == ResultTypeArray {
+		_dadef := []Result{}
+		for _, _cbec := range _geef.ValueArray {
+			for _, _gbffd := range _cbec {
+				_dadef = append(_dadef, _gbffd)
 			}
-		case ResultTypeList, ResultTypeArray:
-			_bgfe += _ecgb(_aceeg.ListValues(), _bgaf)
-		case ResultTypeString:
-			if _bgaf == _eaafe {
-				_bgfe++
-			}
+		}
+		return _dadef
+	}
+	if _geef.Type == ResultTypeList {
+		return _geef.ValueList
+	}
+	return nil
+}
+func _egdc(_eae, _eea int) int {
+	if _eea == 2 && _cgec(_eae) {
+		return 29
+	} else {
+		return _bcg[_eea-1]
+	}
+}
+func _dbcgg(_eeffg Context, _fdgbbb Evaluator, _cgaaf, _dadeg string) Result {
+	_ffeee, _abggg := _de.ParseCellReference(_cgaaf)
+	if _abggg != nil {
+		return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0061bl\u0065\u0020\u0074\u006f\u0020\u0070\u0061\u0072\u0073e\u0020r\u0061n\u0067e\u0020\u0025\u0073\u003a\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0025\u0073", _cgaaf, _abggg.Error()))
+	}
+	_abaeb, _edceb := _ffeee.ColumnIdx, _ffeee.RowIdx
+	_bcdfa, _bbfeb := _de.ParseCellReference(_dadeg)
+	if _bbfeb != nil {
+		return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0061bl\u0065\u0020\u0074\u006f\u0020\u0070\u0061\u0072\u0073e\u0020r\u0061n\u0067e\u0020\u0025\u0073\u003a\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0025\u0073", _dadeg, _bbfeb.Error()))
+	}
+	_eabd, _acgd := _bcdfa.ColumnIdx, _bcdfa.RowIdx
+	_ccdfe := [][]Result{}
+	for _gggfbf := _edceb; _gggfbf <= _acgd; _gggfbf++ {
+		_fggdd := []Result{}
+		for _eeda := _abaeb; _eeda <= _eabd; _eeda++ {
+			_dfcdf := _eeffg.Cell(_a.Sprintf("\u0025\u0073\u0025\u0064", _de.IndexToColumn(_eeda), _gggfbf), _fdgbbb)
+			_fggdd = append(_fggdd, _dfcdf)
+		}
+		_ccdfe = append(_ccdfe, _fggdd)
+	}
+	if len(_ccdfe) == 1 {
+		if len(_ccdfe[0]) == 1 {
+			return _ccdfe[0][0]
+		}
+		return MakeListResult(_ccdfe[0])
+	}
+	return MakeArrayResult(_ccdfe)
+}
+
+// Cell is an implementation of the Excel CELL function that returns information
+// about the formatting, location, or contents of a cell.
+func Cell(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 && len(args) != 2 {
+		return MakeErrorResult("\u0043\u0045\u004cL \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_fadcg := args[0].AsString()
+	if _fadcg.Type != ResultTypeString {
+		return MakeErrorResult("\u0043\u0045\u004c\u004c\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065 \u0073t\u0072\u0069\u006e\u0067")
+	}
+	_afag := "\u0041\u0031"
+	if len(args) == 2 {
+		_adcb := args[1].Ref
+		if _adcb.Type != ReferenceTypeCell {
+			return MakeErrorResult("\u0043\u0045\u004c\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064 \u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
+		}
+		_afag = _adcb.Value
+	}
+	switch _fadcg.ValueString {
+	case "\u0061d\u0064\u0072\u0065\u0073\u0073":
+		_dddbg, _cbaf := _de.ParseCellReference(_afag)
+		if _cbaf != nil {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _afag)
+		}
+		_ebbe := "\u0024" + _dddbg.Column + "\u0024" + _d.Itoa(int(_dddbg.RowIdx))
+		if _dddbg.SheetName != "" {
+			_ebbe = _dddbg.SheetName + "\u0021" + _ebbe
+		}
+		return MakeStringResult(_ebbe)
+	case "\u0063\u006f\u006c":
+		_dbbee, _ebaccb := _de.ParseCellReference(_afag)
+		if _ebaccb != nil {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _afag)
+		}
+		return MakeNumberResult(float64(_dbbee.ColumnIdx + 1))
+	case "\u0063\u006f\u006co\u0072":
+		_fbbg := _bf.Contains(ctx.GetFormat(_afag), "\u005b\u0052\u0045D\u005d")
+		return MakeBoolResult(_fbbg)
+	case "\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073":
+		return args[1]
+	case "\u0066\u0069\u006c\u0065\u006e\u0061\u006d\u0065":
+		return MakeStringResult(ctx.GetFilename())
+	case "\u0066\u006f\u0072\u006d\u0061\u0074":
+		_ddfde := "\u0047"
+		_bbdf := ctx.GetFormat(_afag)
+		if _bbdf == "\u0047e\u006e\u0065\u0072\u0061\u006c" || _bdbb.MatchString(_bbdf) {
+			_ddfde = "\u0046\u0030"
+		} else if _bbdf == "\u0030\u0025" {
+			_ddfde = "\u0050\u0030"
+		} else if _bbdf == "\u004d\u004d\u004d\u0020\u0044\u0044" {
+			_ddfde = "\u0044\u0032"
+		} else if _bbdf == "\u004d\u004d\u002fY\u0059" {
+			_ddfde = "\u0044\u0033"
+		} else if _bbdf == "\u004d\u004d\u002f\u0044D/\u0059\u0059\u005c\u0020\u0048\u0048\u003a\u004d\u004d\u005c\u0020\u0041\u004d\u002fP\u004d" || _bbdf == "M\u004d/\u0044\u0044\u002f\u0059\u0059\u0059\u0059\u005c \u0048\u0048\u003a\u004dM:\u0053\u0053" {
+			_ddfde = "\u0044\u0034"
+		} else if _bbdf == "\u004d\u004d\u005c\u002d\u0044\u0044" {
+			_ddfde = "\u0044\u0035"
+		} else if _bbdf == "\u0048H\u003aM\u004d\u003a\u0053\u0053\u005c\u0020\u0041\u004d\u002f\u0050\u004d" {
+			_ddfde = "\u0044\u0036"
+		} else if _bbdf == "\u0048\u0048\u003aM\u004d\u005c\u0020\u0041\u004d\u002f\u0050\u004d" {
+			_ddfde = "\u0044\u0037"
+		} else if _bbdf == "\u0048\u0048\u003a\u004d\u004d\u003a\u0053\u0053" {
+			_ddfde = "\u0044\u0038"
+		} else if _bbdf == "\u0048\u0048\u003aM\u004d" {
+			_ddfde = "\u0044\u0039"
+		} else if _cagfe.MatchString(_bbdf) {
+			_ddfde = "\u002e\u0030"
+		} else if _gecf.MatchString(_bbdf) {
+			_ddfde = "\u002e\u0030\u0028\u0029"
+		} else if _bdba.MatchString(_bbdf) {
+			_ddfde = "\u0043\u0030"
+		} else if _gecg.MatchString(_bbdf) || _bcgfa.MatchString(_bbdf) {
+			_ddfde = "\u0044\u0031"
+		} else if _abebf := _cbea.FindStringSubmatch(_bbdf); len(_abebf) > 1 {
+			_ddfde = "\u0046" + _d.Itoa(len(_abebf[1]))
+		} else if _fega := _egdgg.FindStringSubmatch(_bbdf); len(_fega) > 1 {
+			_ddfde = "\u002e" + _d.Itoa(len(_fega[2]))
+		} else if _fdee := _ddgd.FindStringSubmatch(_bbdf); len(_fdee) > 1 {
+			_ddfde = "\u0050" + _d.Itoa(len(_fdee[2]))
+		} else if _bgga := _beac.FindStringSubmatch(_bbdf); len(_bgga) > 1 {
+			_ddfde = "\u0043" + _cgba(_bgga, 1)
+		} else if _dece := _eaed.FindStringSubmatch(_bbdf); len(_dece) > 1 {
+			_ddfde = "\u0043" + _cgba(_dece, 1)
+		} else if _dgcd := _adeb.FindStringSubmatch(_bbdf); len(_dgcd) > 1 {
+			_ddfde = "\u002e" + _cgba(_dgcd, 1) + "\u0028\u0029"
+		} else if _bdeb := _dgfge.FindStringSubmatch(_bbdf); len(_bdeb) > 1 {
+			_ddfde = "\u002e" + _cgba(_bdeb, 1)
+		} else if _bbed := _cfdb.FindStringSubmatch(_bbdf); len(_bbed) > 1 {
+			_ddfde = "\u0053" + _cgba(_bbed, 3)
+		}
+		if _ddfde != "\u0047" && _bf.Contains(_bbdf, "\u005b\u0052\u0045D\u005d") {
+			_ddfde += "\u002d"
+		}
+		return MakeStringResult(_ddfde)
+	case "p\u0061\u0072\u0065\u006e\u0074\u0068\u0065\u0073\u0065\u0073":
+		_cddf := ctx.GetFormat(_afag)
+		if _ebed.MatchString(_cddf) {
+			return MakeNumberResult(1)
+		} else {
+			return MakeNumberResult(0)
+		}
+	case "\u0070\u0072\u0065\u0066\u0069\u0078":
+		return MakeStringResult(ctx.GetLabelPrefix(_afag))
+	case "\u0070r\u006f\u0074\u0065\u0063\u0074":
+		_beef := 0.0
+		if ctx.GetLocked(_afag) {
+			_beef = 1.0
+		}
+		return MakeNumberResult(_beef)
+	case "\u0072\u006f\u0077":
+		_dbadc, _dfge := _de.ParseCellReference(_afag)
+		if _dfge != nil {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _afag)
+		}
+		return MakeNumberResult(float64(_dbadc.RowIdx))
+	case "\u0074\u0079\u0070\u0065":
+		switch args[1].Type {
 		case ResultTypeEmpty:
-			if _bgaf == _bgdf {
-				_bgfe++
-			}
-		}
-	}
-	return _bgfe
-}
-func _cdb(_dba float64) _ee.Time {
-	_bgfc := int64((_dba - _dfc) * _acga)
-	return _ee.Unix(0, _bgfc).UTC()
-}
-func _dfg() evCache {
-	_efd := evCache{}
-	_efd._fa = make(map[string]Result)
-	_efd._gg = &_ge.Mutex{}
-	return _efd
-}
-
-const _cbgbb = 57354
-
-// NewError constructs a new error expression from a string.
-func NewError(v string) Expression { return Error{_aebf: v} }
-func _fdfd(_fecfg Result) bool {
-	_cade := _fecfg.Type
-	return _cade != ResultTypeArray && _cade != ResultTypeList
-}
-
-// MakeNumberResult constructs a number result.
-func MakeNumberResult(v float64) Result {
-	if v == _cd.Copysign(0, -1) {
-		v = 0
-	}
-	return Result{Type: ResultTypeNumber, ValueNumber: v}
-}
-
-// GCD implements the Excel GCD() function which returns the greatest common
-// divisor of a range of numbers.
-func GCD(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0047\u0043D(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0061t \u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_gaac := []float64{}
-	for _, _afda := range args {
-		switch _afda.Type {
+			return MakeStringResult("\u0062")
 		case ResultTypeString:
-			_deddf := _afda.AsNumber()
-			if _deddf.Type != ResultTypeNumber {
-				return MakeErrorResult("\u0047\u0043D(\u0029\u0020\u006fn\u006c\u0079\u0020\u0061cce\u0070ts\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-			}
-			_gaac = append(_gaac, _deddf.ValueNumber)
-		case ResultTypeList, ResultTypeArray:
-			_cbbd := GCD(_afda.ListValues())
-			if _cbbd.Type != ResultTypeNumber {
-				return _cbbd
-			}
-			_gaac = append(_gaac, _cbbd.ValueNumber)
-		case ResultTypeNumber:
-			_gaac = append(_gaac, _afda.ValueNumber)
-		case ResultTypeError:
-			return _afda
+			return MakeStringResult("\u006c")
 		default:
-			return MakeErrorResult(_cb.Sprintf("\u0047\u0043\u0044()\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072t\u0065d\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _afda.Type))
+			return MakeStringResult("\u0076")
+		}
+	case "\u0077\u0069\u0064t\u0068":
+		_abac, _degbb := _de.ParseCellReference(_afag)
+		if _degbb != nil {
+			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _afag)
+		}
+		if _abac.SheetName == "" {
+			return MakeNumberResult(ctx.GetWidth(int(_abac.ColumnIdx)))
+		} else {
+			return MakeNumberResult(ctx.Sheet(_abac.SheetName).GetWidth(int(_abac.ColumnIdx)))
 		}
 	}
-	if _gaac[0] < 0 {
-		return MakeErrorResult("\u0047\u0043D\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	if len(_gaac) == 1 {
-		return MakeNumberResult(_gaac[0])
-	}
-	_eccf := _gaac[0]
-	for _cdff := 1; _cdff < len(_gaac); _cdff++ {
-		if _gaac[_cdff] < 0 {
-			return MakeErrorResult("\u0047\u0043D\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-		}
-		_eccf = _bcad(_eccf, _gaac[_cdff])
-	}
-	return MakeNumberResult(_eccf)
+	return MakeErrorResult("\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072g\u0075m\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0043\u0045\u004c\u004c\u003a\u0020" + _fadcg.ValueString)
 }
 
-// Eval evaluates and returns the result of the NamedRangeRef reference.
-func (_bedda NamedRangeRef) Eval(ctx Context, ev Evaluator) Result {
-	_gfece := ctx.NamedRange(_bedda._ffead)
-	_gadgb := _gfece.Value
-	if _cecfa, _ebdd := ev.GetFromCache(_gadgb); _ebdd {
-		return _cecfa
-	}
-	_bgbab := _ea.Split(_gadgb, "\u0021")
-	if len(_bgbab) != 2 {
-		return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006e\u0061\u006de\u0064 \u0072\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0025\u0073", _gadgb))
-	}
-	_beeae := ctx.Sheet(_bgbab[0])
-	_edgg := _ea.Split(_bgbab[1], "\u003a")
-	switch len(_edgg) {
-	case 1:
-		_aegab := ev.Eval(_beeae, _edgg[0])
-		ev.SetCache(_gadgb, _aegab)
-		return _aegab
-	case 2:
-		_dfcc := _bgggd(_beeae, ev, _edgg[0], _edgg[1])
-		ev.SetCache(_gadgb, _dfcc)
-		return _dfcc
-	}
-	return MakeErrorResult(_cb.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070e \u0025\u0073", _gfece.Type))
+// NewBinaryExpr constructs a new binary expression with a given operator.
+func NewBinaryExpr(lhs Expression, op BinOpType, rhs Expression) Expression {
+	return BinaryExpr{_db: lhs, _cg: rhs, _df: op}
 }
-func _fcfd(_afee, _cgcc Result, _eagca string) (float64, float64, Result) {
-	_egb, _ecd := _bgg(_afee, "\u0073e\u0074t\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065", _eagca)
-	if _ecd.Type == ResultTypeError {
-		return 0, 0, _ecd
-	}
-	_bbb, _ecd := _bgg(_cgcc, "\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065", _eagca)
-	if _ecd.Type == ResultTypeError {
-		return 0, 0, _ecd
-	}
-	if _egb >= _bbb {
-		return 0, 0, MakeErrorResultType(ErrorTypeNum, _eagca+"\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u006cat\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
-	}
-	return _egb, _bbb, _fcc
+
+type durationArgs struct {
+	_cdbc float64
+	_fef  float64
+	_bgec float64
+	_cgeb float64
+	_fcgc float64
+	_dfcb int
 }
-func _edeb(_gdcd []Result, _gfabe bool) Result {
-	_cbfc := "\u004d\u0049\u004e"
-	if _gfabe {
-		_cbfc = "\u004d\u0049\u004e\u0041"
+
+// Eval evaluates a horizontal range with prefix returning a list of results or an error.
+func (_bdgc PrefixHorizontalRange) Eval(ctx Context, ev Evaluator) Result {
+	_fbfd := _bdgc._aaaeb.Reference(ctx, ev)
+	switch _fbfd.Type {
+	case ReferenceTypeSheet:
+		if _bedge(_fbfd, ctx) {
+			return MakeErrorResultType(ErrorTypeName, _a.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _fbfd.Value))
+		}
+		_afacf := _bdgc.horizontalRangeReference(_fbfd.Value)
+		if _ggggg, _bcgbc := ev.GetFromCache(_afacf); _bcgbc {
+			return _ggggg
+		}
+		_geed := ctx.Sheet(_fbfd.Value)
+		_aeda, _efea := _daeef(_geed, _bdgc._bfcaf, _bdgc._geec)
+		_ggea := _dbcgg(_geed, ev, _aeda, _efea)
+		ev.SetCache(_afacf, _ggea)
+		return _ggea
+	default:
+		return MakeErrorResult(_a.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _fbfd.Type))
 	}
-	if len(_gdcd) == 0 {
-		return MakeErrorResult(_cbfc + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061s\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+}
+func _ab(_ef, _bfc [][]Result) bool {
+	if len(_ef) != len(_bfc) {
+		return false
 	}
-	_aaabf := _cd.MaxFloat64
-	for _, _gegfg := range _gdcd {
-		switch _gegfg.Type {
-		case ResultTypeNumber:
-			if (_gfabe || !_gegfg.IsBoolean) && _gegfg.ValueNumber < _aaabf {
-				_aaabf = _gegfg.ValueNumber
-			}
-		case ResultTypeList, ResultTypeArray:
-			_cedaf := _edeb(_gegfg.ListValues(), _gfabe)
-			if _cedaf.ValueNumber < _aaabf {
-				_aaabf = _cedaf.ValueNumber
-			}
-		case ResultTypeEmpty:
-		case ResultTypeString:
-			_dbaa := 0.0
-			if _gfabe {
-				_dbaa = _gegfg.AsNumber().ValueNumber
-			}
-			if _dbaa < _aaabf {
-				_aaabf = _dbaa
-			}
-		default:
-			_db.Log.Debug("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020"+_cbfc+"\u0028\u0029\u0020\u0061rg\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _gegfg.Type)
+	for _ca := range _ef {
+		if len(_ef[_ca]) != len(_bfc[_ca]) {
+			return false
 		}
 	}
-	if _aaabf == _cd.MaxFloat64 {
-		_aaabf = 0
-	}
-	return MakeNumberResult(_aaabf)
+	return true
 }
 
-const _cbfdd = 57349
+// Substitute is an implementation of the Excel SUBSTITUTE function.
+func Substitute(args []Result) Result {
+	_egabf := len(args)
+	if _egabf != 3 && _egabf != 4 {
+		return MakeErrorResult("\u0053\u0055\u0042\u0053\u0054\u0049\u0054U\u0054\u0045\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_geadd, _afeeg := _fgcd(args[0], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u0074\u0065\u0078\u0074")
+	if _afeeg.Type == ResultTypeError {
+		return _afeeg
+	}
+	_ececg, _afeeg := _fgcd(args[1], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u006f\u006c\u0064\u0020\u0074\u0065\u0078\u0074")
+	if _afeeg.Type == ResultTypeError {
+		return _afeeg
+	}
+	_eggad, _afeeg := _fgcd(args[2], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u006e\u0065\u0077\u0020\u0074\u0065\u0078\u0074")
+	if _afeeg.Type == ResultTypeError {
+		return _afeeg
+	}
+	_dafdda := 0
+	if _egabf == 3 {
+		return MakeStringResult(_bf.Replace(_geadd, _ececg, _eggad, -1))
+	} else {
+		_ecfad, _ecgfg := _adgac(args[3], "\u0053\u0055\u0042\u0053\u0054\u0049\u0054\u0055\u0054\u0045", "\u0069\u006e\u0073t\u0061\u006e\u0063\u0065\u005f\u006e\u0075\u006d")
+		if _ecgfg.Type == ResultTypeError {
+			return _ecgfg
+		}
+		_dafdda = int(_ecfad)
+		if _dafdda < 1 {
+			return MakeErrorResult("\u0069\u006es\u0074\u0061\u006e\u0063e\u005f\u006eu\u006d\u0020\u0073\u0068\u006f\u0075\u006c\u0064 \u0062\u0065\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e \u007a\u0065\u0072\u006f")
+		}
+		_egae := _geadd
+		_fgbd := _dafdda
+		_cccg := -1
+		_cbdad := len(_ececg)
+		_fedf := 0
+		for {
+			_fgbd--
+			_agfce := _bf.Index(_egae, _ececg)
+			if _agfce == -1 {
+				_cccg = -1
+				break
+			} else {
+				_cccg = _agfce + _fedf
+				if _fgbd == 0 {
+					break
+				}
+				_acfa := _cbdad + _agfce
+				_fedf += _acfa
+				_egae = _egae[_acfa:]
+			}
+		}
+		if _cccg == -1 {
+			return MakeStringResult(_geadd)
+		} else {
+			_edgad := _geadd[:_cccg]
+			_dagc := _geadd[_cccg+_cbdad:]
+			return MakeStringResult(_edgad + _eggad + _dagc)
+		}
+	}
+}
 
+// Yieldmat implements the Excel YIELDMAT function.
+func Yieldmat(args []Result) Result {
+	_gegg := len(args)
+	if _gegg != 5 && _gegg != 6 {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0069v\u0065\u0020\u006f\u0072\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_dacc, _fcgda, _afcc := _dbda(args[0], args[1], "\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054")
+	if _afcc.Type == ResultTypeError {
+		return _afcc
+	}
+	_fggg, _afcc := _ged(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054")
+	if _afcc.Type == ResultTypeError {
+		return _afcc
+	}
+	if _fggg >= _dacc {
+		return MakeErrorResult("\u0059\u0049\u0045\u004cD\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0062\u0065\u0066\u006fr\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049E\u004c\u0044\u004d\u0041T\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_ffba := args[3].ValueNumber
+	if _ffba < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0049\u0045\u004c\u0044M\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
+	}
+	if args[4].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_ffea := args[4].ValueNumber
+	if _ffea <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "Y\u0049\u0045\u004c\u0044\u004d\u0041T\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0072\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069v\u0065")
+	}
+	_caaf := 0
+	if _gegg == 6 && args[5].Type != ResultTypeEmpty {
+		if args[5].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0059I\u0045\u004cD\u004d\u0041\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_caaf = int(args[5].ValueNumber)
+		if !_facb(_caaf) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0059\u0049\u0045L\u0044\u004d\u0041\u0054")
+		}
+	}
+	_ebbc, _afcc := _gacb(_fggg, _fcgda, _caaf)
+	if _afcc.Type == ResultTypeError {
+		return _afcc
+	}
+	_dgcf, _afcc := _gacb(_fggg, _dacc, _caaf)
+	if _afcc.Type == ResultTypeError {
+		return _afcc
+	}
+	_fbdd, _afcc := _gacb(_dacc, _fcgda, _caaf)
+	if _afcc.Type == ResultTypeError {
+		return _afcc
+	}
+	_aabf := 1 + _ebbc*_ffba
+	_aabf /= _ffea/100 + _dgcf*_ffba
+	_aabf--
+	_aabf /= _fbdd
+	return MakeNumberResult(_aabf)
+}
+
+// Large implements the Excel LARGE function.
+func Large(args []Result) Result { return _bbcd(args, true) }
+
+// NewPrefixHorizontalRange constructs a new full rows range with prefix.
+func NewPrefixHorizontalRange(pfx Expression, v string) Expression {
+	_dabdg := _bf.Split(v, "\u003a")
+	if len(_dabdg) != 2 {
+		return nil
+	}
+	_aceb, _ := _d.Atoi(_dabdg[0])
+	_bdfeg, _ := _d.Atoi(_dabdg[1])
+	if _aceb > _bdfeg {
+		_aceb, _bdfeg = _bdfeg, _aceb
+	}
+	return PrefixHorizontalRange{_aaaeb: pfx, _bfcaf: _aceb, _geec: _bdfeg}
+}
 func init() {
-	_ffefa = _gf.New(_gf.NewSource(_ee.Now().UnixNano()))
-	RegisterFunction("\u0041\u0042\u0053", _fdbb("\u0041\u0053\u0049\u004e", _cd.Abs))
-	RegisterFunction("\u0041\u0043\u004f\u0053", _fdbb("\u0041\u0053\u0049\u004e", _cd.Acos))
-	RegisterFunction("\u0041\u0043\u004fS\u0048", _fdbb("\u0041\u0053\u0049\u004e", _cd.Acosh))
-	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0041\u0043\u004f\u0054", _fdbb("\u0041\u0043\u004f\u0054", func(_afff float64) float64 { return _cd.Pi/2 - _cd.Atan(_afff) }))
-	RegisterFunction("_\u0078\u006c\u0066\u006e\u002e\u0041\u0043\u004f\u0054\u0048", _fdbb("\u0041\u0043\u004fT\u0048", func(_adbcd float64) float64 { return _cd.Atanh(1 / _adbcd) }))
+	_egcf = _gb.New(_gb.NewSource(_ad.Now().UnixNano()))
+	RegisterFunction("\u0041\u0042\u0053", _aabc("\u0041\u0053\u0049\u004e", _aca.Abs))
+	RegisterFunction("\u0041\u0043\u004f\u0053", _aabc("\u0041\u0053\u0049\u004e", _aca.Acos))
+	RegisterFunction("\u0041\u0043\u004fS\u0048", _aabc("\u0041\u0053\u0049\u004e", _aca.Acosh))
+	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0041\u0043\u004f\u0054", _aabc("\u0041\u0043\u004f\u0054", func(_eccg float64) float64 { return _aca.Pi/2 - _aca.Atan(_eccg) }))
+	RegisterFunction("_\u0078\u006c\u0066\u006e\u002e\u0041\u0043\u004f\u0054\u0048", _aabc("\u0041\u0043\u004fT\u0048", func(_geff float64) float64 { return _aca.Atanh(1 / _geff) }))
 	RegisterFunction("\u005f\u0078\u006cf\u006e\u002e\u0041\u0052\u0041\u0042\u0049\u0043", Arabic)
-	RegisterFunction("\u0041\u0053\u0049\u004e", _fdbb("\u0041\u0053\u0049\u004e", _cd.Asin))
-	RegisterFunction("\u0041\u0053\u0049N\u0048", _fdbb("\u0041\u0053\u0049N\u0048", _cd.Asinh))
-	RegisterFunction("\u0041\u0054\u0041\u004e", _fdbb("\u0041\u0054\u0041\u004e", _cd.Atan))
-	RegisterFunction("\u0041\u0054\u0041N\u0048", _fdbb("\u0041\u0054\u0041N\u0048", _cd.Atanh))
+	RegisterFunction("\u0041\u0053\u0049\u004e", _aabc("\u0041\u0053\u0049\u004e", _aca.Asin))
+	RegisterFunction("\u0041\u0053\u0049N\u0048", _aabc("\u0041\u0053\u0049N\u0048", _aca.Asinh))
+	RegisterFunction("\u0041\u0054\u0041\u004e", _aabc("\u0041\u0054\u0041\u004e", _aca.Atan))
+	RegisterFunction("\u0041\u0054\u0041N\u0048", _aabc("\u0041\u0054\u0041N\u0048", _aca.Atanh))
 	RegisterFunction("\u0041\u0054\u0041N\u0032", Atan2)
 	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0042\u0041\u0053\u0045", Base)
 	RegisterFunction("\u0043E\u0049\u004c\u0049\u004e\u0047", Ceiling)
@@ -7134,16 +4315,16 @@ func init() {
 	RegisterFunction("_\u0078\u006c\u0066\u006e.C\u0045I\u004c\u0049\u004e\u0047\u002eP\u0052\u0045\u0043\u0049\u0053\u0045", CeilingPrecise)
 	RegisterFunction("\u0043\u004f\u004d\u0042\u0049\u004e", Combin)
 	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0043\u004f\u004d\u0042\u0049\u004e\u0041", Combina)
-	RegisterFunction("\u0043\u004f\u0053", _fdbb("\u0043\u004f\u0053", _cd.Cos))
-	RegisterFunction("\u0043\u004f\u0053\u0048", _fdbb("\u0043\u004f\u0053\u0048", _cd.Cosh))
-	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0043\u004fT", _fdbd("\u0043\u004f\u0054", _cd.Tan))
-	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0043\u004f\u0054\u0048", _fdbd("\u0043\u004f\u0054\u0048", _cd.Tanh))
-	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0043\u0053C", _fdbd("\u0043\u0053\u0043", _cd.Sin))
-	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0043\u0053\u0043\u0048", _fdbd("\u0043\u0053\u0043", _cd.Sinh))
+	RegisterFunction("\u0043\u004f\u0053", _aabc("\u0043\u004f\u0053", _aca.Cos))
+	RegisterFunction("\u0043\u004f\u0053\u0048", _aabc("\u0043\u004f\u0053\u0048", _aca.Cosh))
+	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0043\u004fT", _dgcg("\u0043\u004f\u0054", _aca.Tan))
+	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0043\u004f\u0054\u0048", _dgcg("\u0043\u004f\u0054\u0048", _aca.Tanh))
+	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0043\u0053C", _dgcg("\u0043\u0053\u0043", _aca.Sin))
+	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0043\u0053\u0043\u0048", _dgcg("\u0043\u0053\u0043", _aca.Sinh))
 	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0044\u0045\u0043\u0049\u004d\u0041\u004c", Decimal)
 	RegisterFunction("\u0044E\u0047\u0052\u0045\u0045\u0053", Degrees)
 	RegisterFunction("\u0045\u0056\u0045\u004e", Even)
-	RegisterFunction("\u0045\u0058\u0050", _fdbb("\u0045\u0058\u0050", _cd.Exp))
+	RegisterFunction("\u0045\u0058\u0050", _aabc("\u0045\u0058\u0050", _aca.Exp))
 	RegisterFunction("\u0046\u0041\u0043\u0054", Fact)
 	RegisterFunction("\u0046\u0041\u0043\u0054\u0044\u004f\u0055\u0042\u004c\u0045", FactDouble)
 	RegisterFunction("\u0046\u004c\u004fO\u0052", Floor)
@@ -7153,9 +4334,9 @@ func init() {
 	RegisterFunction("\u0049\u004e\u0054", Int)
 	RegisterFunction("I\u0053\u004f\u002e\u0043\u0045\u0049\u004c\u0049\u004e\u0047", CeilingPrecise)
 	RegisterFunction("\u004c\u0043\u004d", LCM)
-	RegisterFunction("\u004c\u004e", _fdbb("\u004c\u004e", _cd.Log))
+	RegisterFunction("\u004c\u004e", _aabc("\u004c\u004e", _aca.Log))
 	RegisterFunction("\u004c\u004f\u0047", Log)
-	RegisterFunction("\u004c\u004f\u00471\u0030", _fdbb("\u004c\u004f\u00471\u0030", _cd.Log10))
+	RegisterFunction("\u004c\u004f\u00471\u0030", _aabc("\u004c\u004f\u00471\u0030", _aca.Log10))
 	RegisterFunction("\u004dD\u0045\u0054\u0045\u0052\u004d", MDeterm)
 	RegisterFunction("\u004d\u004f\u0044", Mod)
 	RegisterFunction("\u004d\u0052\u004f\u0055\u004e\u0044", Mround)
@@ -7173,384 +4354,730 @@ func init() {
 	RegisterFunction("\u0052\u004f\u0055N\u0044", Round)
 	RegisterFunction("\u0052O\u0055\u004e\u0044\u0044\u004f\u0057N", RoundDown)
 	RegisterFunction("\u0052O\u0055\u004e\u0044\u0055\u0050", RoundUp)
-	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0053\u0045C", _fdbd("\u0053\u0045\u0043", _cd.Cos))
-	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0053\u0045\u0043\u0048", _fdbd("\u0053\u0045\u0043\u0048", _cd.Cosh))
+	RegisterFunction("\u005fx\u006c\u0066\u006e\u002e\u0053\u0045C", _dgcg("\u0053\u0045\u0043", _aca.Cos))
+	RegisterFunction("\u005f\u0078\u006c\u0066\u006e\u002e\u0053\u0045\u0043\u0048", _dgcg("\u0053\u0045\u0043\u0048", _aca.Cosh))
 	RegisterFunction("\u0053E\u0052\u0049\u0045\u0053\u0053\u0055M", SeriesSum)
 	RegisterFunction("\u0053\u0049\u0047\u004e", Sign)
-	RegisterFunction("\u0053\u0049\u004e", _fdbb("\u0053\u0049\u004e", _cd.Sin))
-	RegisterFunction("\u0053\u0049\u004e\u0048", _fdbb("\u0053\u0049\u004e\u0048", _cd.Sinh))
-	RegisterFunction("\u0053\u0051\u0052\u0054", _fdbb("\u0053\u0051\u0052\u0054", _cd.Sqrt))
-	RegisterFunction("\u0053\u0051\u0052\u0054\u0050\u0049", _fdbb("\u0053\u0051\u0052\u0054\u0050\u0049", func(_egab float64) float64 { return _cd.Sqrt(_egab * _cd.Pi) }))
+	RegisterFunction("\u0053\u0049\u004e", _aabc("\u0053\u0049\u004e", _aca.Sin))
+	RegisterFunction("\u0053\u0049\u004e\u0048", _aabc("\u0053\u0049\u004e\u0048", _aca.Sinh))
+	RegisterFunction("\u0053\u0051\u0052\u0054", _aabc("\u0053\u0051\u0052\u0054", _aca.Sqrt))
+	RegisterFunction("\u0053\u0051\u0052\u0054\u0050\u0049", _aabc("\u0053\u0051\u0052\u0054\u0050\u0049", func(_ccegd float64) float64 { return _aca.Sqrt(_ccegd * _aca.Pi) }))
 	RegisterFunction("\u0053\u0055\u004d", Sum)
 	RegisterFunction("\u0053\u0055\u004dI\u0046", SumIf)
 	RegisterFunction("\u0053\u0055\u004d\u0049\u0046\u0053", SumIfs)
 	RegisterFunction("\u0053\u0055\u004d\u0050\u0052\u004f\u0044\u0055\u0043\u0054", SumProduct)
 	RegisterFunction("\u0053\u0055\u004dS\u0051", SumSquares)
-	RegisterFunction("\u0054\u0041\u004e", _fdbb("\u0054\u0041\u004e", _cd.Tan))
-	RegisterFunction("\u0054\u0041\u004e\u0048", _fdbb("\u0054\u0041\u004e\u0048", _cd.Tanh))
+	RegisterFunction("\u0054\u0041\u004e", _aabc("\u0054\u0041\u004e", _aca.Tan))
+	RegisterFunction("\u0054\u0041\u004e\u0048", _aabc("\u0054\u0041\u004e\u0048", _aca.Tanh))
 	RegisterFunction("\u0054\u0052\u0055N\u0043", Trunc)
 }
 
+// NewEvaluator constructs a new defEval object which is the default formula evaluator.
+func NewEvaluator() Evaluator { _ecfa := &defEval{}; _ecfa.evCache = _beg(); return _ecfa }
+
+// Year is an implementation of the Excel YEAR() function.
+func Year(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 || args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0045\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cabc := ctx.GetEpoch()
+	_cgef, _gdgd := _fdga(args[0].Value(), _cabc)
+	if _gdgd != nil {
+		return MakeErrorResult("\u0059\u0045AR\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s a\u0020si\u006e\u0067\u006c\u0065\u0020\u0064\u0061te\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	return MakeNumberResult(float64(_cgef.Year()))
+}
+func Unicode(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004fD\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ceaca := args[0].AsString()
+	if _ceaca.Type != ResultTypeString {
+		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004fD\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if len(_ceaca.ValueString) == 0 {
+		return MakeErrorResult("\u0055\u004e\u0049\u0043\u004f\u0044\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 \u0061\u0020\u006e\u006f\u006e\u002d\u007a\u0065\u0072\u006f\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	return MakeNumberResult(float64(_ceaca.ValueString[0]))
+}
+
+// IfNA is an implementation of the Excel IFNA() function. It takes two arguments.
+func IfNA(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("I\u0046\u004e\u0041\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+	}
+	if args[0].Type == ResultTypeError && args[0].ValueString == "\u0023\u004e\u002f\u0041" {
+		return args[1]
+	}
+	return args[0]
+}
+func _cacc(_gcdff, _aeddg Result, _fabc, _fabde bool) cmpResult {
+	_gcdff = _gcdff.AsNumber()
+	_aeddg = _aeddg.AsNumber()
+	if _gcdff.Type != _aeddg.Type {
+		return _bfbfg
+	}
+	if _gcdff.Type == ResultTypeNumber {
+		if _gcdff.ValueNumber == _aeddg.ValueNumber {
+			return _ageeb
+		}
+		if _gcdff.ValueNumber < _aeddg.ValueNumber {
+			return _bgaeg
+		}
+		return _dbfc
+	}
+	if _gcdff.Type == ResultTypeString {
+		_ecfe := _gcdff.ValueString
+		_fcfd := _aeddg.ValueString
+		if !_fabc {
+			_ecfe = _bf.ToLower(_ecfe)
+			_fcfd = _bf.ToLower(_fcfd)
+		}
+		if _fabde {
+			_fddd := _gf.Match(_fcfd, _ecfe)
+			if _fddd {
+				return _ageeb
+			} else {
+				return _dbfc
+			}
+		}
+		return cmpResult(_bf.Compare(_ecfe, _fcfd))
+	}
+	if _gcdff.Type == ResultTypeEmpty {
+		return _ageeb
+	}
+	if _gcdff.Type == ResultTypeList {
+		if len(_gcdff.ValueList) < len(_aeddg.ValueList) {
+			return _bgaeg
+		}
+		if len(_gcdff.ValueList) > len(_aeddg.ValueList) {
+			return _dbfc
+		}
+		for _fbffc := range _gcdff.ValueList {
+			_ebce := _cacc(_gcdff.ValueList[_fbffc], _aeddg.ValueList[_fbffc], _fabc, _fabde)
+			if _ebce != _ageeb {
+				return _ebce
+			}
+		}
+		return _ageeb
+	}
+	if _gcdff.Type == ResultTypeList {
+		if len(_gcdff.ValueArray) < len(_aeddg.ValueArray) {
+			return _bgaeg
+		}
+		if len(_gcdff.ValueArray) > len(_aeddg.ValueArray) {
+			return _dbfc
+		}
+		for _egad := range _gcdff.ValueArray {
+			_cfgf := _gcdff.ValueArray[_egad]
+			_adfa := _gcdff.ValueArray[_egad]
+			if len(_cfgf) < len(_adfa) {
+				return _bgaeg
+			}
+			if len(_cfgf) > len(_adfa) {
+				return _dbfc
+			}
+			for _bgfg := range _cfgf {
+				_edce := _cacc(_cfgf[_bgfg], _adfa[_bgfg], _fabc, _fabde)
+				if _edce != _ageeb {
+					return _edce
+				}
+			}
+		}
+		return _ageeb
+	}
+	return _bfbfg
+}
+
+type parsedSearchObject struct {
+	_fbdf string
+	_bdec string
+	_dcbg int
+}
+
+var _eef = map[string]*_bd.Regexp{}
+
+func (_decb *evCache) SetCache(key string, value Result) {
+	_decb._eagc.Lock()
+	_decb._fa[key] = value
+	_decb._eagc.Unlock()
+}
+func _agee(_dfgd, _dbdf, _fecg, _efcbc float64, _eefe int) float64 {
+	var _bcba float64
+	if _dfgd == 0 {
+		_bcba = (_fecg + _efcbc) / _dbdf
+	} else {
+		_eagfa := _aca.Pow(1+_dfgd, _dbdf)
+		if _eefe == 1 {
+			_bcba = (_efcbc*_dfgd/(_eagfa-1) + _fecg*_dfgd/(1-1/_eagfa)) / (1 + _dfgd)
+		} else {
+			_bcba = _efcbc*_dfgd/(_eagfa-1) + _fecg*_dfgd/(1-1/_eagfa)
+		}
+	}
+	return -_bcba
+}
+
+const _geaad = 57367
+
+type node struct {
+	_eaacdb tokenType
+	_bddce  string
+}
+
+const (
+	BinOpTypeUnknown BinOpType = iota
+	BinOpTypePlus
+	BinOpTypeMinus
+	BinOpTypeMult
+	BinOpTypeDiv
+	BinOpTypeExp
+	BinOpTypeLT
+	BinOpTypeGT
+	BinOpTypeEQ
+	BinOpTypeLEQ
+	BinOpTypeGEQ
+	BinOpTypeNE
+	BinOpTypeConcat
+)
+const _cggfc = 1
+const _ccfgd = "\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070\u0065\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070\u0065\u0043\u0065\u006c\u006c\u0052\u0065\u0066\u0065r\u0065\u006ec\u0065\u0054\u0079\u0070e\u004e\u0061\u006d\u0065\u0064\u0052\u0061\u006e\u0067\u0065R\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054y\u0070\u0065\u0052\u0061\u006e\u0067\u0065\u0052\u0065\u0066e\u0072\u0065\u006ec\u0065\u0054\u0079\u0070\u0065\u0053\u0068e\u0065\u0074"
+
+type rmode byte
+
+func _dgaef(_fagdg []Result) []float64 {
+	_gcee := make([]float64, 0)
+	for _, _babd := range _fagdg {
+		if _babd.Type == ResultTypeEmpty {
+			continue
+		}
+		_babd = _babd.AsNumber()
+		switch _babd.Type {
+		case ResultTypeNumber:
+			if !_babd.IsBoolean {
+				_gcee = append(_gcee, _babd.ValueNumber)
+			}
+		case ResultTypeList, ResultTypeArray:
+			_gcee = append(_gcee, _dgaef(_babd.ListValues())...)
+		case ResultTypeString:
+		default:
+			_cc.Log.Debug("\u0075\u006e\u0068\u0061\u006ed\u006c\u0065\u0064\u0020\u0065\u0078\u0074\u0072\u0061\u0063\u0074\u004e\u0075m\u0062\u0065\u0072\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _babd.Type)
+		}
+	}
+	return _gcee
+}
+
+// IsBool returns false for the invalid reference context.
+func (_dbaag *ivr) IsBool(cellRef string) bool { return false }
+
+// Not is an implementation of the Excel NOT() function and takes a single
+// argument.
+func Not(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u004eO\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	switch args[0].Type {
+	case ResultTypeError:
+		return args[0]
+	case ResultTypeString, ResultTypeList:
+		return MakeErrorResult("\u004e\u004f\u0054\u0020\u0065\u0078\u0070\u0065\u0063\u0074s\u0020\u0061\u0020\u006e\u0075\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	case ResultTypeNumber:
+		return MakeBoolResult(!(args[0].ValueNumber != 0))
+	default:
+		return MakeErrorResult("u\u006e\u0068\u0061\u006e\u0064\u006ce\u0064\u0020\u004e\u004f\u0054\u0020\u0061\u0072\u0067u\u006d\u0065\u006et\u0020t\u0079\u0070\u0065")
+	}
+}
+
+// Db implements the Excel DB function.
+func Db(args []Result) Result {
+	_ceef := len(args)
+	if _ceef != 4 && _ceef != 5 {
+		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u006f\u0072 \u0066\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0063\u006f\u0073\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_daaf := args[0].ValueNumber
+	if _daaf < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "D\u0042\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0063\u006fs\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_cfac := args[1].ValueNumber
+	if _cfac < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069\u0066\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_eagg := args[2].ValueNumber
+	if _eagg <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006c\u0069\u0066\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("D\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_fge := args[3].ValueNumber
+	if _fge <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0042\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073i\u0074\u0069\u0076\u0065")
+	}
+	if _fge-_eagg > 1 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0042")
+	}
+	_feca := 12.0
+	if _ceef == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006do\u006e\u0074\u0068\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		_feca = args[4].ValueNumber
+		if _feca < 1 || _feca > 12 {
+			return MakeErrorResultType(ErrorTypeNum, "\u0044B\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u006do\u006e\u0074\u0068\u0020\u0074\u006f\u0020\u0062\u0065 i\u006e\u0020\u0072a\u006e\u0067e\u0020\u006f\u0066\u0020\u0031\u0020a\u006e\u0064 \u0031\u0032")
+		}
+	}
+	if _feca == 12 && _fge > _eagg {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0042")
+	}
+	if _cfac >= _daaf {
+		return MakeNumberResult(0)
+	}
+	_acaed := 1 - _aca.Pow(_cfac/_daaf, 1/_eagg)
+	_acaed = float64(int(_acaed*1000+0.5)) / 1000
+	_aad := _daaf * _acaed * _feca / 12
+	if _fge == 1 {
+		return MakeNumberResult(_aad)
+	}
+	_bagc := _aad
+	_aaff := 0.0
+	_caac := _eagg
+	if _caac > _fge {
+		_caac = _fge
+	}
+	for _afgf := 2.0; _afgf <= _caac; _afgf++ {
+		_aaff = (_daaf - _bagc) * _acaed
+		_bagc += _aaff
+	}
+	if _fge > _eagg {
+		return MakeNumberResult((_daaf - _bagc) * _acaed * (12 - _feca) / 12)
+	}
+	return MakeNumberResult(_aaff)
+}
+func _badgg(_acgc Result, _bbaaf int) []Result {
+	_afef := []Result{}
+	switch _acgc.Type {
+	case ResultTypeList:
+		_bgeeb := _acgc.ValueList
+		_faca := len(_bgeeb)
+		for _gebbeb := 0; _gebbeb < _bbaaf; _gebbeb++ {
+			if _gebbeb < _faca {
+				_afef = append(_afef, _bgeeb[_gebbeb])
+			} else {
+				_afef = append(_afef, MakeErrorResultType(ErrorTypeNA, ""))
+			}
+		}
+	case ResultTypeNumber, ResultTypeString, ResultTypeError, ResultTypeEmpty:
+		for _aebfa := 0; _aebfa < _bbaaf; _aebfa++ {
+			_afef = append(_afef, _acgc)
+		}
+	}
+	return _afef
+}
+
 // Eval evaluates and returns a string.
-func (_bgef String) Eval(ctx Context, ev Evaluator) Result { return MakeStringResult(_bgef._dfcbb) }
+func (_dcbdc String) Eval(ctx Context, ev Evaluator) Result { return MakeStringResult(_dcbdc._edag) }
+func _cce(_ebag string) bool {
+	for _, _aabb := range _fdd {
+		_fbd := _aabb.FindStringSubmatch(_ebag)
+		if len(_fbd) > 1 {
+			return true
+		}
+	}
+	return false
+}
+
+// EmptyExpr is an empty expression.
+type EmptyExpr struct{}
+
+// VerticalRange is a range expression that when evaluated returns a list of Results from references like AA:IJ (all cells from columns AA to IJ).
+type VerticalRange struct{ _bbcff, _gebgf string }
+
+func _aaea(_bdabd []Result, _fgcf bool, _daca string) Result {
+	var _ddbdf, _deaaf string
+	if _fgcf {
+		_ddbdf = "\u0074\u0068\u0072e\u0065"
+		_deaaf = "\u006f\u0064\u0064"
+	} else {
+		_ddbdf = "\u0074\u0077\u006f"
+		_deaaf = "\u0065\u0076\u0065\u006e"
+	}
+	_beage := len(_bdabd)
+	if (_fgcf && _beage < 3) || (!_fgcf && _beage < 2) {
+		return MakeErrorResult(_daca + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020" + _ddbdf + " \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0073")
+	}
+	if (_beage/2*2 == _beage) == _fgcf {
+		return MakeErrorResult(_daca + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _deaaf + " \u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020a\u0072\u0067\u0075\u006den\u0074\u0073")
+	}
+	_ecee := -1
+	_edef := -1
+	for _deea := 0; _deea < _beage; _deea += 2 {
+		_ebcag := _bdabd[_deea]
+		if _ebcag.Type != ResultTypeArray && _ebcag.Type != ResultTypeList {
+			return MakeErrorResult(_daca + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u006e\u0067\u0065\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065 \u006c\u0069\u0073\u0074\u0020o\u0072\u0020a\u0072\u0072\u0061\u0079")
+		}
+		_cfbe := _gbddgb(_ebcag)
+		if _edef == -1 {
+			_edef = len(_cfbe)
+			_ecee = len(_cfbe[0])
+		} else if len(_cfbe) != _edef || len(_cfbe[0]) != _ecee {
+			return MakeErrorResult(_daca + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0061l\u006c\u0020\u0072\u0061n\u0067\u0065\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065\u0020\u0073\u0069\u007a\u0065")
+		}
+		if _fgcf && _deea == 0 {
+			_deea--
+		}
+	}
+	return _ebega
+}
+func _ddea(_cefa, _gdfg float64) float64 {
+	_cefa = _aca.Trunc(_cefa)
+	_gdfg = _aca.Trunc(_gdfg)
+	if _cefa == 0 && _gdfg == 0 {
+		return 0
+	}
+	return _cefa * _gdfg / _ecde(_cefa, _gdfg)
+}
+
+type yyParser interface {
+	Parse(yyLexer) int
+	Lookahead() int
+}
+
+// Product is an implementation of the Excel PRODUCT() function.
+func Product(args []Result) Result {
+	_fbffe := 1.0
+	for _, _bdcd := range args {
+		_bdcd = _bdcd.AsNumber()
+		switch _bdcd.Type {
+		case ResultTypeNumber:
+			_fbffe *= _bdcd.ValueNumber
+		case ResultTypeList, ResultTypeArray:
+			_gdef := Product(_bdcd.ListValues())
+			if _gdef.Type != ResultTypeNumber {
+				return _gdef
+			}
+			_fbffe *= _gdef.ValueNumber
+		case ResultTypeString:
+		case ResultTypeError:
+			return _bdcd
+		case ResultTypeEmpty:
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006eha\u006e\u0064\u006ce\u0064\u0020\u0050\u0052ODU\u0043T(\u0029\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0020\u0074\u0079\u0070\u0065\u0020%\u0073", _bdcd.Type))
+		}
+	}
+	return MakeNumberResult(_fbffe)
+}
+
+// Rate implements the Excel RATE function.
+func Rate(args []Result) Result {
+	_bbac := len(args)
+	if _bbac < 3 || _bbac > 6 {
+		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0074\u0068\u0072\u0065\u0065 \u0061\u006e\u0064\u0020\u0073i\u0078")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_fgfc := args[0].ValueNumber
+	if _fgfc != float64(int(_fgfc)) {
+		return MakeErrorResultType(ErrorTypeNum, "R\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072i\u006fd\u0073\u0020\u0074\u006f \u0062\u0065 \u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0070\u0061y\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_gbfc := args[1].ValueNumber
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_ggcb := args[2].ValueNumber
+	_gagb := 0.0
+	if _bbac >= 4 && args[3].Type != ResultTypeEmpty {
+		if args[3].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		}
+		_gagb = args[3].ValueNumber
+	}
+	_adcdb := 0.0
+	if _bbac >= 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("R\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+		}
+		_adcdb = args[4].ValueNumber
+		if _adcdb != 0 {
+			_adcdb = 1
+		}
+	}
+	_gdcb := 0.1
+	if _bbac >= 6 && args[5].Type != ResultTypeEmpty {
+		if args[5].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0052\u0041\u0054\u0045\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_gdcb = args[5].ValueNumber
+	}
+	_bffdd := 100
+	_dcgg := 0
+	_fcea := false
+	_bde := 1e-6
+	_caeg := _gdcb
+	for _dcgg < _bffdd && !_fcea {
+		_gfgb := _aca.Pow(_caeg+1, _fgfc)
+		_cccc := _aca.Pow(_caeg+1, _fgfc-1)
+		_baab := _caeg*_adcdb + 1
+		_bcae := _gbfc * (_gfgb - 1)
+		_aaae := _gagb + _gfgb*_ggcb + _bcae*_baab/_caeg
+		_eded := _fgfc*_cccc*_ggcb - _bcae*_baab/_aca.Pow(_caeg, 2)
+		_eed := (_fgfc*_gbfc*_cccc*_baab + _bcae*_adcdb) / _caeg
+		_dfbge := _aaae / (_eded + _eed)
+		if _aca.Abs(_dfbge) < _bde {
+			_fcea = true
+		}
+		_dcgg++
+		_caeg -= _dfbge
+	}
+	return MakeNumberResult(_caeg)
+}
+
+const _aggg = 57376
+
+// CountBlank implements the COUNTBLANK function.
+func CountBlank(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0043\u004f\u0055N\u0054\u0042\u004c\u0041N\u004b\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u006e\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	return MakeNumberResult(_bccb(args, _efeff))
+}
+
+var _gcde = false
+
+const _gae = _ad.Second * 1
+
+func _dca(_edda, _eaeg int64) float64 { return float64(int(0.5 + float64((_eaeg-_edda)/86400))) }
+
+// MaxIfs implements the MAXIFS function.
+func MaxIfs(args []Result) Result {
+	_acedb := _aaea(args, true, "\u004d\u0041\u0058\u0049\u0046\u0053")
+	if _acedb.Type != ResultTypeEmpty {
+		return _acedb
+	}
+	_gbdde := _cdgb(args[1:])
+	_ffbgd := -_aca.MaxFloat64
+	_bada := _gbddgb(args[0])
+	for _, _ggef := range _gbdde {
+		_bcegfd := _bada[_ggef._daffc][_ggef._gbebc].ValueNumber
+		if _ffbgd < _bcegfd {
+			_ffbgd = _bcegfd
+		}
+	}
+	if _ffbgd == -_aca.MaxFloat64 {
+		_ffbgd = 0
+	}
+	return MakeNumberResult(float64(_ffbgd))
+}
+
+// Update updates references in the PrefixRangeExpr after removing a row/column.
+func (_bfefb PrefixRangeExpr) Update(q *_fe.UpdateQuery) Expression {
+	_egcfed := _bfefb
+	_eaabge := _bfefb._fgead.String()
+	if _eaabge == q.SheetToUpdate {
+		_acad := *q
+		_acad.UpdateCurrentSheet = true
+		_egcfed._fbade = _bfefb._fbade.Update(&_acad)
+		_egcfed._gdegd = _bfefb._gdegd.Update(&_acad)
+	}
+	return _egcfed
+}
+
+// Reference returns an invalid reference for Negate.
+func (_ecefd Negate) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+func _egea(_bgebb, _fbbf Reference) string {
+	return _a.Sprintf("\u0025\u0073\u003a%\u0073", _bgebb.Value, _fbbf.Value)
+}
 
 // PrefixVerticalRange is a range expression that when evaluated returns a list of Results from references like Sheet1!AA:IJ (all cells from columns AA to IJ of sheet 'Sheet1').
 type PrefixVerticalRange struct {
-	_feccb       Expression
-	_gadf, _agbc string
+	_geaee         Expression
+	_adebd, _bgdac string
 }
 
-const _eggaa = 57375
-
-// DateDif is an implementation of the Excel DATEDIF() function.
-func DateDif(args []Result) Result {
-	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeString {
-		return MakeErrorResult("\u0044\u0041\u0054\u0045\u0044I\u0046\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077o\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u006e\u0064\u0020\u006f\u006e\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+func _cgba(_cgdg []string, _gacc int) string { return _d.Itoa(len(_cgdg[len(_cgdg)-1-_gacc])) }
+func (_dbb BinOpType) String() string {
+	if _dbb >= BinOpType(len(_ga)-1) {
+		return _a.Sprintf("\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0028\u0025\u0064\u0029", _dbb)
 	}
-	_cgefg := args[0].ValueNumber
-	_fae := args[1].ValueNumber
-	if _fae < _cgefg {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0068\u0065\u0020\u0073\u0074\u0061r\u0074\u0020\u0064a\u0074\u0065\u0020\u0069s\u0020\u0067\u0072\u0065\u0061\u0074\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0074\u0068\u0065\u0020\u0065\u006e\u0064\u0020\u0064\u0061\u0074\u0065")
-	}
-	if _fae == _cgefg {
-		return MakeNumberResult(0)
-	}
-	_dfa := _ea.ToLower(args[2].ValueString)
-	if _dfa == "\u0064" {
-		return MakeNumberResult(_fae - _cgefg)
-	}
-	_fea := _cdb(_cgefg)
-	_ade := _cdb(_fae)
-	_eefe, _aag, _cec := _fea.Date()
-	_dbec, _bgfd, _eagc := _ade.Date()
-	_abb := int(_aag)
-	_eab := int(_bgfd)
-	var _fce float64
-	switch _dfa {
-	case "\u0079":
-		_fce = float64(_dbec - _eefe)
-		if _eab < _abb || (_eab == _abb && _eagc < _cec) {
-			_fce--
-		}
-	case "\u006d":
-		_dgg := _dbec - _eefe
-		_fee := _eab - _abb
-		if _eagc < _cec {
-			_fee--
-		}
-		if _fee < 0 {
-			_dgg--
-			_fee += 12
-		}
-		_fce = float64(_dgg*12 + _fee)
-	case "\u006d\u0064":
-		_ebac := _eab
-		if _eagc < _cec {
-			_ebac--
-		}
-		_fce = float64(int(_fae - _decg(_dbec, _ebac, _cec)))
-	case "\u0079\u006d":
-		_fce = float64(_eab - _abb)
-		if _eagc < _cec {
-			_fce--
-		}
-		if _fce < 0 {
-			_fce += 12
-		}
-	case "\u0079\u0064":
-		_ega := _dbec
-		if _eab < _abb || (_eab == _abb && _eagc < _cec) {
-			_ega--
-		}
-		_fce = float64(int(_fae - _decg(_ega, _abb, _cec)))
-	default:
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0069\u006e\u0074e\u0072\u0076\u0061\u006c\u0020\u0076\u0061\u006c\u0075\u0065")
-	}
-	return MakeNumberResult(_fce)
-}
-func _ebed(_afde, _ccbca []string) []string {
-	for _, _gbgd := range _ccbca {
-		_afde = append(_afde, _gbgd)
-	}
-	return _afde
+	return _bca[_ga[_dbb]:_ga[_dbb+1]]
 }
 
-// SumSquares is an implementation of the Excel SUMSQ() function.
-func SumSquares(args []Result) Result {
-	_acbf := MakeNumberResult(0)
-	for _, _fgfc := range args {
-		_fgfc = _fgfc.AsNumber()
-		switch _fgfc.Type {
-		case ResultTypeNumber:
-			_acbf.ValueNumber += _fgfc.ValueNumber * _fgfc.ValueNumber
-		case ResultTypeList, ResultTypeArray:
-			_debe := SumSquares(_fgfc.ListValues())
-			if _debe.Type != ResultTypeNumber {
-				return _debe
-			}
-			_acbf.ValueNumber += _debe.ValueNumber
-		case ResultTypeString:
-		case ResultTypeError:
-			return _fgfc
-		case ResultTypeEmpty:
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u0053\u0055\u004dS\u0051\u0055\u0041\u0052\u0045\u0053(\u0029\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079p\u0065\u0020\u0025\u0073", _fgfc.Type))
-		}
-	}
-	return _acbf
-}
-
-const _ccdba = 57352
-
-func _dg(_ddf string, _cgd uint32) string {
-	_effa := _f.ColumnToIndex(_ddf)
-	if _effa == _cgd {
-		return "\u0023\u0052\u0045F\u0021"
-	} else if _effa > _cgd {
-		return _f.IndexToColumn(_effa - 1)
-	} else {
-		return _ddf
-	}
-}
-
-// NewFunction constructs a new function call expression.
-func NewFunction(name string, args []Expression) Expression {
-	return FunctionCall{_aebg: name, _ebeeae: args}
-}
-
-// FunctionComplex is a function whose result  depends on its arguments and the
-// context that it's in.  As an example, INDIRECT is a complex function so that
-// INDIRECT("A1") which returns the value of the "A1" cell in a sheet can use
-// the context to reach into the sheet and pull out required values.
-type FunctionComplex func(_degac Context, _dfgdf Evaluator, _febfe []Result) Result
-
-func _bbff(_aagcd int) string {
-	if _aagcd >= 0 && _aagcd < len(_bbfce) {
-		if _bbfce[_aagcd] != "" {
-			return _bbfce[_aagcd]
-		}
-	}
-	return _cb.Sprintf("\u0073\u0074\u0061\u0074\u0065\u002d\u0025\u0076", _aagcd)
-}
-
-// Value returns a string version of the result.
-func (_egde Result) Value() string {
-	switch _egde.Type {
-	case ResultTypeNumber:
-		_bafbf := _dd.FormatFloat(_egde.ValueNumber, 'f', -1, 64)
-		if len(_bafbf) > 12 {
-			_cbeb := 12
-			for _befg := _cbeb; _befg > 0 && _bafbf[_befg] == '0'; _befg-- {
-				_cbeb--
-			}
-			_bafbf = _bafbf[0 : _cbeb+1]
-		}
-		return _bafbf
-	case ResultTypeError:
-		return _egde.ValueString
-	case ResultTypeString:
-		return _egde.ValueString
-	case ResultTypeList:
-		if len(_egde.ValueList) == 0 {
-			return ""
-		}
-		return _egde.ValueList[0].Value()
-	case ResultTypeArray:
-		if len(_egde.ValueArray) == 0 || len(_egde.ValueArray[0]) == 0 {
-			return ""
-		}
-		return _egde.ValueArray[0][0].Value()
-	case ResultTypeEmpty:
-		return ""
-	default:
-		return "\u0075\u006e\u0068\u0061nd\u006c\u0065\u0064\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0076\u0061\u006cu\u0065"
-	}
-}
-
-const _cdea = "\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065U\u006e\u006b\u006e\u006f\u0077\u006e\u0052\u0065\u0073u\u006c\u0074\u0054y\u0070\u0065\u004e\u0075\u006d\u0062\u0065\u0072\u0052\u0065s\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0053\u0074\u0072\u0069\u006e\u0067\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u004c\u0069\u0073\u0074\u0052\u0065\u0073\u0075lt\u0054\u0079p\u0065\u0041r\u0072\u0061\u0079\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0045\u0072\u0072\u006f\u0072\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0045\u006d\u0070\u0074\u0079"
-
-// Choose implements the Excel CHOOSE function.
-func Choose(args []Result) Result {
-	if len(args) < 2 {
-		return MakeErrorResult("\u0043\u0048O\u004f\u0053\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
-	}
-	_ecga := args[0]
-	if _ecga.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0043H\u004f\u004fS\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_gebac := int(_ecga.ValueNumber)
-	if _gebac < 1 {
-		return MakeErrorResult("\u0049\u006e\u0064\u0065\u0078\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u0061 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0076\u0061\u006c\u0075\u0065")
-	}
-	if len(args) <= _gebac {
-		return MakeErrorResult("\u0049\u006e\u0064\u0065\u0078\u0020\u0073\u0068\u006f\u0075\u006cd\u0020\u0062\u0065\u0020\u006c\u0065\u0073\u0073 \u006fr\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0066\u0020\u0076\u0061\u006c\u0075\u0065\u0073")
-	}
-	return args[_gebac]
-}
-
-const _debg = 57357
-const _gffag int = 30
-const _ggegg = 57370
-
-func _bgggd(_ecaeec Context, _bfdcf Evaluator, _egbec, _cgage string) Result {
-	_aaeg, _geggc := _f.ParseCellReference(_egbec)
-	if _geggc != nil {
-		return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0061bl\u0065\u0020\u0074\u006f\u0020\u0070\u0061\u0072\u0073e\u0020r\u0061n\u0067e\u0020\u0025\u0073\u003a\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0025\u0073", _egbec, _geggc.Error()))
-	}
-	_bdcg, _ddagd := _aaeg.ColumnIdx, _aaeg.RowIdx
-	_gcfe, _bacggc := _f.ParseCellReference(_cgage)
-	if _bacggc != nil {
-		return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0061bl\u0065\u0020\u0074\u006f\u0020\u0070\u0061\u0072\u0073e\u0020r\u0061n\u0067e\u0020\u0025\u0073\u003a\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0025\u0073", _cgage, _bacggc.Error()))
-	}
-	_ggfed, _bagg := _gcfe.ColumnIdx, _gcfe.RowIdx
-	_aaega := [][]Result{}
-	for _eged := _ddagd; _eged <= _bagg; _eged++ {
-		_bebd := []Result{}
-		for _cfafe := _bdcg; _cfafe <= _ggfed; _cfafe++ {
-			_facb := _ecaeec.Cell(_cb.Sprintf("\u0025\u0073\u0025\u0064", _f.IndexToColumn(_cfafe), _eged), _bfdcf)
-			_bebd = append(_bebd, _facb)
-		}
-		_aaega = append(_aaega, _bebd)
-	}
-	if len(_aaega) == 1 {
-		if len(_aaega[0]) == 1 {
-			return _aaega[0][0]
-		}
-		return MakeListResult(_aaega[0])
-	}
-	return MakeArrayResult(_aaega)
-}
-func (_badee *ivr) SetOffset(col, row uint32) {}
-
-// Eval evaluates and returns the result of a formula.
-func (_ace *defEval) Eval(ctx Context, formula string) Result {
-	_egd := ParseString(formula)
-	_abg := make(chan Result)
-	go func() {
-		if _egd == nil {
-			_abg <- MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0070a\u0072\u0073\u0065\u0020\u0066\u006f\u0072\u006d\u0075\u006ca\u0020\u0025\u0073", formula))
-		} else {
-			_ace.checkLastEvalIsRef(ctx, _egd)
-			_abg <- _egd.Eval(ctx, _ace)
-		}
-	}()
-	select {
-	case _cgef := <-_abg:
-		return _cgef
-	case <-_ee.After(_bccee):
-		_db.Log.Debug("\u0055\u006e\u0069\u004ff\u0066\u0069\u0063\u0065\u0020\u0065\u0076\u0061\u006c\u0075a\u0074i\u006f\u006e\u0020\u0074\u0069\u006d\u0065o\u0075\u0074")
-		return MakeNumberResult(0)
-	}
-}
-func _baag(_gee, _dbge float64, _ccb, _efaed int) (float64, Result) {
-	_gbfa, _aegf := _cdb(_gee), _cdb(_dbge)
-	if _aegf.After(_gbfa) {
-		_ebg := _aed(_gbfa, _aegf, _ccb, _efaed)
-		_bddf := (_aegf.Year()-_ebg.Year())*12 + int(_aegf.Month()) - int(_ebg.Month())
-		return float64(_bddf*_ccb) / 12.0, _fcc
-	}
-	return 0, MakeErrorResultType(ErrorTypeNum, "\u0053\u0065t\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065")
-}
-
-// Eomonth is an implementation of the Excel EOMONTH() function.
-func Eomonth(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0045\u004f\u004d\u004f\u004e\u0054\u0048\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
-	}
-	_bfgc := args[1].ValueNumber
-	_cdcb := args[0]
-	var _afc float64
-	switch _cdcb.Type {
-	case ResultTypeEmpty:
-		_afc = 0
-	case ResultTypeNumber:
-		_afc = _cdcb.ValueNumber
-	case ResultTypeString:
-		_fecb := DateValue([]Result{args[0]})
-		if _fecb.Type == ResultTypeError {
-			return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
-		}
-		_afc = _fecb.ValueNumber
-	default:
-		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
-	}
-	_ecgg := _cdb(_afc)
-	_efae := _ecgg.AddDate(0, int(_bfgc+1), 0)
-	_ecfb, _cbf, _ := _efae.Date()
-	_gaaf := _decg(_ecfb, int(_cbf), 0)
-	if _gaaf < 1 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
-	}
-	if _ecfb == 1900 && _cbf == 3 {
-		_gaaf--
-	}
-	return MakeNumberResult(_gaaf)
-}
-
-// Pv implements the Excel PV function.
-func Pv(args []Result) Result {
-	_cbba := len(args)
-	if _cbba < 3 || _cbba > 5 {
-		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u00205")
+// ISODD is an implementation of the Excel ISODD() function.
+func IsOdd(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u004f\u0044\u0044\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
 	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0049\u0053\u004f\u0044\u0044\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061 \u006eu\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_cdbcd := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	_abaf := args[1].ValueNumber
-	if _abaf != float64(int(_abaf)) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0061\u0079\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_dadg := args[2].ValueNumber
-	_acfa := 0.0
-	if _cbba >= 4 && args[3].Type != ResultTypeEmpty {
-		if args[3].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050\u0056 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0075\u0074\u0075\u0072\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_acfa = args[3].ValueNumber
-	}
-	_ecce := 0.0
-	if _cbba == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		_ecce = args[4].ValueNumber
-		if _ecce != 0 {
-			_ecce = 1
-		}
-	}
-	if _cdbcd == 0 {
-		return MakeNumberResult(-_dadg*_abaf - _acfa)
-	} else {
-		return MakeNumberResult((((1-_cd.Pow(1+_cdbcd, _abaf))/_cdbcd)*_dadg*(1+_cdbcd*_ecce) - _acfa) / _cd.Pow(1+_cdbcd, _abaf))
-	}
+	_ceff := int(args[0].ValueNumber)
+	return MakeBoolResult(_ceff != _ceff/2*2)
 }
 
-var _aada = []ri{{1000, "\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {95, "\u0056\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
-var _aeaf []byte = []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+const (
+	_ddgb rmode = iota
+	_ggdc
+	_dcfec
+)
 
-func _feabe(_ggaf Result) []Result {
-	_gfef := _ggaf.ValueList
-	if _ggaf.Type == ResultTypeArray {
-		_gfef = nil
-		for _, _gdfg := range _ggaf.ValueArray {
-			if len(_gdfg) > 0 {
-				_gfef = append(_gfef, _gdfg[0])
-			} else {
-				_gfef = append(_gfef, _fcc)
+type cmpResult int8
+
+// Reference returns a string reference value to a horizontal range.
+func (_ebcc HorizontalRange) Reference(ctx Context, ev Evaluator) Reference {
+	return Reference{Type: ReferenceTypeHorizontalRange, Value: _ebcc.horizontalRangeReference()}
+}
+func (_aefed node) String() string {
+	return _a.Sprintf("\u007b%\u0073\u0020\u0025\u0073\u007d", _aefed._eaacdb, _faba(string(_aefed._bddce)))
+}
+func _acbgc(_bbab _ad.Time) _ad.Time {
+	_bbab = _bbab.UTC()
+	return _ad.Date(_bbab.Year(), _bbab.Month(), _bbab.Day(), _bbab.Hour(), _bbab.Minute(), _bbab.Second(), _bbab.Nanosecond(), _ad.Local)
+}
+
+// Combin is an implementation of the Excel COMBINA function whic returns the
+// number of combinations.
+func Combin(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0043\u004f\u004d\u0042\u0049\u004e\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ceaaa := args[0].AsNumber()
+	_bfagd := args[1].AsNumber()
+	if _ceaaa.Type != ResultTypeNumber || _bfagd.Type != ResultTypeNumber {
+		return MakeErrorResult("C\u004f\u004d\u0042\u0049\u004e\u0028)\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0065r\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_abgd := _aca.Trunc(_ceaaa.ValueNumber)
+	_dddbb := _aca.Trunc(_bfagd.ValueNumber)
+	if _dddbb > _abgd {
+		return MakeErrorResult("\u0043O\u004d\u0042\u0049\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006b\u0020\u003c\u003d\u0020\u006e")
+	}
+	if _dddbb == _abgd || _dddbb == 0 {
+		return MakeNumberResult(1)
+	}
+	_eaea := float64(1)
+	for _edgc := float64(1); _edgc <= _dddbb; _edgc++ {
+		_eaea *= (_abgd + 1 - _edgc) / _edgc
+	}
+	return MakeNumberResult(_eaea)
+}
+
+var InvalidReferenceContext = &ivr{}
+
+// Reference returns a string reference value to a named range.
+func (_eebd NamedRangeRef) Reference(ctx Context, ev Evaluator) Reference {
+	return Reference{Type: ReferenceTypeNamedRange, Value: _eebd._ggbf}
+}
+
+const _fgcbc = 57352
+
+type tokenType int
+
+func _ged(_gggf Result, _dcgf, _gcdf string) (float64, Result) {
+	var _agb float64
+	switch _gggf.Type {
+	case ResultTypeNumber:
+		_agb = float64(int(_gggf.ValueNumber))
+	case ResultTypeString:
+		_bgdd := DateValue([]Result{_gggf})
+		if _bgdd.Type == ResultTypeError {
+			return 0, MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020" + _dcgf + "\u0020\u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u0020" + _gcdf)
+		}
+		_agb = _bgdd.ValueNumber
+	default:
+		return 0, MakeErrorResult("\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020" + _gcdf)
+	}
+	if _agb < 0 {
+		return 0, MakeErrorResultType(ErrorTypeNum, _dcgf+"\u0020\u0073\u0068ou\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
+	}
+	return _agb, _ebega
+}
+
+const _beefb = 57360
+
+// Npv implements the Excel NPV function.
+func Npv(args []Result) Result {
+	_baaa := len(args)
+	if _baaa < 2 {
+		return MakeErrorResult("\u004e\u0050\u0056 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f \u006fr\u0020m\u006f\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004e\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020r\u0061\u0074\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_gabb := args[0].ValueNumber
+	if _gabb == -1 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "")
+	}
+	_dgegf := []float64{}
+	for _, _bbbbf := range args[1:] {
+		switch _bbbbf.Type {
+		case ResultTypeNumber:
+			_dgegf = append(_dgegf, _bbbbf.ValueNumber)
+		case ResultTypeArray, ResultTypeList:
+			_befd := _gbddgb(_bbbbf)
+			for _, _acgb := range _befd {
+				for _, _agfd := range _acgb {
+					if _agfd.Type == ResultTypeNumber && !_agfd.IsBoolean {
+						_dgegf = append(_dgegf, _agfd.ValueNumber)
+					}
+				}
 			}
 		}
 	}
-	return _gfef
+	_ccbg := 0.0
+	for _babbf, _fgae := range _dgegf {
+		_ccbg += _fgae / _aca.Pow(1+_gabb, float64(_babbf)+1)
+	}
+	return MakeNumberResult(_ccbg)
+}
+func (_ecba *ivr) Cell(ref string, ev Evaluator) Result {
+	return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065")
+}
+
+// Coupdays implements the Excel COUPDAYS function.
+func Coupdays(args []Result) Result {
+	_accc, _bege := _fcdg(args, "\u0043\u004f\u0055\u0050\u0044\u0041\u0059\u0053")
+	if _bege.Type == ResultTypeError {
+		return _bege
+	}
+	return MakeNumberResult(_gfbe(_accc._cgfd, _accc._fccg, _accc._eccb, _accc._bgf))
+}
+func _ebdf(_dadgd, _fecc, _gggc, _daggd, _gccc, _ceec float64) float64 {
+	var _cfbd, _abbg float64
+	_gefd := 0.0
+	_bdad := _aca.Ceil(_gccc)
+	_daed := _dadgd - _fecc
+	_fbcg := false
+	_cgddg := 0.0
+	for _affa := 1.0; _affa <= _bdad; _affa++ {
+		if !_fbcg {
+			_cfbd = _fgbbb(_dadgd, _fecc, _gggc, _affa, _ceec)
+			_cgddg = _daed / (_gggc - _affa + 1)
+			if _cgddg > _cfbd {
+				_abbg = _cgddg
+				_fbcg = true
+			} else {
+				_abbg = _cfbd
+				_daed -= _cfbd
+			}
+		} else {
+			_abbg = _cgddg
+		}
+		if _affa == _bdad {
+			_abbg *= _gccc + 1 - _bdad
+		}
+		_gefd += _abbg
+	}
+	return _gefd
 }
 
 // Searchb is an implementation of the Excel SEARCHB().
@@ -7558,645 +5085,127 @@ func Searchb(ctx Context, ev Evaluator, args []Result) Result {
 	if !ctx.IsDBCS() {
 		return Search(args)
 	}
-	_cbgd, _eebge := _dcfcb("\u0046\u0049\u004e\u0044", args)
-	if _eebge.Type != ResultTypeEmpty {
-		return _eebge
+	_ecdaa, _bgbf := _eade("\u0046\u0049\u004e\u0044", args)
+	if _bgbf.Type != ResultTypeEmpty {
+		return _bgbf
 	}
-	_ccbc := _ea.ToLower(_cbgd._bfdbg)
-	_ffdc := _ea.ToLower(_cbgd._egge)
-	if _ccbc == "" {
+	_fbgaf := _bf.ToLower(_ecdaa._fbdf)
+	_dgafe := _bf.ToLower(_ecdaa._bdec)
+	if _fbgaf == "" {
 		return MakeNumberResult(1.0)
 	}
-	_bcaa := _cbgd._daeag - 1
-	_eaceb := 1
-	_bbec := 0
-	for _dgag := range _ffdc {
-		if _dgag != 0 {
-			_fadc := 1
-			if _dgag-_bbec > 1 {
-				_fadc = 2
+	_ffad := _ecdaa._dcbg - 1
+	_ddae := 1
+	_ffbef := 0
+	for _caggc := range _dgafe {
+		if _caggc != 0 {
+			_eabf := 1
+			if _caggc-_ffbef > 1 {
+				_eabf = 2
 			}
-			_eaceb += _fadc
+			_ddae += _eabf
 		}
-		if _eaceb > _bcaa {
-			_abfcc := _geb.Index(_ccbc, _ffdc[_dgag:])
-			if _abfcc == 0 {
-				return MakeNumberResult(float64(_eaceb))
+		if _ddae > _ffad {
+			_ceacg := _gf.Index(_fbgaf, _dgafe[_caggc:])
+			if _ceacg == 0 {
+				return MakeNumberResult(float64(_ddae))
 			}
 		}
-		_bbec = _dgag
+		_ffbef = _caggc
 	}
 	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
 }
-
-// String returns a string representation of SheetPrefixExpr.
-func (_dgga SheetPrefixExpr) String() string { return _dgga._dcecf }
-func _dfad(_afeg, _eaaf, _bbde, _egfa, _geced float64) float64 {
-	var _fed float64
-	_eada := _geced / _bbde
-	if _eada >= 1 {
-		_eada = 1
-		if _egfa == 1 {
-			_fed = _afeg
-		} else {
-			_fed = 0
-		}
-	} else {
-		_fed = _afeg * _cd.Pow(1-_eada, _egfa-1)
+func _cgcb(_ebdc string, _agcbc []Result) (*parsedReplaceObject, Result) {
+	if len(_agcbc) != 4 {
+		return nil, MakeErrorResult(_ebdc + "\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_eccd := _afeg * _cd.Pow(1-_eada, _egfa)
-	var _bfgb float64
-	if _eccd < _eaaf {
-		_bfgb = _fed - _eaaf
-	} else {
-		_bfgb = _fed - _eccd
+	if _agcbc[0].Type != ResultTypeString {
+		return nil, MakeErrorResult(_ebdc + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u0073t\u0072\u0069\u006e\u0067")
 	}
-	if _bfgb < 0 {
-		_bfgb = 0
+	_cabcc := _agcbc[0].ValueString
+	if _agcbc[1].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_ebdc + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e \u0061\u0020\u006eu\u006db\u0065\u0072")
 	}
-	return _bfgb
+	_gfede := int(_agcbc[1].ValueNumber) - 1
+	if _agcbc[2].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_ebdc + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0069r\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_fbbed := int(_agcbc[2].ValueNumber)
+	if _agcbc[3].Type != ResultTypeString {
+		return nil, MakeErrorResult(_ebdc + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0074\u0068\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e \u0061\u0020\u0073t\u0072i\u006e\u0067")
+	}
+	_ggdf := _agcbc[3].ValueString
+	return &parsedReplaceObject{_cabcc, _gfede, _fbbed, _ggdf}, _ebega
 }
 
-// Len is an implementation of the Excel LEN function that returns length of a string
-func Len(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u004c\u0045N\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+// Accrintm implements the Excel ACCRINTM function.
+func Accrintm(args []Result) Result {
+	_edccd := len(args)
+	if _edccd != 4 && _edccd != 5 {
+		return MakeErrorResult("A\u0043\u0043\u0052\u0049\u004e\u0054\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066o\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
 	}
-	_fcggg := args[0].AsString()
-	if _fcggg.Type != ResultTypeString {
-		return MakeErrorResult("\u004c\u0045N\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	_eeac, _dgeg := _ged(args[0], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d")
+	if _dgeg.Type == ResultTypeError {
+		return _dgeg
 	}
-	return MakeNumberResult(float64(len(_fcggg.ValueString)))
-}
-
-type noCache struct{}
-
-func _fdacce(_eadb, _ccbaf Result, _abba, _aeff bool) cmpResult {
-	_eadb = _eadb.AsNumber()
-	_ccbaf = _ccbaf.AsNumber()
-	if _eadb.Type != _ccbaf.Type {
-		return _eccb
+	_ffa, _dgeg := _ged(args[1], "\u0073e\u0074t\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065", "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d")
+	if _dgeg.Type == ResultTypeError {
+		return _dgeg
 	}
-	if _eadb.Type == ResultTypeNumber {
-		if _eadb.ValueNumber == _ccbaf.ValueNumber {
-			return _gabf
-		}
-		if _eadb.ValueNumber < _ccbaf.ValueNumber {
-			return _degec
-		}
-		return _aeccf
-	}
-	if _eadb.Type == ResultTypeString {
-		_cfac := _eadb.ValueString
-		_fegd := _ccbaf.ValueString
-		if !_abba {
-			_cfac = _ea.ToLower(_cfac)
-			_fegd = _ea.ToLower(_fegd)
-		}
-		if _aeff {
-			_egee := _geb.Match(_fegd, _cfac)
-			if _egee {
-				return _gabf
-			} else {
-				return _aeccf
-			}
-		}
-		return cmpResult(_ea.Compare(_cfac, _fegd))
-	}
-	if _eadb.Type == ResultTypeEmpty {
-		return _gabf
-	}
-	if _eadb.Type == ResultTypeList {
-		if len(_eadb.ValueList) < len(_ccbaf.ValueList) {
-			return _degec
-		}
-		if len(_eadb.ValueList) > len(_ccbaf.ValueList) {
-			return _aeccf
-		}
-		for _baac := range _eadb.ValueList {
-			_eeag := _fdacce(_eadb.ValueList[_baac], _ccbaf.ValueList[_baac], _abba, _aeff)
-			if _eeag != _gabf {
-				return _eeag
-			}
-		}
-		return _gabf
-	}
-	if _eadb.Type == ResultTypeList {
-		if len(_eadb.ValueArray) < len(_ccbaf.ValueArray) {
-			return _degec
-		}
-		if len(_eadb.ValueArray) > len(_ccbaf.ValueArray) {
-			return _aeccf
-		}
-		for _bbcc := range _eadb.ValueArray {
-			_efbb := _eadb.ValueArray[_bbcc]
-			_geeg := _eadb.ValueArray[_bbcc]
-			if len(_efbb) < len(_geeg) {
-				return _degec
-			}
-			if len(_efbb) > len(_geeg) {
-				return _aeccf
-			}
-			for _fgcb := range _efbb {
-				_aagbg := _fdacce(_efbb[_fgcb], _geeg[_fgcb], _abba, _aeff)
-				if _aagbg != _gabf {
-					return _aagbg
-				}
-			}
-		}
-		return _gabf
-	}
-	return _eccb
-}
-
-// Result is the result of a formula or cell evaluation .
-type Result struct {
-	ValueNumber  float64
-	ValueString  string
-	ValueList    []Result
-	ValueArray   [][]Result
-	IsBoolean    bool
-	ErrorMessage string
-	Type         ResultType
-	Ref          Reference
-}
-
-func _baf(_feeb, _baaa int) int {
-	if _baaa == 2 && _eabc(_feeb) {
-		return 29
-	} else {
-		return _acg[_baaa-1]
-	}
-}
-func _fdbb(_fecd string, _dccc func(_ecca float64) float64) Function {
-	return func(_cgagd []Result) Result {
-		if len(_cgagd) != 1 {
-			return MakeErrorResult(_fecd + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-		}
-		_cadbd := _cgagd[0].AsNumber()
-		switch _cadbd.Type {
-		case ResultTypeNumber:
-			_ebfbf := _dccc(_cadbd.ValueNumber)
-			if _cd.IsNaN(_ebfbf) {
-				return MakeErrorResult(_fecd + "\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0065\u0064\u0020\u004e\u0061\u004e")
-			}
-			if _cd.IsInf(_ebfbf, 0) {
-				return MakeErrorResult(_fecd + "\u0020r\u0065t\u0075\u0072\u006e\u0065\u0064 \u0069\u006ef\u0069\u006e\u0069\u0074\u0079")
-			}
-			return MakeNumberResult(_ebfbf)
-		case ResultTypeList, ResultTypeString:
-			return MakeErrorResult(_fecd + "\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072i\u0063\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		case ResultTypeError:
-			return _cadbd
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068a\u006e\u0064\u006c\u0065d\u0020\u0025\u0073\u0028\u0029\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _fecd, _cadbd.Type))
-		}
-	}
-}
-
-const (
-	_cgegb countMode = iota
-	_eaafe
-	_bgdf
-)
-
-// Now is an implementation of the Excel NOW() function.
-func Now(args []Result) Result {
-	if len(args) > 0 {
-		return MakeErrorResult("\u004e\u004fW\u0020\u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
-	}
-	_beec := _ee.Now()
-	_, _ccg := _beec.Zone()
-	_fdba := _dfc + float64(_beec.Unix()+int64(_ccg))/86400
-	return MakeNumberResult(_fdba)
-}
-func _efgb(_daade [][]Result, _geccg int) [][]Result {
-	_ggab := [][]Result{}
-	for _bgbb := range _daade {
-		if _bgbb == 0 {
-			continue
-		}
-		_cddf := []Result{}
-		for _dagdb := range _daade {
-			if _dagdb == _geccg {
-				continue
-			}
-			_cddf = append(_cddf, _daade[_bgbb][_dagdb])
-		}
-		_ggab = append(_ggab, _cddf)
-	}
-	return _ggab
-}
-
-// IsBool returns false for the invalid reference context.
-func (_ccaada *ivr) IsBool(cellRef string) bool { return false }
-
-// Update returns the same object as updating sheet references does not affect Bool.
-func (_bca Bool) Update(q *_ef.UpdateQuery) Expression { return _bca }
-func _adbcb(_acfc, _cddc Result, _fbeg string) (*xargs, Result) {
-	if _acfc.Type != ResultTypeList && _acfc.Type != ResultTypeArray {
-		return nil, MakeErrorResult(_fbeg + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0076\u0061lue\u0073 t\u006f\u0020\u0062\u0065\u0020\u006f\u0066 a\u0072\u0072\u0061\u0079\u0020\u0074\u0079p\u0065")
-	}
-	_faaa := _dacf(_acfc)
-	_bdeb := []float64{}
-	for _, _geac := range _faaa {
-		for _, _fbeed := range _geac {
-			if _fbeed.Type == ResultTypeNumber && !_fbeed.IsBoolean {
-				_bdeb = append(_bdeb, _fbeed.ValueNumber)
-			} else {
-				return nil, MakeErrorResult(_fbeg + "\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0073")
-			}
-		}
-	}
-	_gagee := len(_bdeb)
-	if len(_bdeb) < 2 {
-		return nil, MakeErrorResultType(ErrorTypeNum, "")
-	}
-	if _cddc.Type != ResultTypeList && _cddc.Type != ResultTypeArray {
-		return nil, MakeErrorResult(_fbeg + " \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0064\u0061\u0074\u0065s\u0020\u0074\u006f\u0020\u0062\u0065\u0020o\u0066\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0074\u0079p\u0065")
-	}
-	_bdfce := _dacf(_cddc)
-	_effba := []float64{}
-	_egdc := 0.0
-	for _, _fabc := range _bdfce {
-		for _, _gbeg := range _fabc {
-			if _gbeg.Type == ResultTypeNumber && !_gbeg.IsBoolean {
-				_aaffd := float64(int(_gbeg.ValueNumber))
-				if _aaffd < _egdc {
-					return nil, MakeErrorResultType(ErrorTypeNum, _fbeg+" \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0061\u0074\u0065\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u0069\u006e\u0020\u0061\u0073\u0063\u0065\u006edi\u006e\u0067\u0020o\u0072d\u0065\u0072")
-				}
-				_effba = append(_effba, _aaffd)
-				_egdc = _aaffd
-			} else {
-				return nil, MakeErrorResult(_fbeg + "\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0064\u0061\u0074\u0065\u0073\u0020t\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0073")
-			}
-		}
-	}
-	if len(_effba) != _gagee {
-		return nil, MakeErrorResultType(ErrorTypeNum, "")
-	}
-	return &xargs{_bdeb, _effba}, MakeEmptyResult()
-}
-func _fegcb(_fbcb []Result) []float64 {
-	_ceged := make([]float64, 0)
-	for _, _egga := range _fbcb {
-		if _egga.Type == ResultTypeEmpty {
-			continue
-		}
-		_egga = _egga.AsNumber()
-		switch _egga.Type {
-		case ResultTypeNumber:
-			if !_egga.IsBoolean {
-				_ceged = append(_ceged, _egga.ValueNumber)
-			}
-		case ResultTypeList, ResultTypeArray:
-			_ceged = append(_ceged, _fegcb(_egga.ListValues())...)
-		case ResultTypeString:
-		default:
-			_db.Log.Debug("\u0075\u006e\u0068\u0061\u006ed\u006c\u0065\u0064\u0020\u0065\u0078\u0074\u0072\u0061\u0063\u0074\u004e\u0075m\u0062\u0065\u0072\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _egga.Type)
-		}
-	}
-	return _ceged
-}
-
-// Nper implements the Excel NPER function.
-func Nper(args []Result) Result {
-	_bfdc := len(args)
-	if _bfdc < 3 || _bfdc > 5 {
-		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067e\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u0020\u0035")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("N\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_fcee := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0070\u0061y\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_gdd := args[1].ValueNumber
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_aadf := args[2].ValueNumber
-	_edcgf := 0.0
-	if _bfdc >= 4 && args[3].Type != ResultTypeEmpty {
-		if args[3].Type != ResultTypeNumber {
-			return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		}
-		_edcgf = args[3].ValueNumber
-	}
-	_cbbbg := 0.0
-	if _bfdc == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("N\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-		}
-		_cbbbg = args[4].ValueNumber
-		if _cbbbg != 0 {
-			_cbbbg = 1
-		}
-	}
-	_caac := _gdd*(1+_fcee*_cbbbg) - _edcgf*_fcee
-	_gbead := (_aadf*_fcee + _gdd*(1+_fcee*_cbbbg))
-	return MakeNumberResult(_cd.Log(_caac/_gbead) / _cd.Log(1+_fcee))
-}
-
-// CountIfs implements the COUNTIFS function.
-func CountIfs(args []Result) Result {
-	_ffacf := _cafb(args, false, "\u0043\u004f\u0055\u004e\u0054\u0049\u0046\u0053")
-	if _ffacf.Type != ResultTypeEmpty {
-		return _ffacf
-	}
-	_afffb := _egec(args)
-	return MakeNumberResult(float64(len(_afffb)))
-}
-func _fcec(_gbdg, _bbcdg []float64, _eade float64) Result {
-	_deab := false
-	_agfag := false
-	for _fdg := 0; _fdg < len(_gbdg); _fdg++ {
-		if _gbdg[_fdg] > 0 {
-			_deab = true
-		}
-		if _gbdg[_fdg] < 0 {
-			_agfag = true
-		}
-	}
-	if !_deab || !_agfag {
-		return MakeErrorResultType(ErrorTypeNum, "")
-	}
-	_bdfe := _eade
-	_aagef := 1e-10
-	_cbbb := 0
-	_bfad := 50
-	_adfe := false
-	for {
-		_dcae := _egae(_gbdg, _bbcdg, _bdfe)
-		_fcgce := _bdfe - _dcae/_aaab(_gbdg, _bbcdg, _bdfe)
-		_babb := _cd.Abs(_fcgce - _bdfe)
-		_bdfe = _fcgce
-		_cbbb++
-		if _babb <= _aagef || _cd.Abs(_dcae) <= _aagef {
-			break
-		}
-		if _cbbb > _bfad {
-			_adfe = true
-			break
-		}
-	}
-	if _adfe || _cd.IsNaN(_bdfe) || _cd.IsInf(_bdfe, 0) {
-		return MakeErrorResultType(ErrorTypeNum, "")
-	}
-	return MakeNumberResult(_bdfe)
-}
-func _efb(_bf Result) bool {
-	if _bf.Type == ResultTypeString {
-		return _bf.ValueString == ""
-	}
-	return _bf.ValueNumber == 0
-}
-
-var _daacd = false
-
-const _bcc = "\u0042\u0069\u006e\u004f\u0070\u0054y\u0070\u0065\u0055\u006e\u006bn\u006fw\u006e\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0050\u006c\u0075\u0073\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u004d\u0069\u006e\u0075\u0073\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065M\u0075lt\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0044\u0069\u0076\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0045\u0078\u0070\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u004c\u0054\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065G\u0054B\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0045\u0051\u0042\u0069nO\u0070\u0054\u0079\u0070\u0065\u004c\u0045\u0051\u0042i\u006eO\u0070\u0054\u0079\u0070\u0065\u0047\u0045\u0051\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065N\u0045\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0043\u006f\u006e\u0063\u0061\u0074"
-
-// Nominal implements the Excel NOMINAL function.
-func Nominal(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("NO\u004d\u0049N\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u006f\u006d\u0069\u006e\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072g\u0075m\u0065\u006et")
-	}
-	_fbee := args[0].ValueNumber
-	if _fbee <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u004e\u004fM\u0049\u004e\u0041\u004c\u0020r\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0065\u0066\u0066\u0065\u0063\u0074\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006d\u0070\u006f\u0075\u006e\u0064\u0069\u006e\u0067\u0020\u0070\u0065\u0072i\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_gegdd := float64(int(args[1].ValueNumber))
-	if _gegdd < 1 {
-		return MakeErrorResultType(ErrorTypeNum, "\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006eum\u0062e\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006d\u0070\u006f\u0075\u006ed\u0069\u006e\u0067\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065 \u0031\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065")
-	}
-	return MakeNumberResult((_cd.Pow(_fbee+1, 1/_gegdd) - 1) * _gegdd)
-}
-func _acag(_dggb []string, _gfed int) string { return _dd.Itoa(len(_dggb[len(_dggb)-1-_gfed])) }
-
-// Update returns the same object as updating sheet references does not affect Error.
-func (_cgdg Error) Update(q *_ef.UpdateQuery) Expression { return _cgdg }
-
-var _gecbg = map[string]FunctionComplex{}
-
-// Exact is an implementation of the Excel EXACT() which compares two strings.
-func Exact(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041\u0054\u0045N\u0041\u0054\u0045(\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_agcae := args[0].AsString()
-	_gccg := args[1].AsString()
-	if _agcae.Type != ResultTypeString || _gccg.Type != ResultTypeString {
-		return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041\u0054\u0045N\u0041\u0054\u0045(\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	return MakeBoolResult(_agcae.ValueString == _gccg.ValueString)
-}
-func _aege() yyParser { return &yyParserImpl{} }
-func (_aega *ivr) Cell(ref string, ev Evaluator) Result {
-	return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065")
-}
-
-// Offset is an implementation of the Excel OFFSET function.
-func Offset(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 3 && len(args) != 5 {
-		return MakeErrorResult("\u004f\u0046\u0046\u0053\u0045\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0068\u0072\u0065e\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_daea := args[0].Ref
-	for _daea.Type == ReferenceTypeNamedRange {
-		_daea = ctx.NamedRange(_daea.Value)
-	}
-	_bfac := ""
-	switch _daea.Type {
-	case ReferenceTypeCell:
-		_bfac = _daea.Value
-	case ReferenceTypeRange:
-		_afeb := _ea.Split(_daea.Value, "\u003a")
-		if len(_afeb) == 2 {
-			_bfac = _afeb[0]
-		}
-	default:
-		return MakeErrorResult(_cb.Sprintf("\u0049\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0069\u006e\u0020\u004f\u0046\u0046\u0053\u0045\u0054\u0028\u0029: \u0025\u0073", _daea.Type))
-	}
-	_gdaf, _afbcd := _f.ParseCellReference(_bfac)
-	if _afbcd != nil {
-		return MakeErrorResult(_cb.Sprintf("\u0070\u0061\u0072s\u0065\u0020\u006f\u0072i\u0067\u0069\u006e\u0020\u0065\u0072\u0072o\u0072\u0020\u004f\u0046\u0046\u0053\u0045\u0054\u0028\u0029\u003a\u0020\u0025\u0073", _afbcd.Error()))
-	}
-	_acefe, _dfac, _aaba := _gdaf.Column, _gdaf.RowIdx, _gdaf.SheetName
-	_cagbb := args[1].AsNumber()
-	if _cagbb.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0046\u0046SE\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u0075m\u0065r\u0069\u0063\u0020\u0072\u006f\u0077\u0020\u006f\u0066\u0066\u0073\u0065\u0074")
-	}
-	_fbec := args[2].AsNumber()
-	if _fbec.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0046\u0046SE\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u0075m\u0065r\u0069\u0063\u0020\u0063\u006f\u006c\u0020\u006f\u0066\u0066\u0073\u0065\u0074")
-	}
-	var _dgff, _dga Result
-	if len(args) == 3 {
-		_dgff = MakeNumberResult(1)
-		_dga = MakeNumberResult(1)
-	} else {
-		_dgff = args[3].AsNumber()
-		if _dgff.Type != ResultTypeNumber {
-			return MakeErrorResult("\u004f\u0046\u0046\u0053\u0045\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0068\u0065\u0069\u0067\u0068\u0074")
-		}
-		if _dgff.ValueNumber == 0 {
-			return MakeErrorResultType(ErrorTypeRef, "")
-		}
-		_dga = args[4].AsNumber()
-		if _dga.Type != ResultTypeNumber {
-			return MakeErrorResult("\u004f\u0046F\u0053\u0045\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0077id\u0074\u0068")
-		}
-		if _dga.ValueNumber == 0 {
-			return MakeErrorResultType(ErrorTypeRef, "")
-		}
-	}
-	_ccf := _f.ColumnToIndex(_acefe)
-	_faegb := _dfac + uint32(_cagbb.ValueNumber)
-	_cdgg := _ccf + uint32(_fbec.ValueNumber)
-	_dfcg := _faegb + uint32(_dgff.ValueNumber)
-	_aefc := _cdgg + uint32(_dga.ValueNumber)
-	if _dgff.ValueNumber > 0 {
-		_dfcg--
-	} else {
-		_dfcg++
-		_faegb, _dfcg = _dfcg, _faegb
-	}
-	if _dga.ValueNumber > 0 {
-		_aefc--
-	} else {
-		_aefc++
-		_cdgg, _aefc = _aefc, _cdgg
-	}
-	_dbcb := _cb.Sprintf("\u0025\u0073\u0025\u0064", _f.IndexToColumn(_cdgg), _faegb)
-	_agbe := _cb.Sprintf("\u0025\u0073\u0025\u0064", _f.IndexToColumn(_aefc), _dfcg)
-	if _aaba == "" {
-		return _bgggd(ctx, ev, _dbcb, _agbe)
-	} else {
-		return _bgggd(ctx.Sheet(_aaba), ev, _dbcb, _agbe)
-	}
-}
-func _efbaf(_eafc [][]Result) float64 {
-	if len(_eafc) == 2 {
-		_gegaf := _eafc[0][0].AsNumber()
-		_gebaa := _eafc[0][1].AsNumber()
-		_ebeea := _eafc[1][0].AsNumber()
-		_cfbdg := _eafc[1][1].AsNumber()
-		if _gegaf.Type != ResultTypeNumber || _gebaa.Type != ResultTypeNumber || _ebeea.Type != ResultTypeNumber || _cfbdg.Type != ResultTypeNumber {
-			return _cd.NaN()
-		}
-		return _gegaf.ValueNumber*_cfbdg.ValueNumber - _ebeea.ValueNumber*_gebaa.ValueNumber
-	}
-	_cfbc := float64(0)
-	_ffefb := float64(1)
-	for _gfeec := range _eafc {
-		_cfbc += _ffefb * _eafc[0][_gfeec].ValueNumber * _efbaf(_efgb(_eafc, _gfeec))
-		_ffefb *= -1
-	}
-	return _cfbc
-}
-
-type criteriaParsed struct {
-	_dggf  bool
-	_daab  float64
-	_ddfcf string
-	_gfac  *criteriaRegex
-}
-
-// Received implements the Excel RECEIVED function.
-func Received(args []Result) Result {
-	_decc := len(args)
-	if _decc != 4 && _decc != 5 {
-		return MakeErrorResult("R\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066o\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
-	}
-	_adggg, _efbf, _daaa := _fcfd(args[0], args[1], "\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044")
-	if _daaa.Type == ResultTypeError {
-		return _daaa
+	if _eeac >= _ffa {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0073\u0073\u0075\u0065\u0020d\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0065\u0061\u0072\u006c\u0069\u0065r\u0020\u0074\u0068\u0061\u006e\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065n\u0074 \u0064\u0061\u0074\u0065")
 	}
 	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020i\u006e\u0076\u0065\u0073\u0074\u006d\u0065n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0041C\u0043\u0052I\u004e\u0054\u004d\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
 	}
-	_afba := args[2].ValueNumber
-	if _afba <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006ev\u0065\u0073\u0074\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
+	_acag := args[2].ValueNumber
+	if _acag <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061t\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
 	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0045\u0043\u0045\u0049\u0056\u0045\u0044 \u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0064\u0069s\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		return MakeErrorResult("\u0041\u0043\u0043\u0052\u0049\u004e\u0054M\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0070\u0061\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_efbg := args[3].ValueNumber
-	if _efbg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0045\u0043\u0045I\u0056\u0045\u0044\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020p\u006f\u0073\u0069\u0074\u0069v\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	_dacd := args[3].ValueNumber
+	if _dacd <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0041\u0043C\u0052\u0049\u004e\u0054\u004d \u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0061\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_cbae := 0
-	if _decc == 5 && args[4].Type != ResultTypeEmpty {
+	_aaaf := 0
+	if _edccd == 5 && args[4].Type != ResultTypeEmpty {
 		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0052E\u0043\u0045I\u0056\u0045\u0044 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+			return MakeErrorResult("\u0041C\u0043\u0052I\u004e\u0054\u004d \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 		}
-		_cbae = int(args[4].ValueNumber)
-		if !_dca(_cbae) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0052\u0045\u0043E\u0049\u0056\u0045\u0044")
+		_aaaf = int(args[4].ValueNumber)
+		if !_facb(_aaaf) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0041\u0043\u0043R\u0049\u004e\u0054\u004d")
 		}
 	}
-	_dadc, _daaa := _bgae(_adggg, _efbf, _cbae)
-	if _daaa.Type == ResultTypeError {
-		return _daaa
+	_fab, _dgeg := _gacb(_eeac, _ffa, _aaaf)
+	if _dgeg.Type == ResultTypeError {
+		return _dgeg
 	}
-	return MakeNumberResult(_afba / (1 - _efbg*_dadc))
-}
-func _dfgc(_gdee, _dggc float64) bool { return _cd.Abs(_gdee-_dggc) < 1.0e-6 }
-
-type yyLexer interface {
-	Lex(_baeed *yySymType) int
-	Error(_bggd string)
+	return MakeNumberResult(_dacd * _acag * _fab)
 }
 
-// Mid is an implementation of the Excel MID function that returns a copy
-// of the string with each word capitalized.
-func Mid(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("\u004d\u0049\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+// Clean is an implementation of the Excel CLEAN function that removes
+// unprintable characters.
+func Clean(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0043\u004c\u0045\u0041\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_ddbfa := args[0]
-	if _ddbfa.Type == ResultTypeError {
-		return _ddbfa
+	_gfgbg := args[0].AsString()
+	if _gfgbg.Type != ResultTypeString {
+		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	if _ddbfa.Type != ResultTypeString && _ddbfa.Type != ResultTypeNumber && _ddbfa.Type != ResultTypeEmpty {
-		return MakeErrorResult("\u004d\u0049\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0065x\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	_beecf := _eb.Buffer{}
+	for _, _afeea := range _gfgbg.ValueString {
+		if _c.IsPrint(_afeea) {
+			_beecf.WriteRune(_afeea)
+		}
 	}
-	_feee := args[0].Value()
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004d\u0049D\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u005fn\u0075\u006d\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_dccbg := int(args[1].ValueNumber)
-	if _dccbg < 1 {
-		return MakeErrorResult("M\u0049\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u005fn\u0075\u006d\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006dor\u0065\u0020\u0074h\u0061n\u0020\u0030")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004d\u0049D\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u005f\u0063\u0068a\u0072\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_eeddf := int(args[2].ValueNumber)
-	if _eeddf < 0 {
-		return MakeErrorResult("\u004d\u0049\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u005f\u0063\u0068a\u0072\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	_gcbce := len(_feee)
-	if _dccbg > _gcbce {
-		return MakeStringResult("")
-	}
-	_dccbg--
-	_gacf := _dccbg + _eeddf
-	if _gacf > _gcbce {
-		return MakeStringResult(_feee[_dccbg:])
-	} else {
-		return MakeStringResult(_feee[_dccbg:_gacf])
-	}
+	return MakeStringResult(_beecf.String())
 }
 func init() {
-	_cgfg()
+	_fgad()
 	RegisterFunction("\u0041V\u0045\u0052\u0041\u0047\u0045", Average)
 	RegisterFunction("\u0041\u0056\u0045\u0052\u0041\u0047\u0045\u0041", Averagea)
 	RegisterFunction("\u0043\u004f\u0055N\u0054", Count)
@@ -8215,578 +5224,508 @@ func init() {
 	RegisterFunction("\u005f\u0078\u006cf\u006e\u002e\u004d\u0049\u004e\u0049\u0046\u0053", MinIfs)
 }
 
-// Yield implements the Excel YIELD function.
-func Yield(args []Result) Result {
-	_dadb := len(args)
-	if _dadb != 6 && _dadb != 7 {
-		return MakeErrorResult("\u0059\u0049E\u004c\u0044\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020o\u0072\u0020\u0073\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+// Amordegrc implements the Excel AMORDEGRC function.
+func Amordegrc(args []Result) Result {
+	_fcgg, _bbgg := _cdfe(args, "\u0041M\u004f\u0052\u0044\u0045\u0047\u0052C")
+	if _bbgg.Type == ResultTypeError {
+		return _bbgg
 	}
-	_afdc, _fcfa, _dgfb := _fcfd(args[0], args[1], "\u0059\u0049\u0045L\u0044")
-	if _dgfb.Type == ResultTypeError {
-		return _dgfb
+	_gfff := _fcgg._dba
+	_agdg := _fcgg._dbfge
+	_gdd := _fcgg._faea
+	_bgbc := _fcgg._aeca
+	_gabf := _fcgg._bbfbe
+	_aae := _fcgg._dbbc
+	if _aae >= 0.5 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0041\u004d\u004f\u0052\u0044\u0045\u0047R\u0043\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068\u0061\u006e\u0020\u0030\u002e\u0035")
 	}
-	_ecaee := args[2]
-	if _ecaee.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045LD\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072a\u0074e\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	_geag := _fcgg._gebb
+	_dcagg := 1.0 / _aae
+	_dgfa := 2.5
+	if _dcagg < 3 {
+		_dgfa = 1
+	} else if _dcagg < 5 {
+		_dgfa = 1.5
+	} else if _dcagg <= 6 {
+		_dgfa = 2
 	}
-	_fabbc := _ecaee.ValueNumber
-	if _fabbc < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
+	_aae *= _dgfa
+	_feg, _accg := _gacb(_agdg, _gdd, _geag)
+	if _accg.Type == ResultTypeError {
+		return MakeErrorResult("\u0069\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0064\u0061\u0074\u0065\u0073\u0020\u0066\u006f\u0072\u0020\u0041\u004d\u004f\u0052\u0044EG\u0052\u0043")
 	}
-	_ccbb := args[3]
-	if _ccbb.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020p\u0072 \u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_ebgg := _ccbb.ValueNumber
-	if _ebgg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "p\u0072\u0020\u0073\u0068ou\u006cd\u0020\u0062\u0065\u0020\u0070o\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	_bgab := args[4]
-	if _bgab.Type != ResultTypeNumber {
-		return MakeErrorResult("Y\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065m\u0070\u0074\u0069\u006f\u006e\u0020\u006f\u0066\u0020\u0074yp\u0065\u0020\u006eu\u006db\u0065\u0072")
-	}
-	_aafc := _bgab.ValueNumber
-	if _aafc < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
-	}
-	_deffe := args[5]
-	if _deffe.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0066\u0072\u0065\u0071\u0075e\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_beaf := float64(int(_deffe.ValueNumber))
-	if !_egcf(_beaf) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
-	}
-	_egafa := 0
-	if _dadb == 7 && args[6].Type != ResultTypeEmpty {
-		_eafe := args[6]
-		if _eafe.Type != ResultTypeNumber {
-			return MakeErrorResult("Y\u0049\u0045\u004c\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0062\u0061\u0073\u0069\u0073\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
-		}
-		_egafa = int(_eafe.ValueNumber)
-		if !_dca(_egafa) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063o\u0072\u0072\u0065\u0063t\u0020\u0062\u0061\u0073\u0069\u0073\u0020v\u0061\u006c\u0075\u0065\u0020\u0066\u006f\u0072\u0020\u0059\u0049\u0045\u004c\u0044")
-		}
-	}
-	_dbbee := 0.0
-	_efaag := 0.0
-	_dede := 1.0
-	_eddg, _dgfb := _cgfc(_afdc, _fcfa, _fabbc, _efaag, _aafc, _beaf, _egafa)
-	if _dgfb.Type == ResultTypeError {
-		return _dgfb
-	}
-	_fddb, _dgfb := _cgfc(_afdc, _fcfa, _fabbc, _dede, _aafc, _beaf, _egafa)
-	if _dgfb.Type == ResultTypeError {
-		return _dgfb
-	}
-	_gdbf := (_dede - _efaag) * 0.5
-	for _fdcg := 0; _fdcg < 100 && _dbbee != _ebgg; _fdcg++ {
-		_dbbee, _dgfb = _cgfc(_afdc, _fcfa, _fabbc, _gdbf, _aafc, _beaf, _egafa)
-		if _dgfb.Type == ResultTypeError {
-			return _dgfb
-		}
-		if _ebgg == _eddg {
-			return MakeNumberResult(_efaag)
-		} else if _ebgg == _fddb {
-			return MakeNumberResult(_dede)
-		} else if _ebgg == _dbbee {
-			return MakeNumberResult(_gdbf)
-		} else if _ebgg < _fddb {
-			_dede *= 2.0
-			_fddb, _dgfb = _cgfc(_afdc, _fcfa, _fabbc, _dede, _aafc, _beaf, _egafa)
-			if _dgfb.Type == ResultTypeError {
-				return _dgfb
-			}
-			_gdbf = (_dede - _efaag) * 0.5
-		} else {
-			if _ebgg < _dbbee {
-				_efaag = _gdbf
-				_eddg = _dbbee
-			} else {
-				_dede = _gdbf
-				_fddb = _dbbee
-			}
-			_gdbf = _dede - (_dede-_efaag)*((_ebgg-_fddb)/(_eddg-_fddb))
-		}
-	}
-	return MakeNumberResult(_gdbf)
-}
-
-// RoundDown is an implementation of the Excel ROUNDDOWN function that rounds a number
-// down to a specified number of digits.
-func RoundDown(args []Result) Result { return _dgdbf(args, _acfd) }
-
-// Fv implements the Excel FV function.
-func Fv(args []Result) Result {
-	_ebea := len(args)
-	if _ebea < 3 || _ebea > 5 {
-		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u00205")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fdc := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	_dbeg := args[1].ValueNumber
-	if _dbeg != float64(int(_dbeg)) {
-		return MakeErrorResultType(ErrorTypeNum, "\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0061\u0079\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_befff := args[2].ValueNumber
-	_bbbf := 0.0
-	if _ebea >= 4 && args[3].Type != ResultTypeEmpty {
-		if args[3].Type != ResultTypeNumber {
-			return MakeErrorResult("F\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0070\u0072\u0065\u0073\u0065\u006et \u0076\u0061\u006c\u0075e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_bbbf = args[3].ValueNumber
-	}
-	_efafa := 0
-	if _ebea == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		_efafa = int(args[4].ValueNumber)
-		if _efafa != 0 {
-			_efafa = 1
-		}
-	}
-	return MakeNumberResult(_bdce(_fdc, _dbeg, _befff, _bbbf, _efafa))
-}
-
-// Clean is an implementation of the Excel CLEAN function that removes
-// unprintable characters.
-func Clean(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0043\u004c\u0045\u0041\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_adgdb := args[0].AsString()
-	if _adgdb.Type != ResultTypeString {
-		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_gfae := _ca.Buffer{}
-	for _, _dcded := range _adgdb.ValueString {
-		if _d.IsPrint(_dcded) {
-			_gfae.WriteRune(_dcded)
-		}
-	}
-	return MakeStringResult(_gfae.String())
-}
-
-// Day is an implementation of the Excel DAY() function.
-func Day(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0044A\u0059\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006et")
-	}
-	_gaf := args[0]
-	switch _gaf.Type {
-	case ResultTypeEmpty:
-		return MakeNumberResult(0)
-	case ResultTypeNumber:
-		_fef := _cdb(_gaf.ValueNumber)
-		return MakeNumberResult(float64(_fef.Day()))
-	case ResultTypeString:
-		_dbfb := _ea.ToLower(_gaf.ValueString)
-		if !_cca(_dbfb) {
-			_, _, _, _, _gebf, _cfbd := _bfe(_dbfb)
-			if _cfbd.Type == ResultTypeError {
-				_cfbd.ErrorMessage = "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073\u0020\u0066o\u0072 \u0044\u0041\u0059"
-				return _cfbd
-			}
-			if _gebf {
+	_ebfcd := _ffee(_feg * _aae * _gfff)
+	_gfff -= _ebfcd
+	_degf := _gfff - _bgbc
+	for _dafd := 0; _dafd < _gabf; _dafd++ {
+		_ebfcd = _ffee(_aae * _gfff)
+		_degf -= _ebfcd
+		if _degf < 0 {
+			switch _gabf - _dafd {
+			case 0:
+			case 1:
+				return MakeNumberResult(_ffee(_gfff * 0.5))
+			default:
 				return MakeNumberResult(0)
 			}
 		}
-		_, _, _aec, _, _gag := _dff(_dbfb)
-		if _gag.Type == ResultTypeError {
-			return _gag
+		_gfff -= _ebfcd
+	}
+	return MakeNumberResult(_ebfcd)
+}
+
+// FunctionComplex is a function whose result  depends on its arguments and the
+// context that it's in.  As an example, INDIRECT is a complex function so that
+// INDIRECT("A1") which returns the value of the "A1" cell in a sheet can use
+// the context to reach into the sheet and pull out required values.
+type FunctionComplex func(_feecgb Context, _aeed Evaluator, _cebaf []Result) Result
+
+var _ccee = [...]int{45, 3, 44, 32, 18, 40, 72, 46, 47, 30, 31, 32, 39, 48, 28, 29, 30, 31, 32, 75, 39, 49, 32, 56, 50, 70, 23, 39, 76, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 77, 71, 69, 54, 43, 13, 19, 21, 55, 82, 11, 78, 9, 74, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 1, 20, 39, 10, 2, 8, 0, 80, 79, 0, 0, 0, 83, 0, 81, 73, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 0, 0, 39, 28, 29, 30, 31, 32, 37, 33, 34, 35, 36, 38, 26, 27, 39, 51, 52, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 23, 12, 0, 6, 7, 26, 27, 0, 42, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 5, 0, 12, 0, 6, 7, 26, 27, 0, 4, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 0, 12, 53, 6, 7, 26, 27, 0, 0, 0, 25, 14, 15, 16, 17, 0, 24, 23, 22, 41, 0, 12, 0, 6, 7}
+
+// GetFormat returns an empty string for the invalid reference context.
+func (_faaca *ivr) GetFormat(cellRef string) string { return "" }
+
+// NewError constructs a new error expression from a string.
+func NewError(v string) Expression { return Error{_dbga: v} }
+
+// String returns a string representation of CellRef.
+func (_dff CellRef) String() string { return _dff._acbc }
+
+// NewNegate constructs a new negate expression.
+func NewNegate(e Expression) Expression { return Negate{_feaegg: e} }
+
+// Update returns the same object as updating sheet references does not affect named ranges.
+func (_fbedd NamedRangeRef) Update(q *_fe.UpdateQuery) Expression { return _fbedd }
+func _fcdg(_efcb []Result, _aeea string) (*couponArgs, Result) {
+	_fgaa := len(_efcb)
+	if _fgaa != 3 && _fgaa != 4 {
+		return nil, MakeErrorResult(_aeea + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u0066o\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_bcda, _eec, _babb := _dbda(_efcb[0], _efcb[1], _aeea)
+	if _babb.Type == ResultTypeError {
+		return nil, _babb
+	}
+	if _efcb[2].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_aeea + "\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_gbff := _efcb[2].ValueNumber
+	if !_baeg(_gbff) {
+		return nil, MakeErrorResult("\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0065q\u0075\u0065\u006e\u0063\u0079\u0020\u0066\u006f\u0072\u0020" + _aeea)
+	}
+	_bgc := 0
+	if _fgaa == 4 && _efcb[3].Type != ResultTypeEmpty {
+		if _efcb[3].Type != ResultTypeNumber {
+			return nil, MakeErrorResult(_aeea + "\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 		}
-		return MakeNumberResult(float64(_aec))
-	default:
-		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072 \u0044\u0041\u0059")
+		_bgc = int(_efcb[3].ValueNumber)
+		if !_facb(_bgc) {
+			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020"+_aeea)
+		}
 	}
+	return &couponArgs{_bcda, _eec, int(_gbff), _bgc}, _ebega
+}
+func _gega(_gaac int, _gaea _ad.Month, _fbb int) int64 {
+	if _gaac == 1900 && int(_gaea) <= 2 {
+		_fbb--
+	}
+	_fae := _ad.Date(_gaac, _gaea, _fbb, 0, 0, 0, 0, _ad.UTC)
+	return _fae.Unix()
 }
 
-const _fec = "(\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002d" + _fbg + "-\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
-const _eecea = 57355
+var _gdggf, _gaefc, _cgaag, _cdefe, _gfgef, _bbabf *_bd.Regexp
 
-// SheetPrefixExpr is a reference to a sheet like Sheet1! (reference to sheet 'Sheet1').
-type SheetPrefixExpr struct{ _dcecf string }
-type node struct {
-	_dgfdea tokenType
-	_acfe   string
+// Indirect is an implementation of the Excel INDIRECT function that returns the
+// contents of a cell.
+func Indirect(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 && len(args) != 2 {
+		return MakeErrorResult("\u0049\u004e\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u006f\u0072 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_facbf := args[0].AsString()
+	if _facbf.Type != ResultTypeString {
+		return MakeErrorResult("\u0049\u004e\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069r\u0073t\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066 \u0074\u0079\u0070\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	}
+	return ctx.Cell(_facbf.ValueString, ev)
 }
 
-// Counta implements the COUNTA function.
-func Counta(args []Result) Result { return MakeNumberResult(_ecgb(args, _eaafe)) }
-
-// NewNumber constructs a new number expression.
-func NewNumber(v string) Expression {
-	_faegc, _dedca := _dd.ParseFloat(v, 64)
-	if _dedca != nil {
-		_db.Log.Debug("e\u0072\u0072\u006f\u0072\u0020\u0070a\u0072\u0073\u0069\u006e\u0067\u0020f\u006f\u0072\u006d\u0075\u006c\u0061\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0025\u0073\u003a\u0020%\u0076", v, _dedca)
+// Transpose implements the TRANSPOSE function that transposes a cell range.
+func Transpose(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0054\u0052AN\u0053\u0050\u004fS\u0045\u0020\u0072\u0065qui\u0072es\u0020\u0061\u0020\u0073\u0069\u006e\u0067le\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
 	}
-	return Number{_fcfe: _faegc}
+	if args[0].Type != ResultTypeArray && args[0].Type != ResultTypeList {
+		return MakeErrorResult("T\u0052\u0041\u004e\u0053\u0050\u004fS\u0045\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0061\u0020\u0072a\u006e\u0067\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_cadc := args[0]
+	if _cadc.Type == ResultTypeList {
+		_acda := [][]Result{}
+		for _, _fbaac := range _cadc.ValueList {
+			_acda = append(_acda, []Result{_fbaac})
+		}
+		return MakeArrayResult(_acda)
+	}
+	_bcgdf := make([][]Result, len(_cadc.ValueArray[0]))
+	for _, _cfcc := range _cadc.ValueArray {
+		for _gfa, _ebacc := range _cfcc {
+			_bcgdf[_gfa] = append(_bcgdf[_gfa], _ebacc)
+		}
+	}
+	return MakeArrayResult(_bcgdf)
 }
-func _eadf(_ggagg Reference, _aeccd Context) bool {
-	return _aeccd.Sheet(_ggagg.Value) == InvalidReferenceContext
-}
 
-// Effect implements the Excel EFFECT function.
-func Effect(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u0045\u0046F\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+// TextJoin is an implementation of the Excel TEXTJOIN function.
+func TextJoin(args []Result) Result {
+	if len(args) < 3 {
+		return MakeErrorResult("\u0054\u0045\u0058\u0054\u004aO\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074h\u0072\u0065\u0065\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0045\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u006f\u006d\u0069n\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
+	if args[0].Type != ResultTypeString {
+		return MakeErrorResult("\u0054\u0045\u0058T\u004a\u004f\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0065\u006c\u0069\u006d\u0069\u0074\u0065\u0072\u0020\u0074\u006f\u0020\u0062\u0065 \u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
 	}
-	_fcdb := args[0].ValueNumber
-	if _fcdb <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0045\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u006f\u006d\u0069n\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
+	_ebcaf := args[0].ValueString
 	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0045\u0046\u0046\u0045\u0043\u0054 \u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066 \u0063\u006f\u006d\u0070\u006f\u0075\u006e\u0064\u0069\u006e\u0067\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
+		return MakeErrorResult("\u0054\u0045\u0058\u0054\u004a\u004f\u0049\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065c\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0072 \u0062\u006f\u006f\u006c\u0065a\u006e")
 	}
-	_eeca := float64(int(args[1].ValueNumber))
-	if _eeca < 1 {
-		return MakeErrorResultType(ErrorTypeNum, "E\u0046\u0046\u0045\u0043\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063o\u006dp\u006f\u0075\u006e\u0064i\u006e\u0067 \u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0031\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065")
+	_cdeb := args[1].ValueNumber != 0
+	_gacg := _effe(args[2:], []string{}, _cdeb)
+	return MakeStringResult(_bf.Join(_gacg, _ebcaf))
+}
+func _fba(_gfbd, _dcba float64, _dbge, _gcbg int) (float64, Result) {
+	_agabd, _aaf := _cgf(_gfbd), _cgf(_dcba)
+	if _aaf.After(_agabd) {
+		_agfc := _dda(_agabd, _aaf, _dbge, _gcbg)
+		_afec := (_aaf.Year()-_agfc.Year())*12 + int(_aaf.Month()) - int(_agfc.Month())
+		return float64(_afec*_dbge) / 12.0, _ebega
 	}
-	return MakeNumberResult(_cd.Pow((1+_fcdb/_eeca), _eeca) - 1)
+	return 0, MakeErrorResultType(ErrorTypeNum, "\u0053\u0065t\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0064\u0061\u0074\u0065")
+}
+func (_edc *defEval) checkLastEvalIsRef(_bed Context, _fdb Expression) {
+	switch _fdb.(type) {
+	case FunctionCall:
+		switch _fdb.(FunctionCall)._fcgae {
+		case "\u0049\u0053\u0052E\u0046":
+			for _, _fgg := range _fdb.(FunctionCall)._agdag {
+				switch _fgg.(type) {
+				case CellRef, Range, HorizontalRange, VerticalRange, NamedRangeRef, PrefixExpr, PrefixRangeExpr, PrefixHorizontalRange, PrefixVerticalRange:
+					_ebeg := _fgg.Eval(_bed, _edc)
+					_edc._bcaa = !(_ebeg.Type == ResultTypeError && _ebeg.ValueString == "\u0023\u004e\u0041\u004d\u0045\u003f")
+				default:
+					_edc._bcaa = false
+				}
+			}
+		}
+	}
 }
 
-// Reference returns a string reference value to a horizontal range with prefix.
-func (_eacag PrefixHorizontalRange) Reference(ctx Context, ev Evaluator) Reference {
-	_abdc := _eacag._edfe.Reference(ctx, ev)
-	return Reference{Type: ReferenceTypeHorizontalRange, Value: _eacag.horizontalRangeReference(_abdc.Value)}
-}
-
-const (
-	BinOpTypeUnknown BinOpType = iota
-	BinOpTypePlus
-	BinOpTypeMinus
-	BinOpTypeMult
-	BinOpTypeDiv
-	BinOpTypeExp
-	BinOpTypeLT
-	BinOpTypeGT
-	BinOpTypeEQ
-	BinOpTypeLEQ
-	BinOpTypeGEQ
-	BinOpTypeNE
-	BinOpTypeConcat
-)
-
-// Log implements the Excel LOG function which returns the log of a number. By
-// default the result is base 10, however the second argument to the function
-// can specify a different base.
-func Log(args []Result) Result {
+// Ceiling is an implementation of the CEILING function which
+// returns the ceiling of a number.
+func Ceiling(args []Result) Result {
 	if len(args) == 0 {
-		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 o\u006e\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+		return MakeErrorResult("C\u0045\u0049\u004c\u0049\u004e\u0047\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006ee \u0061\u0072\u0067u\u006de\u006e\u0074")
 	}
 	if len(args) > 2 {
-		return MakeErrorResult("L\u004f\u0047\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u006d\u0061\u0078i\u006d\u0075\u006d\u0020\u006f\u0066\u0020\u0074\u0077\u006f a\u0072\u0067\u0075m\u0065n\u0074\u0073")
+		return MakeErrorResult("\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u0028\u0029\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_egcgg := args[0].AsNumber()
-	if _egcgg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 o\u006e\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	_eefg := args[0].AsNumber()
+	if _eefg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066i\u0072\u0073t\u0020\u0061\u0072\u0067u\u006d\u0065\u006et\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049NG\u0028\u0029\u0020m\u0075\u0073t\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006db\u0065\u0072")
 	}
-	_fafe := 10.0
+	_cagg := float64(1)
+	if _eefg.ValueNumber < 0 {
+		_cagg = -1
+	}
 	if len(args) > 1 {
-		_eefa := args[1].AsNumber()
-		if _eefa.Type != ResultTypeNumber {
-			return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061rg\u0075\u006d\u0065n\u0074\u0020t\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0065r\u0069\u0063")
+		_cfdf := args[1].AsNumber()
+		if _cfdf.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0073e\u0063\u006fn\u0064\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020t\u006f\u0020\u0043\u0045\u0049\u004cI\u004e\u0047\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062e\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 		}
-		_fafe = args[1].ValueNumber
+		_cagg = _cfdf.ValueNumber
 	}
-	if _egcgg.ValueNumber == 0 {
-		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072gu\u006d\u0065\u006et\u0020\u0074o\u0020\u0062\u0065\u0020\u006e\u006fn\u002d\u007ae\u0072\u006f")
+	if _cagg < 0 && _eefg.ValueNumber > 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u006e\u0065\u0067\u0061\u0074\u0069v\u0065\u0020\u0073\u0069\u0067\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004cI\u004e\u0047\u0028\u0029\u0020\u0069\u006ev\u0061\u006c\u0069\u0064")
 	}
-	if _fafe == 0 {
-		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073e\u0063\u006f\u006e\u0064\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u002d\u007a\u0065\u0072\u006f")
+	if len(args) == 1 {
+		return MakeNumberResult(_aca.Ceil(_eefg.ValueNumber))
 	}
-	return MakeNumberResult(_cd.Log(_egcgg.ValueNumber) / _cd.Log(_fafe))
+	_fbda := _eefg.ValueNumber
+	_fbda, _daafd := _aca.Modf(_fbda / _cagg)
+	if _daafd > 0 {
+		_fbda++
+	}
+	return MakeNumberResult(_fbda * _cagg)
 }
 
-// ConstArrayExpr is a constant array expression.
-type ConstArrayExpr struct{ _cdg [][]Expression }
-
-func _ceba(_dbfbd yyLexer, _adfc *yySymType) (_abfg, _bgdeg int) {
-	_bgdeg = 0
-	_abfg = _dbfbd.Lex(_adfc)
-	if _abfg <= 0 {
-		_bgdeg = _gdbfb[0]
-		goto _afggb
-	}
-	if _abfg < len(_gdbfb) {
-		_bgdeg = _gdbfb[_abfg]
-		goto _afggb
-	}
-	if _abfg >= _eddfd {
-		if _abfg < _eddfd+len(_aaede) {
-			_bgdeg = _aaede[_abfg-_eddfd]
-			goto _afggb
-		}
-	}
-	for _dbcaa := 0; _dbcaa < len(_aacb); _dbcaa += 2 {
-		_bgdeg = _aacb[_dbcaa+0]
-		if _bgdeg == _abfg {
-			_bgdeg = _aacb[_dbcaa+1]
-			goto _afggb
-		}
-	}
-_afggb:
-	if _bgdeg == 0 {
-		_bgdeg = _aaede[1]
-	}
-	if _dbged >= 3 {
-		_cb.Printf("l\u0065\u0078\u0020\u0025\u0073\u0028\u0025\u0064\u0029\u000a", _gecg(_bgdeg), uint(_abfg))
-	}
-	return _abfg, _bgdeg
+// PrefixHorizontalRange is a range expression that when evaluated returns a list of Results from references like Sheet1!1:4 (all cells from rows 1 to 4 of sheet 'Sheet1').
+type PrefixHorizontalRange struct {
+	_aaaeb        Expression
+	_bfcaf, _geec int
 }
 
-// Degrees is an implementation of the Excel function DEGREES() that converts
-// radians to degrees.
-func Degrees(args []Result) Result {
+var (
+	_egdec = 0
+	_aegea = false
+)
+
+// ISEVEN is an implementation of the Excel ISEVEN() function.
+func IsEven(args []Result) Result {
 	if len(args) != 1 {
-		return MakeErrorResult("\u0044\u0045\u0047R\u0045\u0045\u0053\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_dfge := args[0].AsNumber()
-	if _dfge.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0045\u0047RE\u0045\u0053\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u006eu\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	return MakeNumberResult(180.0 / _cd.Pi * _dfge.ValueNumber)
-}
-func _aagg(_cfba []Result, _bcdaa string) (float64, float64, Result) {
-	if len(_cfba) != 2 {
-		return 0, 0, MakeErrorResult(_bcdaa + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if _cfba[0].Type != ResultTypeNumber {
-		return 0, 0, MakeErrorResult(_bcdaa + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0061\u006c\u0020\u0064\u006f\u006c\u006c\u0061\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_cced := _cfba[0].ValueNumber
-	if _cfba[1].Type != ResultTypeNumber {
-		return 0, 0, MakeErrorResult(_bcdaa + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_gebg := float64(int(_cfba[1].ValueNumber))
-	if _gebg < 0 {
-		return 0, 0, MakeErrorResultType(ErrorTypeNum, _bcdaa+"\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073 \u0066\u0072\u0061c\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062e \u006e\u006f\u006e \u006e\u0065g\u0061\u0074\u0069\u0076\u0065\u0020n\u0075\u006db\u0065\u0072")
-	}
-	return _cced, _gebg, _fcc
-}
-
-// Parse parses a string to get an Expression.
-func ParseString(s string) Expression {
-	if s == "" {
-		return NewEmptyExpr()
-	}
-	return Parse(_ea.NewReader(s))
-}
-func (_bgdb *evCache) GetFromCache(key string) (Result, bool) {
-	_bgdb._gg.Lock()
-	_aga, _ffd := _bgdb._fa[key]
-	_bgdb._gg.Unlock()
-	return _aga, _ffd
-}
-
-// Tbillyield implements the Excel TBILLYIELD function.
-func Tbillyield(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0059\u0049E\u004c\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_dabfg, _ecccg, _dgcf := _fcfd(args[0], args[1], "\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044")
-	if _dgcf.Type == ResultTypeError {
-		return _dgcf
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0064\u0069\u0073\u0063\u006f\u0075n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_aeeg := _ecccg - _dabfg
-	if _aeeg > 365 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004cY\u0049\u0045\u004c\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020t\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079e\u0061\u0072\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074")
-	}
-	_dbfe := args[2].ValueNumber
-	if _dbfe <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020p\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_bcfd := (100 - _dbfe) / _dbfe
-	_eabfd := 360 / _aeeg
-	return MakeNumberResult(_bcfd * _eabfd)
-}
-
-// String returns a string of a range.
-func (_gcea Range) String() string {
-	return _cb.Sprintf("\u0025\u0073\u003a%\u0073", _gcea._bgaad.String(), _gcea._eeebc.String())
-}
-
-// SumIfs implements the SUMIFS function.
-func SumIfs(args []Result) Result {
-	_cdbg := _cafb(args, true, "\u0053\u0055\u004d\u0049\u0046\u0053")
-	if _cdbg.Type != ResultTypeEmpty {
-		return _cdbg
-	}
-	_dgcgf := _egec(args[1:])
-	_bagb := 0.0
-	_agag := _dacf(args[0])
-	for _, _baba := range _dgcgf {
-		_bagb += _agag[_baba._fedb][_baba._ggafd].ValueNumber
-	}
-	return MakeNumberResult(float64(_bagb))
-}
-func (_aeffb *ivr) NamedRange(ref string) Reference { return ReferenceInvalid }
-
-// Ddb implements the Excel DDB function.
-func Ddb(args []Result) Result {
-	_egcg := len(args)
-	if _egcg != 4 && _egcg != 5 {
-		return MakeErrorResult("\u0044\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+		return MakeErrorResult("\u0049\u0053\u0045VE\u004e\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070t\u0073 \u0061 \u0073i\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
 	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0049\u0053\u0045\u0056\u0045\u004e \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_ceef := args[0].ValueNumber
-	if _ceef < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044B \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 co\u0073t \u0074\u006f\u0020\u0062\u0065\u0020\u006eon\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	_bgded := int(args[0].ValueNumber)
+	return MakeBoolResult(_bgded == _bgded/2*2)
+}
+
+const _fbfee int = 30
+
+func _bbc(_ag string, _gbg *_fe.UpdateQuery) string {
+	_fg, _gd := _de.ParseCellReference(_ag)
+	if _gd != nil {
+		return "\u0023\u0052\u0045F\u0021"
+	}
+	if _gbg.UpdateType == _fe.UpdateActionRemoveColumn {
+		_ecd := _gbg.ColumnIdx
+		_gad := _fg.ColumnIdx
+		if _gad < _ecd {
+			return _ag
+		} else if _gad == _ecd {
+			return "\u0023\u0052\u0045F\u0021"
+		} else {
+			return _fg.Update(_fe.UpdateActionRemoveColumn).String()
+		}
+	}
+	return _ag
+}
+
+// TimeValue is an implementation of the Excel TIMEVALUE() function.
+func TimeValue(args []Result) Result {
+	if len(args) != 1 || args[0].Type != ResultTypeString {
+		return MakeErrorResult("\u0054I\u004d\u0045V\u0041\u004c\u0055\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069ng\u006c\u0065\u0020s\u0074\u0072i\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+	}
+	_bbcf := _bf.ToLower(args[0].ValueString)
+	if !_fgbb(_bbcf) {
+		_, _, _, _bddg, _abge := _egg(_bbcf)
+		if _abge.Type == ResultTypeError {
+			_abge.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020f\u006f\u0072\u0020\u0054\u0049\u004d\u0045V\u0041\u004c\u0055\u0045"
+			return _abge
+		}
+		if _bddg {
+			return MakeNumberResult(0)
+		}
+	}
+	_fgac, _gcb, _dad, _bggf, _, _fgf := _fgfe(_bbcf)
+	if _fgf.Type == ResultTypeError {
+		return _fgf
+	}
+	_dcfe := _dcbd(float64(_fgac), float64(_gcb), _dad)
+	if _bggf {
+		_dcfe += 0.5
+	} else if _dcfe >= 1 {
+		_dcfe -= float64(int(_dcfe))
+	}
+	return MakeNumberResult(_dcfe)
+}
+
+const _efb = "\u005e\u0028\u0028" + _fff + "\u007c" + _aee + "\u007c" + _beag + "\u007c" + _ebd + "\u0029\u0020\u0029\u003f"
+
+// ISERR is an implementation of the Excel ISERR() function.
+func IsErr(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053\u0045\u0052\u0052\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeError && args[0].ValueString != "\u0023\u004e\u002f\u0041")
+}
+func _cca(_ccb, _fde _ad.Time) bool {
+	_cggaa := _ccb.Unix()
+	_fcfg := _fde.Unix()
+	_aff := _ccb.Year()
+	_gec := _gega(_aff, _ad.March, 1)
+	if _cgec(_aff) && _cggaa < _gec && _fcfg >= _gec {
+		return true
+	}
+	var _gdb = _fde.Year()
+	var _ggcg = _gega(_gdb, _ad.March, 1)
+	return (_cgec(_gdb) && _fcfg >= _ggcg && _cggaa < _ggcg)
+}
+
+// IsLeapYear is an implementation of the Excel ISLEAPYEAR() function.
+func IsLeapYear(ctx Context, ev Evaluator, args []Result) Result {
+	if len(args) != 1 || args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049S\u004c\u0045A\u0050\u0059\u0045\u0041R\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073in\u0067\u006c\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	_gfdb := ctx.GetEpoch()
+	_cfbg, _cegg := _fdga(args[0].Value(), _gfdb)
+	if _cegg != nil {
+		return MakeErrorResult("\u0049S\u004c\u0045A\u0050\u0059\u0045\u0041R\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073in\u0067\u006c\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	_aefef := _cfbg.Year()
+	return MakeBoolResult(_cgec(_aefef))
+}
+
+// SumIf implements the SUMIF function.
+func SumIf(args []Result) Result {
+	if len(args) < 3 {
+		return MakeErrorResult("\u0053\u0055\u004d\u0049\u0046\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0068\u0072e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_gfgda := args[0]
+	if _gfgda.Type != ResultTypeArray && _gfgda.Type != ResultTypeList {
+		return MakeErrorResult("\u0053\u0055\u004d\u0049\u0046\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0066i\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_gffba := _gbddgb(_gfgda)
+	_eeaga := args[2]
+	if _eeaga.Type != ResultTypeArray && _eeaga.Type != ResultTypeList {
+		return MakeErrorResult("\u0053\u0055\u004dI\u0046\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0061\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_abebb := _gbddgb(_eeaga)
+	_dgaf := _cebfd(args[1])
+	_bdac := 0.0
+	for _ggeg, _ddgag := range _gffba {
+		for _ebec, _ddad := range _ddgag {
+			if _gfddg(_ddad, _dgaf) {
+				_bdac += _abebb[_ggeg][_ebec].ValueNumber
+			}
+		}
+	}
+	return MakeNumberResult(_bdac)
+}
+func _fgad() {
+	_gdggf = _bd.MustCompile("\u005e\u0028\u005b\u0030\u002d\u0039\u005d\u002b\u0029\u0024")
+	_gaefc = _bd.MustCompile("\u005e=\u0028\u002e\u002a\u0029\u0024")
+	_cdefe = _bd.MustCompile("\u005e<\u0028\u002e\u002a\u0029\u0024")
+	_cgaag = _bd.MustCompile("\u005e>\u0028\u002e\u002a\u0029\u0024")
+	_bbabf = _bd.MustCompile("\u005e\u003c\u003d\u0028\u002e\u002a\u0029\u0024")
+	_gfgef = _bd.MustCompile("\u005e\u003e\u003d\u0028\u002e\u002a\u0029\u0024")
+}
+
+// SumProduct is an implementation of the Excel SUMPRODUCT() function.
+func SumProduct(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004f\u0044U\u0043\u0054\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_degaf := args[0].Type
+	for _, _gfgdc := range args {
+		if _gfgdc.Type != _degaf {
+			return MakeErrorResult("\u0053\u0055M\u0050\u0052\u004f\u0044\u0055C\u0054\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006c\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u006f\u0066\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065\u0020\u0074\u0079\u0070\u0065")
+		}
+	}
+	switch _degaf {
+	case ResultTypeNumber:
+		return Product(args)
+	case ResultTypeList, ResultTypeArray:
+		_gfda := len(args[0].ListValues())
+		_ddcd := make([]float64, _gfda)
+		for _fgfg := range _ddcd {
+			_ddcd[_fgfg] = 1.0
+		}
+		for _, _eeacc := range args {
+			if len(_eeacc.ListValues()) != _gfda {
+				return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004f\u0044\u0055\u0043\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069re\u0073 \u0061\u006c\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074s\u0020\u0074\u006f\u0020\u0068\u0061\u0076\u0065\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065 \u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006f\u006e")
+			}
+			for _gafca, _cfcad := range _eeacc.ListValues() {
+				_cfcad = _cfcad.AsNumber()
+				if _cfcad.Type != ResultTypeNumber {
+					return MakeErrorResult("\u0053\u0055\u004d\u0050\u0052\u004fD\u0055\u0043\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006c\u006c\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020n\u0075m\u0065\u0072\u0069\u0063")
+				}
+				_ddcd[_gafca] = _ddcd[_gafca] * _cfcad.ValueNumber
+			}
+		}
+		_edcbf := 0.0
+		for _, _ffga := range _ddcd {
+			_edcbf += _ffga
+		}
+		return MakeNumberResult(_edcbf)
+	}
+	return MakeNumberResult(1.0)
+}
+
+// DateValue is an implementation of the Excel DATEVALUE() function.
+func DateValue(args []Result) Result {
+	if len(args) != 1 || args[0].Type != ResultTypeString {
+		return MakeErrorResult("\u0044A\u0054\u0045V\u0041\u004c\u0055\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069ng\u006c\u0065\u0020s\u0074\u0072i\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
+	}
+	_age := _bf.ToLower(args[0].ValueString)
+	if !_cce(_age) {
+		_, _, _, _, _cfe, _dfg := _fgfe(_age)
+		if _dfg.Type == ResultTypeError {
+			_dfg.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020f\u006f\u0072\u0020\u0044\u0041\u0054\u0045V\u0041\u004c\u0055\u0045"
+			return _dfg
+		}
+		if _cfe {
+			return MakeNumberResult(0)
+		}
+	}
+	_gbd, _cfec, _cccf, _, _gbc := _egg(_age)
+	if _gbc.Type == ResultTypeError {
+		return _gbc
+	}
+	return MakeNumberResult(_dbeg(_gbd, _cfec, _cccf))
+}
+
+// Rri implements the Excel RRI function.
+func Rri(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("\u0052\u0052\u0049\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u0052I\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dege := args[0].ValueNumber
+	if _dege <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0052R\u0049\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062e\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
 	}
 	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0052\u0052\u0049\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073 p\u0072\u0065\u0073\u0065\u006e\u0074 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 	}
-	_ddba := args[1].ValueNumber
-	if _ddba < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	_afac := args[1].ValueNumber
+	if _afac <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0052\u0052\u0049\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006et\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
 	}
 	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("R\u0052\u0049\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0075\u0074\u0075\u0072e \u0076\u0061\u006c\u0075e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_ffcg := args[2].ValueNumber
-	if _ffcg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	_gbfd := args[2].ValueNumber
+	if _gbfd < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0052R\u0049\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020f\u0075\u0074\u0075\u0072\u0065\u0020\u0076\u0061\u006cue\u0020\u0074\u006f \u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065g\u0061\u0074i\u0076\u0065")
 	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_dgef := args[3].ValueNumber
-	if _dgef < 1 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0070\u0065\u0072i\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065")
-	}
-	if _dgef > _ffcg {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072i\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0044\u0042")
-	}
-	_fadeg := 2.0
-	if _egcg == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_fadeg = args[4].ValueNumber
-		if _fadeg < 0 {
-			return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
-		}
-	}
-	return MakeNumberResult(_dfad(_ceef, _ddba, _ffcg, _dgef, _fadeg))
+	return MakeNumberResult(_aca.Pow(_gbfd/_afac, 1/_dege) - 1)
 }
-func _bagf(_ccd, _gcbf _ee.Time, _ddfa int) _ee.Time {
-	_bbad := _ee.Date(_ccd.Year(), _gcbf.Month(), _gcbf.Day(), 0, 0, 0, 0, _ee.UTC)
-	if _bbad.After(_ccd) {
-		_bbad = _bbad.AddDate(-1, 0, 0)
+
+// Code is an implementation of the Excel CODE function that returns the first
+// character of the string as a number.
+func Code(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0043\u004f\u0044\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	for !_bbad.After(_ccd) {
-		_bbad = _bbad.AddDate(0, 12/_ddfa, 0)
+	_adafe := args[0].AsString()
+	if _adafe.Type != ResultTypeString {
+		return MakeErrorResult("\u0043\u004f\u0044\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0073t\u0072\u0069\u006e\u0067\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	return _bbad
+	if len(_adafe.ValueString) == 0 {
+		return MakeNumberResult(0)
+	}
+	return MakeNumberResult(float64(_adafe.ValueString[0]))
 }
-func _ccdeb(_afcd Result, _bfgba, _agfdf string) (string, Result) {
-	switch _afcd.Type {
-	case ResultTypeString, ResultTypeNumber, ResultTypeEmpty:
-		return _afcd.Value(), _fcc
-	default:
-		return "", MakeErrorResult(_bfgba + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _agfdf + "\u0020t\u006f\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006db\u0065r\u0020o\u0072\u0020\u0073\u0074\u0072\u0069\u006eg")
-	}
-}
-func _dcaed(_dfed []Result, _eacad bool) Result {
-	_gaee := "\u004d\u0041\u0058"
-	if _eacad {
-		_gaee = "\u004d\u0041\u0058\u0041"
-	}
-	if len(_dfed) == 0 {
-		return MakeErrorResult(_gaee + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061s\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_begcf := -_cd.MaxFloat64
-	for _, _ddgbb := range _dfed {
-		switch _ddgbb.Type {
-		case ResultTypeNumber:
-			if (_eacad || !_ddgbb.IsBoolean) && _ddgbb.ValueNumber > _begcf {
-				_begcf = _ddgbb.ValueNumber
-			}
-		case ResultTypeList, ResultTypeArray:
-			_abdd := _dcaed(_ddgbb.ListValues(), _eacad)
-			if _abdd.ValueNumber > _begcf {
-				_begcf = _abdd.ValueNumber
-			}
-		case ResultTypeEmpty:
-		case ResultTypeString:
-			_eadbg := 0.0
-			if _eacad {
-				_eadbg = _ddgbb.AsNumber().ValueNumber
-			}
-			if _eadbg > _begcf {
-				_begcf = _eadbg
-			}
-		default:
-			_db.Log.Debug("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020"+_gaee+"\u0028\u0029\u0020\u0061rg\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _ddgbb.Type)
-		}
-	}
-	if _begcf == -_cd.MaxFloat64 {
-		_begcf = 0
-	}
-	return MakeNumberResult(_begcf)
-}
-func _agead(_gfbc, _cabc, _adcf, _fffe, _bbbe float64, _fbcf int) float64 {
-	_fegg := _aeda(_gfbc, _adcf, _fffe, _bbbe, _fbcf)
-	var _eaba float64
-	if _cabc == 1 {
-		if _fbcf == 1 {
-			_eaba = 0
+func _dgc(_egc, _gece, _cbg, _edbg, _badd float64, _cgad int) float64 {
+	_baaca := _agee(_egc, _cbg, _edbg, _badd, _cgad)
+	var _fdc float64
+	if _gece == 1 {
+		if _cgad == 1 {
+			_fdc = 0
 		} else {
-			_eaba = -_fffe
+			_fdc = -_edbg
 		}
 	} else {
-		if _fbcf == 1 {
-			_eaba = _bdce(_gfbc, _cabc-2, _fegg, _fffe, 1) - _fegg
+		if _cgad == 1 {
+			_fdc = _cacd(_egc, _gece-2, _baaca, _edbg, 1) - _baaca
 		} else {
-			_eaba = _bdce(_gfbc, _cabc-1, _fegg, _fffe, 0)
+			_fdc = _cacd(_egc, _gece-1, _baaca, _edbg, 0)
 		}
 	}
-	return _eaba * _gfbc
-}
-func _cgfc(_gfdeb, _gfbb, _afga, _ecag, _aefgc, _efea float64, _cdeec int) (float64, Result) {
-	_dddf := int(_efea)
-	_cadc := _efed(_gfdeb, _gfbb, _dddf, _cdeec)
-	_cedf := _aceda(_gfdeb, _gfbb, _dddf, _cdeec) / _cadc
-	_dagg, _abed := _baag(_gfdeb, _gfbb, _dddf, _cdeec)
-	if _abed.Type == ResultTypeError {
-		return 0, _abed
-	}
-	_gcbdg := _effe(_gfdeb, _gfbb, _dddf, _cdeec)
-	_ebcc := _aefgc / _cd.Pow(1+_ecag/_efea, _dagg-1+_cedf)
-	_ebcc -= 100 * _afga / _efea * _gcbdg / _cadc
-	_eeddb := 100 * _afga / _efea
-	_fcccg := 1 + _ecag/_efea
-	for _deae := 0.0; _deae < _dagg; _deae++ {
-		_ebcc += _eeddb / _cd.Pow(_fcccg, _deae+_cedf)
-	}
-	return _ebcc, MakeEmptyResult()
+	return _fdc * _egc
 }
 
-var _bgca, _cbbg, _eeeg, _dgaa, _fcbg, _gggc, _cgebb, _eabac, _gbfc, _faac, _bcbf, _gefc, _ebaab, _ecef, _aebce *_gd.Regexp
-
-// String returns a string representation of a vertical range with prefix.
-func (_dbfff PrefixVerticalRange) String() string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _dbfff._feccb.String(), _dbfff._gadf, _dbfff._agbc)
-}
-
-var _fcg = []*_gd.Regexp{}
+// ErrorType is a formula evaluation error type.
+type ErrorType byte
 
 func init() {
 	RegisterFunction("\u0043\u0048\u0041\u0052", Char)
@@ -8822,345 +5761,3036 @@ func init() {
 	RegisterFunction("\u0055\u0050\u0050E\u0052", Upper)
 	RegisterFunction("\u0056\u0041\u004cU\u0045", Value)
 }
-func _bcg(_feebe int) bool { return _feebe == 0 || _feebe == 4 }
 
-// MinA is an implementation of the Excel MINA() function.
-func MinA(args []Result) Result { return _edeb(args, true) }
+// Power is an implementation of the Excel POWER function that raises a number
+// to a power. It requires two numeric arguments.
+func Power(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_befc := args[0].AsNumber()
+	if _befc.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_bebb := args[1].AsNumber()
+	if _bebb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0050\u004f\u0057\u0045\u0052\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	return MakeNumberResult(_aca.Pow(_befc.ValueNumber, _bebb.ValueNumber))
+}
 
-// Update updates references in the VerticalRange after removing a row/column.
-func (_agbd VerticalRange) Update(q *_ef.UpdateQuery) Expression {
-	if q.UpdateType == _ef.UpdateActionRemoveColumn {
-		_afcfd := _agbd
-		if q.UpdateCurrentSheet {
-			_eacf := q.ColumnIdx
-			_afcfd._ccdcd = _dg(_agbd._ccdcd, _eacf)
-			_afcfd._ggfec = _dg(_agbd._ggfec, _eacf)
+// GetLocked returns FALSE for the invalid reference context.
+func (_begb *ivr) GetLocked(cellRef string) bool { return false }
+
+// NewCellRef constructs a new cell reference.
+func NewCellRef(v string) Expression { return CellRef{_acbc: v} }
+
+// String returns a string representation of a vertical range.
+func (_dbde VerticalRange) String() string { return _dbde.verticalRangeReference() }
+
+var _fggcg = [...]int{123, -1000, -1000, 74, 163, 103, 163, 163, -1000, -1000, -1000, -1000, 163, -1000, -1000, -1000, -1000, -1000, -12, 106, -1000, -1000, 143, -1000, -1000, -1000, -1000, -1000, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 74, 163, 163, 6, -28, 74, -15, -15, 60, 10, -14, -1000, -1000, -1000, 7, -1000, 74, -15, -15, -23, -23, -1000, -8, -8, -8, -8, -8, -8, -4, 33, -1000, 163, 163, -1000, -1000, 10, -1000, 163, -1000, -28, 74, -1000, -1000, 74}
+
+// Eval evaluates and returns the result of a function call.
+func (_abee FunctionCall) Eval(ctx Context, ev Evaluator) Result {
+	_fbce := LookupFunction(_abee._fcgae)
+	if _fbce != nil {
+		_fggbf := make([]Result, len(_abee._agdag))
+		for _faaga, _aded := range _abee._agdag {
+			_fggbf[_faaga] = _aded.Eval(ctx, ev)
+			_fggbf[_faaga].Ref = _aded.Reference(ctx, ev)
 		}
-		return _afcfd
+		if _, _faeff := _fadbc[_abee._fcgae]; !_faeff {
+			if _cafgb, _cccd := _cdbcab(_fggbf); _cafgb {
+				return _cccd
+			}
+		}
+		return _fbce(_fggbf)
 	}
-	return _agbd
-}
-
-// CountBlank implements the COUNTBLANK function.
-func CountBlank(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0043\u004f\u0055N\u0054\u0042\u004c\u0041N\u004b\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u006e\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	_cbeg := LookupFunctionComplex(_abee._fcgae)
+	if _cbeg != nil {
+		_cbbe := make([]Result, len(_abee._agdag))
+		for _cbceb, _begeg := range _abee._agdag {
+			_cbbe[_cbceb] = _begeg.Eval(ctx, ev)
+			_cbbe[_cbceb].Ref = _begeg.Reference(ctx, ev)
+		}
+		if _, _geee := _fadbc[_abee._fcgae]; !_geee {
+			if _fcfdb, _fgddb := _cdbcab(_cbbe); _fcfdb {
+				return _fgddb
+			}
+		}
+		return _cbeg(ctx, ev, _cbbe)
 	}
-	return MakeNumberResult(_ecgb(args, _bgdf))
+	return MakeErrorResult("\u0075\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0066\u0075\u006e\u0063t\u0069\u006f\u006e\u0020" + _abee._fcgae)
 }
 
-// Reference returns a string reference value to a vertical range.
-func (_aefd VerticalRange) Reference(ctx Context, ev Evaluator) Reference {
-	return Reference{Type: ReferenceTypeVerticalRange, Value: _aefd.verticalRangeReference()}
-}
+const _ecad = 57349
 
-// IsLogical is an implementation of the Excel ISLOGICAL() function.
-func IsLogical(ctx Context, ev Evaluator, args []Result) Result {
+// Proper is an implementation of the Excel PROPER function that returns a copy
+// of the string with each word capitalized.
+func Proper(args []Result) Result {
 	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u004c\u004f\u0047\u0049\u0043A\u004c\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("P\u0052\u004f\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006eg \u0061\u0072\u0067u\u006de\u006e\u0074")
 	}
-	_fede := args[0].Ref
-	if _fede.Type != ReferenceTypeCell {
-		return MakeErrorResult("I\u0053\u004c\u004f\u0047\u0049\u0043\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072\u0067\u0075\u006de\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
+	_eeeg := args[0].AsString()
+	if _eeeg.Type != ResultTypeString {
+		return MakeErrorResult("P\u0052\u004f\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006eg \u0061\u0072\u0067u\u006de\u006e\u0074")
 	}
-	return MakeBoolResult(ctx.Cell(_fede.Value, ev).IsBoolean)
+	_edefg := _eb.Buffer{}
+	_dfdf := false
+	for _, _aedga := range _eeeg.ValueString {
+		if !_dfdf && _c.IsLetter(_aedga) {
+			_edefg.WriteRune(_c.ToUpper(_aedga))
+		} else {
+			_edefg.WriteRune(_c.ToLower(_aedga))
+		}
+		_dfdf = _c.IsLetter(_aedga)
+	}
+	return MakeStringResult(_edefg.String())
 }
-func _da(_bb, _eeb [][]Result) bool {
-	if len(_bb) != len(_eeb) {
-		return false
-	}
-	for _de := range _bb {
-		if len(_bb[_de]) != len(_eeb[_de]) {
-			return false
+func _fgbb(_acbg string) bool {
+	for _, _ecgf := range _ecg {
+		_fagd := _ecgf.FindStringSubmatch(_acbg)
+		if len(_fagd) > 1 {
+			return true
 		}
 	}
-	return true
+	return false
+}
+func _aaad(_fccc, _deege []float64, _efd float64) float64 {
+	_gege := _efd + 1
+	_dedg := 0.0
+	_ddef := len(_fccc)
+	_abda := _deege[0]
+	for _adaf := 1; _adaf < _ddef; _adaf++ {
+		_deaf := (_deege[_adaf] - _abda) / 365
+		_dedg -= _deaf * _fccc[_adaf] / _aca.Pow(_gege, _deaf+1)
+	}
+	return _dedg
 }
 
-type xargs struct {
-	_gfbd []float64
-	_ggfb []float64
+// PrefixRangeExpr is a range expression that when evaluated returns a list of Results from a given sheet like Sheet1!A1:B4 (all cells from A1 to B4 from a sheet 'Sheet1').
+type PrefixRangeExpr struct{ _fgead, _fbade, _gdegd Expression }
+
+func _cdfe(_gdgc []Result, _affg string) (*amorArgs, Result) {
+	_bbcb := len(_gdgc)
+	if _bbcb != 6 && _bbcb != 7 {
+		return nil, MakeErrorResult(_affg + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020\u006fr\u0020s\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if _gdgc[0].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_affg + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0063\u006fst \u0074o \u0062\u0065\u0020\u006e\u0075\u006d\u0062er\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_dee := _gdgc[0].ValueNumber
+	if _dee < 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _affg+"\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0063\u006f\u0073\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	_dagga, _agdb := _ged(_gdgc[1], "\u0064\u0061\u0074\u0065\u0020\u0070\u0075\u0072\u0063h\u0061\u0073\u0065\u0064", _affg)
+	if _agdb.Type == ResultTypeError {
+		return nil, _agdb
+	}
+	_aedf, _agdb := _ged(_gdgc[2], "\u0066\u0069\u0072s\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064", _affg)
+	if _agdb.Type == ResultTypeError {
+		return nil, _agdb
+	}
+	if _aedf < _dagga {
+		return nil, MakeErrorResultType(ErrorTypeNum, _affg+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074 \u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020l\u0061\u0074\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0064\u0061te\u0020\u0070\u0075\u0072\u0063\u0068\u0061\u0073\u0065\u0064")
+	}
+	if _gdgc[3].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_affg + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006cv\u0061\u0067\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_eggfg := _gdgc[3].ValueNumber
+	if _eggfg < 0 || _eggfg > _dee {
+		return nil, MakeErrorResultType(ErrorTypeNum, _affg+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061g\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065e\u006e\u0020\u0030\u0020\u0061\u006e\u0064\u0020\u0074\u0068\u0065\u0020in\u0069\u0074\u0069\u0061\u006c\u0020\u0063\u006f\u0073\u0074")
+	}
+	if _gdgc[4].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_affg + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cdbg := int(_gdgc[4].ValueNumber)
+	if _cdbg < 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _affg+" \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0070\u0065\u0072\u0069o\u0064\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u002d\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	}
+	if _gdgc[5].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_affg + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0064\u0065\u0070\u0072\u0065\u0063\u0069\u0061\u0074\u0069\u006f\u006e\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_fgfb := _gdgc[5].ValueNumber
+	if _fgfb < 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _affg+"\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 d\u0065\u0070\u0072\u0065\u0063\u0069\u0061\u0074\u0069\u006f\u006e\u0020\u0072\u0061t\u0065\u0020t\u006f\u0020\u0062e\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030\u0020\u0061\u006e\u0064 \u006c\u0065ss\u0020\u0074\u0068a\u006e\u0020\u0030\u002e\u0035")
+	}
+	_abae := 0
+	if _bbcb == 7 && _gdgc[6].Type != ResultTypeEmpty {
+		if _gdgc[6].Type != ResultTypeNumber {
+			return nil, MakeErrorResult(_affg + "\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		_abae = int(_gdgc[6].ValueNumber)
+		if !_facb(_abae) || _abae == 2 {
+			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020"+_affg)
+		}
+	}
+	return &amorArgs{_dee, _dagga, _aedf, _eggfg, _cdbg, _fgfb, _abae}, _ebega
+}
+func (_gfffe tokenType) String() string { return _bbdb(int(_gfffe)) }
+
+var _afcbe string = string([]byte{92})
+var _accbf []byte = []byte{0, 1, 2, 1, 11, 1, 12, 1, 13, 1, 14, 1, 15, 1, 16, 1, 17, 1, 18, 1, 19, 1, 20, 1, 21, 1, 22, 1, 23, 1, 24, 1, 25, 1, 26, 1, 27, 1, 28, 1, 29, 1, 30, 1, 31, 1, 32, 1, 33, 1, 34, 1, 35, 1, 36, 1, 37, 1, 38, 1, 39, 1, 40, 1, 41, 1, 42, 1, 43, 2, 0, 1, 2, 3, 4, 2, 3, 5, 2, 3, 6, 2, 3, 7, 2, 3, 8, 2, 3, 9, 2, 3, 10}
+
+func _dbad(_ccdd []Result, _cdeg string) (float64, float64, Result) {
+	if len(_ccdd) != 2 {
+		return 0, 0, MakeErrorResult(_cdeg + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if _ccdd[0].Type != ResultTypeNumber {
+		return 0, 0, MakeErrorResult(_cdeg + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0061\u006c\u0020\u0064\u006f\u006c\u006c\u0061\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_ecdg := _ccdd[0].ValueNumber
+	if _ccdd[1].Type != ResultTypeNumber {
+		return 0, 0, MakeErrorResult(_cdeg + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_dbdfa := float64(int(_ccdd[1].ValueNumber))
+	if _dbdfa < 0 {
+		return 0, 0, MakeErrorResultType(ErrorTypeNum, _cdeg+"\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073 \u0066\u0072\u0061c\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062e \u006e\u006f\u006e \u006e\u0065g\u0061\u0074\u0069\u0076\u0065\u0020n\u0075\u006db\u0065\u0072")
+	}
+	return _ecdg, _dbdfa, _ebega
 }
 
-func _egca(_bged, _gcbe Expression) (Expression, Expression, error) {
-	_ebedc, _ebef := _bged.(CellRef)
-	if !_ebef {
-		return nil, nil, _b.New(_cb.Sprintf("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020%\u0073", _bged.String()))
-	}
-	_adbce, _ebef := _gcbe.(CellRef)
-	if !_ebef {
-		return nil, nil, _b.New(_cb.Sprintf("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020%\u0073", _gcbe.String()))
-	}
-	_cefdb, _cdcbc := _f.ParseCellReference(_ebedc._ecg)
-	if _cdcbc != nil {
-		return nil, nil, _cdcbc
-	}
-	_edba, _fcdf := _f.ParseCellReference(_adbce._ecg)
-	if _fcdf != nil {
-		return nil, nil, _fcdf
-	}
-	_cbda := false
-	if _cefdb.RowIdx > _edba.RowIdx {
-		_cbda = true
-		_cefdb.RowIdx, _edba.RowIdx = _edba.RowIdx, _cefdb.RowIdx
-	}
-	if _cefdb.ColumnIdx > _edba.ColumnIdx {
-		_cbda = true
-		_cefdb.ColumnIdx, _edba.ColumnIdx = _edba.ColumnIdx, _cefdb.ColumnIdx
-		_cefdb.Column, _edba.Column = _edba.Column, _cefdb.Column
-	}
-	if _cbda {
-		return NewCellRef(_cefdb.String()), NewCellRef(_edba.String()), nil
-	}
-	return _bged, _gcbe, nil
+// Update updates references in the BinaryExpr after removing a row/column.
+func (_fcf BinaryExpr) Update(q *_fe.UpdateQuery) Expression {
+	_ebe := _fcf
+	_ebe._db = _fcf._db.Update(q)
+	_ebe._cg = _fcf._cg.Update(q)
+	return _ebe
+}
+func (_ccbee PrefixVerticalRange) verticalRangeReference(_egadd string) string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _egadd, _ccbee._adebd, _ccbee._bgdac)
 }
 
-// String returns an empty string for Error.
-func (_gdb Error) String() string { return "" }
-
-// IsLeapYear is an implementation of the Excel ISLEAPYEAR() function.
-func IsLeapYear(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 || args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049S\u004c\u0045A\u0050\u0059\u0045\u0041R\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073in\u0067\u006c\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+// Duration implements the Excel DURATION function.
+func Duration(args []Result) Result {
+	_daac, _gba := _aedg(args, "\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e")
+	if _gba.Type == ResultTypeError {
+		return _gba
 	}
-	_accg := ctx.GetEpoch()
-	_bagd, _fbed := _ddgdb(args[0].Value(), _accg)
-	if _fbed != nil {
-		return MakeErrorResult("\u0049S\u004c\u0045A\u0050\u0059\u0045\u0041R\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073in\u0067\u006c\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-	}
-	_dfcb := _bagd.Year()
-	return MakeBoolResult(_eabc(_dfcb))
+	_cbfd := _daac._cdbc
+	_cebe := _daac._fef
+	_afgc := _daac._bgec
+	_bafe := _daac._cgeb
+	_agffg := _daac._fcgc
+	_fffc := _daac._dfcb
+	return _gfge(_cbfd, _cebe, _afgc, _bafe, _agffg, _fffc)
 }
-func (_dcba ResultType) String() string {
-	if _dcba >= ResultType(len(_bcffg)-1) {
-		return _cb.Sprintf("\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _dcba)
+func _baeed(_babf yyLexer, _fbgg *yySymType) (_edace, _baeb int) {
+	_baeb = 0
+	_edace = _babf.Lex(_fbgg)
+	if _edace <= 0 {
+		_baeb = _acddb[0]
+		goto _afggb
 	}
-	return _cdea[_bcffg[_dcba]:_bcffg[_dcba+1]]
+	if _edace < len(_acddb) {
+		_baeb = _acddb[_edace]
+		goto _afggb
+	}
+	if _edace >= _cddb {
+		if _edace < _cddb+len(_caabd) {
+			_baeb = _caabd[_edace-_cddb]
+			goto _afggb
+		}
+	}
+	for _baba := 0; _baba < len(_efaed); _baba += 2 {
+		_baeb = _efaed[_baba+0]
+		if _baeb == _edace {
+			_baeb = _efaed[_baba+1]
+			goto _afggb
+		}
+	}
+_afggb:
+	if _baeb == 0 {
+		_baeb = _caabd[1]
+	}
+	if _egdec >= 3 {
+		_a.Printf("l\u0065\u0078\u0020\u0025\u0073\u0028\u0025\u0064\u0029\u000a", _bbdb(_baeb), uint(_edace))
+	}
+	return _edace, _baeb
 }
 
-var _beb = []ri{{1000, "\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
+// HasFormula returns FALSE for the invalid reference context.
+func (_agaa *ivr) HasFormula(cellRef string) bool { return false }
 
-// FloorMath implements _xlfn.FLOOR.MATH which rounds numbers down to the
-// nearest multiple of the second argument, toward or away from zero as
-// specified by the third argument.
-func FloorMath(args []Result) Result {
+// Reference returns an invalid reference for ConstArrayExpr.
+func (_acab ConstArrayExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+
+// Odd is an implementation of the Excel ODD() that rounds a number to the
+// nearest odd integer.
+func Odd(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("O\u0044\u0044\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006ee\u0020\u0061\u0072g\u0075m\u0065\u006e\u0074")
+	}
+	_bfbfb := args[0].AsNumber()
+	if _bfbfb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dcfd := _aca.Signbit(_bfbfb.ValueNumber)
+	_acgbf, _cgdcd := _aca.Modf((_bfbfb.ValueNumber - 1) / 2)
+	_eccgd := _acgbf*2 + 1
+	if _cgdcd != 0 {
+		if !_dcfd {
+			_eccgd += 2
+		} else {
+			_eccgd -= 2
+		}
+	}
+	return MakeNumberResult(_eccgd)
+}
+
+var _bdbb, _cbea, _cagfe, _gecf, _dgfge, _egdgg, _adeb, _ebed, _ddgd, _bdba, _beac, _eaed, _gecg, _bcgfa, _cfdb *_bd.Regexp
+
+const _gdfae = 57361
+
+// ConstArrayExpr is a constant array expression.
+type ConstArrayExpr struct{ _fee [][]Expression }
+
+const _bda = "\u0028(\u005b0\u002d\u0039\u005d\u0029\u002b)\u0020\u0028a\u006d\u007c\u0070\u006d\u0029"
+const (
+	_ byte = iota
+	_bfacb
+	_gdba
+	_ecfgb
+	_cdfee
+	_fcag
+)
+
+// NewString constructs a new string expression.
+func NewString(v string) Expression {
+	v = _bf.Replace(v, "\u0022\u0022", "\u0022", -1)
+	return String{_edag: v}
+}
+
+// Ddb implements the Excel DDB function.
+func Ddb(args []Result) Result {
+	_edfd := len(args)
+	if _edfd != 4 && _edfd != 5 {
+		return MakeErrorResult("\u0044\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_gdea := args[0].ValueNumber
+	if _gdea < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044B \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 co\u0073t \u0074\u006f\u0020\u0062\u0065\u0020\u006eon\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_def := args[1].ValueNumber
+	if _def < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_gggfe := args[2].ValueNumber
+	if _gggfe <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_bfd := args[3].ValueNumber
+	if _bfd < 1 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0070\u0065\u0072i\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065")
+	}
+	if _bfd > _gggfe {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0070\u0065\u0072i\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0044\u0044\u0042")
+	}
+	_gefc := 2.0
+	if _edfd == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0044\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_gefc = args[4].ValueNumber
+		if _gefc < 0 {
+			return MakeErrorResultType(ErrorTypeNum, "\u0044\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+		}
+	}
+	return MakeNumberResult(_fgbbb(_gdea, _def, _gggfe, _bfd, _gefc))
+}
+
+// Findb is an implementation of the Excel FINDB().
+func Findb(ctx Context, ev Evaluator, args []Result) Result {
+	if !ctx.IsDBCS() {
+		return Find(args)
+	}
+	_aecbd, _abca := _eade("\u0046\u0049\u004e\u0044", args)
+	if _abca.Type != ResultTypeEmpty {
+		return _abca
+	}
+	_aecg := _aecbd._fbdf
+	if _aecg == "" {
+		return MakeNumberResult(1.0)
+	}
+	_ebdec := _aecbd._bdec
+	_bbde := _aecbd._dcbg - 1
+	_abfg := 1
+	_fdgaa := 0
+	for _dafdd := range _ebdec {
+		if _dafdd != 0 {
+			_edee := 1
+			if _dafdd-_fdgaa > 1 {
+				_edee = 2
+			}
+			_abfg += _edee
+		}
+		if _abfg > _bbde {
+			_afce := _bf.Index(_ebdec[_dafdd:], _aecg)
+			if _afce == 0 {
+				return MakeNumberResult(float64(_abfg))
+			}
+		}
+		_fdgaa = _dafdd
+	}
+	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
+}
+
+// Or is an implementation of the Excel OR() function and takes a variable
+// number of arguments.
+func Or(args []Result) Result {
 	if len(args) == 0 {
-		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u002e\u004dA\u0054\u0048\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u004f\u0052\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u006f\u006e\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_eecf := false
+	for _, _ccbe := range args {
+		switch _ccbe.Type {
+		case ResultTypeList, ResultTypeArray:
+			_cbfc := Or(_ccbe.ListValues())
+			if _cbfc.Type == ResultTypeError {
+				return _cbfc
+			}
+			if _cbfc.ValueNumber != 0 {
+				_eecf = true
+			}
+		case ResultTypeNumber:
+			if _ccbe.ValueNumber != 0 {
+				_eecf = true
+			}
+		case ResultTypeString:
+			return MakeErrorResult("\u004f\u0052 \u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u006f\u0070\u0065\u0072\u0061\u0074\u0065\u0020\u006f\u006e\u0020\u0073\u0074\u0072in\u0067\u0073")
+		case ResultTypeError:
+			return _ccbe
+		default:
+			return MakeErrorResult("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u004f\u0052")
+		}
+	}
+	return MakeBoolResult(_eecf)
+}
+
+// NewNamedRangeRef constructs a new named range reference.
+func NewNamedRangeRef(v string) Expression { return NamedRangeRef{_ggbf: v} }
+func _gcdbg(_bfgec yyLexer) int            { return _ebcfa().Parse(_bfgec) }
+func _gfbe(_dcga, _fbf float64, _bgee, _gcge int) float64 {
+	_fcfa := _cgf(_dcga)
+	_cacg := _cgf(_fbf)
+	if _gcge == 1 {
+		_fedca := _dda(_fcfa, _cacg, _bgee, 1)
+		_faa := _fedca.AddDate(0, 12/_bgee, 0)
+		return _becc(_fedca, _faa, _gcge)
+	}
+	return float64(_ebfc(0, _gcge)) / float64(_bgee)
+}
+
+// NA is an implementation of the Excel NA() function that just returns the #N/A! error.
+func NA(args []Result) Result {
+	if len(args) != 0 {
+		return MakeErrorResult("\u004eA\u0028\u0029\u0020\u0061c\u0063\u0065\u0070\u0074\u0073 \u006eo\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s")
+	}
+	return MakeErrorResultType(ErrorTypeNA, "")
+}
+
+// NewNumber constructs a new number expression.
+func NewNumber(v string) Expression {
+	_gagab, _fdbg := _d.ParseFloat(v, 64)
+	if _fdbg != nil {
+		_cc.Log.Debug("e\u0072\u0072\u006f\u0072\u0020\u0070a\u0072\u0073\u0069\u006e\u0067\u0020f\u006f\u0072\u006d\u0075\u006c\u0061\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0025\u0073\u003a\u0020%\u0076", v, _fdbg)
+	}
+	return Number{_dadgc: _gagab}
+}
+
+// ISERROR is an implementation of the Excel ISERROR() function.
+func IsError(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("I\u0053\u0045\u0052\u0052\u004f\u0052(\u0029\u0020\u0061\u0063\u0063\u0065p\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	return MakeBoolResult(args[0].Type == ResultTypeError)
+}
+func (_gcea HorizontalRange) horizontalRangeReference() string {
+	return _a.Sprintf("\u0025\u0064\u003a%\u0064", _gcea._dfga, _gcea._fgbbc)
+}
+
+type amorArgs struct {
+	_dba   float64
+	_dbfge float64
+	_faea  float64
+	_aeca  float64
+	_bbfbe int
+	_dbbc  float64
+	_gebb  int
+}
+
+const _dbc = 57369
+
+var _cggd = [...]string{}
+
+func MakeRangeReference(ref string) Reference { return Reference{Type: ReferenceTypeRange, Value: ref} }
+
+const _fff = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002f\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u002f\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
+const _daddb = 57355
+
+func Sign(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0053\u0049\u0047\u004e(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+	}
+	_gbaa := args[0].AsNumber()
+	if _gbaa.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0049\u0047N(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020a\u0020n\u0075m\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if _gbaa.ValueNumber < 0 {
+		return MakeNumberResult(-1)
+	} else if _gbaa.ValueNumber > 0 {
+		return MakeNumberResult(1)
+	}
+	return MakeNumberResult(0)
+}
+func _efbf(_gbca []Result) (float64, float64, Result) {
+	_fgec := 0.0
+	_dgge := 1.0
+	for _, _dfcf := range _gbca {
+		switch _dfcf.Type {
+		case ResultTypeNumber:
+			_fgec += _dfcf.ValueNumber
+			_dgge *= _gfgg(_dfcf.ValueNumber)
+		case ResultTypeList, ResultTypeArray:
+			_ffede, _ffdg, _ceaf := _efbf(_dfcf.ListValues())
+			_fgec += _ffede
+			_dgge *= _gfgg(_ffdg)
+			if _ceaf.Type == ResultTypeError {
+				return 0, 0, _ceaf
+			}
+		case ResultTypeString:
+			return 0, 0, MakeErrorResult("M\u0055\u004c\u0054\u0049\u004e\u004f\u004d\u0049\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
+		case ResultTypeError:
+			return 0, 0, _dfcf
+		}
+	}
+	return _fgec, _dgge, _ebega
+}
+
+// Update updates references in the PrefixVerticalRange after removing a row/column.
+func (_gdfaed PrefixVerticalRange) Update(q *_fe.UpdateQuery) Expression {
+	if q.UpdateType == _fe.UpdateActionRemoveColumn {
+		_fddde := _gdfaed
+		_debg := _gdfaed._geaee.String()
+		if _debg == q.SheetToUpdate {
+			_gefea := q.ColumnIdx
+			_fddde._adebd = _da(_gdfaed._adebd, _gefea)
+			_fddde._bgdac = _da(_gdfaed._bgdac, _gefea)
+		}
+		return _fddde
+	}
+	return _gdfaed
+}
+
+// Base is an implementation of the Excel BASE function that returns a string
+// form of an integer in a specified base and of a minimum length with padded
+// zeros.
+func Base(args []Result) Result {
+	if len(args) < 2 {
+		return MakeErrorResult("\u0042\u0041\u0053\u0045\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
 	if len(args) > 3 {
-		return MakeErrorResult("\u0046\u004c\u004f\u004f\u0052\u002e\u004dA\u0054\u0048\u0028)\u0020\u0061\u006c\u006co\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+		return MakeErrorResult("\u0042\u0041S\u0045\u0028\u0029\u0020a\u006c\u006co\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006fs\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_ffba := args[0].AsNumber()
-	if _ffba.Type != ResultTypeNumber {
-		return MakeErrorResult("f\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020FL\u004f\u004f\u0052\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073t \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	_ceea := args[0].AsNumber()
+	if _ceea.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042A\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	_gcef := float64(1)
-	if _ffba.ValueNumber < 0 {
-		_gcef = -1
+	_dbbcb := args[1].AsNumber()
+	if _dbbcb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0073\u0065\u0063o\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042\u0041\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	if len(args) > 1 {
-		_decgf := args[1].AsNumber()
-		if _decgf.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061r\u0067\u0075\u006den\u0074\u0020\u0074\u006f\u0020\u0046L\u004f\u004f\u0052\u002e\u004d\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006db\u0065\u0072")
-		}
-		_gcef = _decgf.ValueNumber
+	_bbdc := int(_dbbcb.ValueNumber)
+	if _bbdc < 0 || _bbdc > 36 {
+		return MakeErrorResult("\u0072\u0061\u0064\u0069\u0078\u0020m\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065 \u0072\u0061\u006e\u0067\u0065\u0020\u005b0\u002c\u0033\u0036\u005d")
 	}
-	_dadgg := float64(1)
+	_acdb := 0
 	if len(args) > 2 {
-		_cagf := args[2].AsNumber()
-		if _cagf.Type != ResultTypeNumber {
-			return MakeErrorResult("t\u0068\u0069\u0072\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020FL\u004f\u004f\u0052\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073t \u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		_dbdc := args[2].AsNumber()
+		if _dbdc.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0074\u0068\u0069\u0072\u0064 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0042A\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 		}
-		_dadgg = _cagf.ValueNumber
+		_acdb = int(_dbdc.ValueNumber)
 	}
-	if len(args) == 1 {
-		return MakeNumberResult(_cd.Floor(_ffba.ValueNumber))
+	_gbbf := _d.FormatInt(int64(_ceea.ValueNumber), _bbdc)
+	if len(_gbbf) < _acdb {
+		_gbbf = _bf.Repeat("\u0030", _acdb-len(_gbbf)) + _gbbf
 	}
-	_bbcb := _ffba.ValueNumber
-	_bbcb, _agbeg := _cd.Modf(_bbcb / _gcef)
-	if _agbeg != 0 && _ffba.ValueNumber < 0 && _dadgg > 0 {
-		_bbcb++
+	return MakeStringResult(_gbbf)
+}
+func (_cacb *noCache) GetFromCache(key string) (Result, bool) { return _ebega, false }
+
+// Month is an implementation of the Excel MONTH() function.
+func Month(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("M\u004f\u004e\u0054\u0048\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006ee\u0020\u0061\u0072g\u0075m\u0065\u006e\u0074")
 	}
-	return MakeNumberResult(_bbcb * _gcef)
+	_ggb := args[0]
+	switch _ggb.Type {
+	case ResultTypeEmpty:
+		return MakeNumberResult(1)
+	case ResultTypeNumber:
+		_dffb := _cgf(_ggb.ValueNumber)
+		return MakeNumberResult(float64(_dffb.Month()))
+	case ResultTypeString:
+		_cgga := _bf.ToLower(_ggb.ValueString)
+		if !_cce(_cgga) {
+			_, _, _, _, _afb, _gbdb := _fgfe(_cgga)
+			if _gbdb.Type == ResultTypeError {
+				_gbdb.ErrorMessage = "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u004dON\u0054\u0048"
+				return _gbdb
+			}
+			if _afb {
+				return MakeNumberResult(1)
+			}
+		}
+		_, _afd, _, _, _ebf := _egg(_cgga)
+		if _ebf.Type == ResultTypeError {
+			return _ebf
+		}
+		return MakeNumberResult(float64(_afd))
+	default:
+		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u004d\u004fN\u0054\u0048")
+	}
 }
 
-// Radians is an implementation of the Excel function RADIANS() that converts
-// degrees to radians.
-func Radians(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0052\u0041\u0044I\u0041\u004e\u0053\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+// Pricemat implements the Excel PRICEMAT function.
+func Pricemat(args []Result) Result {
+	_afee := len(args)
+	if _afee != 5 && _afee != 6 {
+		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0069v\u0065\u0020\u006f\u0072\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_ecgac := args[0].AsNumber()
-	if _ecgac.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0052\u0041\u0044IA\u004e\u0053\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u006eu\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	_dged, _feeg, _eaag := _dbda(args[0], args[1], "\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054")
+	if _eaag.Type == ResultTypeError {
+		return _eaag
 	}
-	return MakeNumberResult(_cd.Pi / 180.0 * _ecgac.ValueNumber)
+	_cafge, _eaag := _ged(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054")
+	if _eaag.Type == ResultTypeError {
+		return _eaag
+	}
+	if _cafge >= _dged {
+		return MakeErrorResult("\u0050\u0052\u0049\u0043E\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0062\u0065\u0066\u006fr\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052I\u0043\u0045\u004d\u0041T\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_afcb := args[3].ValueNumber
+	if _afcb < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045M\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
+	}
+	if args[4].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_cbdg := args[4].ValueNumber
+	if _cbdg < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049C\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e \u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
+	}
+	_cabcde := 0
+	if _afee == 6 && args[5].Type != ResultTypeEmpty {
+		if args[5].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050R\u0049\u0043E\u004d\u0041\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_cabcde = int(args[5].ValueNumber)
+		if !_facb(_cabcde) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0050\u0052\u0049C\u0045\u004d\u0041\u0054")
+		}
+	}
+	_ecac, _eaag := _gacb(_dged, _feeg, _cabcde)
+	if _eaag.Type == ResultTypeError {
+		return _eaag
+	}
+	_efgg, _eaag := _gacb(_cafge, _feeg, _cabcde)
+	if _eaag.Type == ResultTypeError {
+		return _eaag
+	}
+	_gdcc, _eaag := _gacb(_cafge, _dged, _cabcde)
+	if _eaag.Type == ResultTypeError {
+		return _eaag
+	}
+	_cgb := 1 + _efgg*_afcb
+	_cbfg := 1 + _ecac*_cbdg
+	return MakeNumberResult((_cgb/_cbfg - _gdcc*_afcb) * 100)
 }
-func _cafb(_ecba []Result, _fffba bool, _cege string) Result {
-	var _cebf, _feea string
-	if _fffba {
-		_cebf = "\u0074\u0068\u0072e\u0065"
-		_feea = "\u006f\u0064\u0064"
+
+// Update returns the same object as updating sheet references does not affect String.
+func (_ebfcda String) Update(q *_fe.UpdateQuery) Expression { return _ebfcda }
+func (_bdedg ResultType) String() string {
+	if _bdedg >= ResultType(len(_dcdff)-1) {
+		return _a.Sprintf("\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _bdedg)
+	}
+	return _aeae[_dcdff[_bdedg]:_dcdff[_bdedg+1]]
+}
+func _eade(_gded string, _bfce []Result) (*parsedSearchObject, Result) {
+	_fgef := len(_bfce)
+	if _fgef != 2 && _fgef != 3 {
+		return nil, MakeErrorResult(_gded + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006fr\u0020t\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_ddgbg := _bfce[0]
+	if _ddgbg.Type == ResultTypeError {
+		return nil, _ddgbg
+	}
+	if _ddgbg.Type != ResultTypeString && _ddgbg.Type != ResultTypeNumber {
+		return nil, MakeErrorResult("\u0054\u0068e\u0020\u0066\u0069\u0072s\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u0020\u0073t\u0072\u0069\u006e\u0067")
+	}
+	_dedf := _bfce[1]
+	if _dedf.Type == ResultTypeError {
+		return nil, _dedf
+	}
+	if _dedf.Type != ResultTypeString && _dedf.Type != ResultTypeNumber {
+		return nil, MakeErrorResult("\u0054\u0068\u0065\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020a\u0020\u0073t\u0072\u0069\u006e\u0067")
+	}
+	_efab := _dedf.Value()
+	_fgcac := _ddgbg.Value()
+	_feegg := 1
+	if _fgef == 3 && _bfce[2].Type != ResultTypeEmpty {
+		_aebd := _bfce[2]
+		if _aebd.Type != ResultTypeNumber {
+			return nil, MakeErrorResult("P\u006f\u0073\u0069\u0074\u0069\u006fn\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062e\u0020\u0061\u0020n\u0075m\u0062\u0065\u0072")
+		}
+		_feegg = int(_aebd.ValueNumber)
+		if _feegg < 1 {
+			return nil, MakeErrorResultType(ErrorTypeValue, "\u0050\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020\u0061 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074h\u0061\u006e\u0020\u0030")
+		}
+		if _feegg > len(_efab) {
+			return nil, MakeErrorResultType(ErrorTypeValue, "\u0050\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020\u0061 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074h\u0061\u006e\u0020\u0030")
+		}
+	}
+	return &parsedSearchObject{_fgcac, _efab, _feegg}, _ebega
+}
+
+// NewVerticalRange constructs a new full columns range.
+func NewVerticalRange(v string) Expression {
+	_bgdag := _bf.Split(v, "\u003a")
+	if len(_bgdag) != 2 {
+		return nil
+	}
+	if _bgdag[0] > _bgdag[1] {
+		_bgdag[0], _bgdag[1] = _bgdag[1], _bgdag[0]
+	}
+	return VerticalRange{_bbcff: _bgdag[0], _gebgf: _bgdag[1]}
+}
+func _fgfe(_aef string) (int, int, float64, bool, bool, Result) {
+	_gaedd := ""
+	_fdad := []string{}
+	for _fedc, _bad := range _eef {
+		_fdad = _bad.FindStringSubmatch(_aef)
+		if len(_fdad) > 1 {
+			_gaedd = _fedc
+			break
+		}
+	}
+	if _gaedd == "" {
+		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+	}
+	_fad := _fdad[1] == ""
+	_fdad = _fdad[49:]
+	_eaa := len(_fdad)
+	_afeg := _fdad[_eaa-1]
+	_caaa := _afeg == "\u0061\u006d"
+	_ffcc := _afeg == "\u0070\u006d"
+	var _dfcee, _fbdb int
+	var _abcd float64
+	var _fca error
+	switch _gaedd {
+	case "\u0068\u0068":
+		_dfcee, _fca = _d.Atoi(_fdad[0])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_fbdb = 0
+		_abcd = 0
+	case "\u0068\u0068\u003am\u006d":
+		_dfcee, _fca = _d.Atoi(_fdad[0])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_fbdb, _fca = _d.Atoi(_fdad[2])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_abcd = 0
+	case "\u006d\u006d\u003as\u0073":
+		_dfcee = 0
+		_fbdb, _fca = _d.Atoi(_fdad[0])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_abcd, _fca = _d.ParseFloat(_fdad[2], 64)
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+	case "\u0068\u0068\u003a\u006d\u006d\u003a\u0073\u0073":
+		_dfcee, _fca = _d.Atoi(_fdad[0])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_fbdb, _fca = _d.Atoi(_fdad[2])
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+		_abcd, _fca = _d.ParseFloat(_fdad[4], 64)
+		if _fca != nil {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		}
+	}
+	if _fbdb >= 60 {
+		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+	}
+	if _caaa || _ffcc {
+		if _dfcee > 12 || _abcd >= 60 {
+			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+		} else if _dfcee == 12 {
+			_dfcee = 0
+		}
+	} else if _dfcee >= 24 || _abcd >= 10000 {
+		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _cege)
+	}
+	return _dfcee, _fbdb, _abcd, _ffcc, _fad, _ebega
+}
+
+// Range is a range expression that when evaluated returns a list of Results.
+type Range struct{ _gdefe, _daea Expression }
+
+var _ebega Result = MakeEmptyResult()
+
+func _feba(_fdde, _bfcb float64, _cfb, _bcge int) float64 {
+	_gaef := _cgf(_fdde)
+	_afdd := _cgf(_bfcb)
+	_deaa := _dda(_gaef, _afdd, _cfb, _bcge)
+	return _becc(_deaa, _gaef, _bcge)
+}
+
+type ivr struct{}
+
+func _faaab(_dgfgg [][]Result) float64 {
+	if len(_dgfgg) == 2 {
+		_gbeb := _dgfgg[0][0].AsNumber()
+		_fgfaf := _dgfgg[0][1].AsNumber()
+		_eaacd := _dgfgg[1][0].AsNumber()
+		_dbbcf := _dgfgg[1][1].AsNumber()
+		if _gbeb.Type != ResultTypeNumber || _fgfaf.Type != ResultTypeNumber || _eaacd.Type != ResultTypeNumber || _dbbcf.Type != ResultTypeNumber {
+			return _aca.NaN()
+		}
+		return _gbeb.ValueNumber*_dbbcf.ValueNumber - _eaacd.ValueNumber*_fgfaf.ValueNumber
+	}
+	_deddb := float64(0)
+	_gdgdc := float64(1)
+	for _ababb := range _dgfgg {
+		_deddb += _gdgdc * _dgfgg[0][_ababb].ValueNumber * _faaab(_gcf(_dgfgg, _ababb))
+		_gdgdc *= -1
+	}
+	return _deddb
+}
+
+const _eecg = 57373
+
+// Reference returns an invalid reference for BinaryExpr.
+func (_geb BinaryExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+
+// NewRange constructs a new range.
+func NewRange(from, to Expression) Expression {
+	_dgcc, _ebbdg, _bbggb := _adcg(from, to)
+	if _bbggb != nil {
+		_cc.Log.Debug(_bbggb.Error())
+		return NewError(_bbggb.Error())
+	}
+	return Range{_gdefe: _dgcc, _daea: _ebbdg}
+}
+func _becc(_fcac, _eead _ad.Time, _ggg int) float64 {
+	if _fcac.After(_eead) {
+		_fcac, _eead = _eead, _fcac
+	}
+	_abbe := 0
+	_cabd, _cac, _eggf := _fcac.Date()
+	_afbf, _feb, _agcc := _eead.Date()
+	_cegeb, _eaeb := int(_cac), int(_feb)
+	_affe, _bac := _ege(_cabd, _cegeb, _eggf, _ggg), _ege(_afbf, _eaeb, _agcc, _ggg)
+	if !_agfb(_ggg) {
+		return _dbeg(_afbf, _eaeb, _bac) - _dbeg(_cabd, _cegeb, _affe)
+	}
+	if _ggg == 0 {
+		if (_cegeb == 2 || _affe < 30) && _agcc == 31 {
+			_bac = 31
+		} else if _eaeb == 2 && _bac == _egdc(_afbf, _eaeb) {
+			_bac = _egdc(_afbf, 2)
+		}
 	} else {
-		_cebf = "\u0074\u0077\u006f"
-		_feea = "\u0065\u0076\u0065\u006e"
-	}
-	_ecfff := len(_ecba)
-	if (_fffba && _ecfff < 3) || (!_fffba && _ecfff < 2) {
-		return MakeErrorResult(_cege + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020" + _cebf + " \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0073")
-	}
-	if (_ecfff/2*2 == _ecfff) == _fffba {
-		return MakeErrorResult(_cege + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _feea + " \u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020a\u0072\u0067\u0075\u006den\u0074\u0073")
-	}
-	_eeeb := -1
-	_dbcba := -1
-	for _ddbf := 0; _ddbf < _ecfff; _ddbf += 2 {
-		_aecae := _ecba[_ddbf]
-		if _aecae.Type != ResultTypeArray && _aecae.Type != ResultTypeList {
-			return MakeErrorResult(_cege + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u006e\u0067\u0065\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065 \u006c\u0069\u0073\u0074\u0020o\u0072\u0020a\u0072\u0072\u0061\u0079")
+		if _cegeb == 2 && _affe == 30 {
+			_affe = _egdc(_cabd, 2)
 		}
-		_dcce := _dacf(_aecae)
-		if _dbcba == -1 {
-			_dbcba = len(_dcce)
-			_eeeb = len(_dcce[0])
-		} else if len(_dcce) != _dbcba || len(_dcce[0]) != _eeeb {
-			return MakeErrorResult(_cege + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0061l\u006c\u0020\u0072\u0061n\u0067\u0065\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0068\u0065\u0020\u0073\u0061\u006d\u0065\u0020\u0073\u0069\u007a\u0065")
-		}
-		if _fffba && _ddbf == 0 {
-			_ddbf--
+		if _eaeb == 2 && _bac == 30 {
+			_bac = _egdc(_afbf, 2)
 		}
 	}
-	return _fcc
-}
-func _abgf(_gefb, _bbdb, _cefa, _cbeg int) int {
-	if _bbdb > _cefa {
+	if _cabd < _afbf || (_cabd == _afbf && _cegeb < _eaeb) {
+		_abbe = 30 - _affe + 1
+		_eggf = 1
+		_affe = 1
+		_baa := _ad.Date(_cabd, _ad.Month(_cegeb), _eggf, 0, 0, 0, 0, _ad.UTC).AddDate(0, 1, 0)
+		if _baa.Year() < _afbf {
+			_abbe += _cdea(_baa.Year(), int(_baa.Month()), 12, _ggg)
+			_baa = _baa.AddDate(0, 13-int(_baa.Month()), 0)
+			_abbe += _gbbc(_baa.Year(), _afbf-1, _ggg)
+		}
+		_abbe += _cdea(_afbf, int(_baa.Month()), _eaeb-1, _ggg)
+		_baa = _baa.AddDate(0, _eaeb-int(_baa.Month()), 0)
+		_cegeb = _baa.Day()
+	}
+	_abbe += _bac - _affe
+	if _abbe > 0 {
+		return float64(_abbe)
+	} else {
 		return 0
 	}
-	if _bcg(_cbeg) {
-		return (_cefa - _bbdb + 1) * 30
-	}
-	_egdg := 0
-	for _fcef := _bbdb; _fcef <= _cefa; _fcef++ {
-		_egdg += _baf(_gefb, _fcef)
-	}
-	return _egdg
 }
 
-const _cdf = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0044\u0041\u0054\u0045\u0056\u0041\u004c\u0055\u0045"
-
-func _ccde(_deff []Result, _fccc string) (*amorArgs, Result) {
-	_bge := len(_deff)
-	if _bge != 6 && _bge != 7 {
-		return nil, MakeErrorResult(_fccc + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020\u006fr\u0020s\u0065\u0076\u0065\u006e\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+// Xor is an implementation of the Excel XOR() function and takes a variable
+// number of arguments. It's odd to say the least.  If any argument is numeric,
+// it returns true if the number of non-zero numeric arguments is odd and false
+// otherwise.  If no argument is numeric, it returns an error.
+func Xor(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u0058\u004f\u0052 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061t\u0020l\u0065a\u0073t\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	if _deff[0].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_fccc + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0063\u006fst \u0074o \u0062\u0065\u0020\u006e\u0075\u006d\u0062er\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_adc := _deff[0].ValueNumber
-	if _adc < 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _fccc+"\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0063\u006f\u0073\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
-	}
-	_bfce, _bdef := _bgg(_deff[1], "\u0064\u0061\u0074\u0065\u0020\u0070\u0075\u0072\u0063h\u0061\u0073\u0065\u0064", _fccc)
-	if _bdef.Type == ResultTypeError {
-		return nil, _bdef
-	}
-	_fdff, _bdef := _bgg(_deff[2], "\u0066\u0069\u0072s\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064", _fccc)
-	if _bdef.Type == ResultTypeError {
-		return nil, _bdef
-	}
-	if _fdff < _bfce {
-		return nil, MakeErrorResultType(ErrorTypeNum, _fccc+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074 \u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020l\u0061\u0074\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0064\u0061te\u0020\u0070\u0075\u0072\u0063\u0068\u0061\u0073\u0065\u0064")
-	}
-	if _deff[3].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_fccc + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006cv\u0061\u0067\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_ccgf := _deff[3].ValueNumber
-	if _ccgf < 0 || _ccgf > _adc {
-		return nil, MakeErrorResultType(ErrorTypeNum, _fccc+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061g\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065e\u006e\u0020\u0030\u0020\u0061\u006e\u0064\u0020\u0074\u0068\u0065\u0020in\u0069\u0074\u0069\u0061\u006c\u0020\u0063\u006f\u0073\u0074")
-	}
-	if _deff[4].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_fccc + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fecca := int(_deff[4].ValueNumber)
-	if _fecca < 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _fccc+" \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0070\u0065\u0072\u0069o\u0064\u0020\u0074\u006f\u0020\u0062\u0065 \u006e\u006f\u006e\u002d\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
-	}
-	if _deff[5].Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_fccc + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0064\u0065\u0070\u0072\u0065\u0063\u0069\u0061\u0074\u0069\u006f\u006e\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fgdg := _deff[5].ValueNumber
-	if _fgdg < 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, _fccc+"\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 d\u0065\u0070\u0072\u0065\u0063\u0069\u0061\u0074\u0069\u006f\u006e\u0020\u0072\u0061t\u0065\u0020t\u006f\u0020\u0062e\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030\u0020\u0061\u006e\u0064 \u006c\u0065ss\u0020\u0074\u0068a\u006e\u0020\u0030\u002e\u0035")
-	}
-	_gedg := 0
-	if _bge == 7 && _deff[6].Type != ResultTypeEmpty {
-		if _deff[6].Type != ResultTypeNumber {
-			return nil, MakeErrorResult(_fccc + "\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		_gedg = int(_deff[6].ValueNumber)
-		if !_dca(_gedg) || _gedg == 2 {
-			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020"+_fccc)
+	_cdegd := 0
+	_dadgda := false
+	for _, _ggbcf := range args {
+		switch _ggbcf.Type {
+		case ResultTypeList, ResultTypeArray:
+			_gceg := Xor(_ggbcf.ListValues())
+			if _gceg.Type == ResultTypeError {
+				return _gceg
+			}
+			if _gceg.ValueNumber != 0 {
+				_cdegd++
+			}
+			_dadgda = true
+		case ResultTypeNumber:
+			if _ggbcf.ValueNumber != 0 {
+				_cdegd++
+			}
+			_dadgda = true
+		case ResultTypeString:
+		case ResultTypeError:
+			return _ggbcf
+		default:
+			return MakeErrorResult("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0061\u0072\u0067u\u006de\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0058\u004f\u0052")
 		}
 	}
-	return &amorArgs{_adc, _bfce, _fdff, _ccgf, _fecca, _fgdg, _gedg}, _fcc
+	if !_dadgda {
+		return MakeErrorResult("\u0058\u004f\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069n\u0070\u0075\u0074")
+	}
+	return MakeBoolResult(_cdegd%2 != 0)
 }
 
-const _badd = 57362
+// Count implements the COUNT function.
+func Count(args []Result) Result { return MakeNumberResult(_bccb(args, _bcaf)) }
 
-// Reference returns a string reference value to a cell.
-func (_bdf CellRef) Reference(ctx Context, ev Evaluator) Reference {
-	return Reference{Type: ReferenceTypeCell, Value: _bdf._ecg}
+// Reference returns a string reference value to an expression with prefix.
+func (_geafe PrefixExpr) Reference(ctx Context, ev Evaluator) Reference {
+	_ddcb := _geafe._dbfebd.Reference(ctx, ev)
+	_gefee := _geafe._afed.Reference(ctx, ev)
+	if _ddcb.Type == ReferenceTypeSheet && _gefee.Type == ReferenceTypeCell {
+		return Reference{Type: ReferenceTypeCell, Value: _ddcb.Value + "\u0021" + _gefee.Value}
+	}
+	return ReferenceInvalid
 }
 
-var _bgd = [...]uint8{0, 16, 29, 43, 56, 68, 80, 91, 102, 113, 125, 137, 148, 163}
+// Tbillyield implements the Excel TBILLYIELD function.
+func Tbillyield(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0059\u0049E\u004c\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_cdcg, _fcbd, _eccd := _dbda(args[0], args[1], "\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044")
+	if _eccd.Type == ResultTypeError {
+		return _eccd
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0064\u0069\u0073\u0063\u006f\u0075n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_becdg := _fcbd - _cdcg
+	if _becdg > 365 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004cY\u0049\u0045\u004c\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020t\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079e\u0061\u0072\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074")
+	}
+	_dbgf := args[2].ValueNumber
+	if _dbgf <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0059\u0049\u0045\u004c\u0044\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020p\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_babc := (100 - _dbgf) / _dbgf
+	_acabg := 360 / _becdg
+	return MakeNumberResult(_babc * _acabg)
+}
 
-// CeilingMath implements _xlfn.CEILING.MATH which rounds numbers to the nearest
-// multiple of the second argument, toward or away from zero as specified by the
-// third argument.
-func CeilingMath(args []Result) Result {
+// Eval evaluates and returns the result of a formula.
+func (_dcf *defEval) Eval(ctx Context, formula string) Result {
+	_beada := ParseString(formula)
+	_eeee := make(chan Result)
+	go func() {
+		if _beada == nil {
+			_eeee <- MakeErrorResult(_a.Sprintf("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0070a\u0072\u0073\u0065\u0020\u0066\u006f\u0072\u006d\u0075\u006ca\u0020\u0025\u0073", formula))
+		} else {
+			_dcf.checkLastEvalIsRef(ctx, _beada)
+			_eeee <- _beada.Eval(ctx, _dcf)
+		}
+	}()
+	select {
+	case _fcc := <-_eeee:
+		return _fcc
+	case <-_ad.After(_gae):
+		_cc.Log.Debug("\u0055\u006e\u0069\u004ff\u0066\u0069\u0063\u0065\u0020\u0065\u0076\u0061\u006c\u0075a\u0074i\u006f\u006e\u0020\u0074\u0069\u006d\u0065o\u0075\u0074")
+		return MakeNumberResult(0)
+	}
+}
+
+type ri struct {
+	_bffddc float64
+	_abcf   string
+}
+
+// Eval evaluates and returns the result of a Negate expression.
+func (_badbc Negate) Eval(ctx Context, ev Evaluator) Result {
+	_ecbd := _badbc._feaegg.Eval(ctx, ev)
+	if _ecbd.Type == ResultTypeNumber {
+		return MakeNumberResult(-_ecbd.ValueNumber)
+	}
+	return MakeErrorResult("\u004e\u0045\u0047A\u0054\u0045\u0020\u0065x\u0070\u0065\u0063\u0074\u0065\u0064\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+}
+
+// String returns a string representation of a horizontal range.
+func (_cffg HorizontalRange) String() string { return _cffg.horizontalRangeReference() }
+
+// NamedRangeRef is a reference to a named range.
+type NamedRangeRef struct{ _ggbf string }
+
+func _cdgb(_ecbe []Result) []rangeIndex {
+	_gaeda := []rangeIndex{}
+	_gfea := len(_ecbe)
+	for _ccga := 0; _ccga < _gfea-1; _ccga += 2 {
+		_dedec := []rangeIndex{}
+		_efbef := _gbddgb(_ecbe[_ccga])
+		_cbbc := _cebfd(_ecbe[_ccga+1])
+		if _ccga == 0 {
+			for _efbfb, _egdca := range _efbef {
+				for _fcaf, _ffeg := range _egdca {
+					if _gfddg(_ffeg, _cbbc) {
+						_dedec = append(_dedec, rangeIndex{_efbfb, _fcaf})
+					}
+				}
+			}
+		} else {
+			for _, _eggc := range _gaeda {
+				_fdgf := _efbef[_eggc._daffc][_eggc._gbebc]
+				if _gfddg(_fdgf, _cbbc) {
+					_dedec = append(_dedec, _eggc)
+				}
+			}
+		}
+		if len(_dedec) == 0 {
+			return []rangeIndex{}
+		}
+		_gaeda = _dedec[:]
+	}
+	return _gaeda
+}
+func _fgcd(_fggbc Result, _eafd, _bdff string) (string, Result) {
+	switch _fggbc.Type {
+	case ResultTypeString, ResultTypeNumber, ResultTypeEmpty:
+		return _fggbc.Value(), _ebega
+	default:
+		return "", MakeErrorResult(_eafd + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _bdff + "\u0020t\u006f\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006db\u0065r\u0020o\u0072\u0020\u0073\u0074\u0072\u0069\u006eg")
+	}
+}
+
+var _cgff = [...]struct {
+	_aaaa  int
+	_debd  int
+	_bbggc string
+}{}
+
+// String returns a string representation of FunctionCall expression.
+func (_dccf FunctionCall) String() string {
+	_daacb := _eb.Buffer{}
+	_daacb.WriteString(_dccf._fcgae)
+	_daacb.WriteString("\u0028")
+	_feac := len(_dccf._agdag) - 1
+	for _dfgea, _dgacg := range _dccf._agdag {
+		_daacb.WriteString(_dgacg.String())
+		if _dfgea != _feac {
+			_daacb.WriteString("\u002c")
+		}
+	}
+	_daacb.WriteString("\u0029")
+	return _daacb.String()
+}
+
+// Edate is an implementation of the Excel EDATE() function.
+func Edate(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0045\u0044\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0077o\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
+	}
+	_cgcae := args[1].ValueNumber
+	_gfca := args[0]
+	var _gea float64
+	switch _gfca.Type {
+	case ResultTypeEmpty:
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
+	case ResultTypeNumber:
+		_gea = _gfca.ValueNumber
+	case ResultTypeString:
+		_efec := DateValue([]Result{args[0]})
+		if _efec.Type == ResultTypeError {
+			return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
+		}
+		_gea = _efec.ValueNumber
+	default:
+		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
+	}
+	_fcgd := _cgf(_gea)
+	_abfb := _fcgd.AddDate(0, int(_cgcae), 0)
+	_ebcd, _ced, _gac := _abfb.Date()
+	_dafc := _dbeg(_ebcd, int(_ced), _gac)
+	if _dafc < 1 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0045\u0044A\u0054\u0045")
+	}
+	return MakeNumberResult(_dafc)
+}
+
+// Small implements the Excel SMALL function.
+func Small(args []Result) Result { return _bbcd(args, false) }
+
+const _bafeb = 57350
+
+type rangeIndex struct {
+	_daffc int
+	_gbebc int
+}
+
+// FloorPrecise is an implementation of the FlOOR.PRECISE function.
+func FloorPrecise(args []Result) Result {
 	if len(args) == 0 {
-		return MakeErrorResult("\u0043E\u0049\u004cI\u004e\u0047\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006ee\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		return MakeErrorResult("\u0046\u004cO\u004f\u0052\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	if len(args) > 3 {
-		return MakeErrorResult("\u0043E\u0049\u004cI\u004e\u0047\u002eM\u0041\u0054\u0048\u0028\u0029\u0020\u0061l\u006c\u006f\u0077\u0073\u0020\u0061t\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	if len(args) > 2 {
+		return MakeErrorResult("\u0046L\u004f\u004fR\u002e\u0050\u0052\u0045C\u0049\u0053\u0045(\u0029\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020at\u0020\u006d\u006fs\u0074\u0020t\u0077\u006f\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
 	}
-	_afceaa := args[0].AsNumber()
-	if _afceaa.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u002e\u004dA\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061 \u006eu\u006d\u0062\u0065\u0072")
+	_begg := args[0].AsNumber()
+	if _begg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020F\u004c\u004f\u004f\u0052\u002e\u0050\u0052E\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	_caab := float64(1)
-	if _afceaa.ValueNumber < 0 {
-		_caab = -1
+	_afcf := float64(1)
+	if _begg.ValueNumber < 0 {
+		_afcf = -1
 	}
 	if len(args) > 1 {
-		_ebee := args[1].AsNumber()
-		if _ebee.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0043\u0045\u0049\u004c\u0049\u004e\u0047.\u004d\u0041\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		_fgce := args[1].AsNumber()
+		if _fgce.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006ed\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020F\u004c\u004f\u004f\u0052\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065r")
 		}
-		_caab = _ebee.ValueNumber
-	}
-	_ecffg := float64(1)
-	if len(args) > 2 {
-		_efbe := args[2].AsNumber()
-		if _efbe.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0074\u0068\u0069\u0072\u0064\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u002e\u004dA\u0054\u0048\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061 \u006eu\u006d\u0062\u0065\u0072")
-		}
-		_ecffg = _efbe.ValueNumber
+		_afcf = _aca.Abs(_fgce.ValueNumber)
 	}
 	if len(args) == 1 {
-		return MakeNumberResult(_cd.Ceil(_afceaa.ValueNumber))
+		return MakeNumberResult(_aca.Floor(_begg.ValueNumber))
 	}
-	_dbbg := _afceaa.ValueNumber
-	_dbbg, _agbbg := _cd.Modf(_dbbg / _caab)
-	if _agbbg != 0 {
-		if _afceaa.ValueNumber > 0 {
-			_dbbg++
-		} else if _ecffg < 0 {
-			_dbbg--
+	_aggd := _begg.ValueNumber
+	_aggd, _dbaf := _aca.Modf(_aggd / _afcf)
+	if _dbaf != 0 {
+		if _begg.ValueNumber < 0 {
+			_aggd--
 		}
 	}
-	return MakeNumberResult(_dbbg * _caab)
+	return MakeNumberResult(_aggd * _afcf)
 }
+
+// SheetPrefixExpr is a reference to a sheet like Sheet1! (reference to sheet 'Sheet1').
+type SheetPrefixExpr struct{ _dcae string }
+
+// Date is an implementation of the Excel DATE() function.
+func Date(args []Result) Result {
+	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0041TE\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0068re\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_gca := int(args[0].ValueNumber)
+	if _gca < 0 || _gca >= 10000 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074 \u0064\u0061\u0074\u0065")
+	} else if _gca <= 1899 {
+		_gca += 1900
+	}
+	_ddc := _ad.Month(args[1].ValueNumber)
+	_fbe := int(args[2].ValueNumber)
+	_dcd := _gega(_gca, _ddc, _fbe)
+	_acae := _dca(_dgf, _dcd) + 1
+	if _acae < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074 \u0064\u0061\u0074\u0065")
+	}
+	return MakeNumberResult(_acae)
+}
+
+// Reference returns a string reference value to a range with prefix.
+func (_afefb PrefixRangeExpr) Reference(ctx Context, ev Evaluator) Reference {
+	_ddgaa := _afefb._fgead.Reference(ctx, ev)
+	_abcea := _afefb._fbade.Reference(ctx, ev)
+	_bbea := _afefb._gdegd.Reference(ctx, ev)
+	if _ddgaa.Type == ReferenceTypeSheet && _abcea.Type == ReferenceTypeCell && _bbea.Type == ReferenceTypeCell {
+		return MakeRangeReference(_gegdg(_ddgaa, _abcea, _bbea))
+	}
+	return ReferenceInvalid
+}
+
+// Quotient is an implementation of the Excel QUOTIENT function that returns the
+// integer portion of division.
+func Quotient(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0051\u0055\u004f\u0054\u0049E\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_bdca := args[0].AsNumber()
+	_beee := args[1].AsNumber()
+	if _bdca.Type != ResultTypeNumber || _beee.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0051\u0055\u004f\u0054\u0049E\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if _beee.ValueNumber == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0051U\u004f\u0054\u0049\u0045N\u0054\u0028\u0029\u0020\u0064i\u0076i\u0064e\u0020\u0062\u0079\u0020\u007a\u0065\u0072o")
+	}
+	return MakeNumberResult(_aca.Trunc(_bdca.ValueNumber / _beee.ValueNumber))
+}
+
+// Combina is an implementation of the Excel COMBINA function whic returns the
+// number of combinations with repetitions.
+func Combina(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0043\u004f\u004dB\u0049\u004e\u0041\u0028)\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dcfcb := args[0].AsNumber()
+	_gaff := args[1].AsNumber()
+	if _dcfcb.Type != ResultTypeNumber || _gaff.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0043\u004fMB\u0049\u004e\u0041(\u0029\u0020\u0072\u0065qui\u0072es\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_edgcc := _aca.Trunc(_dcfcb.ValueNumber)
+	_cead := _aca.Trunc(_gaff.ValueNumber)
+	if _edgcc < _cead {
+		return MakeErrorResult("\u0043O\u004d\u0042\u0049\u004e\u0041\u0028\u0029\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u006e\u0020\u003e\u0020\u006b")
+	}
+	if _edgcc == 0 {
+		return MakeNumberResult(0)
+	}
+	args[0] = MakeNumberResult(_edgcc + _cead - 1)
+	args[1] = MakeNumberResult(_edgcc - 1)
+	return Combin(args)
+}
+
+const _bdaca = 57364
+
+func (_degad *ivr) SetOffset(col, row uint32) {}
+func _ebcfa() yyParser                        { return &yyParserImpl{} }
+
+// Update returns the same object as updating sheet references does not affect Bool.
+func (_add Bool) Update(q *_fe.UpdateQuery) Expression { return _add }
+func (_agge *yyParserImpl) Parse(yylex yyLexer) int {
+	_bccbb := _ad.Now()
+	var _fbge int
+	var _eddaa yySymType
+	var _fbgcf []yySymType
+	_ = _fbgcf
+	_aedda := _agge._fbefd[:]
+	Nerrs := 0
+	Errflag := 0
+	_ageb := 0
+	_agge._gebc = -1
+	_fdaf := -1
+	defer func() { _ageb = -1; _agge._gebc = -1; _fdaf = -1 }()
+	_bbaab := -1
+	goto _ffdeb
+_gcab:
+	return 0
+_feebg:
+	return 1
+_ffdeb:
+	if _eedb(_bccbb) {
+		_cc.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
+		goto _feebg
+	}
+	if _egdec >= 4 {
+		_a.Printf("\u0063\u0068\u0061\u0072\u0020\u0025\u0076\u0020\u0069n\u0020\u0025\u0076\u000a", _bbdb(_fdaf), _faac(_ageb))
+	}
+	_bbaab++
+	if _bbaab >= len(_aedda) {
+		_cfbcg := make([]yySymType, len(_aedda)*2)
+		copy(_cfbcg, _aedda)
+		_aedda = _cfbcg
+	}
+	_aedda[_bbaab] = _eddaa
+	_aedda[_bbaab]._gfgbbe = _ageb
+_dffa:
+	if _eedb(_bccbb) {
+		_cc.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
+		goto _feebg
+	}
+	_fbge = _fggcg[_ageb]
+	if _fbge <= _cgge {
+		goto _edgd
+	}
+	if _agge._gebc < 0 {
+		_agge._gebc, _fdaf = _baeed(yylex, &_agge._feaeg)
+	}
+	_fbge += _fdaf
+	if _fbge < 0 || _fbge >= _fffb {
+		goto _edgd
+	}
+	_fbge = _ccee[_fbge]
+	if _aaee[_fbge] == _fdaf {
+		_agge._gebc = -1
+		_fdaf = -1
+		_eddaa = _agge._feaeg
+		_ageb = _fbge
+		if Errflag > 0 {
+			Errflag--
+		}
+		goto _ffdeb
+	}
+_edgd:
+	if _eedb(_bccbb) {
+		_cc.Log.Error("\u0050\u0061\u0072\u0073\u0065\u0020\u0074\u0069\u006d\u0065\u006f\u0075\u0074")
+		goto _feebg
+	}
+	_fbge = _bdfb[_ageb]
+	if _fbge == -2 {
+		if _agge._gebc < 0 {
+			_agge._gebc, _fdaf = _baeed(yylex, &_agge._feaeg)
+		}
+		_fbabc := 0
+		for {
+			if _ccaa[_fbabc+0] == -1 && _ccaa[_fbabc+1] == _ageb {
+				break
+			}
+			_fbabc += 2
+		}
+		for _fbabc += 2; ; _fbabc += 2 {
+			_fbge = _ccaa[_fbabc+0]
+			if _fbge < 0 || _fbge == _fdaf {
+				break
+			}
+		}
+		_fbge = _ccaa[_fbabc+1]
+		if _fbge < 0 {
+			goto _gcab
+		}
+	}
+	if _fbge == 0 {
+		switch Errflag {
+		case 0:
+			yylex.Error(_bdgb(_ageb, _fdaf))
+			Nerrs++
+			if _egdec >= 1 {
+				_a.Printf("\u0025\u0073", _faac(_ageb))
+				_a.Printf("\u0020\u0073\u0061\u0077\u0020\u0025\u0073\u000a", _bbdb(_fdaf))
+			}
+			fallthrough
+		case 1, 2:
+			Errflag = 3
+			for _bbaab >= 0 {
+				_fbge = _fggcg[_aedda[_bbaab]._gfgbbe] + _ddbb
+				if _fbge >= 0 && _fbge < _fffb {
+					_ageb = _ccee[_fbge]
+					if _aaee[_ageb] == _ddbb {
+						goto _ffdeb
+					}
+				}
+				if _egdec >= 2 {
+					_a.Printf("\u0065\u0072r\u006f\u0072\u0020\u0072\u0065\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u0070\u006f\u0070\u0073\u0020\u0073\u0074\u0061\u0074\u0065 %\u0064\u000a", _aedda[_bbaab]._gfgbbe)
+				}
+				_bbaab--
+			}
+			goto _feebg
+		case 3:
+			if _egdec >= 2 {
+				_a.Printf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u0064\u0069s\u0063\u0061\u0072d\u0073 \u0025\u0073\u000a", _bbdb(_fdaf))
+			}
+			if _fdaf == _cggfc {
+				goto _feebg
+			}
+			_agge._gebc = -1
+			_fdaf = -1
+			goto _dffa
+		}
+	}
+	if _egdec >= 2 {
+		_a.Printf("\u0072e\u0064u\u0063\u0065\u0020\u0025\u0076 \u0069\u006e:\u000a\u0009\u0025\u0076\u000a", _fbge, _faac(_ageb))
+	}
+	_ecebd := _fbge
+	_gecdg := _bbaab
+	_ = _gecdg
+	_bbaab -= _ddeb[_fbge]
+	if _bbaab+1 >= len(_aedda) {
+		_geabg := make([]yySymType, len(_aedda)*2)
+		copy(_geabg, _aedda)
+		_aedda = _geabg
+	}
+	_eddaa = _aedda[_bbaab+1]
+	_fbge = _gaffe[_fbge]
+	_fbag := _dgca[_fbge]
+	_dfeggd := _fbag + _aedda[_bbaab]._gfgbbe + 1
+	if _dfeggd >= _fffb {
+		_ageb = _ccee[_fbag]
+	} else {
+		_ageb = _ccee[_dfeggd]
+		if _aaee[_ageb] != -_fbge {
+			_ageb = _ccee[_fbag]
+		}
+	}
+	switch _ecebd {
+	case 1:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			yylex.(*plex)._cbcbd = _eddaa._dbade
+		}
+	case 3:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = _fbgcf[2]._dbade
+		}
+	case 4:
+		_fbgcf = _aedda[_gecdg-4 : _gecdg+1]
+		{
+		}
+	case 5:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBool(_fbgcf[1]._ffef._bddce)
+		}
+	case 6:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewNumber(_fbgcf[1]._ffef._bddce)
+		}
+	case 7:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewString(_fbgcf[1]._ffef._bddce)
+		}
+	case 8:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewError(_fbgcf[1]._ffef._bddce)
+		}
+	case 9:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = _fbgcf[2]._dbade
+		}
+	case 10:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = NewNegate(_fbgcf[2]._dbade)
+		}
+	case 15:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = _fbgcf[2]._dbade
+		}
+	case 17:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewConstArrayExpr(_fbgcf[2]._fdeb)
+		}
+	case 18:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._fdeb = append(_eddaa._fdeb, _fbgcf[1]._adaa)
+		}
+	case 19:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._fdeb = append(_fbgcf[1]._fdeb, _fbgcf[3]._adaa)
+		}
+	case 20:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._adaa = append(_eddaa._adaa, _fbgcf[1]._dbade)
+		}
+	case 21:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._adaa = append(_fbgcf[1]._adaa, _fbgcf[3]._dbade)
+		}
+	case 23:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = NewPrefixExpr(_fbgcf[1]._dbade, _fbgcf[2]._dbade)
+		}
+	case 25:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewSheetPrefixExpr(_fbgcf[1]._ffef._bddce)
+		}
+	case 26:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewCellRef(_fbgcf[1]._ffef._bddce)
+		}
+	case 27:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewRange(_fbgcf[1]._dbade, _fbgcf[3]._dbade)
+		}
+	case 28:
+		_fbgcf = _aedda[_gecdg-4 : _gecdg+1]
+		{
+			_eddaa._dbade = NewPrefixRangeExpr(_fbgcf[1]._dbade, _fbgcf[2]._dbade, _fbgcf[4]._dbade)
+		}
+	case 29:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewNamedRangeRef(_fbgcf[1]._ffef._bddce)
+		}
+	case 30:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewHorizontalRange(_fbgcf[1]._ffef._bddce)
+		}
+	case 31:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._dbade = NewVerticalRange(_fbgcf[1]._ffef._bddce)
+		}
+	case 32:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = NewPrefixHorizontalRange(_fbgcf[1]._dbade, _fbgcf[2]._ffef._bddce)
+		}
+	case 33:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = NewPrefixVerticalRange(_fbgcf[1]._dbade, _fbgcf[2]._ffef._bddce)
+		}
+	case 34:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypePlus, _fbgcf[3]._dbade)
+		}
+	case 35:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeMinus, _fbgcf[3]._dbade)
+		}
+	case 36:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeMult, _fbgcf[3]._dbade)
+		}
+	case 37:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeDiv, _fbgcf[3]._dbade)
+		}
+	case 38:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeExp, _fbgcf[3]._dbade)
+		}
+	case 39:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeLT, _fbgcf[3]._dbade)
+		}
+	case 40:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeGT, _fbgcf[3]._dbade)
+		}
+	case 41:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeLEQ, _fbgcf[3]._dbade)
+		}
+	case 42:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeGEQ, _fbgcf[3]._dbade)
+		}
+	case 43:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeEQ, _fbgcf[3]._dbade)
+		}
+	case 44:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeNE, _fbgcf[3]._dbade)
+		}
+	case 45:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewBinaryExpr(_fbgcf[1]._dbade, BinOpTypeConcat, _fbgcf[3]._dbade)
+		}
+	case 47:
+		_fbgcf = _aedda[_gecdg-2 : _gecdg+1]
+		{
+			_eddaa._dbade = NewFunction(_fbgcf[1]._ffef._bddce, nil)
+		}
+	case 48:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._dbade = NewFunction(_fbgcf[1]._ffef._bddce, _fbgcf[2]._adaa)
+		}
+	case 49:
+		_fbgcf = _aedda[_gecdg-1 : _gecdg+1]
+		{
+			_eddaa._adaa = append(_eddaa._adaa, _fbgcf[1]._dbade)
+		}
+	case 50:
+		_fbgcf = _aedda[_gecdg-3 : _gecdg+1]
+		{
+			_eddaa._adaa = append(_fbgcf[1]._adaa, _fbgcf[3]._dbade)
+		}
+	case 53:
+		_fbgcf = _aedda[_gecdg-0 : _gecdg+1]
+		{
+			_eddaa._dbade = NewEmptyExpr()
+		}
+	}
+	goto _ffdeb
+}
+
+// LookupFunction looks up and returns a standard function or nil.
+func LookupFunction(name string) Function {
+	_gcdba.Lock()
+	defer _gcdba.Unlock()
+	if _decad, _ccdfeg := _cggb[name]; _ccdfeg {
+		return _decad
+	}
+	return nil
+}
+
+// Vdb implements the Excel VDB function.
+func Vdb(args []Result) Result {
+	_ccea := len(args)
+	if _ccea < 5 || _ccea > 7 {
+		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020b\u0065\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0066\u0069\u0076\u0065\u0020a\u006e\u0064\u0020\u0073\u0065v\u0065\u006e")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_fbff := args[0].ValueNumber
+	if _fbff < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044B \u0072\u0065\u0071u\u0069\u0072\u0065\u0073 co\u0073t \u0074\u006f\u0020\u0062\u0065\u0020\u006eon\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0056\u0044\u0042 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_fagc := args[1].ValueNumber
+	if _fagc < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020s\u0061\u006c\u0076\u0061\u0067\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_edfe := args[2].ValueNumber
+	if _edfe == 0 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if _edfe < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("V\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0074\u0061\u0072\u0074 p\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dgae := args[3].ValueNumber
+	if _dgae < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065\u0073\u0073\u0020\u0074h\u0061n\u0020\u006f\u006e\u0065")
+	}
+	if args[4].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0056D\u0042\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0065\u006e\u0064 \u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_efge := args[4].ValueNumber
+	if _dgae > _efge {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020s\u0074\u0061\u0072\u0074\u0020\u0070\u0065r\u0069\u006f\u0064\u0020\u0066\u006f\u0072\u0020\u0056\u0044\u0042")
+	}
+	if _efge > _edfe {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0065\u006e\u0064\u0020\u0070e\u0072i\u006f\u0064\u0020\u0066\u006f\u0072\u0020V\u0044\u0042")
+	}
+	_defb := 2.0
+	if _ccea > 5 {
+		if args[5].Type == ResultTypeEmpty {
+			_defb = 0.0
+		} else {
+			if args[5].Type != ResultTypeNumber {
+				return MakeErrorResult("\u0056\u0044\u0042\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+			}
+			_defb = args[5].ValueNumber
+			if _defb < 0 {
+				return MakeErrorResultType(ErrorTypeNum, "\u0056\u0044\u0042\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0061\u0063\u0074\u006f\u0072\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u0020n\u0065\u0067a\u0074\u0069\u0076\u0065")
+			}
+		}
+	}
+	_gfbcc := false
+	if _ccea > 6 && args[6].Type != ResultTypeEmpty {
+		if args[6].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0056D\u0042\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020n\u006f\u005f\u0073\u0077\u0069\u0074\u0063\u0068\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+		}
+		_gfbcc = args[6].ValueNumber != 0
+	}
+	_ggfg := 0.0
+	_cggf := _aca.Floor(_dgae)
+	_caag := _aca.Ceil(_efge)
+	if _gfbcc {
+		for _ffdb := _cggf + 1; _ffdb <= _caag; _ffdb++ {
+			_dcbfe := _fgbbb(_fbff, _fagc, _edfe, _ffdb, _defb)
+			if _ffdb == _cggf+1 {
+				_dcbfe *= _aca.Min(_efge, _cggf+1) - _dgae
+			} else if _ffdb == _caag {
+				_dcbfe *= _efge + 1 - _caag
+			}
+			_ggfg += _dcbfe
+		}
+	} else {
+		_cfbb := _edfe
+		var _dabde float64
+		if !_ecfg(_dgae, _aca.Floor(_dgae)) {
+			if _defb == 1 {
+				_deag := _edfe / 2
+				if _dgae > _deag || _ecfg(_dgae, _deag) {
+					_dabde = _dgae - _deag
+					_dgae = _deag
+					_efge -= _dabde
+					_cfbb++
+				}
+			}
+		}
+		if _defb != 0 {
+			_fbff -= _ebdf(_fbff, _fagc, _edfe, _cfbb, _dgae, _defb)
+		}
+		_ggfg = _ebdf(_fbff, _fagc, _edfe, _edfe-_dgae, _efge-_dgae, _defb)
+	}
+	return MakeNumberResult(_ggfg)
+}
+
+// Minute is an implementation of the Excel MINUTE() function.
+func Minute(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u004d\u0049\u004e\u0055T\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+	}
+	_adea := args[0]
+	switch _adea.Type {
+	case ResultTypeEmpty:
+		return MakeNumberResult(0)
+	case ResultTypeNumber:
+		_fbg := _cgf(_adea.ValueNumber)
+		return MakeNumberResult(float64(_fbg.Minute()))
+	case ResultTypeString:
+		_bfb := _bf.ToLower(_adea.ValueString)
+		if !_fgbb(_bfb) {
+			_, _, _, _dfce, _ebae := _egg(_bfb)
+			if _ebae.Type == ResultTypeError {
+				_ebae.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s\u0020\u0066\u006f\u0072\u0020\u004d\u0049\u004e\u0055\u0054\u0045"
+				return _ebae
+			}
+			if _dfce {
+				return MakeNumberResult(0)
+			}
+		}
+		_, _cfgd, _, _, _, _efbg := _fgfe(_bfb)
+		if _efbg.Type == ResultTypeError {
+			return _efbg
+		}
+		return MakeNumberResult(float64(_cfgd))
+	default:
+		return MakeErrorResult("\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u004d\u0049NU\u0054\u0045")
+	}
+}
+func _eeag(_abfa, _bdab float64, _bbfe, _eab int) float64 {
+	_efcf := _cgf(_abfa)
+	_dcdb := _cgf(_bdab)
+	_bdbg := _adece(_efcf, _dcdb, _bbfe)
+	return _becc(_efcf, _bdbg, _eab)
+}
+func _cdea(_egba, _caf, _dea, _cfd int) int {
+	if _caf > _dea {
+		return 0
+	}
+	if _agfb(_cfd) {
+		return (_dea - _caf + 1) * 30
+	}
+	_baac := 0
+	for _dcag := _caf; _dcag <= _dea; _dcag++ {
+		_baac += _egdc(_egba, _dcag)
+	}
+	return _baac
+}
+
+// Dollarde implements the Excel DOLLARDE function.
+func Dollarde(args []Result) Result {
+	_faag, _egag, _deca := _dbad(args, "\u0044\u004f\u004c\u004c\u0041\u0052\u0044\u0045")
+	if _deca.Type == ResultTypeError {
+		return _deca
+	}
+	if _egag < 1 {
+		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0044\u004f\u004c\u004c\u0041\u0052\u0044\u0045\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072a\u0063t\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u006f\u0072 \u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0031")
+	}
+	if _faag == 0 {
+		return MakeNumberResult(0)
+	}
+	_ffab := _faag < 0
+	if _ffab {
+		_faag = -_faag
+	}
+	_gedb := args[0].Value()
+	_deb := _bf.Split(_gedb, "\u002e")
+	_geada := float64(int(_faag))
+	_gbgc := _deb[1]
+	_bgecf := len(_gbgc)
+	_gbcc := int(_aca.Log10(_egag)) + 1
+	_cafg := float64(_gbcc - _bgecf)
+	_bedb, _bbcfc := _d.ParseFloat(_gbgc, 64)
+	if _bbcfc != nil {
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006fr \u0044\u004f\u004cL\u0041R\u0044\u0045")
+	}
+	_bedb *= _aca.Pow(10, _cafg)
+	_dcad := _geada + _bedb/_egag
+	if _ffab {
+		_dcad = -_dcad
+	}
+	return MakeNumberResult(_dcad)
+}
+
+var _ffadf = map[string]FunctionComplex{}
+
+const _fbad = 57363
+
+func (_fddae ReferenceType) String() string {
+	if _fddae >= ReferenceType(len(_aebe)-1) {
+		return _a.Sprintf("\u0052\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0054\u0079\u0070e\u0028\u0025\u0064\u0029", _fddae)
+	}
+	return _ccfgd[_aebe[_fddae]:_aebe[_fddae+1]]
+}
+
+const _gedd = 57366
+
+var _agegg []byte = []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
+// Eval evaluates a vertical range with prefix returning a list of results or an error.
+func (_ffac PrefixVerticalRange) Eval(ctx Context, ev Evaluator) Result {
+	_dbcg := _ffac._geaee.Reference(ctx, ev)
+	switch _dbcg.Type {
+	case ReferenceTypeSheet:
+		if _bedge(_dbcg, ctx) {
+			return MakeErrorResultType(ErrorTypeName, _a.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _dbcg.Value))
+		}
+		_fdefe := _ffac.verticalRangeReference(_dbcg.Value)
+		if _facgc, _ccedg := ev.GetFromCache(_fdefe); _ccedg {
+			return _facgc
+		}
+		_abdaf := ctx.Sheet(_dbcg.Value)
+		_fafda, _dgdb := _eceg(_abdaf, _ffac._adebd, _ffac._bgdac)
+		_aaedf := _dbcgg(_abdaf, ev, _fafda, _dgdb)
+		ev.SetCache(_fdefe, _aaedf)
+		return _aaedf
+	default:
+		return MakeErrorResult(_a.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _dbcg.Type))
+	}
+}
+
+// Len is an implementation of the Excel LEN function that returns length of a string
+func Len(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u004c\u0045N\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_efcdf := args[0].AsString()
+	if _efcdf.Type != ResultTypeString {
+		return MakeErrorResult("\u004c\u0045N\u0020\u0072\u0065\u0071u\u0069\u0072e\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	return MakeNumberResult(float64(len(_efcdf.ValueString)))
+}
+
+// Ispmt implements the Excel ISPMT function.
+func Ispmt(args []Result) Result {
+	if len(args) != 4 {
+		return MakeErrorResult("\u0049\u0053P\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_acccd := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0070e\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_bdfe := args[1].ValueNumber
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069o\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_gaga := args[2].ValueNumber
+	if _gaga <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049S\u0050\u004d\u0054\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072i\u006f\u0064\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062er\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065s\u0065\u006e\u0074\u0020\u0076\u0061\u006cu\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_fcfgf := args[3].ValueNumber
+	return MakeNumberResult(_fcfgf * _acccd * (_bdfe/_gaga - 1))
+}
+
+// Fact is an implementation of the excel FACT function which returns the
+// factorial of a positive numeric input.
+func Fact(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("F\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_eafb := args[0].AsNumber()
+	if _eafb.Type != ResultTypeNumber {
+		return MakeErrorResult("F\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	if _eafb.ValueNumber < 0 {
+		return MakeErrorResult("\u0046\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u006f\u006e\u006c\u0079\u0020\u0070\u006f\u0073\u0069t\u0069\u0076\u0065\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	return MakeNumberResult(_gfgg(_eafb.ValueNumber))
+}
+func _gfddg(_ggdg Result, _abdfb *criteriaParsed) bool {
+	if _ggdg.IsBoolean {
+		return false
+	}
+	_ggbd := _ggdg.Type
+	if _abdfb._ddefc {
+		return _ggbd == ResultTypeNumber && _ggdg.ValueNumber == _abdfb._geab
+	} else if _ggbd == ResultTypeNumber {
+		return _bccc(_ggdg.ValueNumber, _abdfb._gggb)
+	}
+	return _adcf(_ggdg, _abdfb)
+}
+
+// Roman is an implementation of the Excel ROMAN function that convers numbers
+// to roman numerals in one of 5 formats.
+func Roman(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if len(args) > 2 {
+		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_edcg := args[0].AsNumber()
+	if _edcg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dgaae := 0
+	if len(args) > 1 {
+		_ccef := args[1]
+		if _ccef.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0052\u004fM\u0041\u004e\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063")
+		}
+		_dgaae = int(_ccef.ValueNumber)
+		if _dgaae < 0 {
+			_dgaae = 0
+		} else if _dgaae > 4 {
+			_dgaae = 4
+		}
+	}
+	_geeb := _agcd
+	switch _dgaae {
+	case 1:
+		_geeb = _fffd
+	case 2:
+		_geeb = _dfdb
+	case 3:
+		_geeb = _fcgb
+	case 4:
+		_geeb = _ecacg
+	}
+	_agba := _aca.Trunc(_edcg.ValueNumber)
+	_bcce := _eb.Buffer{}
+	for _, _fbac := range _geeb {
+		for _agba >= _fbac._bffddc {
+			_bcce.WriteString(_fbac._abcf)
+			_agba -= _fbac._bffddc
+		}
+	}
+	return MakeStringResult(_bcce.String())
+}
+
+const _aegde = 57347
+
+// Update returns the same object as updating sheet references does not affect Number.
+func (_ffdc Number) Update(q *_fe.UpdateQuery) Expression { return _ffdc }
+
+// Update updates references in the PrefixExpr after removing a row/column.
+func (_cda PrefixExpr) Update(q *_fe.UpdateQuery) Expression {
+	_cbcd := _cda
+	_eggada := _cda._dbfebd.String()
+	if _eggada == q.SheetToUpdate {
+		_cdec := *q
+		_cdec.UpdateCurrentSheet = true
+		_cbcd._afed = _cda._afed.Update(&_cdec)
+	}
+	return _cbcd
+}
+
+const _fbbga = 57356
+
+// GetWidth returns 0 for the invalid reference context.
+func (_ccbd *ivr) GetWidth(colIdx int) float64 { return float64(0) }
+
+var _egdbd = [...]string{"\u0024\u0065\u006e\u0064", "\u0065\u0072\u0072o\u0072", "\u0024\u0075\u006e\u006b", "t\u006fk\u0065\u006e\u0048\u006f\u0072\u0069\u007a\u006fn\u0074\u0061\u006c\u0052an\u0067\u0065", "\u0074o\u006be\u006e\u0056\u0065\u0072\u0074i\u0063\u0061l\u0052\u0061\u006e\u0067\u0065", "\u0074\u006f\u006b\u0065\u006e\u0052\u0065\u0073\u0065\u0072\u0076\u0065d\u004e\u0061\u006d\u0065", "\u0074\u006f\u006be\u006e\u0044\u0044\u0045\u0043\u0061\u006c\u006c", "\u0074\u006f\u006b\u0065\u006e\u004c\u0065\u0078\u0045\u0072\u0072\u006f\u0072", "\u0074o\u006be\u006e\u004e\u0061\u006d\u0065\u0064\u0052\u0061\u006e\u0067\u0065", "\u0074o\u006b\u0065\u006e\u0042\u006f\u006fl", "t\u006f\u006b\u0065\u006e\u004e\u0075\u006d\u0062\u0065\u0072", "t\u006f\u006b\u0065\u006e\u0053\u0074\u0072\u0069\u006e\u0067", "\u0074\u006f\u006b\u0065\u006e\u0045\u0072\u0072\u006f\u0072", "\u0074\u006f\u006b\u0065\u006e\u0045\u0072\u0072\u006f\u0072\u0052\u0065\u0066", "\u0074\u006f\u006b\u0065\u006e\u0053\u0068\u0065\u0065\u0074", "\u0074o\u006b\u0065\u006e\u0043\u0065\u006cl", "t\u006fk\u0065\u006e\u0046\u0075\u006e\u0063\u0074\u0069o\u006e\u0042\u0075\u0069lt\u0069\u006e", "t\u006f\u006b\u0065\u006e\u004c\u0042\u0072\u0061\u0063\u0065", "t\u006f\u006b\u0065\u006e\u0052\u0042\u0072\u0061\u0063\u0065", "t\u006f\u006b\u0065\u006e\u004c\u0050\u0061\u0072\u0065\u006e", "t\u006f\u006b\u0065\u006e\u0052\u0050\u0061\u0072\u0065\u006e", "\u0074o\u006b\u0065\u006e\u0050\u006c\u0075s", "\u0074\u006f\u006b\u0065\u006e\u004d\u0069\u006e\u0075\u0073", "\u0074o\u006b\u0065\u006e\u004d\u0075\u006ct", "\u0074\u006f\u006b\u0065\u006e\u0044\u0069\u0076", "\u0074\u006f\u006b\u0065\u006e\u0045\u0078\u0070", "\u0074o\u006b\u0065\u006e\u0045\u0051", "\u0074o\u006b\u0065\u006e\u004c\u0054", "\u0074o\u006b\u0065\u006e\u0047\u0054", "\u0074\u006f\u006b\u0065\u006e\u004c\u0045\u0051", "\u0074\u006f\u006b\u0065\u006e\u0047\u0045\u0051", "\u0074o\u006b\u0065\u006e\u004e\u0045", "\u0074\u006f\u006b\u0065\u006e\u0043\u006f\u006c\u006f\u006e", "\u0074\u006f\u006b\u0065\u006e\u0043\u006f\u006d\u006d\u0061", "\u0074\u006f\u006b\u0065\u006e\u0041\u006d\u0070\u0065r\u0073\u0061\u006e\u0064", "\u0074o\u006b\u0065\u006e\u0053\u0065\u006di"}
+
+func (_dgfgb *yyParserImpl) Lookahead() int { return _dgfgb._gebc }
+
+// And is an implementation of the Excel AND() function.
+func And(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u0041\u004e\u0044 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061t\u0020l\u0065a\u0073t\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_edbf := true
+	for _, _eaga := range args {
+		_eaga = _eaga.AsNumber()
+		switch _eaga.Type {
+		case ResultTypeList, ResultTypeArray:
+			_eggd := And(_eaga.ListValues())
+			if _eggd.Type == ResultTypeError {
+				return _eggd
+			}
+			if _eggd.ValueNumber == 0 {
+				_edbf = false
+			}
+		case ResultTypeNumber:
+			if _eaga.ValueNumber == 0 {
+				_edbf = false
+			}
+		case ResultTypeString:
+			return MakeErrorResult("\u0041\u004e\u0044\u0020\u0064\u006f\u0065\u0073\u006e\u0027t\u0020\u006f\u0070\u0065\u0072\u0061\u0074e\u0020\u006f\u006e\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0073")
+		case ResultTypeError:
+			return _eaga
+		default:
+			return MakeErrorResult("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0061\u0072\u0067u\u006de\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0041\u004e\u0044")
+		}
+	}
+	return MakeBoolResult(_edbf)
+}
+
+const _acabf = 57357
+
+// Time is an implementation of the Excel TIME() function.
+func Time(args []Result) Result {
+	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0054\u0049ME\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0068re\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_egdg := args[0].ValueNumber
+	_fedd := args[1].ValueNumber
+	_gaf := args[2].ValueNumber
+	_cgde := _dcbd(_egdg, _fedd, _gaf)
+	if _cgde >= 0 {
+		return MakeNumberResult(_cgde)
+	} else {
+		return MakeErrorResultType(ErrorTypeNum, "")
+	}
+}
+
+// Intrate implements the Excel INTRATE function.
+func Intrate(args []Result) Result {
+	_dbbg := len(args)
+	if _dbbg != 4 && _dbbg != 5 {
+		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0066\u006f\u0075r\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+	}
+	_ddbd, _cafga, _bbbg := _dbda(args[0], args[1], "\u0049N\u0054\u0052\u0041\u0054\u0045")
+	if _bbbg.Type == ResultTypeError {
+		return _bbbg
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006e\u0076\u0065\u0073\u0074\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_bgac := args[2].ValueNumber
+	if _bgac <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006e\u0076e\u0073\u0074\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_cfddc := args[3].ValueNumber
+	if _cfddc <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064e\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
+	}
+	_aadd := 0
+	if _dbbg == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0049N\u0054\u0052A\u0054\u0045\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+		}
+		_aadd = int(args[4].ValueNumber)
+		if !_facb(_aadd) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006eco\u0072\u0072\u0065c\u0074\u0020\u0062\u0061sis\u0020ar\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020\u0049\u004e\u0054\u0052\u0041T\u0045")
+		}
+	}
+	_cgee, _bbbg := _gacb(_ddbd, _cafga, _aadd)
+	if _bbbg.Type == ResultTypeError {
+		return _bbbg
+	}
+	return MakeNumberResult((_cfddc - _bgac) / _bgac / _cgee)
+}
+
+// Index implements the Excel INDEX function.
+func Index(args []Result) Result {
+	_cgeg := len(args)
+	if _cgeg < 2 || _cgeg > 3 {
+		return MakeErrorResult("\u0049\u004e\u0044E\u0058\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u006f\u006d\u0020\u006f\u006e\u0065\u0020\u0074\u006f\u0020\u0074\u0068\u0072\u0065\u0065\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_begef := args[0]
+	if _begef.Type != ResultTypeArray && _begef.Type != ResultTypeList {
+		return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0066i\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
+	}
+	_bggfg := args[1].AsNumber()
+	if _bggfg.Type != ResultTypeNumber {
+		return MakeErrorResult("I\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u006e\u0075\u006d\u0065\u0072\u0069\u0063 \u0072\u006f\u0077\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_cdd := int(_bggfg.ValueNumber) - 1
+	_fgee := -1
+	if _cgeg == 3 && args[2].Type != ResultTypeEmpty {
+		_eaabg := args[2].AsNumber()
+		if _eaabg.Type != ResultTypeNumber {
+			return MakeErrorResult("I\u004e\u0044\u0045\u0058\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073 \u006e\u0075\u006d\u0065\u0072\u0069\u0063 \u0063\u006f\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+		}
+		_fgee = int(_eaabg.ValueNumber) - 1
+	}
+	if _cdd == -1 && _fgee == -1 {
+		return MakeErrorResult("\u0049\u004e\u0044EX\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0072o\u0077 \u006fr\u0020\u0063\u006f\u006c\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	var _ceecb []Result
+	if _begef.Type == ResultTypeArray {
+		_gdda := _begef.ValueArray
+		if _cdd < -1 || _cdd >= len(_gdda) {
+			return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0072o\u0077\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
+		}
+		if _cdd == -1 {
+			if _fgee >= len(_gdda[0]) {
+				return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
+			}
+			_cabdd := [][]Result{}
+			for _, _eafc := range _gdda {
+				_faaa := _eafc[_fgee]
+				if _faaa.Type == ResultTypeEmpty {
+					_faaa = MakeNumberResult(0)
+				}
+				_cabdd = append(_cabdd, []Result{_faaa})
+			}
+			return MakeArrayResult(_cabdd)
+		}
+		_ceecb = _gdda[_cdd]
+	} else {
+		_ecce := _begef.ValueList
+		if _cdd < -1 || _cdd >= 1 {
+			return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0072o\u0077\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
+		}
+		if _cdd == -1 {
+			if _fgee >= len(_ecce) {
+				return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
+			}
+			_efee := _ecce[_fgee]
+			if _efee.Type == ResultTypeEmpty {
+				_efee = MakeNumberResult(0)
+			}
+			return _efee
+		}
+		_ceecb = _ecce
+	}
+	if _fgee < -1 || _fgee > len(_ceecb) {
+		return MakeErrorResult("\u0049\u004e\u0044\u0045\u0058\u0020\u0068\u0061\u0073\u0020\u0063o\u006c\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072a\u006e\u0067\u0065")
+	}
+	if _fgee == -1 {
+		_dgg := []Result{}
+		for _, _cbfaf := range _ceecb {
+			if _cbfaf.Type == ResultTypeEmpty {
+				_dgg = append(_dgg, MakeNumberResult(0))
+			} else {
+				_dgg = append(_dgg, _cbfaf)
+			}
+		}
+		return MakeArrayResult([][]Result{_dgg})
+	}
+	_cfbf := _ceecb[_fgee]
+	if _cfbf.Type == ResultTypeEmpty {
+		return MakeNumberResult(0)
+	}
+	return _cfbf
+}
+func _dcbd(_dgac, _cdgg, _egb float64) float64 { return (_dgac*3600 + _cdgg*60 + _egb) / 86400 }
+func _bea(_gfcb BinOpType, _eac []Result, _eag Result) Result {
+	_cbf := []Result{}
+	switch _eag.Type {
+	case ResultTypeNumber:
+		_deg := _eag.ValueNumber
+		for _fd := range _eac {
+			_acc := _eac[_fd].AsNumber()
+			if _acc.Type != ResultTypeNumber {
+				return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
+			}
+			switch _gfcb {
+			case BinOpTypePlus:
+				_cbf = append(_cbf, MakeNumberResult(_acc.ValueNumber+_deg))
+			case BinOpTypeMinus:
+				_cbf = append(_cbf, MakeNumberResult(_acc.ValueNumber-_deg))
+			case BinOpTypeMult:
+				_cbf = append(_cbf, MakeNumberResult(_acc.ValueNumber*_deg))
+			case BinOpTypeDiv:
+				if _deg == 0 {
+					return MakeErrorResultType(ErrorTypeDivideByZero, "")
+				}
+				_cbf = append(_cbf, MakeNumberResult(_acc.ValueNumber/_deg))
+			case BinOpTypeExp:
+				_cbf = append(_cbf, MakeNumberResult(_aca.Pow(_acc.ValueNumber, _deg)))
+			case BinOpTypeLT:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber < _deg))
+			case BinOpTypeGT:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber > _deg))
+			case BinOpTypeEQ:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber == _deg))
+			case BinOpTypeLEQ:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber <= _deg))
+			case BinOpTypeGEQ:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber >= _deg))
+			case BinOpTypeNE:
+				_cbf = append(_cbf, MakeBoolResult(_acc.ValueNumber != _deg))
+			default:
+				return MakeErrorResult(_a.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _gfcb))
+			}
+		}
+	case ResultTypeString:
+		_bfa := _eag.ValueString
+		for _acb := range _eac {
+			_bead := _eac[_acb].AsString()
+			if _bead.Type != ResultTypeString {
+				return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
+			}
+			switch _gfcb {
+			case BinOpTypeLT:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString < _bfa))
+			case BinOpTypeGT:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString > _bfa))
+			case BinOpTypeEQ:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString == _bfa))
+			case BinOpTypeLEQ:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString <= _bfa))
+			case BinOpTypeGEQ:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString >= _bfa))
+			case BinOpTypeNE:
+				_cbf = append(_cbf, MakeBoolResult(_bead.ValueString != _bfa))
+			default:
+				return MakeErrorResult(_a.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _gfcb))
+			}
+		}
+	default:
+		return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069c\u0020\u0061\u006e\u0064\u0020\u006e\u006f\u006e-\u0073t\u0072\u0069\u006e\u0067\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069\u006e\u0061r\u0079\u0020\u006f\u0070\u0065\u0072\u0061\u0074\u0069\u006f\u006e")
+	}
+	return MakeListResult(_cbf)
+}
+func _cfdc(_bcbgc Result) bool {
+	_dafca := _bcbgc.Type
+	return _dafca != ResultTypeArray && _dafca != ResultTypeList
+}
+
+// Log implements the Excel LOG function which returns the log of a number. By
+// default the result is base 10, however the second argument to the function
+// can specify a different base.
+func Log(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 o\u006e\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	if len(args) > 2 {
+		return MakeErrorResult("L\u004f\u0047\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u006d\u0061\u0078i\u006d\u0075\u006d\u0020\u006f\u0066\u0020\u0074\u0077\u006f a\u0072\u0067\u0075m\u0065n\u0074\u0073")
+	}
+	_eeacf := args[0].AsNumber()
+	if _eeacf.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 o\u006e\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	_fbab := 10.0
+	if len(args) > 1 {
+		_faec := args[1].AsNumber()
+		if _faec.Type != ResultTypeNumber {
+			return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061rg\u0075\u006d\u0065n\u0074\u0020t\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0065r\u0069\u0063")
+		}
+		_fbab = args[1].ValueNumber
+	}
+	if _eeacf.ValueNumber == 0 {
+		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072gu\u006d\u0065\u006et\u0020\u0074o\u0020\u0062\u0065\u0020\u006e\u006fn\u002d\u007ae\u0072\u006f")
+	}
+	if _fbab == 0 {
+		return MakeErrorResult("\u004cO\u0047\u0028)\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0073e\u0063\u006f\u006e\u0064\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e\u0020\u006e\u006f\u006e\u002d\u007a\u0065\u0072\u006f")
+	}
+	return MakeNumberResult(_aca.Log(_eeacf.ValueNumber) / _aca.Log(_fbab))
+}
+func _faba(_gffed string) string {
+	_gffed = _bf.Replace(_gffed, "\u000a", "\u005c\u006e", -1)
+	_gffed = _bf.Replace(_gffed, "\u000d", "\u005c\u0072", -1)
+	_gffed = _bf.Replace(_gffed, "\u0009", "\u005c\u0074", -1)
+	return _gffed
+}
+func _gg(_be BinOpType, _ee, _ff [][]Result) Result {
+	_cba := [][]Result{}
+	for _ea := range _ee {
+		_fb := _fc(_be, _ee[_ea], _ff[_ea])
+		if _fb.Type == ResultTypeError {
+			return _fb
+		}
+		_cba = append(_cba, _fb.ValueList)
+	}
+	return MakeArrayResult(_cba)
+}
+
+// Reference returns a string reference value to a vertical range with prefix.
+func (_dfac PrefixVerticalRange) Reference(ctx Context, ev Evaluator) Reference {
+	_fcgaf := _dfac._geaee.Reference(ctx, ev)
+	return Reference{Type: ReferenceTypeVerticalRange, Value: _dfac.verticalRangeReference(_fcgaf.Value)}
+}
+
+// ResultType is the type of the result
+//go:generate stringer -type=ResultType
+type ResultType byte
+
+var _dfdb = []ri{{1000, "\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
+
+func _bedge(_cbbb Reference, _gfad Context) bool {
+	return _gfad.Sheet(_cbbb.Value) == InvalidReferenceContext
+}
+func _adece(_cdf, _cdb _ad.Time, _dfe int) _ad.Time {
+	_eacg := _ad.Date(_cdf.Year(), _cdb.Month(), _cdb.Day(), 0, 0, 0, 0, _ad.UTC)
+	if _eacg.After(_cdf) {
+		_eacg = _eacg.AddDate(-1, 0, 0)
+	}
+	for !_eacg.After(_cdf) {
+		_eacg = _eacg.AddDate(0, 12/_dfe, 0)
+	}
+	return _eacg
+}
+func _dafb(_caege []Result) Result {
+	_dcgb := _caege[0].ValueList
+	_dedgf := len(_dcgb)
+	switch len(_caege) {
+	case 1:
+		_dcgac := []Result{}
+		for _, _eegcc := range _dcgb {
+			_dcgac = append(_dcgac, MakeBoolResult(_eegcc.ValueNumber != 0))
+		}
+		return MakeListResult(_dcgac)
+	case 2:
+		_bcfd := _caege[1]
+		switch _bcfd.Type {
+		case ResultTypeNumber, ResultTypeString, ResultTypeEmpty:
+			_gebgc := []Result{}
+			for _, _eecdc := range _dcgb {
+				var _dffdf Result
+				if _eecdc.ValueNumber == 0 {
+					_dffdf = MakeBoolResult(false)
+				} else {
+					_dffdf = _bcfd
+				}
+				_gebgc = append(_gebgc, _dffdf)
+			}
+			return MakeListResult(_gebgc)
+		case ResultTypeList:
+			_caad := _badgg(_bcfd, _dedgf)
+			_ccge := []Result{}
+			for _bage, _bddgg := range _dcgb {
+				var _efefg Result
+				if _bddgg.ValueNumber == 0 {
+					_efefg = MakeBoolResult(false)
+				} else {
+					_efefg = _caad[_bage]
+				}
+				_ccge = append(_ccge, _efefg)
+			}
+			return MakeListResult(_ccge)
+		case ResultTypeArray:
+			_bebc := _dbfd(_bcfd, len(_bcfd.ValueArray), _dedgf)
+			_ggbcb := [][]Result{}
+			for _, _bdee := range _bebc {
+				_afbe := []Result{}
+				for _cbccc, _dddag := range _dcgb {
+					var _gegd Result
+					if _dddag.ValueNumber == 0 {
+						_gegd = MakeBoolResult(false)
+					} else {
+						_gegd = _bdee[_cbccc]
+					}
+					_afbe = append(_afbe, _gegd)
+				}
+				_ggbcb = append(_ggbcb, _afbe)
+			}
+			return MakeArrayResult(_ggbcb)
+		}
+	case 3:
+		_bdfa := _caege[1]
+		_agdc := _caege[2]
+		_agag := _cfdc(_bdfa)
+		_dfgf := _cfdc(_agdc)
+		if _agag && _dfgf {
+			_cefd := []Result{}
+			for _, _bgfa := range _dcgb {
+				var _gegag Result
+				if _bgfa.ValueNumber == 0 {
+					_gegag = _agdc
+				} else {
+					_gegag = _bdfa
+				}
+				_cefd = append(_cefd, _gegag)
+			}
+			return MakeListResult(_cefd)
+		}
+		if _bdfa.Type != ResultTypeArray && _agdc.Type != ResultTypeArray {
+			_afab := _badgg(_bdfa, _dedgf)
+			_fbfe := _badgg(_agdc, _dedgf)
+			_ebedf := []Result{}
+			for _aced, _fgga := range _dcgb {
+				var _gfbca Result
+				if _fgga.ValueNumber == 0 {
+					_gfbca = _fbfe[_aced]
+				} else {
+					_gfbca = _afab[_aced]
+				}
+				_ebedf = append(_ebedf, _gfbca)
+			}
+			return MakeListResult(_ebedf)
+		}
+		_cebb, _baegf := len(_bdfa.ValueArray), len(_agdc.ValueArray)
+		_afbga, _ecdd := _cebb, _baegf
+		if _baegf > _afbga {
+			_afbga, _ecdd = _ecdd, _afbga
+		}
+		_cccb := _dbfd(_bdfa, _afbga, _dedgf)
+		_egded := _dbfd(_agdc, _afbga, _dedgf)
+		_bfcdc := [][]Result{}
+		for _gfga := 0; _gfga < _afbga; _gfga++ {
+			_bcag := []Result{}
+			for _dfcd, _bdddd := range _dcgb {
+				var _bfdc Result
+				if _bdddd.ValueNumber == 0 {
+					if _gfga < _baegf {
+						_bfdc = _egded[_gfga][_dfcd]
+					} else {
+						_bfdc = MakeErrorResultType(ErrorTypeNA, "")
+					}
+				} else {
+					if _gfga < _cebb {
+						_bfdc = _cccb[_gfga][_dfcd]
+					} else {
+						_bfdc = MakeErrorResultType(ErrorTypeNA, "")
+					}
+				}
+				_bcag = append(_bcag, _bfdc)
+			}
+			_bfcdc = append(_bfcdc, _bcag)
+		}
+		return MakeArrayResult(_bfcdc)
+	}
+	return MakeErrorResult("")
+}
+
+// Eval evaluates and returns the result of the NamedRangeRef reference.
+func (_addfa NamedRangeRef) Eval(ctx Context, ev Evaluator) Result {
+	_gafbc := ctx.NamedRange(_addfa._ggbf)
+	_gdfb := _gafbc.Value
+	if _ecbag, _ddccc := ev.GetFromCache(_gdfb); _ddccc {
+		return _ecbag
+	}
+	_bfafe := _bf.Split(_gdfb, "\u0021")
+	if len(_bfafe) != 2 {
+		return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006e\u0061\u006de\u0064 \u0072\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0025\u0073", _gdfb))
+	}
+	_eeade := ctx.Sheet(_bfafe[0])
+	_eeagd := _bf.Split(_bfafe[1], "\u003a")
+	switch len(_eeagd) {
+	case 1:
+		_fedae := ev.Eval(_eeade, _eeagd[0])
+		ev.SetCache(_gdfb, _fedae)
+		return _fedae
+	case 2:
+		_ggefe := _dbcgg(_eeade, ev, _eeagd[0], _eeagd[1])
+		ev.SetCache(_gdfb, _ggefe)
+		return _ggefe
+	}
+	return MakeErrorResult(_a.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070e \u0025\u0073", _gafbc.Type))
+}
+func _cdbcab(_cabdf []Result) (bool, Result) {
+	for _, _dafg := range _cabdf {
+		if _dafg.Type == ResultTypeError {
+			return true, _dafg
+		}
+	}
+	return false, MakeEmptyResult()
+}
+
+const _dfcff int = 0
+
+// Find is an implementation of the Excel FIND().
+func Find(args []Result) Result {
+	_cbed, _ecgba := _eade("\u0046\u0049\u004e\u0044", args)
+	if _ecgba.Type != ResultTypeEmpty {
+		return _ecgba
+	}
+	_bceac := _cbed._fbdf
+	if _bceac == "" {
+		return MakeNumberResult(1.0)
+	}
+	_eccdb := _cbed._bdec
+	_efcg := _cbed._dcbg
+	_dggg := 1
+	for _geaa := range _eccdb {
+		if _dggg < _efcg {
+			_dggg++
+			continue
+		}
+		_eafbc := _bf.Index(_eccdb[_geaa:], _bceac)
+		if _eafbc == 0 {
+			return MakeNumberResult(float64(_dggg))
+		}
+		_dggg++
+	}
+	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
+}
+
+// Tbilleq implements the Excel TBILLEQ function.
+func Tbilleq(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020t\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_egfc, _ebca, _cefg := _dbda(args[0], args[1], "\u0054B\u0049\u004c\u004c\u0045\u0051")
+	if _cefg.Type == ResultTypeError {
+		return _cefg
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0064is\u0063\u006f\u0075\u006et\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_dbada := _ebca - _egfc
+	if _dbada > 365 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020m\u006f\u0072e\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079\u0065\u0061r \u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074t\u006c\u0065\u006d\u0065\u006e\u0074")
+	}
+	_ggaga := args[2].ValueNumber
+	if _ggaga <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0045Q\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074 \u0074\u006f\u0020\u0062\u0065 p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	return MakeNumberResult((365 * _ggaga) / (360 - _ggaga*_dbada))
+}
+
+const _cgge = -1000
+
+var ReferenceInvalid = Reference{Type: ReferenceTypeInvalid}
+
+// String returns an empty string for EmptyExpr.
+func (_abfc EmptyExpr) String() string { return "" }
+
+type yyParserImpl struct {
+	_feaeg yySymType
+	_fbefd [_fgbe]yySymType
+	_gebc  int
+}
+
+// Reference returns a string reference value to a cell.
+func (_ccc CellRef) Reference(ctx Context, ev Evaluator) Reference {
+	return Reference{Type: ReferenceTypeCell, Value: _ccc._acbc}
+}
+
+// Ifs is an implementation of the Excel IFS() function.
+func Ifs(args []Result) Result {
+	if len(args) < 2 {
+		return MakeErrorResult("I\u0046\u0053\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061t\u0020\u006c\u0065\u0061\u0073\u0074\u0020t\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	for _ffaa := 0; _ffaa < len(args)-1; _ffaa += 2 {
+		if args[_ffaa].ValueNumber == 1 {
+			return args[_ffaa+1]
+		}
+	}
+	return MakeErrorResultType(ErrorTypeNA, "")
+}
+func _cebfd(_feef Result) *criteriaParsed {
+	_adff := _feef.Type == ResultTypeNumber
+	_gafa := _feef.ValueNumber
+	_ffgad := _bf.ToLower(_feef.ValueString)
+	_eeeeb := _gcfa(_ffgad)
+	return &criteriaParsed{_adff, _gafa, _ffgad, _eeeeb}
+}
+func _adcf(_eeff Result, _edac *criteriaParsed) bool {
+	_fbedf := _bf.ToLower(_eeff.ValueString)
+	_cgbb := _edac._gggb._eaedc
+	_ddafd := _edac._gggb._fbaad
+	if _cgbb == _bfacb {
+		return _fbedf == _ddafd || _gf.Match(_ddafd, _fbedf)
+	}
+	if _eeff.Type != ResultTypeEmpty {
+		if _fbedf == _edac._daafa || _gf.Match(_edac._daafa, _fbedf) {
+			return true
+		}
+		if _, _badc := _d.ParseFloat(_ddafd, 64); _badc == nil {
+			return false
+		}
+		switch _cgbb {
+		case _gdba:
+			return _fbedf <= _ddafd
+		case _ecfgb:
+			return _fbedf >= _ddafd
+		case _cdfee:
+			return _fbedf < _ddafd
+		case _fcag:
+			return _fbedf > _ddafd
+		}
+	}
+	return false
+}
+
+const (
+	ResultTypeUnknown ResultType = iota
+	ResultTypeNumber
+	ResultTypeString
+	ResultTypeList
+	ResultTypeArray
+	ResultTypeError
+	ResultTypeEmpty
+)
+
+// Value returns a string version of the result.
+func (_fefb Result) Value() string {
+	switch _fefb.Type {
+	case ResultTypeNumber:
+		_fbeg := _d.FormatFloat(_fefb.ValueNumber, 'f', -1, 64)
+		if len(_fbeg) > 12 {
+			_bgaeb := 12
+			for _eaaab := _bgaeb; _eaaab > 0 && _fbeg[_eaaab] == '0'; _eaaab-- {
+				_bgaeb--
+			}
+			_fbeg = _fbeg[0 : _bgaeb+1]
+		}
+		return _fbeg
+	case ResultTypeError:
+		return _fefb.ValueString
+	case ResultTypeString:
+		return _fefb.ValueString
+	case ResultTypeList:
+		if len(_fefb.ValueList) == 0 {
+			return ""
+		}
+		return _fefb.ValueList[0].Value()
+	case ResultTypeArray:
+		if len(_fefb.ValueArray) == 0 || len(_fefb.ValueArray[0]) == 0 {
+			return ""
+		}
+		return _fefb.ValueArray[0][0].Value()
+	case ResultTypeEmpty:
+		return ""
+	default:
+		return "\u0075\u006e\u0068\u0061nd\u006c\u0065\u0064\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0076\u0061\u006cu\u0065"
+	}
+}
+
+// Rept is an implementation of the Excel REPT function that returns n copies of
+// a string.
+func Rept(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("R\u0045\u0050\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+	}
+	_bcgfb := args[0].AsString()
+	if _bcgfb.Type != ResultTypeString {
+		return MakeErrorResult("\u0050R\u004f\u0050E\u0052\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062e\u0020\u0061\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	}
+	_fcdb := args[1].AsNumber()
+	if _fcdb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052O\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	if _fcdb.ValueNumber < 0 {
+		return MakeErrorResult("\u0050\u0052\u004fP\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074o\u0020\u0062\u0065\u0020\u003e\u003d\u0020\u0030")
+	}
+	if _fcdb.ValueNumber == 0 {
+		return MakeStringResult("")
+	}
+	_eagb := _eb.Buffer{}
+	for _cadg := 0; _cadg < int(_fcdb.ValueNumber); _cadg++ {
+		_eagb.WriteString(_bcgfb.ValueString)
+	}
+	return MakeStringResult(_eagb.String())
+}
+
+// Context is a formula execution context.  Formula evaluation uses the context
+// to retreive information from sheets.
+type Context interface {
+
+	// Cell returns the result of evaluating a cell.
+	Cell(_eeg string, _cf Evaluator) Result
+
+	// Sheet returns an evaluation context for a given sheet name.  This is used
+	// when evaluating cells that pull data from other sheets (e.g. ='Sheet 2'!A1).
+	Sheet(_edd string) Context
+
+	// GetEpoch returns the time epoch of the context's Workbook.
+	GetEpoch() _ad.Time
+
+	// GetFilename returns the full filename of the context's Workbook.
+	GetFilename() string
+
+	// GetWidth returns a worksheet's column width.
+	GetWidth(_ecf int) float64
+
+	// GetFormat returns a cell's format.
+	GetFormat(_cde string) string
+
+	// GetLabelPrefix returns cell's label prefix dependent on cell horizontal alignment.
+	GetLabelPrefix(_gbf string) string
+
+	// GetFormat returns if cell is protected.
+	GetLocked(_cgca string) bool
+
+	// HasFormula returns if cell contains formula.
+	HasFormula(_cae string) bool
+
+	// IsBool returns if cell contains boolean value.
+	IsBool(_ecc string) bool
+
+	// IsDBCS returns if workbook default language is among DBCS.
+	IsDBCS() bool
+
+	// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
+	LastColumn(_dbf, _bbfg int) string
+
+	// LastRow returns the name of last row which contains data in range of context sheet's given columns.
+	LastRow(_bbfb string) int
+
+	// SetLocked returns sets cell's protected attribute.
+	SetLocked(_cge string, _gdg bool)
+
+	// NamedRange returns a named range.
+	NamedRange(_aeb string) Reference
+
+	// SetOffset is used so that the Context can evaluate cell references
+	// differently when they are not absolute (e.g. not like '$A$5').  See the
+	// shared formula support in Cell for usage.
+	SetOffset(_eee, _cfg uint32)
+}
+
+const _bca = "\u0042\u0069\u006e\u004f\u0070\u0054y\u0070\u0065\u0055\u006e\u006bn\u006fw\u006e\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0050\u006c\u0075\u0073\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u004d\u0069\u006e\u0075\u0073\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065M\u0075lt\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0044\u0069\u0076\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u0045\u0078\u0070\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065\u004c\u0054\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065G\u0054B\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0045\u0051\u0042\u0069nO\u0070\u0054\u0079\u0070\u0065\u004c\u0045\u0051\u0042i\u006eO\u0070\u0054\u0079\u0070\u0065\u0047\u0045\u0051\u0042\u0069\u006e\u004f\u0070\u0054\u0079\u0070\u0065N\u0045\u0042\u0069\u006eO\u0070\u0054\u0079\u0070\u0065\u0043\u006f\u006e\u0063\u0061\u0074"
+
+// NewPrefixRangeExpr constructs a new range with prefix.
+func NewPrefixRangeExpr(pfx, from, to Expression) Expression {
+	_cfccg, _bbedc, _ddeed := _adcg(from, to)
+	if _ddeed != nil {
+		_cc.Log.Debug(_ddeed.Error())
+		return NewError(_ddeed.Error())
+	}
+	return PrefixRangeExpr{_fgead: pfx, _fbade: _cfccg, _gdegd: _bbedc}
+}
+
+var _bcg = []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}
+
+// IsDBCS returns false for the invalid reference context.
+func (_accgb *ivr) IsDBCS() bool { return false }
+
+// BinOpType is the binary operation operator type
+//go:generate stringer -type=BinOpType
+type BinOpType byte
+
+// Value is an implementation of the Excel VALUE function.
+func Value(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0056\u0041\u004c\u0055\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020a\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_gfdf := args[0]
+	if _gfdf.Type == ResultTypeNumber {
+		return _gfdf
+	}
+	if _gfdf.Type == ResultTypeString {
+		_fgdde, _cdcae := _d.ParseFloat(_gfdf.Value(), 64)
+		if _cdcae == nil {
+			return MakeNumberResult(_fgdde)
+		}
+	}
+	return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0056\u0041L\u0055\u0045")
+}
+
+// Left implements the Excel LEFT(string,[n]) function which returns the
+// leftmost n characters.
+func Left(args []Result) Result {
+	_gfbec := 1
+	switch len(args) {
+	case 1:
+	case 2:
+		if args[1].Type != ResultTypeNumber {
+			return MakeErrorResult("\u004c\u0045F\u0054\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075me\u006e\u0074")
+		}
+		_gfbec = int(args[1].ValueNumber)
+		if _gfbec < 0 {
+			return MakeErrorResult("\u004c\u0045\u0046T \u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020n\u0075m\u0062e\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u003e\u003d\u0020\u0030")
+		}
+		if _gfbec == 0 {
+			return MakeStringResult("")
+		}
+	default:
+		return MakeErrorResult("\u004c\u0045\u0046T \u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type == ResultTypeList {
+		return MakeErrorResult("\u004c\u0045\u0046T\u0020\u0063\u0061\u006e'\u0074\u0020\u0062\u0065\u0020\u0063\u0061l\u006c\u0065\u0064\u0020\u006f\u006e\u0020\u0061\u0020\u0072\u0061\u006e\u0067\u0065")
+	}
+	_abgcc := args[0].Value()
+	if _gfbec > len(_abgcc) {
+		return MakeStringResult(_abgcc)
+	}
+	return MakeStringResult(_abgcc[0:_gfbec])
+}
+
+// Text is an implementation of the Excel TEXT function.
+func Text(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("T\u0045\u0058\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+	}
+	_fdcea := args[0]
+	if _fdcea.Type != ResultTypeNumber && _fdcea.Type != ResultTypeString && _fdcea.Type != ResultTypeEmpty {
+		return MakeErrorResult("\u0054\u0045\u0058\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020a\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0073\u0074\u0072\u0069\u006e\u0067")
+	}
+	if args[1].Type != ResultTypeString {
+		return MakeErrorResult("\u0054E\u0058\u0054 \u0072\u0065\u0071\u0075i\u0072\u0065\u0073 \u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072gu\u006d\u0065\u006et\u0020\u0074o\u0020\u0062\u0065\u0020\u0061\u0020s\u0074\u0072i\u006e\u0067")
+	}
+	_cace := args[1].ValueString
+	switch _fdcea.Type {
+	case ResultTypeNumber:
+		return MakeStringResult(_gc.Number(_fdcea.ValueNumber, _cace))
+	case ResultTypeString:
+		return MakeStringResult(_gc.String(_fdcea.ValueString, _cace))
+	case ResultTypeEmpty:
+		return MakeStringResult(_gc.Number(0, _cace))
+	case ResultTypeArray, ResultTypeList:
+		return MakeErrorResultType(ErrorTypeSpill, "\u0054\u0045X\u0054\u0020\u0064\u006f\u0065\u0073\u006e\u0027\u0074\u0020\u0077\u006f\u0072\u006b\u0020\u0077\u0069\u0074\u0068\u0020\u0061\u0072ra\u0079\u0073")
+	default:
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0066\u006fr\u0020T\u0045\u0058\u0054")
+	}
+}
+
+var _bdfb = [...]int{0, -2, 1, 2, 0, 0, 0, 0, 11, 12, 13, 14, 0, 16, 5, 6, 7, 8, 22, 0, 24, 46, 0, 26, 25, 29, 30, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 18, 20, 9, 10, 0, 0, 23, 32, 33, 47, 0, 49, 51, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 0, 17, 0, 0, 15, 27, 0, 48, 53, 4, 19, 21, 28, 50, 52}
+
+// String returns a string representation of a range with prefix.
+func (_edaca PrefixRangeExpr) String() string {
+	return _a.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _edaca._fgead.String(), _edaca._fbade.String(), _edaca._gdegd.String())
+}
+
+// Update updates references in the Negate after removing a row/column.
+func (_dgd Negate) Update(q *_fe.UpdateQuery) Expression {
+	return Negate{_feaegg: _dgd._feaegg.Update(q)}
+}
+
+var _fcgb = []ri{{1000, "\u004d"}, {995, "\u0056\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {495, "\u0056\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
+
+// GetEpoch returns a null time object for the invalid reference context.
+func (_becfd *ivr) GetEpoch() _ad.Time { return _ad.Time{} }
+
+// True is an implementation of the Excel TRUE() function.  It takes no
+// arguments.
+func True(args []Result) Result {
+	if len(args) != 0 {
+		return MakeErrorResult("\u0054\u0052\u0055E \u0074\u0061\u006b\u0065\u0073\u0020\u006e\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	return MakeBoolResult(true)
+}
+
+const _eeaec = 57348
+const (
+	ReferenceTypeInvalid ReferenceType = iota
+	ReferenceTypeCell
+	ReferenceTypeHorizontalRange
+	ReferenceTypeVerticalRange
+	ReferenceTypeNamedRange
+	ReferenceTypeRange
+	ReferenceTypeSheet
+)
+const _fdfb = 57372
+
+func _gfgg(_gaeca float64) float64 {
+	_cbcb := float64(1)
+	for _gbea := float64(2); _gbea <= _gaeca; _gbea++ {
+		_cbcb *= _gbea
+	}
+	return _cbcb
+}
+
+type cumulArgs struct {
+	_cbdfc float64
+	_acg   float64
+	_fbc   float64
+	_cefb  float64
+	_cfae  float64
+	_gabc  int
+}
+
+// Tbillprice implements the Excel TBILLPRICE function.
+func Tbillprice(args []Result) Result {
+	if len(args) != 3 {
+		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0050\u0052I\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_cfcg, _gdeg, _efcdc := _dbda(args[0], args[1], "\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045")
+	if _efcdc.Type == ResultTypeError {
+		return _efcdc
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0064\u0069\u0073\u0063\u006f\u0075n\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_edfa := _gdeg - _cfcg
+	if _edfa > 365 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004cP\u0052\u0049\u0043\u0045\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020m\u0061\u0074\u0075r\u0069\u0074\u0079\u0020t\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079e\u0061\u0072\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074")
+	}
+	_egef := args[2].ValueNumber
+	if _egef <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020d\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	return MakeNumberResult(100 * (1 - _egef*_edfa/360))
+}
+func _edf(_cgd int) int {
+	if _cgd < 1900 {
+		if _cgd < 30 {
+			_cgd += 2000
+		} else {
+			_cgd += 1900
+		}
+	}
+	return _cgd
+}
+func _gcf(_fbcgg [][]Result, _bbbbd int) [][]Result {
+	_dbfeb := [][]Result{}
+	for _ffbf := range _fbcgg {
+		if _ffbf == 0 {
+			continue
+		}
+		_gbadc := []Result{}
+		for _cecc := range _fbcgg {
+			if _cecc == _bbbbd {
+				continue
+			}
+			_gbadc = append(_gbadc, _fbcgg[_ffbf][_cecc])
+		}
+		_dbfeb = append(_dbfeb, _gbadc)
+	}
+	return _dbfeb
+}
+
+// Eval evaluates a range returning a list of results or an error.
+func (_fgbc Range) Eval(ctx Context, ev Evaluator) Result {
+	_bfea := _fgbc._gdefe.Reference(ctx, ev)
+	_gcff := _fgbc._daea.Reference(ctx, ev)
+	_cfecc := _egea(_bfea, _gcff)
+	if _bfea.Type == ReferenceTypeCell && _gcff.Type == ReferenceTypeCell {
+		if _dfegc, _cged := ev.GetFromCache(_cfecc); _cged {
+			return _dfegc
+		} else {
+			_egfgf := _dbcgg(ctx, ev, _bfea.Value, _gcff.Value)
+			ev.SetCache(_cfecc, _egfgf)
+			return _egfgf
+		}
+	}
+	return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072a\u006e\u0067\u0065\u0020" + _cfecc)
+}
+
+// BinaryExpr is a binary expression.
+type BinaryExpr struct {
+	_db, _cg Expression
+	_df      BinOpType
+}
+
+func Trunc(args []Result) Result {
+	if len(args) == 0 {
+		return MakeErrorResult("T\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0061t \u006c\u0065\u0061\u0073t\u0020\u006f\u006e\u0065\u0020\u006e\u0075\u006d\u0065ri\u0063\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_bffb := args[0].AsNumber()
+	if _bffb.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0054\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_dbefc := float64(0)
+	if len(args) > 1 {
+		_fdabc := args[1].AsNumber()
+		if _fdabc.Type != ResultTypeNumber {
+			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0054\u0052\u0055\u004e\u0043\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+		}
+		_dbefc = _fdabc.ValueNumber
+	}
+	_cafed := _bffb.ValueNumber
+	_baafc := 1.0
+	if _dbefc >= 0 {
+		_baafc = _aca.Pow(1/10.0, _dbefc)
+	} else {
+		return MakeNumberResult(0)
+	}
+	_cafed, _gbge := _aca.Modf(_cafed / _baafc)
+	_cced := 0.99999
+	if _gbge > _cced {
+		_cafed++
+	} else if _gbge < -_cced {
+		_cafed--
+	}
+	_ = _gbge
+	return MakeNumberResult(_cafed * _baafc)
+}
+func _fgbbb(_agde, _aege, _bcgda, _gagac, _gabgg float64) float64 {
+	var _cfag float64
+	_dcfc := _gabgg / _bcgda
+	if _dcfc >= 1 {
+		_dcfc = 1
+		if _gagac == 1 {
+			_cfag = _agde
+		} else {
+			_cfag = 0
+		}
+	} else {
+		_cfag = _agde * _aca.Pow(1-_dcfc, _gagac-1)
+	}
+	_cfacf := _agde * _aca.Pow(1-_dcfc, _gagac)
+	var _badf float64
+	if _cfacf < _aege {
+		_badf = _cfag - _aege
+	} else {
+		_badf = _cfag - _cfacf
+	}
+	if _badf < 0 {
+		_badf = 0
+	}
+	return _badf
+}
+
+// Bool is a boolean expression.
+type Bool struct{ _efe bool }
+
+// String is a string expression.
+type String struct{ _edag string }
+
+const (
+	_ageeb cmpResult = 0
+	_bgaeg cmpResult = -1
+	_dbfc  cmpResult = 1
+	_bfbfg cmpResult = 2
+)
+
+func _dbeg(_gbgd, _ebb, _cab int) float64 {
+	return float64(_gega(_gbgd, _ad.Month(_ebb), _cab)/86400) + _fcd
+}
+
+const _gegf = 57351
+
+func _bccc(_bbaf float64, _aabe *criteriaRegex) bool {
+	_ddgage, _cgddc := _d.ParseFloat(_aabe._fbaad, 64)
+	if _cgddc != nil {
+		return false
+	}
+	switch _aabe._eaedc {
+	case _bfacb:
+		return _bbaf == _ddgage
+	case _gdba:
+		return _bbaf <= _ddgage
+	case _ecfgb:
+		return _bbaf >= _ddgage
+	case _cdfee:
+		return _bbaf < _ddgage
+	case _fcag:
+		return _bbaf > _ddgage
+	}
+	return false
+}
+
+type noCache struct{}
 
 // Mirr implements the Excel MIRR function.
 func Mirr(args []Result) Result {
@@ -9173,411 +8803,3718 @@ func Mirr(args []Result) Result {
 	if args[1].Type != ResultTypeNumber {
 		return MakeErrorResult("\u004d\u0049\u0052\u0052\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0069\u006e\u0061\u006e\u0063e\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 	}
-	_bdde := args[1].ValueNumber + 1
+	_dafcb := args[1].ValueNumber + 1
 	if args[2].Type != ResultTypeNumber {
 		return MakeErrorResult("\u004d\u0049\u0052\u0052\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0069\u006e\u0076\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_bfag := args[2].ValueNumber + 1
-	if _bfag == 0 {
+	_ccaf := args[2].ValueNumber + 1
+	if _ccaf == 0 {
 		return MakeErrorResultType(ErrorTypeDivideByZero, "")
 	}
-	_ffdf := _dacf(args[0])
-	_bcge := float64(len(_ffdf))
-	_gfdga, _eeaa := 0.0, 0.0
-	_aff, _edfa := 1.0, 1.0
-	_dfdf, _abaa := false, false
-	for _, _afce := range _ffdf {
-		for _, _afcf := range _afce {
-			if _afcf.Type == ResultTypeNumber && !_afcf.IsBoolean {
-				_adde := _afcf.ValueNumber
-				if _adde == 0 {
+	_aaeb := _gbddgb(args[0])
+	_egda := float64(len(_aaeb))
+	_ddga, _edeg := 0.0, 0.0
+	_gebe, _agcb := 1.0, 1.0
+	_gaec, _bgcb := false, false
+	for _, _fdef := range _aaeb {
+		for _, _aeee := range _fdef {
+			if _aeee.Type == ResultTypeNumber && !_aeee.IsBoolean {
+				_bfdf := _aeee.ValueNumber
+				if _bfdf == 0 {
 					continue
 				} else {
-					if _adde > 0 {
-						_dfdf = true
-						_eeaa += _afcf.ValueNumber * _edfa
+					if _bfdf > 0 {
+						_gaec = true
+						_edeg += _aeee.ValueNumber * _agcb
 					} else {
-						_abaa = true
-						_gfdga += _afcf.ValueNumber * _aff
+						_bgcb = true
+						_ddga += _aeee.ValueNumber * _gebe
 					}
-					_aff /= _bdde
-					_edfa /= _bfag
+					_gebe /= _dafcb
+					_agcb /= _ccaf
 				}
 			}
 		}
 	}
-	if !_dfdf || !_abaa {
+	if !_gaec || !_bgcb {
 		return MakeErrorResultType(ErrorTypeDivideByZero, "")
 	}
-	_bfab := -_eeaa / _gfdga
-	_bfab *= _cd.Pow(_bfag, _bcge-1)
-	_bfab = _cd.Pow(_bfab, 1/(_bcge-1))
-	return MakeNumberResult(_bfab - 1)
+	_cafe := -_edeg / _ddga
+	_cafe *= _aca.Pow(_ccaf, _egda-1)
+	_cafe = _aca.Pow(_cafe, 1/(_egda-1))
+	return MakeNumberResult(_cafe - 1)
 }
 
-type yyParser interface {
-	Parse(yyLexer) int
-	Lookahead() int
+// Syd implements the Excel SYD function.
+func Syd(args []Result) Result {
+	if len(args) != 4 {
+		return MakeErrorResult("S\u0059\u0044\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072 \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_bfaa := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0059\u0044 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_aecb := args[1].ValueNumber
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_bfag := args[2].ValueNumber
+	if _bfag <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0053\u0059\u0044\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ebde := args[3].ValueNumber
+	if _ebde <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070e\u0072i\u006fd\u0020t\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if _ebde > _bfag {
+		return MakeErrorResultType(ErrorTypeNum, "\u0053\u0059\u0044\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0065q\u0075\u0061\u006c\u0020\u006f\u0072\u0020\u006c\u0065\u0073\u0073\u0020\u0074\u0068a\u006e \u006c\u0069\u0066\u0065")
+	}
+	_gbbd := (_bfaa - _aecb) * (_bfag - _ebde + 1) * 2
+	_cdc := _bfag * (_bfag + 1)
+	return MakeNumberResult(_gbbd / _cdc)
+}
+
+// Reference returns a string reference value to a range.
+func (_dfea Range) Reference(ctx Context, ev Evaluator) Reference {
+	_dagae := _dfea._gdefe.Reference(ctx, ev)
+	_bggc := _dfea._daea.Reference(ctx, ev)
+	if _dagae.Type == ReferenceTypeCell && _bggc.Type == ReferenceTypeCell {
+		return MakeRangeReference(_egea(_dagae, _bggc))
+	}
+	return ReferenceInvalid
+}
+
+// Ppmt implements the Excel PPPMT function.
+func Ppmt(args []Result) Result {
+	_gdgfa := len(args)
+	if _gdgfa < 4 || _gdgfa > 6 {
+		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006ff\u0020\u0066\u006f\u0075\u0072\u0020a\u006e\u0064\u0020s\u0069\u0078")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("P\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_addc := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0050\u004dT\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_badb := args[1].ValueNumber
+	if _badb <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "P\u0050\u004d\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020p\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069v\u0065")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_gebbc := args[2].ValueNumber
+	if _gebbc < _badb {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064s\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065s\u0073\u0020\u0074\u0068\u0061\u006e \u0070\u0065\u0072i\u006f\u0064")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_afgg := args[3].ValueNumber
+	_cgcc := 0.0
+	if _gdgfa >= 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		}
+		_cgcc = args[4].ValueNumber
+	}
+	_acdd := 0
+	if _gdgfa == 6 && args[5].Type != ResultTypeEmpty {
+		if args[5].Type != ResultTypeNumber {
+			return MakeErrorResult("P\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+		}
+		_acdd = int(args[5].ValueNumber)
+		if _acdd != 0 {
+			_acdd = 1
+		}
+	}
+	return MakeNumberResult(_agee(_addc, _gebbc, _afgg, _cgcc, _acdd) - _dgc(_addc, _badb, _gebbc, _afgg, _cgcc, _acdd))
+}
+
+// Oddlprice implements the Excel ODDLPRICE function.
+func Oddlprice(args []Result) Result {
+	if len(args) != 8 && len(args) != 9 {
+		return MakeErrorResult("\u004f\u0044\u0044L\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u006e\u0069\u006e\u0065\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_dae, _faed, _dbdb := _dbda(args[0], args[1], "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
+	if _dbdb.Type == ResultTypeError {
+		return _dbdb
+	}
+	_ecea, _dbdb := _ged(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u004fD\u0044\u004c\u0050\u0052\u0049\u0043E")
+	if _dbdb.Type == ResultTypeError {
+		return _dbdb
+	}
+	if _ecea >= _dae {
+		return MakeErrorResultType(ErrorTypeNum, "\u004c\u0061\u0073\u0074\u0020i\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0064\u0061\u0074\u0065\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074e")
+	}
+	_gfbc := args[3]
+	if _gfbc.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_dcfg := _gfbc.ValueNumber
+	if _dcfg < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "R\u0061\u0074\u0065\u0020\u0073\u0068o\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u006e\u006fn\u0020\u006e\u0065g\u0061t\u0069\u0076\u0065")
+	}
+	_adeag := args[4]
+	if _adeag.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0079i\u0065\u006c\u0064\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+	}
+	_bgae := _adeag.ValueNumber
+	if _bgae < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
+	}
+	_adgdc := args[5]
+	if _adgdc.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004fD\u0044\u004cP\u0052\u0049\u0043\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
+	}
+	_bcgg := _adgdc.ValueNumber
+	if _bcgg < 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006cd\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065 \u006eo\u006e\u0020\u006e\u0065\u0067\u0061\u0074i\u0076\u0065")
+	}
+	_gdgg := args[6]
+	if _gdgg.Type != ResultTypeNumber {
+		return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049C\u0045\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0072\u0065\u0071\u0075\u0065\u006e\u0063\u0079\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_gcga := float64(int(_gdgg.ValueNumber))
+	if !_baeg(_gcga) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
+	}
+	_ebef := 0
+	if len(args) == 8 && args[7].Type != ResultTypeEmpty {
+		_fggf := args[7]
+		if _fggf.Type != ResultTypeNumber {
+			return MakeErrorResult("\u004f\u0044\u0044\u004c\u0050\u0052\u0049\u0043\u0045\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0062a\u0073\u0069\u0073\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
+		}
+		_ebef = int(_fggf.ValueNumber)
+		if !_facb(_ebef) {
+			return MakeErrorResultType(ErrorTypeNum, "I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0062\u0061\u0073\u0069s\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020\u004f\u0044\u0044\u004c\u0050\u0052\u0049C\u0045")
+		}
+	}
+	_fgdf, _dbdb := _gacb(_ecea, _faed, _ebef)
+	if _dbdb.Type == ResultTypeError {
+		return _dbdb
+	}
+	_fgdf *= _gcga
+	_fegf, _dbdb := _gacb(_dae, _faed, _ebef)
+	if _dbdb.Type == ResultTypeError {
+		return _dbdb
+	}
+	_fegf *= _gcga
+	_cfda, _dbdb := _gacb(_ecea, _dae, _ebef)
+	if _dbdb.Type == ResultTypeError {
+		return _dbdb
+	}
+	_cfda *= _gcga
+	_fffe := _bcgg + _fgdf*100*_dcfg/_gcga
+	_fffe /= _fegf*_bgae/_gcga + 1
+	_fffe -= _cfda * 100 * _dcfg / _gcga
+	return MakeNumberResult(_fffe)
+}
+
+var _ddeb = [...]int{0, 1, 1, 2, 4, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 3, 1, 3, 1, 3, 1, 3, 1, 2, 1, 1, 1, 3, 4, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 1, 3, 1, 1, 0}
+
+// Yielddisc implements the Excel YIELDDISC function.
+func Yielddisc(args []Result) Result {
+	_egaf := len(args)
+	if _egaf != 4 && _egaf != 5 {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_affed, _facg, _fggfa := _dbda(args[0], args[1], "\u0059I\u0045\u004c\u0044\u0044\u0049\u0053C")
+	if _fggfa.Type == ResultTypeError {
+		return _fggfa
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u0044\u0049S\u0043\u0020\u0072e\u0071\u0075\u0069\u0072e\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_defde := args[2].ValueNumber
+	if _defde <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0049E\u004c\u0044\u0044\u0049\u0053C\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020r\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	_ccg := args[3].ValueNumber
+	if _ccg <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "YI\u0045\u004cD\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076e\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072g\u0075m\u0065\u006et")
+	}
+	_cbdgd := 0
+	if _egaf == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0059\u0049E\u004c\u0044\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_cbdgd = int(args[4].ValueNumber)
+		if !_facb(_cbdgd) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0059I\u0045\u004cD\u0044\u0049\u0053\u0043")
+		}
+	}
+	_acbf, _fggfa := _gacb(_affed, _facg, _cbdgd)
+	if _fggfa.Type == ResultTypeError {
+		return _fggfa
+	}
+	return MakeNumberResult((_ccg/_defde - 1) / _acbf)
+}
+
+// Eval evaluates the binary expression using the context given.
+func (_ge BinaryExpr) Eval(ctx Context, ev Evaluator) Result {
+	_dbe := _ge._db.Eval(ctx, ev)
+	if _dbe.Type == ResultTypeError {
+		return _dbe
+	}
+	_ae := _ge._cg.Eval(ctx, ev)
+	if _ae.Type == ResultTypeError {
+		return _ae
+	}
+	if _dbe.Type == _ae.Type {
+		if _dbe.Type == ResultTypeArray {
+			if !_ab(_dbe.ValueArray, _ae.ValueArray) {
+				return MakeErrorResult("l\u0068\u0073\u002f\u0072\u0068\u0073 \u0073\u0068\u006f\u0075\u006c\u0064 \u0068\u0061\u0076\u0065\u0020\u0073\u0061m\u0065\u0020\u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006fn\u0073")
+			}
+			return _gg(_ge._df, _dbe.ValueArray, _ae.ValueArray)
+		} else if _dbe.Type == ResultTypeList {
+			if len(_dbe.ValueList) != len(_ae.ValueList) {
+				return MakeErrorResult("l\u0068\u0073\u002f\u0072\u0068\u0073 \u0073\u0068\u006f\u0075\u006c\u0064 \u0068\u0061\u0076\u0065\u0020\u0073\u0061m\u0065\u0020\u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006fn\u0073")
+			}
+			return _fc(_ge._df, _dbe.ValueList, _ae.ValueList)
+		}
+	} else if _dbe.Type == ResultTypeArray && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+		return _bbf(_ge._df, _dbe.ValueArray, _ae)
+	} else if _dbe.Type == ResultTypeList && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+		return _bea(_ge._df, _dbe.ValueList, _ae)
+	}
+	switch _ge._df {
+	case BinOpTypePlus:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeNumberResult(_dbe.ValueNumber + _ae.ValueNumber)
+			}
+		}
+	case BinOpTypeMinus:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeNumberResult(_dbe.ValueNumber - _ae.ValueNumber)
+			}
+		}
+	case BinOpTypeMult:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeNumberResult(_dbe.ValueNumber * _ae.ValueNumber)
+			}
+		}
+	case BinOpTypeDiv:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				if _ae.ValueNumber == 0 {
+					return MakeErrorResultType(ErrorTypeDivideByZero, "\u0064\u0069\u0076\u0069\u0064\u0065\u0020\u0062\u0079 \u007a\u0065\u0072\u006f")
+				}
+				return MakeNumberResult(_dbe.ValueNumber / _ae.ValueNumber)
+			}
+		}
+	case BinOpTypeExp:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeNumberResult(_aca.Pow(_dbe.ValueNumber, _ae.ValueNumber))
+			}
+		}
+	case BinOpTypeLT:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber < _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString < _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(false)
+			}
+		} else if _dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber {
+			return MakeBoolResult(false)
+		} else if _dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString {
+			return MakeBoolResult(true)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(true)
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(false)
+		}
+	case BinOpTypeGT:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber > _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString > _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(false)
+			}
+		} else if _dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber {
+			return MakeBoolResult(true)
+		} else if _dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString {
+			return MakeBoolResult(false)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(false)
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(true)
+		}
+	case BinOpTypeEQ:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber == _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString == _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(true)
+			}
+		} else if (_dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber) || (_dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString) {
+			return MakeBoolResult(false)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(_ebc(_ae))
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(_ebc(_dbe))
+		}
+	case BinOpTypeNE:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber != _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString != _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(false)
+			}
+		} else if (_dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber) || (_dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString) {
+			return MakeBoolResult(true)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(!_ebc(_ae))
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(!_ebc(_dbe))
+		}
+	case BinOpTypeLEQ:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber <= _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString <= _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(true)
+			}
+		} else if _dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber {
+			return MakeBoolResult(false)
+		} else if _dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString {
+			return MakeBoolResult(true)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(_ebc(_ae))
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(_ebc(_dbe))
+		}
+	case BinOpTypeGEQ:
+		if _dbe.Type == _ae.Type {
+			if _dbe.Type == ResultTypeNumber {
+				return MakeBoolResult(_dbe.ValueNumber >= _ae.ValueNumber)
+			}
+			if _dbe.Type == ResultTypeString {
+				return MakeBoolResult(_dbe.ValueString >= _ae.ValueString)
+			}
+			if _dbe.Type == ResultTypeEmpty {
+				return MakeBoolResult(true)
+			}
+		} else if _dbe.Type == ResultTypeString && _ae.Type == ResultTypeNumber {
+			return MakeBoolResult(true)
+		} else if _dbe.Type == ResultTypeNumber && _ae.Type == ResultTypeString {
+			return MakeBoolResult(false)
+		} else if _dbe.Type == ResultTypeEmpty && (_ae.Type == ResultTypeNumber || _ae.Type == ResultTypeString) {
+			return MakeBoolResult(_ebc(_ae))
+		} else if (_dbe.Type == ResultTypeNumber || _dbe.Type == ResultTypeString) && _ae.Type == ResultTypeEmpty {
+			return MakeBoolResult(_ebc(_dbe))
+		}
+	case BinOpTypeConcat:
+		return MakeStringResult(_dbe.Value() + _ae.Value())
+	}
+	return MakeErrorResult("u\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006f\u0070")
+}
+
+// Pricedisc implements the Excel PRICEDISC function.
+func Pricedisc(args []Result) Result {
+	_becaa := len(args)
+	if _becaa != 4 && _becaa != 5 {
+		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_efcff, _bacg, _fage := _dbda(args[0], args[1], "\u0050R\u0049\u0043\u0045\u0044\u0049\u0053C")
+	if _fage.Type == ResultTypeError {
+		return _fage
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0052\u0049C\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
+	}
+	_fada := args[2].ValueNumber
+	if _fada <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049C\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
+	}
+	_eaec := args[3].ValueNumber
+	if _eaec <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006fs\u0069\u0074i\u0076\u0065")
+	}
+	_bfca := 0
+	if _becaa == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050\u0052I\u0043\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_bfca = int(args[4].ValueNumber)
+		if !_facb(_bfca) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043")
+		}
+	}
+	_bgfb, _fage := _gacb(_efcff, _bacg, _bfca)
+	if _fage.Type == ResultTypeError {
+		return _fage
+	}
+	return MakeNumberResult(_eaec * (1 - _fada*_bgfb))
 }
 
 // Pmt implements the Excel PMT function.
 func Pmt(args []Result) Result {
-	_cgag := len(args)
-	if _cgag < 3 || _cgag > 5 {
+	_cfcb := len(args)
+	if _cfcb < 3 || _cfcb > 5 {
 		return MakeErrorResult("\u0050\u004dT\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u0020\u0035")
 	}
 	if args[0].Type != ResultTypeNumber {
 		return MakeErrorResult("\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020r\u0061\u0074\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 	}
-	_bdcee := args[0].ValueNumber
+	_eeae := args[0].ValueNumber
 	if args[1].Type != ResultTypeNumber {
 		return MakeErrorResult("\u0050\u004dT\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_cdbde := args[1].ValueNumber
-	if _cdbde == 0 {
+	_gebbe := args[1].ValueNumber
+	if _gebbe == 0 {
 		return MakeErrorResultType(ErrorTypeNum, "\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u0074\u006f\u00200")
 	}
 	if args[2].Type != ResultTypeNumber {
 		return MakeErrorResult("\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073 p\u0072\u0065\u0073\u0065\u006e\u0074 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
 	}
-	_bacg := args[2].ValueNumber
-	_agef := 0.0
-	if _cgag >= 4 && args[3].Type != ResultTypeEmpty {
+	_gbga := args[2].ValueNumber
+	_gfcg := 0.0
+	if _cfcb >= 4 && args[3].Type != ResultTypeEmpty {
 		if args[3].Type != ResultTypeNumber {
 			return MakeErrorResult("P\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0066\u0075\u0074\u0075\u0072e \u0076\u0061\u006c\u0075e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 		}
-		_agef = args[3].ValueNumber
+		_gfcg = args[3].ValueNumber
 	}
-	_cfdf := 0.0
-	if _cgag == 5 && args[4].Type != ResultTypeEmpty {
+	_bdabe := 0.0
+	if _cfcb == 5 && args[4].Type != ResultTypeEmpty {
 		if args[4].Type != ResultTypeNumber {
 			return MakeErrorResult("\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020t\u0079\u0070\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
 		}
-		_cfdf = args[4].ValueNumber
-		if _cfdf != 0 {
-			_cfdf = 1
+		_bdabe = args[4].ValueNumber
+		if _bdabe != 0 {
+			_bdabe = 1
 		}
 	}
-	var _dadd float64
-	if _bdcee == 0 {
-		_dadd = (_bacg + _agef) / _cdbde
+	var _ccbga float64
+	if _eeae == 0 {
+		_ccbga = (_gbga + _gfcg) / _gebbe
 	} else {
-		_acgf := _cd.Pow(1+_bdcee, _cdbde)
-		if _cfdf == 1 {
-			_dadd = (_agef*_bdcee/(_acgf-1) + _bacg*_bdcee/(1-1/_acgf)) / (1 + _bdcee)
+		_dbfe := _aca.Pow(1+_eeae, _gebbe)
+		if _bdabe == 1 {
+			_ccbga = (_gfcg*_eeae/(_dbfe-1) + _gbga*_eeae/(1-1/_dbfe)) / (1 + _eeae)
 		} else {
-			_dadd = _agef*_bdcee/(_acgf-1) + _bacg*_bdcee/(1-1/_acgf)
+			_ccbga = _gfcg*_eeae/(_dbfe-1) + _gbga*_eeae/(1-1/_dbfe)
 		}
 	}
-	return MakeNumberResult(-_dadd)
+	return MakeNumberResult(-_ccbga)
 }
 
-// MakeErrorResultType makes an error result of a given type with a specified
-// debug message
-func MakeErrorResultType(t ErrorType, msg string) Result {
-	switch t {
-	case ErrorTypeNull:
-		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0055\u004c\u004c\u0021", ErrorMessage: msg}
-	case ErrorTypeValue:
-		return Result{Type: ResultTypeError, ValueString: "\u0023V\u0041\u004c\u0055\u0045\u0021", ErrorMessage: msg}
-	case ErrorTypeRef:
-		return Result{Type: ResultTypeError, ValueString: "\u0023\u0052\u0045F\u0021", ErrorMessage: msg}
-	case ErrorTypeName:
-		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0041\u004d\u0045\u003f", ErrorMessage: msg}
-	case ErrorTypeNum:
-		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u0055M\u0021", ErrorMessage: msg}
-	case ErrorTypeSpill:
-		return Result{Type: ResultTypeError, ValueString: "\u0023S\u0050\u0049\u004c\u004c\u0021", ErrorMessage: msg}
-	case ErrorTypeNA:
-		return Result{Type: ResultTypeError, ValueString: "\u0023\u004e\u002f\u0041", ErrorMessage: msg}
-	case ErrorTypeDivideByZero:
-		return Result{Type: ResultTypeError, ValueString: "\u0023D\u0049\u0056\u002f\u0030\u0021", ErrorMessage: msg}
-	default:
-		return Result{Type: ResultTypeError, ValueString: "\u0023V\u0041\u004c\u0055\u0045\u0021", ErrorMessage: msg}
+// Amorlinc implements the Excel AMORLINC function.
+func Amorlinc(args []Result) Result {
+	_eaca, _afbb := _cdfe(args, "\u0041\u004d\u004f\u0052\u004c\u0049\u004e\u0043")
+	if _afbb.Type == ResultTypeError {
+		return _afbb
 	}
-}
-
-// Negate is a negate expression like -A1.
-type Negate struct{ _ebfdf Expression }
-
-func _egae(_cfce, _daeb []float64, _fadg float64) float64 {
-	_dccd := _fadg + 1
-	_gdca := _cfce[0]
-	_cagg := len(_cfce)
-	_fdde := _daeb[0]
-	for _becb := 1; _becb < _cagg; _becb++ {
-		_gdca += _cfce[_becb] / _cd.Pow(_dccd, (_daeb[_becb]-_fdde)/365)
+	_gaaf := _eaca._dba
+	_addg := _eaca._dbfge
+	_ebdg := _eaca._faea
+	_aba := _eaca._aeca
+	_acfg := _eaca._bbfbe
+	_fbgbg := _eaca._dbbc
+	_cecg := _eaca._gebb
+	_bdf, _dde := _gacb(_addg, _ebdg, _cecg)
+	if _dde.Type == ResultTypeError {
+		return MakeErrorResult("\u0069\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0064\u0061\u0074\u0065\u0073 \u0066o\u0072\u0020\u0041\u004d\u004f\u0052\u004cI\u004e\u0043")
 	}
-	return _gdca
-}
-func _gbdgb(_caedb string) *criteriaRegex {
-	_fccce := &criteriaRegex{}
-	if _caedb == "" {
-		return _fccce
+	_cagf := _bdf * _fbgbg * _gaaf
+	if _acfg == 0 {
+		return MakeNumberResult(_cagf)
 	}
-	if _aede := _bdeg.FindStringSubmatch(_caedb); len(_aede) > 1 {
-		_fccce._bfbg = _fafdf
-		_fccce._cgfbcc = _aede[1]
-	} else if _geacc := _bgfda.FindStringSubmatch(_caedb); len(_geacc) > 1 {
-		_fccce._bfbg = _fafdf
-		_fccce._cgfbcc = _geacc[1]
-	} else if _bfcae := _faecc.FindStringSubmatch(_caedb); len(_bfcae) > 1 {
-		_fccce._bfbg = _dgbg
-		_fccce._cgfbcc = _bfcae[1]
-	} else if _cddfe := _ceda.FindStringSubmatch(_caedb); len(_cddfe) > 1 {
-		_fccce._bfbg = _debfe
-		_fccce._cgfbcc = _cddfe[1]
-	} else if _cdgac := _ccgc.FindStringSubmatch(_caedb); len(_cdgac) > 1 {
-		_fccce._bfbg = _acaaa
-		_fccce._cgfbcc = _cdgac[1]
-	} else if _bcff := _gafg.FindStringSubmatch(_caedb); len(_bcff) > 1 {
-		_fccce._bfbg = _ccedf
-		_fccce._cgfbcc = _bcff[1]
-	}
-	return _fccce
-}
-
-// Findb is an implementation of the Excel FINDB().
-func Findb(ctx Context, ev Evaluator, args []Result) Result {
-	if !ctx.IsDBCS() {
-		return Find(args)
-	}
-	_beecc, _cdeed := _dcfcb("\u0046\u0049\u004e\u0044", args)
-	if _cdeed.Type != ResultTypeEmpty {
-		return _cdeed
-	}
-	_aegcd := _beecc._bfdbg
-	if _aegcd == "" {
-		return MakeNumberResult(1.0)
-	}
-	_agbeb := _beecc._egge
-	_efef := _beecc._daeag - 1
-	_adcdb := 1
-	_deba := 0
-	for _aecf := range _agbeb {
-		if _aecf != 0 {
-			_dbcef := 1
-			if _aecf-_deba > 1 {
-				_dbcef = 2
-			}
-			_adcdb += _dbcef
-		}
-		if _adcdb > _efef {
-			_bdaf := _ea.Index(_agbeb[_aecf:], _aegcd)
-			if _bdaf == 0 {
-				return MakeNumberResult(float64(_adcdb))
-			}
-		}
-		_deba = _aecf
-	}
-	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
-}
-
-// Large implements the Excel LARGE function.
-func Large(args []Result) Result { return _ccge(args, true) }
-
-// Evaluator is the interface for a formula evaluator.  This is needed so we can
-// pass it to the spreadsheet to let it evaluate formula cells before returning
-// the results.
-// NOTE: in order to implement Evaluator without cache embed noCache in it.
-type Evaluator interface {
-	Eval(_bdg Context, formula string) Result
-	SetCache(_egg string, _bag Result)
-	GetFromCache(_dcb string) (Result, bool)
-	LastEvalIsRef() bool
-}
-
-// HLookup implements the HLOOKUP function that returns a matching value from a
-// row in an array.
-func HLookup(args []Result) Result {
-	if len(args) < 3 {
-		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004bU\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if len(args) > 4 {
-		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0061\u0074\u0020m\u006f\u0073\u0074\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_ggeab := args[0]
-	_eagg := args[1]
-	if _eagg.Type != ResultTypeArray {
-		return MakeErrorResult("\u0048\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_dgb := args[2].AsNumber()
-	if _dgb.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0048\u004cO\u004f\u004b\u0055\u0050 \u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075m\u0065\u0072\u0069\u0063\u0020\u0072\u006f\u0077\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_eeddc := false
-	if len(args) == 4 {
-		_faef := args[3].AsNumber()
-		if _faef.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-		}
-		if _faef.ValueNumber == 0 {
-			_eeddc = true
-		}
-	}
-	_edea := -1
-	_gefba := false
-	if len(_eagg.ValueArray) == 0 {
-		return MakeErrorResult("\u0048\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020n\u006f\u006e\u002d\u0065\u006d\u0070\u0074\u0079\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_eabg := _eagg.ValueArray[0]
-_cgfa:
-	for _baage, _geacd := range _eabg {
-		switch _fdacce(_geacd, _ggeab, false, _eeddc) {
-		case _degec:
-			_edea = _baage
-		case _gabf:
-			_edea = _baage
-			_gefba = true
-			break _cgfa
-		}
-	}
-	if _edea == -1 {
-		return MakeErrorResultType(ErrorTypeNA, "\u0048\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
-	}
-	_cbbe := int(_dgb.ValueNumber) - 1
-	if _cbbe < 0 || _cbbe > len(_eagg.ValueArray) {
-		return MakeErrorResult("\u0048L\u004f\u004f\u004b\u0055P\u0020\u0068\u0061\u0064\u0020i\u006ev\u0061l\u0069\u0064\u0020\u0069\u006e\u0064\u0065x")
-	}
-	_eabg = _eagg.ValueArray[_cbbe]
-	if _edea < 0 || _edea >= len(_eabg) {
-		return MakeErrorResult("\u0056\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076a\u006ci\u0064\u0020\u0063\u006f\u006c\u0075\u006d\u006e\u0020\u0069\u006e\u0064\u0065\u0078")
-	}
-	if _gefba || !_eeddc {
-		return _eabg[_edea]
-	}
-	return MakeErrorResultType(ErrorTypeNA, "\u0056\u004c\u004fOK\u0055\u0050\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075\u006e\u0064")
-}
-
-// Eval evaluates a vertical range with prefix returning a list of results or an error.
-func (_bfage PrefixVerticalRange) Eval(ctx Context, ev Evaluator) Result {
-	_afcda := _bfage._feccb.Reference(ctx, ev)
-	switch _afcda.Type {
-	case ReferenceTypeSheet:
-		if _eadf(_afcda, ctx) {
-			return MakeErrorResultType(ErrorTypeName, _cb.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _afcda.Value))
-		}
-		_adaac := _bfage.verticalRangeReference(_afcda.Value)
-		if _ebdbe, _fcdce := ev.GetFromCache(_adaac); _fcdce {
-			return _ebdbe
-		}
-		_cecg := ctx.Sheet(_afcda.Value)
-		_dcbede, _bfda := _fefc(_cecg, _bfage._gadf, _bfage._agbc)
-		_cceef := _bgggd(_cecg, ev, _dcbede, _bfda)
-		ev.SetCache(_adaac, _cceef)
-		return _cceef
-	default:
-		return MakeErrorResult(_cb.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _afcda.Type))
-	}
-}
-func (_gfbbg PrefixVerticalRange) verticalRangeReference(_aabedd string) string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _aabedd, _gfbbg._gadf, _gfbbg._agbc)
-}
-
-// Dollarfr implements the Excel DOLLARFR function.
-func Dollarfr(args []Result) Result {
-	_gadg, _effb, _gffc := _aagg(args, "\u0044\u004f\u004c\u004c\u0041\u0052\u0046\u0052")
-	if _gffc.Type == ResultTypeError {
-		return _gffc
-	}
-	if _effb == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0044\u004f\u004c\u004c\u0041R\u0046\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066r\u0061\u0063\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if _gadg == 0 {
+	_dfd := _gaaf * _fbgbg
+	_gfcf := _gaaf - _aba
+	_faegg := int((_gfcf - _cagf) / _dfd)
+	if _acfg <= _faegg {
+		return MakeNumberResult(_dfd)
+	} else if _acfg == _faegg+1 {
+		return MakeNumberResult(_gfcf - _dfd*float64(_faegg) - _cagf)
+	} else {
 		return MakeNumberResult(0)
 	}
-	_ddbae := _gadg < 0
-	if _ddbae {
-		_gadg = -_gadg
-	}
-	_ecfc := float64(int(_gadg))
-	_aefb := args[0].Value()
-	_dgge := _ea.Split(_aefb, "\u002e")
-	_cbgb := 0.0
-	if len(_dgge) > 1 {
-		var _bcdb error
-		_ffcd := _dgge[1]
-		_cbgb, _bcdb = _dd.ParseFloat(_ffcd, 64)
-		if _bcdb != nil {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006fr \u0044\u004f\u004cL\u0041R\u0046\u0052")
-		}
-		_bade := float64(len(_ffcd))
-		_cbgb /= _cd.Pow(10, _bade)
-	}
-	_dege := _cbgb*_effb/_cd.Pow(10, float64(int(_cd.Log10(_effb)))+1) + _ecfc
-	if _ddbae {
-		_dege = -_dege
-	}
-	return MakeNumberResult(_dege)
 }
+func _baeg(_cef float64) bool { return _cef == 1 || _cef == 2 || _cef == 4 }
 
-// Eval evaluates and returns the result of the cell reference.
-func (_ae CellRef) Eval(ctx Context, ev Evaluator) Result { return ctx.Cell(_ae._ecg, ev) }
-func _fg(_ac BinOpType, _ab [][]Result, _dbb Result) Result {
-	_ec := [][]Result{}
-	for _caa := range _ab {
-		_gda := _bff(_ac, _ab[_caa], _dbb)
-		if _gda.Type == ResultTypeError {
-			return _gda
+// Eval evaluates and returns an expression with prefix.
+func (_cfbde PrefixExpr) Eval(ctx Context, ev Evaluator) Result {
+	_egbbb := _cfbde._dbfebd.Reference(ctx, ev)
+	switch _egbbb.Type {
+	case ReferenceTypeSheet:
+		if _bedge(_egbbb, ctx) {
+			return MakeErrorResultType(ErrorTypeName, _a.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _egbbb.Value))
 		}
-		_ec = append(_ec, _gda.ValueList)
+		_ddadg := ctx.Sheet(_egbbb.Value)
+		return _cfbde._afed.Eval(_ddadg, ev)
+	default:
+		return MakeErrorResult(_a.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _egbbb.Type))
 	}
-	return MakeArrayResult(_ec)
 }
-
-// Eval evaluates the binary expression using the context given.
-func (_gfc BinaryExpr) String() string {
-	_cef := ""
-	switch _gfc._ad {
-	case BinOpTypePlus:
-		_cef = "\u002b"
-	case BinOpTypeMinus:
-		_cef = "\u002d"
-	case BinOpTypeMult:
-		_cef = "\u002a"
-	case BinOpTypeDiv:
-		_cef = "\u002f"
-	case BinOpTypeExp:
-		_cef = "\u005e"
-	case BinOpTypeLT:
-		_cef = "\u003c"
-	case BinOpTypeGT:
-		_cef = "\u003e"
-	case BinOpTypeEQ:
-		_cef = "\u003d"
-	case BinOpTypeLEQ:
-		_cef = "\u003c\u003d"
-	case BinOpTypeGEQ:
-		_cef = "\u003e\u003d"
-	case BinOpTypeNE:
-		_cef = "\u003c\u003e"
-	case BinOpTypeConcat:
-		_cef = "\u0026"
-	}
-	return _gfc._ba.String() + _cef + _gfc._af.String()
-}
-func _fcfb(_dbca string) bool {
-	for _, _dbbe := range _ged {
-		_cfe := _dbbe.FindStringSubmatch(_dbca)
-		if len(_cfe) > 1 {
-			return true
+func _bbdb(_acdga int) string {
+	if _acdga >= 1 && _acdga-1 < len(_egdbd) {
+		if _egdbd[_acdga-1] != "" {
+			return _egdbd[_acdga-1]
 		}
 	}
-	return false
+	return _a.Sprintf("\u0074\u006f\u006b\u002d\u0025\u0076", _acdga)
 }
 
-// Round is an implementation of the Excel ROUND function that rounds a number
-// to a specified number of digits.
-func Round(args []Result) Result { return _dgdbf(args, _edeab) }
-
-// PrefixExpr is an expression containing reference to another sheet like Sheet1!A1 (the value of the cell A1 from sheet 'Sheet1').
-type PrefixExpr struct {
-	_fefed Expression
-	_dcec  Expression
+// Nper implements the Excel NPER function.
+func Nper(args []Result) Result {
+	_dafa := len(args)
+	if _dafa < 3 || _dafa > 5 {
+		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067e\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u0020\u0035")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("N\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_fgca := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0070\u0061y\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_cgfb := args[1].ValueNumber
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_fcdd := args[2].ValueNumber
+	_gbec := 0.0
+	if _dafa >= 4 && args[3].Type != ResultTypeEmpty {
+		if args[3].Type != ResultTypeNumber {
+			return MakeErrorResult("\u004e\u0050\u0045\u0052\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		}
+		_gbec = args[3].ValueNumber
+	}
+	_egfd := 0.0
+	if _dafa == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("N\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+		}
+		_egfd = args[4].ValueNumber
+		if _egfd != 0 {
+			_egfd = 1
+		}
+	}
+	_beaa := _cgfb*(1+_fgca*_egfd) - _gbec*_fgca
+	_caaag := (_fcdd*_fgca + _cgfb*(1+_fgca*_egfd))
+	return MakeNumberResult(_aca.Log(_beaa/_caaag) / _aca.Log(1+_fgca))
 }
 
-// HasFormula returns FALSE for the invalid reference context.
-func (_aagba *ivr) HasFormula(cellRef string) bool { return false }
+// String returns a string representation for Bool.
+func (_ec Bool) String() string {
+	if _ec._efe {
+		return "\u0054\u0052\u0055\u0045"
+	} else {
+		return "\u0046\u0041\u004cS\u0045"
+	}
+}
+
+// MakeArrayResult constructs an array result (matrix).
+func MakeArrayResult(arr [][]Result) Result { return Result{Type: ResultTypeArray, ValueArray: arr} }
+
+const _ababf = 57365
+
+func (_ffade VerticalRange) verticalRangeReference() string {
+	return _a.Sprintf("\u0025\u0073\u003a%\u0073", _ffade._bbcff, _ffade._gebgf)
+}
+func _bcc(_bcdf []Result, _daa string) (*cumulArgs, Result) {
+	if len(_bcdf) != 6 {
+		return nil, MakeErrorResult(_daa + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if _bcdf[0].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_daa + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0072\u0061te \u0074o \u0062\u0065\u0020\u006e\u0075\u006d\u0062er\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	_edbc := _bcdf[0].ValueNumber
+	if _edbc <= 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020r\u0065\u0071u\u0069\u0072\u0065s\u0020\u0072\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006fs\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if _bcdf[1].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_daa + "\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_bdbge := _bcdf[1].ValueNumber
+	if _bdbge <= 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
+	}
+	if _bcdf[2].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_daa + "\u0020r\u0065\u0071u\u0069\u0072\u0065s\u0020\u0070\u0072\u0065\u0073\u0065\u006et\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_bdg := _bcdf[2].ValueNumber
+	if _bdg <= 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if _bcdf[3].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_daa + "\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073 \u0073\u0074\u0061r\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
+	}
+	_ega := _bcdf[3].ValueNumber
+	if _ega <= 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073t\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069o\u0064 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if _bcdf[4].Type != ResultTypeNumber {
+		return nil, MakeErrorResult(_daa + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ccdb := _bcdf[4].ValueNumber
+	if _ccdb <= 0 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020\u0070\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	if _ccdb < _ega {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+"\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0065\u006e\u0064\u0020p\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006c\u0061\u0074\u0065\u0072\u0020o\u0072\u0020\u0065\u0071\u0075a\u006c\u0020\u0074\u006f\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u0070\u0065\u0072\u0069\u006f\u0064")
+	}
+	if _ccdb > _bdbge {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+" \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074o\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0070\u0065\u0072io\u0064\u0073\u0020r\u0061n\u0067\u0065")
+	}
+	_ada := int(_bcdf[5].ValueNumber)
+	if _ada != 0 && _ada != 1 {
+		return nil, MakeErrorResultType(ErrorTypeNum, _daa+" \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f \u0062\u0065\u00200\u0020o\u0072\u0020\u0031")
+	}
+	return &cumulArgs{_edbc, _bdbge, _bdg, _ega, _ccdb, _ada}, _ebega
+}
+func _cgec(_acbd int) bool {
+	if _acbd == _acbd/400*400 {
+		return true
+	}
+	if _acbd == _acbd/100*100 {
+		return false
+	}
+	return _acbd == _acbd/4*4
+}
+
+// Nominal implements the Excel NOMINAL function.
+func Nominal(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("NO\u004d\u0049N\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u006f\u006d\u0069\u006e\u0061\u006c\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072g\u0075m\u0065\u006et")
+	}
+	_edea := args[0].ValueNumber
+	if _edea <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u004e\u004fM\u0049\u004e\u0041\u004c\u0020r\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0065\u0066\u0066\u0065\u0063\u0074\u0020\u0069\u006e\u0074\u0065\u0072\u0065\u0073\u0074\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006d\u0070\u006f\u0075\u006e\u0064\u0069\u006e\u0067\u0020\u0070\u0065\u0072i\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ceefa := float64(int(args[1].ValueNumber))
+	if _ceefa < 1 {
+		return MakeErrorResultType(ErrorTypeNum, "\u004e\u004f\u004d\u0049\u004e\u0041\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006eum\u0062e\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006d\u0070\u006f\u0075\u006ed\u0069\u006e\u0067\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065 \u0031\u0020\u006f\u0072\u0020\u006d\u006f\u0072\u0065")
+	}
+	return MakeNumberResult((_aca.Pow(_edea+1, 1/_ceefa) - 1) * _ceefa)
+}
+
+//go:generate ragel -G2 -Z lexer.rl
+//go:generate goimports -w lexer.go
+type Lexer struct {
+	_ggdfc chan *node
+	_fffg  _cb.Mutex
+	_gefef []chan *node
+	_bacc  []*node
+}
+
+const _ebd = "(\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002d" + _fgb + "-\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
+
+// Eval evaluates and returns the result of an error expression.
+func (_bec Error) Eval(ctx Context, ev Evaluator) Result { return MakeErrorResult(_bec._dbga) }
+
+// ISNONTEXT is an implementation of the Excel ISNONTEXT() function.
+func IsNonText(args []Result) Result {
+	if len(args) != 1 {
+		return MakeErrorResult("\u0049\u0053N\u004f\u004e\u0054\u0045X\u0054\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073 \u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	return MakeBoolResult(args[0].Type != ResultTypeString)
+}
+func _gbbc(_daff, _aecf, _acce int) int {
+	if _daff > _aecf {
+		return 0
+	}
+	if _agfb(_acce) {
+		return (_aecf - _daff + 1) * 360
+	}
+	_fdab := 0
+	for _eegc := _daff; _eegc <= _aecf; _eegc++ {
+		_afbg := 365
+		if _cgec(_eegc) {
+			_afbg = 366
+		}
+		_fdab += _afbg
+	}
+	return _fdab
+}
+
+const _fageg = 57359
+
+// Pv implements the Excel PV function.
+func Pv(args []Result) Result {
+	_ggag := len(args)
+	if _ggag < 3 || _ggag > 5 {
+		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u00205")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_geac := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	_gbgac := args[1].ValueNumber
+	if _gbgac != float64(int(_gbgac)) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0061\u0079\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ecec := args[2].ValueNumber
+	_bgceg := 0.0
+	if _ggag >= 4 && args[3].Type != ResultTypeEmpty {
+		if args[3].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050\u0056 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0075\u0074\u0075\u0072\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_bgceg = args[3].ValueNumber
+	}
+	_gbabc := 0.0
+	if _ggag == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		_gbabc = args[4].ValueNumber
+		if _gbabc != 0 {
+			_gbabc = 1
+		}
+	}
+	if _geac == 0 {
+		return MakeNumberResult(-_ecec*_gbgac - _bgceg)
+	} else {
+		return MakeNumberResult((((1-_aca.Pow(1+_geac, _gbgac))/_geac)*_ecec*(1+_geac*_gbabc) - _bgceg) / _aca.Pow(1+_geac, _gbgac))
+	}
+}
+
+const _aegg int = 30
+
+// Ipmt implements the Excel IPMT function.
+func Ipmt(args []Result) Result {
+	_eefd := len(args)
+	if _eefd < 4 || _eefd > 6 {
+		return MakeErrorResult("\u0049P\u004d\u0054\u0020\u0072\u0065\u0071\u0075ir\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074s\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065n\u0020\u0066ou\u0072\u0020\u0061n\u0064\u0020\u0073\u0069\u0078")
+	}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("I\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	}
+	_gcaf := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0050\u004dT\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_fcff := args[1].ValueNumber
+	if _fcff <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0050\u004d\u0054\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006fd\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_deeg := args[2].ValueNumber
+	if _deeg <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062er\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_bdfd := args[3].ValueNumber
+	_eecd := 0.0
+	if _eefd > 4 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0049\u0050\u004d\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		}
+		_eecd = args[4].ValueNumber
+	}
+	_gfgfa := 0
+	if _eefd == 6 && args[5].Type != ResultTypeEmpty {
+		if args[5].Type != ResultTypeNumber {
+			return MakeErrorResult("I\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+		}
+		_gfgfa = int(args[5].ValueNumber)
+		if _gfgfa != 0 {
+			_gfgfa = 1
+		}
+	}
+	return MakeNumberResult(_dgc(_gcaf, _fcff, _deeg, _bdfd, _eecd, _gfgfa))
+}
+func _eedb(_gede _ad.Time) bool { return _ad.Now().Sub(_gede) >= _affea }
+
+var _gaa = map[string]int{"\u006aa\u006e\u0075\u0061\u0072\u0079": 1, "\u0066\u0065\u0062\u0072\u0075\u0061\u0072\u0079": 2, "\u006d\u0061\u0072c\u0068": 3, "\u0061\u0070\u0072i\u006c": 4, "\u006d\u0061\u0079": 5, "\u006a\u0075\u006e\u0065": 6, "\u006a\u0075\u006c\u0079": 7, "\u0061\u0075\u0067\u0075\u0073\u0074": 8, "\u0073e\u0070\u0074\u0065\u006d\u0070\u0065r": 9, "\u006fc\u0074\u006f\u0062\u0065\u0072": 10, "\u006e\u006f\u0076\u0065\u006d\u0062\u0065\u0072": 11, "\u0064\u0065\u0063\u0065\u006d\u0062\u0065\u0072": 12, "\u006a\u0061\u006e": 1, "\u0066\u0065\u0062": 2, "\u006d\u0061\u0072": 3, "\u0061\u0070\u0072": 4, "\u006a\u0075\u006e": 6, "\u006a\u0075\u006c": 7, "\u0061\u0075\u0067": 8, "\u0073\u0065\u0070": 9, "\u006f\u0063\u0074": 10, "\u006e\u006f\u0076": 11, "\u0064\u0065\u0063": 12}
+
+// Pi is an implementation of the Excel Pi() function that just returns the Pi
+// constant.
+func Pi(args []Result) Result {
+	if len(args) != 0 {
+		return MakeErrorResult("\u0050I\u0028\u0029\u0020\u0061c\u0063\u0065\u0070\u0074\u0073 \u006eo\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s")
+	}
+	return MakeNumberResult(_aca.Pi)
+}
+
+// Parse parses an io.Reader to get an Expression. If expression is parsed with an error, nil is returned
+func Parse(r _g.Reader) Expression {
+	_bbccg := &plex{_ecceb: LexReader(r)}
+	_gcdbg(_bbccg)
+	if _bbccg._aea != "" {
+		return nil
+	}
+	return _bbccg._cbcbd
+}
+
+type plex struct {
+	_ecceb chan *node
+	_cbcbd Expression
+	_aea   string
+}
+
+// NewPrefixVerticalRange constructs a new full columns range with prefix.
+func NewPrefixVerticalRange(pfx Expression, v string) Expression {
+	_gcgd := _bf.Split(v, "\u003a")
+	if len(_gcgd) != 2 {
+		return nil
+	}
+	if _gcgd[0] > _gcgd[1] {
+		_gcgd[0], _gcgd[1] = _gcgd[1], _gcgd[0]
+	}
+	return PrefixVerticalRange{_geaee: pfx, _adebd: _gcgd[0], _bgdac: _gcgd[1]}
+}
+func (_febc Result) AsString() Result {
+	switch _febc.Type {
+	case ResultTypeNumber:
+		return MakeStringResult(_febc.Value())
+	default:
+		return _febc
+	}
+}
+
+// NewPrefixExpr constructs an expression with prefix.
+func NewPrefixExpr(pfx, exp Expression) Expression { return &PrefixExpr{_dbfebd: pfx, _afed: exp} }
+
+// Eomonth is an implementation of the Excel EOMONTH() function.
+func Eomonth(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0045\u004f\u004d\u004f\u004e\u0054\u0048\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
+	}
+	_beca := args[1].ValueNumber
+	_cbd := args[0]
+	var _bbee float64
+	switch _cbd.Type {
+	case ResultTypeEmpty:
+		_bbee = 0
+	case ResultTypeNumber:
+		_bbee = _cbd.ValueNumber
+	case ResultTypeString:
+		_fed := DateValue([]Result{args[0]})
+		if _fed.Type == ResultTypeError {
+			return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
+		}
+		_bbee = _fed.ValueNumber
+	default:
+		return MakeErrorResult("\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
+	}
+	_dga := _cgf(_bbee)
+	_abdg := _dga.AddDate(0, int(_beca+1), 0)
+	_dab, _baf, _ := _abdg.Date()
+	_dbfg := _dbeg(_dab, int(_baf), 0)
+	if _dbfg < 1 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0045\u004f\u004d\u004f\u004e\u0054\u0048")
+	}
+	if _dab == 1900 && _baf == 3 {
+		_dbfg--
+	}
+	return MakeNumberResult(_dbfg)
+}
+func (_fddca *Lexer) lex(_efgb _g.Reader) {
+	_bbfa, _fddb, _ggcgc := 0, 0, 0
+	_fdgbb := -1
+	_ebaad, _effc, _ebdcc := 0, 0, 0
+	_ = _ebdcc
+	_acfcg := 1
+	_ = _acfcg
+	_cbde := make([]byte, 4096)
+	_geea := false
+	for !_geea {
+		_dcdd := 0
+		if _ebaad > 0 {
+			_dcdd = _fddb - _ebaad
+		}
+		_fddb = 0
+		_ggge, _aaag := _efgb.Read(_cbde[_dcdd:])
+		if _ggge == 0 || _aaag != nil {
+			_geea = true
+		}
+		_ggcgc = _ggge + _dcdd
+		if _ggcgc < len(_cbde) {
+			_fdgbb = _ggcgc
+		}
+		{
+			_bbfa = _aegg
+			_ebaad = 0
+			_effc = 0
+			_ebdcc = 0
+		}
+		{
+			var _fedfb int
+			var _cdbb uint
+			if _fddb == _ggcgc {
+				goto _aage
+			}
+			if _bbfa == 0 {
+				goto _fdfbb
+			}
+		_bdbc:
+			_fedfb = int(_edbfa[_bbfa])
+			_cdbb = uint(_accbf[_fedfb])
+			_fedfb++
+			for ; _cdbb > 0; _cdbb-- {
+				_fedfb++
+				switch _accbf[_fedfb-1] {
+				case 2:
+					_ebaad = _fddb
+				}
+			}
+			switch _bbfa {
+			case 30:
+				switch _cbde[_fddb] {
+				case 34:
+					goto _bbbd
+				case 35:
+					goto _cgegg
+				case 36:
+					goto _edeee
+				case 38:
+					goto _fecd
+				case 39:
+					goto _efegc
+				case 40:
+					goto _dbdfc
+				case 41:
+					goto _gbffc
+				case 42:
+					goto _bcgc
+				case 43:
+					goto _bbcc
+				case 44:
+					goto _ddee
+				case 45:
+					goto _dcef
+				case 47:
+					goto _efagg
+				case 58:
+					goto _ecdgd
+				case 59:
+					goto _dedca
+				case 60:
+					goto _ccdc
+				case 61:
+					goto _gadd
+				case 62:
+					goto _efacf
+				case 63:
+					goto _ddgdd
+				case 70:
+					goto _caaca
+				case 84:
+					goto _fagcg
+				case 92:
+					goto _edeff
+				case 94:
+					goto _egfdf
+				case 95:
+					goto _caca
+				case 123:
+					goto _dbdd
+				case 125:
+					goto _ecfgc
+				}
+				switch {
+				case _cbde[_fddb] < 65:
+					switch {
+					case _cbde[_fddb] > 37:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _accef
+						}
+					case _cbde[_fddb] >= 33:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 90:
+					switch {
+					case _cbde[_fddb] > 93:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _ccfg
+						}
+					case _cbde[_fddb] >= 91:
+						goto _ddgdd
+					}
+				default:
+					goto _caeb
+				}
+				goto _aecad
+			case 1:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ccad
+				case 123:
+					goto _ccad
+				case 125:
+					goto _ccad
+				}
+				switch {
+				case _cbde[_fddb] < 37:
+					if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+						goto _ccad
+					}
+				case _cbde[_fddb] > 45:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ccad
+						}
+					case _cbde[_fddb] >= 58:
+						goto _ccad
+					}
+				default:
+					goto _ccad
+				}
+				goto _aecad
+			case 0:
+				goto _fdfbb
+			case 2:
+				if _cbde[_fddb] == 34 {
+					goto _ffae
+				}
+				goto _bbbd
+			case 31:
+				if _cbde[_fddb] == 34 {
+					goto _bbbd
+				}
+				goto _fcgdd
+			case 3:
+				switch _cbde[_fddb] {
+				case 78:
+					goto _acfcb
+				case 82:
+					goto _efaca
+				}
+				goto _ddgdd
+			case 4:
+				switch _cbde[_fddb] {
+				case 47:
+					goto _edgf
+				case 85:
+					goto _ededg
+				}
+				goto _ddgdd
+			case 5:
+				if _cbde[_fddb] == 65 {
+					goto _abggf
+				}
+				goto _ddgdd
+			case 6:
+				switch _cbde[_fddb] {
+				case 76:
+					goto _cadf
+				case 77:
+					goto _dade
+				}
+				goto _ddgdd
+			case 7:
+				if _cbde[_fddb] == 76 {
+					goto _dade
+				}
+				goto _ddgdd
+			case 8:
+				if _cbde[_fddb] == 33 {
+					goto _abggf
+				}
+				goto _ddgdd
+			case 9:
+				if _cbde[_fddb] == 69 {
+					goto _ccde
+				}
+				goto _ddgdd
+			case 10:
+				if _cbde[_fddb] == 70 {
+					goto _bbgcd
+				}
+				goto _ddgdd
+			case 11:
+				if _cbde[_fddb] == 33 {
+					goto _facbg
+				}
+				goto _ddgdd
+			case 12:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ddgdd
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] < 65:
+						if 58 <= _cbde[_fddb] && _cbde[_fddb] <= 63 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] > 90:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ddgdd
+						}
+					default:
+						goto _gcfc
+					}
+				default:
+					goto _fggbb
+				}
+				goto _aecad
+			case 13:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ddgdd
+				case 58:
+					goto _gbbg
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] >= 59:
+						goto _ddgdd
+					}
+				default:
+					goto _fggbb
+				}
+				goto _aecad
+			case 14:
+				if _cbde[_fddb] == 36 {
+					goto _fgbdb
+				}
+				if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+					goto _acfgg
+				}
+				goto _ccad
+			case 15:
+				if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+					goto _acfgg
+				}
+				goto _ccad
+			case 32:
+				if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+					goto _acfgg
+				}
+				goto _gaeddd
+			case 16:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 47:
+					goto _ddgdd
+				case 58:
+					goto _gddag
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 45:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _bcac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] > 90:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] >= 65:
+						goto _gcfc
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			case 17:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ccad
+				case 123:
+					goto _ccad
+				case 125:
+					goto _ccad
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _ccad
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ccad
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ccad
+						}
+					case _cbde[_fddb] >= 58:
+						goto _ccad
+					}
+				default:
+					goto _bcac
+				}
+				goto _aecad
+			case 33:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ceba
+				case 123:
+					goto _ceba
+				case 125:
+					goto _ceba
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _ceba
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ceba
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ceba
+						}
+					case _cbde[_fddb] >= 58:
+						goto _ceba
+					}
+				default:
+					goto _bcac
+				}
+				goto _aecad
+			case 18:
+				if _cbde[_fddb] == 36 {
+					goto _ggdgf
+				}
+				if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+					goto _dbcc
+				}
+				goto _ccad
+			case 19:
+				if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+					goto _dbcc
+				}
+				goto _ccad
+			case 34:
+				if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+					goto _dbcc
+				}
+				goto _defce
+			case 20:
+				switch _cbde[_fddb] {
+				case 39:
+					goto _ddgdd
+				case 42:
+					goto _ddgdd
+				case 47:
+					goto _ddgdd
+				case 58:
+					goto _ddgdd
+				case 63:
+					goto _ddgdd
+				}
+				if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 93 {
+					goto _ddgdd
+				}
+				goto _adfg
+			case 21:
+				switch _cbde[_fddb] {
+				case 39:
+					goto _ccgg
+				case 42:
+					goto _ddgdd
+				case 47:
+					goto _ddgdd
+				case 58:
+					goto _ddgdd
+				case 63:
+					goto _ddgdd
+				}
+				if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 93 {
+					goto _ddgdd
+				}
+				goto _adfg
+			case 22:
+				if _cbde[_fddb] == 33 {
+					goto _agfff
+				}
+				goto _ddgdd
+			case 35:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _gaca
+				case 58:
+					goto _gbbg
+				case 101:
+					goto _fcaga
+				case 123:
+					goto _caaage
+				case 125:
+					goto _caaage
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 47 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 34:
+						goto _caaage
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 59:
+						goto _caaage
+					}
+				default:
+					goto _accef
+				}
+				goto _aecad
+			case 36:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _caaage
+				case 101:
+					goto _fcaga
+				case 123:
+					goto _caaage
+				case 125:
+					goto _caaage
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 34:
+						goto _caaage
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 58:
+						goto _caaage
+					}
+				default:
+					goto _gaca
+				}
+				goto _aecad
+			case 23:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _ddbf
+				case 123:
+					goto _ddbf
+				case 125:
+					goto _ddbf
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _ddbf
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddbf
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _ddbf
+						}
+					case _cbde[_fddb] >= 58:
+						goto _ddbf
+					}
+				default:
+					goto _cgdb
+				}
+				goto _aecad
+			case 37:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 47:
+					goto _caaage
+				case 123:
+					goto _caaage
+				case 125:
+					goto _caaage
+				}
+				switch {
+				case _cbde[_fddb] < 48:
+					switch {
+					case _cbde[_fddb] > 35:
+						if 37 <= _cbde[_fddb] && _cbde[_fddb] <= 45 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 34:
+						goto _caaage
+					}
+				case _cbde[_fddb] > 57:
+					switch {
+					case _cbde[_fddb] > 63:
+						if 91 <= _cbde[_fddb] && _cbde[_fddb] <= 94 {
+							goto _caaage
+						}
+					case _cbde[_fddb] >= 58:
+						goto _caaage
+					}
+				default:
+					goto _cgdb
+				}
+				goto _aecad
+			case 38:
+				switch _cbde[_fddb] {
+				case 61:
+					goto _bgad
+				case 62:
+					goto _aeff
+				}
+				goto _bfed
+			case 39:
+				if _cbde[_fddb] == 61 {
+					goto _faedg
+				}
+				goto _dgcgb
+			case 24:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			case 40:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 41:
+				switch _cbde[_fddb] {
+				case 46:
+					goto _ccdff
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _ccdff
+				}
+				switch {
+				case _cbde[_fddb] < 65:
+					if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+						goto _ccdff
+					}
+				case _cbde[_fddb] > 90:
+					if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+						goto _ccdff
+					}
+				default:
+					goto _ccdff
+				}
+				goto _fgggge
+			case 42:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 43:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ceba
+				case 125:
+					goto _ceba
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _ceba
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					default:
+						goto _ceba
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ceba
+					}
+				default:
+					goto _ceba
+				}
+				goto _aecad
+			case 44:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ccad
+				case 125:
+					goto _ccad
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ccad
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ccad
+					}
+				default:
+					goto _ccad
+				}
+				goto _aecad
+			case 25:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 65:
+					goto _cgaf
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 66 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			case 45:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 76:
+					goto _gaaa
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 46:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 83:
+					goto _ecgbf
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 47:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 69:
+					goto _aedde
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 26:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 79:
+					goto _agecg
+				case 82:
+					goto _fefe
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			case 48:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 68:
+					goto _ebda
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 49:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 79:
+					goto _bcdff
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 50:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 36:
+					goto _bdaf
+				case 40:
+					goto _feecg
+				case 46:
+					goto _fafg
+				case 58:
+					goto _gddag
+				case 85:
+					goto _ecgbf
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 59:
+					switch {
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _agac
+						}
+					case _cbde[_fddb] >= 34:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fgcfd
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 27:
+				switch _cbde[_fddb] {
+				case 46:
+					goto _ccdff
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _ccdff
+				}
+				switch {
+				case _cbde[_fddb] < 65:
+					if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+						goto _ccdff
+					}
+				case _cbde[_fddb] > 90:
+					if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+						goto _ccdff
+					}
+				default:
+					goto _ccdff
+				}
+				goto _ddgdd
+			case 28:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 120:
+					goto _cgaagd
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			case 51:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 108:
+					goto _cfff
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 52:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 102:
+					goto _acea
+				case 110:
+					goto _bcgge
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 53:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 110:
+					goto _eadaa
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 54:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _gcbd
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 55:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _befcc
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _befcc
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 56:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 40:
+					goto _abgbf
+				case 46:
+					goto _befcc
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _befcc
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _befcc
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 57:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 109:
+					goto _dcdbg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 58:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fcde
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _fgggge
+				case 125:
+					goto _fgggge
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _fgggge
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _fgggge
+					}
+				default:
+					goto _fgggge
+				}
+				goto _aecad
+			case 59:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _ecge
+				case 123:
+					goto _ccad
+				case 125:
+					goto _ccad
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _ccad
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _ccad
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _ecge
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ccad
+					}
+				default:
+					goto _ccad
+				}
+				goto _aecad
+			case 29:
+				switch _cbde[_fddb] {
+				case 33:
+					goto _cfgc
+				case 46:
+					goto _fafeg
+				case 92:
+					goto _ccdff
+				case 95:
+					goto _fafeg
+				case 123:
+					goto _ddgdd
+				case 125:
+					goto _ddgdd
+				}
+				switch {
+				case _cbde[_fddb] < 58:
+					switch {
+					case _cbde[_fddb] < 37:
+						if 34 <= _cbde[_fddb] && _cbde[_fddb] <= 35 {
+							goto _ddgdd
+						}
+					case _cbde[_fddb] > 47:
+						if 48 <= _cbde[_fddb] && _cbde[_fddb] <= 57 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				case _cbde[_fddb] > 63:
+					switch {
+					case _cbde[_fddb] < 91:
+						if 65 <= _cbde[_fddb] && _cbde[_fddb] <= 90 {
+							goto _fafeg
+						}
+					case _cbde[_fddb] > 94:
+						if 97 <= _cbde[_fddb] && _cbde[_fddb] <= 122 {
+							goto _fafeg
+						}
+					default:
+						goto _ddgdd
+					}
+				default:
+					goto _ddgdd
+				}
+				goto _aecad
+			}
+		_ddgdd:
+			_bbfa = 0
+			goto _bgaca
+		_aecad:
+			_bbfa = 1
+			goto _bgaca
+		_bbbd:
+			_bbfa = 2
+			goto _bgaca
+		_cgegg:
+			_bbfa = 3
+			goto _bgaca
+		_acfcb:
+			_bbfa = 4
+			goto _bgaca
+		_edgf:
+			_bbfa = 5
+			goto _bgaca
+		_ededg:
+			_bbfa = 6
+			goto _bgaca
+		_cadf:
+			_bbfa = 7
+			goto _bgaca
+		_dade:
+			_bbfa = 8
+			goto _bgaca
+		_efaca:
+			_bbfa = 9
+			goto _bgaca
+		_ccde:
+			_bbfa = 10
+			goto _bgaca
+		_bbgcd:
+			_bbfa = 11
+			goto _bgaca
+		_edeee:
+			_bbfa = 12
+			goto _bgaca
+		_fggbb:
+			_bbfa = 13
+			goto _bgaca
+		_gbbg:
+			_bbfa = 14
+			goto _bgaca
+		_fgbdb:
+			_bbfa = 15
+			goto _bgaca
+		_gcfc:
+			_bbfa = 16
+			goto _bgaca
+		_bdaf:
+			_bbfa = 17
+			goto _bgaca
+		_gddag:
+			_bbfa = 18
+			goto _bgaca
+		_ggdgf:
+			_bbfa = 19
+			goto _bgaca
+		_efegc:
+			_bbfa = 20
+			goto _bgaca
+		_adfg:
+			_bbfa = 21
+			goto _bgaca
+		_ccgg:
+			_bbfa = 22
+			goto _bgaca
+		_fcaga:
+			_bbfa = 23
+			goto _bgaca
+		_caeb:
+			_bbfa = 24
+			goto _bgaca
+		_caaca:
+			_bbfa = 25
+			goto _bgaca
+		_fagcg:
+			_bbfa = 26
+			goto _bgaca
+		_edeff:
+			_bbfa = 27
+			goto _bgaca
+		_caca:
+			_bbfa = 28
+			goto _bgaca
+		_ccfg:
+			_bbfa = 29
+			goto _bgaca
+		_ccad:
+			_bbfa = 30
+			goto _bedaa
+		_cfgc:
+			_bbfa = 30
+			goto _ecgc
+		_abggf:
+			_bbfa = 30
+			goto _feccc
+		_facbg:
+			_bbfa = 30
+			goto _ecdb
+		_agfff:
+			_bbfa = 30
+			goto _ecfc
+		_ddbf:
+			_bbfa = 30
+			goto _dggeg
+		_feecg:
+			_bbfa = 30
+			goto _dcfbd
+		_fecd:
+			_bbfa = 30
+			goto _bdcb
+		_dbdfc:
+			_bbfa = 30
+			goto _dbbgd
+		_gbffc:
+			_bbfa = 30
+			goto _gdcdd
+		_bcgc:
+			_bbfa = 30
+			goto _bfaf
+		_bbcc:
+			_bbfa = 30
+			goto _aegb
+		_ddee:
+			_bbfa = 30
+			goto _dafdb
+		_dcef:
+			_bbfa = 30
+			goto _gdcef
+		_efagg:
+			_bbfa = 30
+			goto _acac
+		_ecdgd:
+			_bbfa = 30
+			goto _agfba
+		_dedca:
+			_bbfa = 30
+			goto _gggba
+		_gadd:
+			_bbfa = 30
+			goto _fbacc
+		_egfdf:
+			_bbfa = 30
+			goto _edgcf
+		_dbdd:
+			_bbfa = 30
+			goto _deebe
+		_ecfgc:
+			_bbfa = 30
+			goto _daafb
+		_fcgdd:
+			_bbfa = 30
+			goto _geddb
+		_gaeddd:
+			_bbfa = 30
+			goto _dadb
+		_ceba:
+			_bbfa = 30
+			goto _cgfff
+		_defce:
+			_bbfa = 30
+			goto _egbbf
+		_caaage:
+			_bbfa = 30
+			goto _dgcae
+		_bfed:
+			_bbfa = 30
+			goto _acca
+		_bgad:
+			_bbfa = 30
+			goto _decgb
+		_aeff:
+			_bbfa = 30
+			goto _gccf
+		_dgcgb:
+			_bbfa = 30
+			goto _fdcg
+		_faedg:
+			_bbfa = 30
+			goto _dfaa
+		_fgggge:
+			_bbfa = 30
+			goto _cbdd
+		_abgbf:
+			_bbfa = 30
+			goto _gfeg
+		_ffae:
+			_bbfa = 31
+			goto _geaf
+		_acfgg:
+			_bbfa = 32
+			goto _bgaca
+		_bcac:
+			_bbfa = 33
+			goto _feeff
+		_dbcc:
+			_bbfa = 34
+			goto _bgaca
+		_accef:
+			_bbfa = 35
+			goto _ceda
+		_gaca:
+			_bbfa = 36
+			goto _ceda
+		_cgdb:
+			_bbfa = 37
+			goto _ceda
+		_ccdc:
+			_bbfa = 38
+			goto _bgaca
+		_efacf:
+			_bbfa = 39
+			goto _bgaca
+		_fafg:
+			_bbfa = 40
+			goto _gbbb
+		_ccdff:
+			_bbfa = 41
+			goto _bgaca
+		_fafeg:
+			_bbfa = 42
+			goto _gbbb
+		_agac:
+			_bbfa = 43
+			goto _feeff
+		_fgcfd:
+			_bbfa = 44
+			goto _gbbb
+		_aedde:
+			_bbfa = 44
+			goto _efgd
+		_bcdff:
+			_bbfa = 44
+			goto _adee
+		_cgaf:
+			_bbfa = 45
+			goto _gbbb
+		_gaaa:
+			_bbfa = 46
+			goto _gbbb
+		_ecgbf:
+			_bbfa = 47
+			goto _gbbb
+		_agecg:
+			_bbfa = 48
+			goto _gbbb
+		_ebda:
+			_bbfa = 49
+			goto _gbbb
+		_fefe:
+			_bbfa = 50
+			goto _gbbb
+		_cgaagd:
+			_bbfa = 51
+			goto _gbbb
+		_cfff:
+			_bbfa = 52
+			goto _gbbb
+		_acea:
+			_bbfa = 53
+			goto _gbbb
+		_eadaa:
+			_bbfa = 54
+			goto _gbbb
+		_gcbd:
+			_bbfa = 55
+			goto _gbbb
+		_befcc:
+			_bbfa = 56
+			goto _gbbb
+		_bcgge:
+			_bbfa = 57
+			goto _gbbb
+		_dcdbg:
+			_bbfa = 58
+			goto _gbbb
+		_fcde:
+			_bbfa = 59
+			goto _gbbb
+		_ecge:
+			_bbfa = 59
+			goto _fcfae
+		_feccc:
+			_fedfb = 3
+			goto _bbbbg
+		_ecdb:
+			_fedfb = 5
+			goto _bbbbg
+		_ecgc:
+			_fedfb = 7
+			goto _bbbbg
+		_ecfc:
+			_fedfb = 9
+			goto _bbbbg
+		_dcfbd:
+			_fedfb = 11
+			goto _bbbbg
+		_gfeg:
+			_fedfb = 13
+			goto _bbbbg
+		_bdcb:
+			_fedfb = 15
+			goto _bbbbg
+		_deebe:
+			_fedfb = 17
+			goto _bbbbg
+		_daafb:
+			_fedfb = 19
+			goto _bbbbg
+		_dbbgd:
+			_fedfb = 21
+			goto _bbbbg
+		_gdcdd:
+			_fedfb = 23
+			goto _bbbbg
+		_aegb:
+			_fedfb = 25
+			goto _bbbbg
+		_gdcef:
+			_fedfb = 27
+			goto _bbbbg
+		_bfaf:
+			_fedfb = 29
+			goto _bbbbg
+		_acac:
+			_fedfb = 31
+			goto _bbbbg
+		_edgcf:
+			_fedfb = 33
+			goto _bbbbg
+		_fbacc:
+			_fedfb = 35
+			goto _bbbbg
+		_decgb:
+			_fedfb = 37
+			goto _bbbbg
+		_dfaa:
+			_fedfb = 39
+			goto _bbbbg
+		_gccf:
+			_fedfb = 41
+			goto _bbbbg
+		_agfba:
+			_fedfb = 43
+			goto _bbbbg
+		_gggba:
+			_fedfb = 45
+			goto _bbbbg
+		_dafdb:
+			_fedfb = 47
+			goto _bbbbg
+		_dgcae:
+			_fedfb = 49
+			goto _bbbbg
+		_cgfff:
+			_fedfb = 51
+			goto _bbbbg
+		_dadb:
+			_fedfb = 53
+			goto _bbbbg
+		_egbbf:
+			_fedfb = 55
+			goto _bbbbg
+		_cbdd:
+			_fedfb = 57
+			goto _bbbbg
+		_geddb:
+			_fedfb = 59
+			goto _bbbbg
+		_acca:
+			_fedfb = 61
+			goto _bbbbg
+		_fdcg:
+			_fedfb = 63
+			goto _bbbbg
+		_dggeg:
+			_fedfb = 65
+			goto _bbbbg
+		_bedaa:
+			_fedfb = 67
+			goto _bbbbg
+		_efgd:
+			_fedfb = 72
+			goto _bbbbg
+		_ceda:
+			_fedfb = 75
+			goto _bbbbg
+		_feeff:
+			_fedfb = 78
+			goto _bbbbg
+		_adee:
+			_fedfb = 81
+			goto _bbbbg
+		_fcfae:
+			_fedfb = 84
+			goto _bbbbg
+		_gbbb:
+			_fedfb = 87
+			goto _bbbbg
+		_geaf:
+			_fedfb = 90
+			goto _bbbbg
+		_bbbbg:
+			_cdbb = uint(_accbf[_fedfb])
+			_fedfb++
+			for ; _cdbb > 0; _cdbb-- {
+				_fedfb++
+				switch _accbf[_fedfb-1] {
+				case 3:
+					_effc = _fddb + 1
+				case 4:
+					_ebdcc = 1
+				case 5:
+					_ebdcc = 2
+				case 6:
+					_ebdcc = 3
+				case 7:
+					_ebdcc = 4
+				case 8:
+					_ebdcc = 11
+				case 9:
+					_ebdcc = 14
+				case 10:
+					_ebdcc = 15
+				case 11:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_daddb, _cbde[_ebaad:_effc])
+					}
+				case 12:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fbbga, _cbde[_ebaad:_effc])
+					}
+				case 13:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_acabf, _cbde[_ebaad:_effc-1])
+					}
+				case 14:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_acabf, _cbde[_ebaad+1:_effc-2])
+					}
+				case 15:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fageg, _cbde[_ebaad:_effc-1])
+					}
+				case 16:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fageg, _cbde[_ebaad:_effc-1])
+					}
+				case 17:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_gafb, _cbde[_ebaad:_effc])
+					}
+				case 18:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_beefb, _cbde[_ebaad:_effc])
+					}
+				case 19:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_gdfae, _cbde[_ebaad:_effc])
+					}
+				case 20:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_acaee, _cbde[_ebaad:_effc])
+					}
+				case 21:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fbad, _cbde[_ebaad:_effc])
+					}
+				case 22:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_bdaca, _cbde[_ebaad:_effc])
+					}
+				case 23:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_ababf, _cbde[_ebaad:_effc])
+					}
+				case 24:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_gedd, _cbde[_ebaad:_effc])
+					}
+				case 25:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_geaad, _cbde[_ebaad:_effc])
+					}
+				case 26:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_gdbg, _cbde[_ebaad:_effc])
+					}
+				case 27:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_dbc, _cbde[_ebaad:_effc])
+					}
+				case 28:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fdfb, _cbde[_ebaad:_effc])
+					}
+				case 29:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_eecg, _cbde[_ebaad:_effc])
+					}
+				case 30:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_bggg, _cbde[_ebaad:_effc])
+					}
+				case 31:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_bcfa, _cbde[_ebaad:_effc])
+					}
+				case 32:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_fdda, _cbde[_ebaad:_effc])
+					}
+				case 33:
+					_effc = _fddb + 1
+					{
+						_fddca.emit(_aggg, _cbde[_ebaad:_effc])
+					}
+				case 34:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_gade, _cbde[_ebaad:_effc])
+					}
+				case 35:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_ebaeg, _cbde[_ebaad:_effc])
+					}
+				case 36:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_fabbg, _cbde[_ebaad:_effc])
+					}
+				case 37:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_aegde, _cbde[_ebaad:_effc])
+					}
+				case 38:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_gegf, _cbde[_ebaad:_effc])
+					}
+				case 39:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_dccd, _cbde[_ebaad+1:_effc-1])
+					}
+				case 40:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_deec, _cbde[_ebaad:_effc])
+					}
+				case 41:
+					_effc = _fddb
+					_fddb--
+					{
+						_fddca.emit(_fadab, _cbde[_ebaad:_effc])
+					}
+				case 42:
+					_fddb = (_effc) - 1
+					{
+						_fddca.emit(_gade, _cbde[_ebaad:_effc])
+					}
+				case 43:
+					switch _ebdcc {
+					case 0:
+						{
+							_bbfa = 0
+							goto _bgaca
+						}
+					case 1:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_fgcbc, _cbde[_ebaad:_effc])
+						}
+					case 2:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_gade, _cbde[_ebaad:_effc])
+						}
+					case 3:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_ebaeg, _cbde[_ebaad:_effc])
+						}
+					case 4:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_ecad, _cbde[_ebaad:_effc])
+						}
+					case 11:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_eeaec, _cbde[_ebaad:_effc])
+						}
+					case 14:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_gegf, _cbde[_ebaad:_effc])
+						}
+					case 15:
+						{
+							_fddb = (_effc) - 1
+							_fddca.emit(_dccd, _cbde[_ebaad+1:_effc-1])
+						}
+					}
+				}
+			}
+			goto _bgaca
+		_bgaca:
+			_fedfb = int(_agegg[_bbfa])
+			_cdbb = uint(_accbf[_fedfb])
+			_fedfb++
+			for ; _cdbb > 0; _cdbb-- {
+				_fedfb++
+				switch _accbf[_fedfb-1] {
+				case 0:
+					_ebaad = 0
+				case 1:
+					_ebdcc = 0
+				}
+			}
+			if _bbfa == 0 {
+				goto _fdfbb
+			}
+			if _fddb++; _fddb != _ggcgc {
+				goto _bdbc
+			}
+		_aage:
+			{
+			}
+			if _fddb == _fdgbb {
+				switch _bbfa {
+				case 1:
+					goto _ccad
+				case 2:
+					goto _ccad
+				case 31:
+					goto _fcgdd
+				case 14:
+					goto _ccad
+				case 15:
+					goto _ccad
+				case 32:
+					goto _gaeddd
+				case 17:
+					goto _ccad
+				case 33:
+					goto _ceba
+				case 18:
+					goto _ccad
+				case 19:
+					goto _ccad
+				case 34:
+					goto _defce
+				case 35:
+					goto _caaage
+				case 36:
+					goto _caaage
+				case 23:
+					goto _ddbf
+				case 37:
+					goto _caaage
+				case 38:
+					goto _bfed
+				case 39:
+					goto _dgcgb
+				case 40:
+					goto _fgggge
+				case 41:
+					goto _fgggge
+				case 42:
+					goto _fgggge
+				case 43:
+					goto _ceba
+				case 44:
+					goto _ccad
+				case 45:
+					goto _fgggge
+				case 46:
+					goto _fgggge
+				case 47:
+					goto _fgggge
+				case 48:
+					goto _fgggge
+				case 49:
+					goto _fgggge
+				case 50:
+					goto _fgggge
+				case 51:
+					goto _fgggge
+				case 52:
+					goto _fgggge
+				case 53:
+					goto _fgggge
+				case 54:
+					goto _fgggge
+				case 55:
+					goto _fgggge
+				case 56:
+					goto _fgggge
+				case 57:
+					goto _fgggge
+				case 58:
+					goto _fgggge
+				case 59:
+					goto _ccad
+				}
+			}
+		_fdfbb:
+			{
+			}
+		}
+		if _ebaad > 0 {
+			copy(_cbde[0:], _cbde[_ebaad:])
+		}
+	}
+	_ = _fdgbb
+	if _bbfa == _dfcff {
+		_fddca.emit(_bafeb, nil)
+	}
+	close(_fddca._ggdfc)
+}
+func _dgcg(_dggd string, _beec func(_faef float64) float64) Function {
+	return func(_bece []Result) Result {
+		if len(_bece) != 1 {
+			return MakeErrorResult(_dggd + "\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
+		}
+		_eebec := _bece[0].AsNumber()
+		switch _eebec.Type {
+		case ResultTypeNumber:
+			_fdf := _beec(_eebec.ValueNumber)
+			if _aca.IsNaN(_fdf) {
+				return MakeErrorResult(_dggd + "\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0065\u0064\u0020\u004e\u0061\u004e")
+			}
+			if _aca.IsInf(_fdf, 0) {
+				return MakeErrorResult(_dggd + "\u0020r\u0065t\u0075\u0072\u006e\u0065\u0064 \u0069\u006ef\u0069\u006e\u0069\u0074\u0079")
+			}
+			if _fdf == 0 {
+				return MakeErrorResultType(ErrorTypeDivideByZero, _dggd+"\u0020d\u0069v\u0069\u0064\u0065\u0020\u0062\u0079\u0020\u007a\u0065\u0072\u006f")
+			}
+			return MakeNumberResult(1 / _fdf)
+		case ResultTypeList, ResultTypeString:
+			return MakeErrorResult(_dggd + "\u0020\u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u006e\u0075\u006de\u0072i\u0063\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+		case ResultTypeError:
+			return _eebec
+		default:
+			return MakeErrorResult(_a.Sprintf("\u0075\u006e\u0068a\u006e\u0064\u006c\u0065d\u0020\u0025\u0073\u0028\u0029\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _dggd, _eebec.Type))
+		}
+	}
+}
+
+type xargs struct {
+	_fegg []float64
+	_gfd  []float64
+}
+
+func (_dgaee *Lexer) emit(_fbgca tokenType, _gfbg []byte) {
+	if _gcde {
+		_a.Println("\u0065\u006d\u0069\u0074", _fbgca, _faba(string(_gfbg)))
+	}
+	_dgaee._ggdfc <- &node{_fbgca, string(_gfbg)}
+}
+
+// String returns a string representation for Negate.
+func (_fffde Negate) String() string { return "\u002d" + _fffde._feaegg.String() }
+
+// Reference returns a string reference value to a vertical range.
+func (_ageba VerticalRange) Reference(ctx Context, ev Evaluator) Reference {
+	return Reference{Type: ReferenceTypeVerticalRange, Value: _ageba.verticalRangeReference()}
+}
+
+// Eval evaluates and returns the result of an empty expression.
+func (_efae EmptyExpr) Eval(ctx Context, ev Evaluator) Result { return MakeEmptyResult() }
+
+// Eval evaluates and returns the result of a sheet expression.
+func (_eaega SheetPrefixExpr) Eval(ctx Context, ev Evaluator) Result {
+	return MakeErrorResult("\u0073\u0068\u0065\u0065\u0074\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065r\u0020\u0062\u0065\u0020\u0065v\u0061\u006cu\u0061\u0074\u0065\u0064")
+}
+
+// Reference returns an invalid reference for Number.
+func (_aedfd Number) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
+func _daeef(_cgfa Context, _ggbea, _gebbd int) (string, string) {
+	_cded := "\u0041" + _d.Itoa(_ggbea)
+	_aacc := _cgfa.LastColumn(_ggbea, _gebbd)
+	_dgegfc := _aacc + _d.Itoa(_gebbd)
+	return _cded, _dgegfc
+}
+
+var _cggb = map[string]Function{}
+
+// LastColumn returns empty string for the invalid reference context.
+func (_dfdbf *ivr) LastColumn(rowFrom, rowTo int) string { return "" }
+
+// GetFilename returns an empty string for the invalid reference context.
+func (_gdbgb *ivr) GetFilename() string { return "" }
+
+// RegisterFunction registers a standard function.
+func RegisterFunction(name string, fn Function) {
+	_gcdba.Lock()
+	defer _gcdba.Unlock()
+	if _, _fdgg := _cggb[name]; _fdgg {
+		_cc.Log.Debug("\u0064\u0075p\u006c\u0069\u0063\u0061t\u0065\u0020r\u0065\u0067\u0069\u0073\u0074\u0072\u0061\u0074i\u006f\u006e\u0020\u006f\u0066\u0020\u0066\u0075\u006e\u0063\u0074\u0069o\u006e\u0020\u0025\u0073", name)
+	}
+	_cggb[name] = fn
+}
+
+var _fffd = []ri{{1000, "\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {95, "\u0056\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
+
+// Exact is an implementation of the Excel EXACT() which compares two strings.
+func Exact(args []Result) Result {
+	if len(args) != 2 {
+		return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041\u0054\u0045N\u0041\u0054\u0045(\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	_gagbb := args[0].AsString()
+	_faaf := args[1].AsString()
+	if _gagbb.Type != ResultTypeString || _faaf.Type != ResultTypeString {
+		return MakeErrorResult("\u0043\u004f\u004e\u0043\u0041\u0054\u0045N\u0041\u0054\u0045(\u0029\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+	}
+	return MakeBoolResult(_gagbb.ValueString == _faaf.ValueString)
+}
+
+// Error is an error expression.
+type Error struct{ _dbga string }
+
+// Update updates references in the PrefixHorizontalRange after removing a row/column.
+func (_fbcbb PrefixHorizontalRange) Update(q *_fe.UpdateQuery) Expression { return _fbcbb }
+
+// Disc implements the Excel DISC function.
+func Disc(args []Result) Result {
+	_egdcg := len(args)
+	if _egdcg != 4 && _egdcg != 5 {
+		return MakeErrorResult("\u0044\u0049SC\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s f\u006fur\u0020\u006f\u0072\u0020\u0066\u0069\u0076e \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	}
+	_dedb, _fgfa, _gfee := _dbda(args[0], args[1], "\u0044\u0049\u0053\u0043")
+	if _gfee.Type == ResultTypeError {
+		return _gfee
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_dcda := args[2].ValueNumber
+	if _dcda <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0072\u0020\u0074o \u0062\u0065\u0020\u0070o\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	if args[3].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0044\u0049S\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_caff := args[3].ValueNumber
+	if _caff <= 0 {
+		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0049\u0053\u0043\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0072e\u0064\u0065m\u0070\u0074\u0069\u006f\u006e\u0020t\u006f b\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_ggfa := 0
+	if _egdcg == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0044\u0049\u0053\u0043\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_ggfa = int(args[4].ValueNumber)
+		if !_facb(_ggfa) {
+			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0066\u006f\u0072 \u0044\u0049\u0053\u0043")
+		}
+	}
+	_ebg, _gfee := _gacb(_dedb, _fgfa, _ggfa)
+	if _gfee.Type == ResultTypeError {
+		return _gfee
+	}
+	return MakeNumberResult((_caff - _dcda) / _caff / _ebg)
+}
+
+const _aeae = "\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065U\u006e\u006b\u006e\u006f\u0077\u006e\u0052\u0065\u0073u\u006c\u0074\u0054y\u0070\u0065\u004e\u0075\u006d\u0062\u0065\u0072\u0052\u0065s\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0053\u0074\u0072\u0069\u006e\u0067\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u004c\u0069\u0073\u0074\u0052\u0065\u0073\u0075lt\u0054\u0079p\u0065\u0041r\u0072\u0061\u0079\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0045\u0072\u0072\u006f\u0072\u0052\u0065\u0073\u0075\u006c\u0074\u0054\u0079\u0070\u0065\u0045\u006d\u0070\u0074\u0079"
+
+func _eceg(_cbcg Context, _gagda, _agdea string) (string, string) {
+	_gdaf := _gagda + "\u0031"
+	_egdcc := _cbcg.LastRow(_gagda)
+	_bfcc := _agdea + _d.Itoa(_egdcc)
+	return _gdaf, _bfcc
+}
+func _fdga(_gefe string, _deeb _ad.Time) (_ad.Time, error) {
+	_afcd, _, _ebgc := _b.ParseFloat(_gefe, 10, 128, _b.ToNearestEven)
+	if _ebgc != nil {
+		return _ad.Time{}, _ebgc
+	}
+	_ggfdc := new(_b.Float)
+	_ggfdc.SetUint64(uint64(24 * _ad.Hour))
+	_afcd.Mul(_afcd, _ggfdc)
+	_dcec, _ := _afcd.Uint64()
+	_bdfg := _deeb.Add(_ad.Duration(_dcec))
+	return _acbgc(_bdfg), nil
+}
 
 // CeilingPrecise is an implementation of the CEILING.PRECISE function which
 // returns the ceiling of a number.
@@ -9588,2222 +12525,196 @@ func CeilingPrecise(args []Result) Result {
 	if len(args) > 2 {
 		return MakeErrorResult("\u0043\u0045I\u004c\u0049\u004e\u0047\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_ebd := args[0].AsNumber()
-	if _ebd.Type != ResultTypeNumber {
+	_gdcbcb := args[0].AsNumber()
+	if _gdcbcb.Type != ResultTypeNumber {
 		return MakeErrorResult("\u0066\u0069r\u0073\u0074\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	_cdcfc := float64(1)
-	if _ebd.ValueNumber < 0 {
-		_cdcfc = -1
+	_egcfe := float64(1)
+	if _gdcbcb.ValueNumber < 0 {
+		_egcfe = -1
 	}
 	if len(args) > 1 {
-		_gfedb := args[1].AsNumber()
-		if _gfedb.Type != ResultTypeNumber {
+		_egbf := args[1].AsNumber()
+		if _egbf.Type != ResultTypeNumber {
 			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0043E\u0049L\u0049\u004e\u0047\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 		}
-		_cdcfc = _cd.Abs(_gfedb.ValueNumber)
+		_egcfe = _aca.Abs(_egbf.ValueNumber)
 	}
 	if len(args) == 1 {
-		return MakeNumberResult(_cd.Ceil(_ebd.ValueNumber))
+		return MakeNumberResult(_aca.Ceil(_gdcbcb.ValueNumber))
 	}
-	_gbcc := _ebd.ValueNumber
-	_gbcc, _eacb := _cd.Modf(_gbcc / _cdcfc)
-	if _eacb != 0 {
-		if _ebd.ValueNumber > 0 {
-			_gbcc++
+	_gace := _gdcbcb.ValueNumber
+	_gace, _fabb := _aca.Modf(_gace / _egcfe)
+	if _fabb != 0 {
+		if _gdcbcb.ValueNumber > 0 {
+			_gace++
 		}
 	}
-	return MakeNumberResult(_gbcc * _cdcfc)
+	return MakeNumberResult(_gace * _egcfe)
 }
-
-// Reference returns a string reference value to a vertical range with prefix.
-func (_ggcg PrefixVerticalRange) Reference(ctx Context, ev Evaluator) Reference {
-	_abffc := _ggcg._feccb.Reference(ctx, ev)
-	return Reference{Type: ReferenceTypeVerticalRange, Value: _ggcg.verticalRangeReference(_abffc.Value)}
-}
-func _cdeb(_efgg int) int {
-	if _efgg < 1900 {
-		if _efgg < 30 {
-			_efgg += 2000
-		} else {
-			_efgg += 1900
-		}
-	}
-	return _efgg
-}
-
-// Match implements the MATCH function.
-func Match(args []Result) Result {
-	_ddfg := len(args)
-	if _ddfg != 2 && _ddfg != 3 {
-		return MakeErrorResult("\u004d\u0041T\u0043\u0048\u0020\u0072e\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020o\u0072\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_gdde := 1
-	if _ddfg == 3 && args[2].Type != ResultTypeEmpty {
-		if args[2].Type != ResultTypeNumber {
-			return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065q\u0075\u0069\u0072es\u0020\u0074\u0068\u0065\u0020\u0074h\u0069\u0072\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006db\u0065\u0072")
-		}
-		_aegff := args[2].ValueNumber
-		if _aegff == -1 || _aegff == 0 {
-			_gdde = int(_aegff)
-		}
-	}
-	_ggag := args[1]
-	var _caacg []Result
-	switch _ggag.Type {
-	case ResultTypeList:
-		_caacg = _ggag.ValueList
-	case ResultTypeArray:
-		_gfeg := _ggag.ValueArray
-		for _, _ffcc := range _gfeg {
-			if len(_ffcc) != 1 {
-				return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068e\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006f\u006e\u0065\u002dd\u0069\u006d\u0065\u006e\u0073\u0069o\u006e\u0061l\u0020\u0072a\u006eg\u0065")
-			}
-			_caacg = append(_caacg, _ffcc[0])
-		}
-	default:
-		return MakeErrorResult("\u004d\u0041\u0054\u0043\u0048\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068e\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006f\u006e\u0065\u002dd\u0069\u006d\u0065\u006e\u0073\u0069o\u006e\u0061l\u0020\u0072a\u006eg\u0065")
-	}
-	_accdb := _cacde(args[0])
-	switch _gdde {
-	case 0:
-		for _acce, _bafgc := range _caacg {
-			if _gafc(_bafgc, _accdb) {
-				return MakeNumberResult(float64(_acce + 1))
-			}
-		}
-	case -1:
-		for _fabe := 0; _fabe < len(_caacg); _fabe++ {
-			if _gafc(_caacg[_fabe], _accdb) {
-				return MakeNumberResult(float64(_fabe + 1))
-			}
-			if _accdb._dggf && (_caacg[_fabe].ValueNumber < _accdb._daab) {
-				if _fabe == 0 {
-					return MakeErrorResultType(ErrorTypeNA, "")
-				}
-				return MakeNumberResult(float64(_fabe))
-			}
-		}
-	case 1:
-		for _egdaf := 0; _egdaf < len(_caacg); _egdaf++ {
-			if _gafc(_caacg[_egdaf], _accdb) {
-				return MakeNumberResult(float64(_egdaf + 1))
-			}
-			if _accdb._dggf && (_caacg[_egdaf].ValueNumber > _accdb._daab) {
-				if _egdaf == 0 {
-					return MakeErrorResultType(ErrorTypeNA, "")
-				}
-				return MakeNumberResult(float64(_egdaf))
-			}
-		}
-	}
-	return MakeErrorResultType(ErrorTypeNA, "")
-}
-
-// Ppmt implements the Excel PPPMT function.
-func Ppmt(args []Result) Result {
-	_gabgf := len(args)
-	if _gabgf < 4 || _gabgf > 6 {
-		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006ff\u0020\u0066\u006f\u0075\u0072\u0020a\u006e\u0064\u0020s\u0069\u0078")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("P\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_bfff := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0050\u004dT\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_decaa := args[1].ValueNumber
-	if _decaa <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "P\u0050\u004d\u0054\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020p\u0065\u0072\u0069\u006f\u0064\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069v\u0065")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_beedb := args[2].ValueNumber
-	if _beedb < _decaa {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064s\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u0074\u0020\u006c\u0065s\u0073\u0020\u0074\u0068\u0061\u006e \u0070\u0065\u0072i\u006f\u0064")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0076\u0061\u006c\u0075\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_afcea := args[3].ValueNumber
-	_cece := 0.0
-	if _gabgf >= 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050\u0050\u004d\u0054\u0020\u0072\u0065\u0071u\u0069\u0072\u0065s \u0066\u0075\u0074\u0075\u0072\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-		}
-		_cece = args[4].ValueNumber
-	}
-	_gace := 0
-	if _gabgf == 6 && args[5].Type != ResultTypeEmpty {
-		if args[5].Type != ResultTypeNumber {
-			return MakeErrorResult("P\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
-		}
-		_gace = int(args[5].ValueNumber)
-		if _gace != 0 {
-			_gace = 1
-		}
-	}
-	return MakeNumberResult(_aeda(_bfff, _beedb, _afcea, _cece, _gace) - _agead(_bfff, _decaa, _beedb, _afcea, _cece, _gace))
-}
-
-// Eval evaluates a vertical range returning a list of results or an error.
-func (_ccegd VerticalRange) Eval(ctx Context, ev Evaluator) Result {
-	_feeeg := _ccegd.verticalRangeReference()
-	if _fffbc, _fbef := ev.GetFromCache(_feeeg); _fbef {
-		return _fffbc
-	}
-	_gecae, _bdbgg := _fefc(ctx, _ccegd._ccdcd, _ccegd._ggfec)
-	_adfag := _bgggd(ctx, ev, _gecae, _bdbgg)
-	ev.SetCache(_feeeg, _adfag)
-	return _adfag
-}
-
-// NewConstArrayExpr constructs a new constant array expression with a given data.
-func NewConstArrayExpr(data [][]Expression) Expression { return &ConstArrayExpr{_cdg: data} }
-
-const _bbe = "\u005e\u0028\u0028" + _cag + "\u007c" + _gae + "\u007c" + _eag + "\u007c" + _fec + "\u0029\u0020\u0029\u003f"
-
-// LCM implements the Excel LCM() function which returns the least common
-// multiple of a range of numbers.
-func LCM(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u004c\u0043M(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0061t \u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074")
-	}
-	_ddfba := []float64{}
-	for _, _gbcg := range args {
-		switch _gbcg.Type {
-		case ResultTypeString:
-			_cbcd := _gbcg.AsNumber()
-			if _cbcd.Type != ResultTypeNumber {
-				return MakeErrorResult("\u004c\u0043M(\u0029\u0020\u006fn\u006c\u0079\u0020\u0061cce\u0070ts\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-			}
-			_ddfba = append(_ddfba, _cbcd.ValueNumber)
-		case ResultTypeList:
-			_cgfef := LCM(_gbcg.ValueList)
-			if _cgfef.Type != ResultTypeNumber {
-				return _cgfef
-			}
-			_ddfba = append(_ddfba, _cgfef.ValueNumber)
-		case ResultTypeNumber:
-			_ddfba = append(_ddfba, _gbcg.ValueNumber)
-		case ResultTypeEmpty:
-		case ResultTypeError:
-			return _gbcg
-		}
-	}
-	if len(_ddfba) == 0 {
-		return MakeErrorResult("\u004cC\u004d\u0020r\u0065\u0071\u0075\u0069r\u0065\u0073\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006fne\u0020\u006e\u006fn\u002d\u0065m\u0070\u0074\u0079\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-	}
-	if _ddfba[0] < 0 {
-		return MakeErrorResult("\u004c\u0043M\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	if len(_ddfba) == 1 {
-		return MakeNumberResult(_ddfba[0])
-	}
-	_dgab := _ddfba[0]
-	for _fcfff := 1; _fcfff < len(_ddfba); _fcfff++ {
-		if _ddfba[_fcfff] < 0 {
-			return MakeErrorResult("\u004c\u0043M\u0028\u0029\u0020\u006fn\u006c\u0079 \u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-		}
-		_dgab = _cgdea(_dgab, _ddfba[_fcfff])
-	}
-	return MakeNumberResult(_dgab)
-}
-
-const _ecbb = 57359
-
-// Small implements the Excel SMALL function.
-func Small(args []Result) Result { return _ccge(args, false) }
-
-// NewString constructs a new string expression.
-func NewString(v string) Expression {
-	v = _ea.Replace(v, "\u0022\u0022", "\u0022", -1)
-	return String{_dfcbb: v}
-}
-
-const _fbg = "\u0028\u0028\u006a\u0061\u006e|\u006a\u0061\u006e\u0075\u0061\u0072\u0079\u0029\u007c\u0028\u0066\u0065\u0062\u007c\u0066\u0065\u0062\u0072\u0075a\u0072\u0079\u0029\u007c\u0028\u006da\u0072\u007c\u006da\u0072\u0063\u0068\u0029\u007c\u0028\u0061\u0070\u0072\u007c\u0061\u0070\u0072\u0069\u006c\u0029\u007c\u0028\u006d\u0061\u0079\u0029\u007c\u0028j\u0075\u006e\u007cj\u0075\u006e\u0065\u0029\u007c\u0028\u006a\u0075\u006c\u007c\u006a\u0075\u006c\u0079\u0029\u007c\u0028a\u0075\u0067\u007c\u0061\u0075\u0067\u0075\u0073t\u0029\u007c\u0028\u0073\u0065\u0070\u007c\u0073\u0065\u0070\u0074\u0065\u006d\u0062\u0065\u0072\u0029\u007c\u0028o\u0063\u0074\u007c\u006f\u0063\u0074\u006f\u0062\u0065\u0072\u0029\u007c\u0028\u006e\u006f\u0076\u007c\u006e\u006f\u0076\u0065\u006d\u0062e\u0072\u0029\u007c\u0028\u0064\u0065\u0063\u007c\u0064\u0065\u0063\u0065\u006d\u0062\u0065\u0072\u0029\u0029"
-
-func _ggee(_efc, _edg int64) float64 { return float64(int(0.5 + float64((_edg-_efc)/86400))) }
-
-// SetLocked does nothing for the invalid reference context.
-func (_aabce *ivr) SetLocked(cellRef string, locked bool) {}
-func _cgfg() {
-	_bdeg = _gd.MustCompile("\u005e\u0028\u005b\u0030\u002d\u0039\u005d\u002b\u0029\u0024")
-	_bgfda = _gd.MustCompile("\u005e=\u0028\u002e\u002a\u0029\u0024")
-	_ccgc = _gd.MustCompile("\u005e<\u0028\u002e\u002a\u0029\u0024")
-	_gafg = _gd.MustCompile("\u005e>\u0028\u002e\u002a\u0029\u0024")
-	_faecc = _gd.MustCompile("\u005e\u003c\u003d\u0028\u002e\u002a\u0029\u0024")
-	_ceda = _gd.MustCompile("\u005e\u003e\u003d\u0028\u002e\u002a\u0029\u0024")
-}
-func _bdce(_ebbef, _gbb, _bfcg, _cbef float64, _aaf int) float64 {
-	var _dedc float64
-	if _ebbef == 0 {
-		_dedc = _cbef + _bfcg*_gbb
-	} else {
-		_eagb := _cd.Pow(1+_ebbef, _gbb)
-		if _aaf == 1 {
-			_dedc = _cbef*_eagb + _bfcg*(1+_ebbef)*(_eagb-1)/_ebbef
-		} else {
-			_dedc = _cbef*_eagb + _bfcg*(_eagb-1)/_ebbef
-		}
-	}
-	return -_dedc
-}
-
-// Intrate implements the Excel INTRATE function.
-func Intrate(args []Result) Result {
-	_dcc := len(args)
-	if _dcc != 4 && _dcc != 5 {
-		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0066\u006f\u0075r\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_fcdg, _cfdc, _ccaad := _fcfd(args[0], args[1], "\u0049N\u0054\u0052\u0041\u0054\u0045")
-	if _ccaad.Type == ResultTypeError {
-		return _ccaad
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006e\u0076\u0065\u0073\u0074\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_bdbd := args[2].ValueNumber
-	if _bdbd <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0069\u006e\u0076e\u0073\u0074\u006d\u0065\u006e\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u004e\u0054\u0052\u0041\u0054E\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061r\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_beaa := args[3].ValueNumber
-	if _beaa <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u004e\u0054\u0052\u0041\u0054\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064e\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f \u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u0061r\u0067\u0075\u006de\u006e\u0074")
-	}
-	_ebae := 0
-	if _dcc == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0049N\u0054\u0052A\u0054\u0045\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-		}
-		_ebae = int(args[4].ValueNumber)
-		if !_dca(_ebae) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006eco\u0072\u0072\u0065c\u0074\u0020\u0062\u0061sis\u0020ar\u0067\u0075\u006d\u0065\u006e\u0074\u0020fo\u0072\u0020\u0049\u004e\u0054\u0052\u0041T\u0045")
-		}
-	}
-	_dcde, _ccaad := _bgae(_fcdg, _cfdc, _ebae)
-	if _ccaad.Type == ResultTypeError {
-		return _ccaad
-	}
-	return MakeNumberResult((_beaa - _bdbd) / _bdbd / _dcde)
-}
-func _fbga(_ggf, _edeg, _adg, _ddc int) int {
-	if !_bcg(_ddc) {
-		return _adg
-	}
-	_beab := _adg
-	_gdad := _baf(_ggf, _edeg)
-	if _beab > 30 || _adg >= _gdad || _beab >= _gdad {
-		_beab = 30
-	}
-	return _beab
-}
-func _gafc(_eeed Result, _dgdfg *criteriaParsed) bool {
-	if _eeed.Type == ResultTypeEmpty {
+func _abceg(_feec Result, _bdgd *criteriaParsed) bool {
+	if _feec.Type == ResultTypeEmpty {
 		return false
 	}
-	if _dgdfg._dggf {
-		return _eeed.ValueNumber == _dgdfg._daab
+	if _bdgd._ddefc {
+		return _feec.ValueNumber == _bdgd._geab
 	} else {
-		_cdafa := _ea.ToLower(_eeed.ValueString)
-		return _dgdfg._ddfcf == _cdafa || _geb.Match(_dgdfg._ddfcf, _cdafa)
+		_cegd := _bf.ToLower(_feec.ValueString)
+		return _bdgd._daafa == _cegd || _gf.Match(_bdgd._daafa, _cegd)
 	}
-}
-
-const _edbf = 57374
-
-// If is an implementation of the Excel IF() function. It takes one, two or
-// three arguments.
-func If(args []Result) Result {
-	if len(args) < 2 {
-		return MakeErrorResult("\u0049\u0046\u0020re\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074 \u006ce\u0061s\u0074 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if len(args) > 3 {
-		return MakeErrorResult("\u0049\u0046\u0020ac\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0074\u0020m\u006fs\u0074 \u0074h\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_egeg := args[0]
-	switch _egeg.Type {
-	case ResultTypeError:
-		return _egeg
-	case ResultTypeNumber:
-		if len(args) == 1 {
-			return MakeBoolResult(_egeg.ValueNumber != 0)
-		}
-		if _egeg.ValueNumber != 0 {
-			return args[1]
-		}
-		if len(args) == 3 {
-			return args[2]
-		} else {
-			return MakeBoolResult(false)
-		}
-	case ResultTypeList:
-		return _afaf(args)
-	case ResultTypeArray:
-		return _gcfgb(args)
-	default:
-		return MakeErrorResult("\u0049F\u0020\u0069n\u0069\u0074\u0069\u0061l\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u006d\u0075\u0073t \u0062\u0065\u0020n\u0075\u006de\u0072\u0069\u0063\u0020\u006f\u0072 \u0061\u0072r\u0061\u0079")
-	}
-}
-
-var _fcc Result = MakeEmptyResult()
-
-// Search is an implementation of the Excel SEARCH().
-func Search(args []Result) Result {
-	_ggaa, _becd := _dcfcb("\u0046\u0049\u004e\u0044", args)
-	if _becd.Type != ResultTypeEmpty {
-		return _becd
-	}
-	_debdd := _ea.ToLower(_ggaa._bfdbg)
-	if _debdd == "" {
-		return MakeNumberResult(1.0)
-	}
-	_bagcc := _ea.ToLower(_ggaa._egge)
-	_fgcg := _ggaa._daeag
-	_bbab := 1
-	for _cefb := range _bagcc {
-		if _bbab < _fgcg {
-			_bbab++
-			continue
-		}
-		_bgfaf := _geb.Index(_debdd, _bagcc[_cefb:])
-		if _bgfaf == 0 {
-			return MakeNumberResult(float64(_bbab))
-		}
-		_bbab++
-	}
-	return MakeErrorResultType(ErrorTypeValue, "\u004eo\u0074\u0020\u0066\u006f\u0075\u006ed")
-}
-
-var _febda _ge.Mutex
-
-func _decg(_fad, _eba, _ddg int) float64 {
-	return float64(_def(_fad, _ee.Month(_eba), _ddg)/86400) + _dfc
-}
-
-const _cbfef = 57378
-
-// Month is an implementation of the Excel MONTH() function.
-func Month(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("M\u004f\u004e\u0054\u0048\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006ee\u0020\u0061\u0072g\u0075m\u0065\u006e\u0074")
-	}
-	_cgfe := args[0]
-	switch _cgfe.Type {
-	case ResultTypeEmpty:
-		return MakeNumberResult(1)
-	case ResultTypeNumber:
-		_afe := _cdb(_cgfe.ValueNumber)
-		return MakeNumberResult(float64(_afe.Month()))
-	case ResultTypeString:
-		_fdb := _ea.ToLower(_cgfe.ValueString)
-		if !_cca(_fdb) {
-			_, _, _, _, _bfdd, _gge := _bfe(_fdb)
-			if _gge.Type == ResultTypeError {
-				_gge.ErrorMessage = "\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u004dON\u0054\u0048"
-				return _gge
-			}
-			if _bfdd {
-				return MakeNumberResult(1)
-			}
-		}
-		_, _bbc, _, _, _cbc := _dff(_fdb)
-		if _cbc.Type == ResultTypeError {
-			return _cbc
-		}
-		return MakeNumberResult(float64(_bbc))
-	default:
-		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u004d\u004fN\u0054\u0048")
-	}
-}
-
-// CellRef is a reference to a single cell
-type CellRef struct{ _ecg string }
-
-// Time is an implementation of the Excel TIME() function.
-func Time(args []Result) Result {
-	if len(args) != 3 || args[0].Type != ResultTypeNumber || args[1].Type != ResultTypeNumber || args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0054\u0049ME\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0068re\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_acgad := args[0].ValueNumber
-	_ffg := args[1].ValueNumber
-	_dbef := args[2].ValueNumber
-	_aee := _gfde(_acgad, _ffg, _dbef)
-	if _aee >= 0 {
-		return MakeNumberResult(_aee)
-	} else {
-		return MakeErrorResultType(ErrorTypeNum, "")
-	}
-}
-func _ccge(_abbab []Result, _dbgef bool) Result {
-	var _cgac string
-	if _dbgef {
-		_cgac = "\u004c\u0041\u0052G\u0045"
-	} else {
-		_cgac = "\u0053\u004d\u0041L\u004c"
-	}
-	if len(_abbab) != 2 {
-		return MakeErrorResult(_cgac + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_gcfgc := _abbab[0]
-	var _ebad [][]Result
-	switch _gcfgc.Type {
-	case ResultTypeArray:
-		_ebad = _gcfgc.ValueArray
-	case ResultTypeList:
-		_ebad = [][]Result{_gcfgc.ValueList}
-	default:
-		return MakeErrorResult(_cgac + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u006f\u0066\u0020\u0074\u0079p\u0065\u0020a\u0072\u0072\u0061\u0079")
-	}
-	if len(_ebad) == 0 {
-		return MakeErrorResult(_cgac + "\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0074\u006f\u0020c\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0031\u0020\u0072\u006f\u0077")
-	}
-	if _abbab[1].Type != ResultTypeNumber {
-		return MakeErrorResult(_cgac + " \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074yp\u0065\u0020\u006eu\u006db\u0065\u0072")
-	}
-	_aafa := _abbab[1].ValueNumber
-	if _aafa < 1 {
-		return MakeErrorResultType(ErrorTypeNum, _cgac+"\u0020\u0072e\u0071\u0075\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006fn\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030")
-	}
-	_ebadb := int(_aafa)
-	if float64(_ebadb) != _aafa {
-		return MakeErrorResultType(ErrorTypeNum, _cgac+"\u0020\u0072e\u0071\u0075\u0069\u0072\u0065s\u0020\u0073\u0065\u0063\u006fn\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0030")
-	}
-	_ccgeb := []float64{}
-	for _, _fagd := range _ebad {
-		for _, _fffeb := range _fagd {
-			if _fffeb.Type == ResultTypeNumber {
-				_ccgeb = append(_ccgeb, _fffeb.ValueNumber)
-			}
-		}
-	}
-	if _ebadb > len(_ccgeb) {
-		return MakeErrorResultType(ErrorTypeNum, _cgac+" \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u006c\u0065s\u0073\u0020\u006f\u0072\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u0074\u0068\u0061\u006e\u0020t\u0068\u0065\u0020\u006e\u0075m\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072s\u0020\u0069\u006e\u0020t\u0068\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_dfgd := _a.MergeSort(_ccgeb)
-	if _dbgef {
-		return MakeNumberResult(_dfgd[len(_dfgd)-_ebadb])
-	} else {
-		return MakeNumberResult(_dfgd[_ebadb-1])
-	}
-}
-func _fadgd(_caeb Context, _eeeac, _cdfcf int) (string, string) {
-	_dfeea := "\u0041" + _dd.Itoa(_eeeac)
-	_baab := _caeb.LastColumn(_eeeac, _cdfcf)
-	_acceg := _baab + _dd.Itoa(_cdfcf)
-	return _dfeea, _acceg
-}
-
-const _cea = "\u0028\u0020\u0028" + _efg + "\u007c" + _ffef + "\u007c" + _cdcg + "\u007c" + _fgc + "\u0029\u0029\u003f\u0024"
-
-func (_bbga *yyParserImpl) Lookahead() int { return _bbga._acegd }
-
-// Function is a standard function whose result only depends on its arguments.
-type Function func(_cbfa []Result) Result
-
-func NewLexer() *Lexer { return &Lexer{_aabcee: make(chan *node)} }
-
-var _cfbac = [...]uint8{0, 20, 37, 60, 78, 96}
-
-// Update updates references in the PrefixExpr after removing a row/column.
-func (_fac PrefixExpr) Update(q *_ef.UpdateQuery) Expression {
-	_cdafg := _fac
-	_bcae := _fac._fefed.String()
-	if _bcae == q.SheetToUpdate {
-		_cgge := *q
-		_cgge.UpdateCurrentSheet = true
-		_cdafg._dcec = _fac._dcec.Update(&_cgge)
-	}
-	return _cdafg
-}
-
-const (
-	ErrorTypeValue ErrorType = iota
-	ErrorTypeNull
-	ErrorTypeRef
-	ErrorTypeName
-	ErrorTypeNum
-	ErrorTypeSpill
-	ErrorTypeNA
-	ErrorTypeDivideByZero
-)
-
-type yyParserImpl struct {
-	_dbffd yySymType
-	_agaf  [_cbgba]yySymType
-	_acegd int
-}
-
-// PrefixRangeExpr is a range expression that when evaluated returns a list of Results from a given sheet like Sheet1!A1:B4 (all cells from A1 to B4 from a sheet 'Sheet1').
-type PrefixRangeExpr struct{ _aecbe, _acdg, _adeff Expression }
-
-func _dcfcb(_gbafe string, _gbbb []Result) (*parsedSearchObject, Result) {
-	_ddca := len(_gbbb)
-	if _ddca != 2 && _ddca != 3 {
-		return nil, MakeErrorResult(_gbafe + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006fr\u0020t\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_egef := _gbbb[0]
-	if _egef.Type == ResultTypeError {
-		return nil, _egef
-	}
-	if _egef.Type != ResultTypeString && _egef.Type != ResultTypeNumber {
-		return nil, MakeErrorResult("\u0054\u0068e\u0020\u0066\u0069\u0072s\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u0020\u0073t\u0072\u0069\u006e\u0067")
-	}
-	_feaacc := _gbbb[1]
-	if _feaacc.Type == ResultTypeError {
-		return nil, _feaacc
-	}
-	if _feaacc.Type != ResultTypeString && _feaacc.Type != ResultTypeNumber {
-		return nil, MakeErrorResult("\u0054\u0068\u0065\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020a\u0020\u0073t\u0072\u0069\u006e\u0067")
-	}
-	_cfeb := _feaacc.Value()
-	_gcba := _egef.Value()
-	_acefa := 1
-	if _ddca == 3 && _gbbb[2].Type != ResultTypeEmpty {
-		_dbggg := _gbbb[2]
-		if _dbggg.Type != ResultTypeNumber {
-			return nil, MakeErrorResult("P\u006f\u0073\u0069\u0074\u0069\u006fn\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062e\u0020\u0061\u0020n\u0075m\u0062\u0065\u0072")
-		}
-		_acefa = int(_dbggg.ValueNumber)
-		if _acefa < 1 {
-			return nil, MakeErrorResultType(ErrorTypeValue, "\u0050\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020\u0061 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074h\u0061\u006e\u0020\u0030")
-		}
-		if _acefa > len(_cfeb) {
-			return nil, MakeErrorResultType(ErrorTypeValue, "\u0050\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075l\u0064\u0020\u0062\u0065\u0020\u0061 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006d\u006f\u0072\u0065\u0020\u0074h\u0061\u006e\u0020\u0030")
-		}
-	}
-	return &parsedSearchObject{_gcba, _cfeb, _acefa}, _fcc
-}
-
-type couponArgs struct {
-	_bce  float64
-	_dgf  float64
-	_fdef int
-	_fab  int
-}
-
-// PrefixHorizontalRange is a range expression that when evaluated returns a list of Results from references like Sheet1!1:4 (all cells from rows 1 to 4 of sheet 'Sheet1').
-type PrefixHorizontalRange struct {
-	_edfe          Expression
-	_ddaba, _aageg int
-}
-
-const _deaf = 57347
-
-// NewEmptyExpr constructs a new empty expression.
-func NewEmptyExpr() Expression { return EmptyExpr{} }
-func _efed(_afa, _eccc float64, _dcd, _ddb int) float64 {
-	_faee := _cdb(_afa)
-	_adfa := _cdb(_eccc)
-	if _ddb == 1 {
-		_aecc := _aed(_faee, _adfa, _dcd, 1)
-		_dcdf := _aecc.AddDate(0, 12/_dcd, 0)
-		return _bed(_aecc, _dcdf, _ddb)
-	}
-	return float64(_ccee(0, _ddb)) / float64(_dcd)
-}
-
-// Eval evaluates and returns the result of an empty expression.
-func (_cgg EmptyExpr) Eval(ctx Context, ev Evaluator) Result { return MakeEmptyResult() }
-
-// IfNA is an implementation of the Excel IFNA() function. It takes two arguments.
-func IfNA(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("I\u0046\u004e\u0041\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
-	}
-	if args[0].Type == ResultTypeError && args[0].ValueString == "\u0023\u004e\u002f\u0041" {
-		return args[1]
-	}
-	return args[0]
-}
-
-// AsNumber attempts to intepret a string cell value as a number. Upon success,
-// it returns a new number result, upon  failure it returns the original result.
-// This is used as functions return strings that can then act like number (e.g.
-// LEFT(1.2345,3) + LEFT(1.2345,3) = 2.4)
-func (_gaagf Result) AsNumber() Result {
-	if _gaagf.Type == ResultTypeString {
-		_fggbe, _gcefd := _dd.ParseFloat(_gaagf.ValueString, 64)
-		if _gcefd == nil {
-			return MakeNumberResult(_fggbe)
-		}
-	}
-	if _gaagf.Type == ResultTypeEmpty {
-		return MakeNumberResult(0)
-	}
-	return _gaagf
-}
-
-// Update returns the same object as updating sheet references does not affect SheetPrefixExpr.
-func (_afdae SheetPrefixExpr) Update(q *_ef.UpdateQuery) Expression { return _afdae }
-
-// String returns a string representation for Negate.
-func (_cdfbf Negate) String() string { return "\u002d" + _cdfbf._ebfdf.String() }
-
-// Average implements the AVERAGE function. It differs slightly from Excel (and
-// agrees with LibreOffice) in that boolean values are counted. As an example,
-// AVERAGE of two cells containing TRUE & FALSE is 0.5 in LibreOffice and
-// #DIV/0! in Excel. gooffice will return 0.5 in this case.
-func Average(args []Result) Result {
-	_bfgag, _bcfg := _feca(args, false)
-	if _bcfg == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0041\u0056\u0045\u0052AG\u0045\u0020\u0064\u0069\u0076\u0069\u0064\u0065\u0020\u0062\u0079\u0020\u007a\u0065r\u006f")
-	}
-	return MakeNumberResult(_bfgag / _bcfg)
-}
-
-var InvalidReferenceContext = &ivr{}
-
-// Odd is an implementation of the Excel ODD() that rounds a number to the
-// nearest odd integer.
-func Odd(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("O\u0044\u0044\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006f\u006ee\u0020\u0061\u0072g\u0075m\u0065\u006e\u0074")
-	}
-	_bedg := args[0].AsNumber()
-	if _bedg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004f\u0044\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_bgecb := _cd.Signbit(_bedg.ValueNumber)
-	_aecbg, _ddgeb := _cd.Modf((_bedg.ValueNumber - 1) / 2)
-	_agcg := _aecbg*2 + 1
-	if _ddgeb != 0 {
-		if !_bgecb {
-			_agcg += 2
-		} else {
-			_agcg -= 2
-		}
-	}
-	return MakeNumberResult(_agcg)
-}
-
-// Eval evaluates and returns the result of an error expression.
-func (_eea Error) Eval(ctx Context, ev Evaluator) Result { return MakeErrorResult(_eea._aebf) }
-
-// String returns a string representation of ConstArrayExpr.
-func (_dda ConstArrayExpr) String() string { return "" }
-
-const _eaafg = 1
-
-var _faf = map[string]*_gd.Regexp{}
-
-// EmptyExpr is an empty expression.
-type EmptyExpr struct{}
-
-// Reference returns a string reference value to a range with prefix.
-func (_cccd PrefixRangeExpr) Reference(ctx Context, ev Evaluator) Reference {
-	_ffccd := _cccd._aecbe.Reference(ctx, ev)
-	_abage := _cccd._acdg.Reference(ctx, ev)
-	_dfab := _cccd._adeff.Reference(ctx, ev)
-	if _ffccd.Type == ReferenceTypeSheet && _abage.Type == ReferenceTypeCell && _dfab.Type == ReferenceTypeCell {
-		return MakeRangeReference(_ddcfc(_ffccd, _abage, _dfab))
-	}
-	return ReferenceInvalid
-}
-
-// VerticalRange is a range expression that when evaluated returns a list of Results from references like AA:IJ (all cells from columns AA to IJ).
-type VerticalRange struct{ _ccdcd, _ggfec string }
-
-var _bfcgd = [...]int{123, -1000, -1000, 74, 163, 103, 163, 163, -1000, -1000, -1000, -1000, 163, -1000, -1000, -1000, -1000, -1000, -12, 106, -1000, -1000, 143, -1000, -1000, -1000, -1000, -1000, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 163, 74, 163, 163, 6, -28, 74, -15, -15, 60, 10, -14, -1000, -1000, -1000, 7, -1000, 74, -15, -15, -23, -23, -1000, -8, -8, -8, -8, -8, -8, -4, 33, -1000, 163, 163, -1000, -1000, 10, -1000, 163, -1000, -28, 74, -1000, -1000, 74}
-
-// Eval evaluates a range with prefix returning a list of results or an error.
-func (_aagdf PrefixRangeExpr) Eval(ctx Context, ev Evaluator) Result {
-	_ggfd := _aagdf._aecbe.Reference(ctx, ev)
-	_fbade := _aagdf._acdg.Reference(ctx, ev)
-	_cbgee := _aagdf._adeff.Reference(ctx, ev)
-	switch _ggfd.Type {
-	case ReferenceTypeSheet:
-		if _eadf(_ggfd, ctx) {
-			return MakeErrorResultType(ErrorTypeName, _cb.Sprintf("\u0053h\u0065e\u0074\u0020\u0025\u0073\u0020n\u006f\u0074 \u0066\u006f\u0075\u006e\u0064", _ggfd.Value))
-		}
-		_bege := _ddcfc(_ggfd, _fbade, _cbgee)
-		if _fbade.Type == ReferenceTypeCell && _cbgee.Type == ReferenceTypeCell {
-			if _ggagc, _fgae := ev.GetFromCache(_bege); _fgae {
-				return _ggagc
-			} else {
-				_eeaae := _bgggd(ctx.Sheet(_ggfd.Value), ev, _fbade.Value, _cbgee.Value)
-				ev.SetCache(_bege, _eeaae)
-				return _eeaae
-			}
-		}
-		return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072a\u006e\u0067\u0065\u0020" + _bege)
-	default:
-		return MakeErrorResult(_cb.Sprintf("\u006e\u006f\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0020\u0066\u006f\u0072\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _ggfd.Type))
-	}
-}
-
-var _eceb = [...]int{-1, 1, 1, -1, -2, 0}
-
-func _eabc(_gfcd int) bool {
-	if _gfcd == _gfcd/400*400 {
-		return true
-	}
-	if _gfcd == _gfcd/100*100 {
-		return false
-	}
-	return _gfcd == _gfcd/4*4
-}
-
-type cmpResult int8
-
-// Ceiling is an implementation of the CEILING function which
-// returns the ceiling of a number.
-func Ceiling(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("C\u0045\u0049\u004c\u0049\u004e\u0047\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006ee \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	if len(args) > 2 {
-		return MakeErrorResult("\u0043\u0045\u0049\u004c\u0049\u004e\u0047\u0028\u0029\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020\u0061\u0074\u0020\u006d\u006f\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_efaab := args[0].AsNumber()
-	if _efaab.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066i\u0072\u0073t\u0020\u0061\u0072\u0067u\u006d\u0065\u006et\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004c\u0049NG\u0028\u0029\u0020m\u0075\u0073t\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006db\u0065\u0072")
-	}
-	_daga := float64(1)
-	if _efaab.ValueNumber < 0 {
-		_daga = -1
-	}
-	if len(args) > 1 {
-		_dgecd := args[1].AsNumber()
-		if _dgecd.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0073e\u0063\u006fn\u0064\u0020\u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020t\u006f\u0020\u0043\u0045\u0049\u004cI\u004e\u0047\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062e\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-		}
-		_daga = _dgecd.ValueNumber
-	}
-	if _daga < 0 && _efaab.ValueNumber > 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u006e\u0065\u0067\u0061\u0074\u0069v\u0065\u0020\u0073\u0069\u0067\u0020\u0074\u006f\u0020\u0043\u0045\u0049\u004cI\u004e\u0047\u0028\u0029\u0020\u0069\u006ev\u0061\u006c\u0069\u0064")
-	}
-	if len(args) == 1 {
-		return MakeNumberResult(_cd.Ceil(_efaab.ValueNumber))
-	}
-	_afdce := _efaab.ValueNumber
-	_afdce, _cfgb := _cd.Modf(_afdce / _daga)
-	if _cfgb > 0 {
-		_afdce++
-	}
-	return MakeNumberResult(_afdce * _daga)
-}
-
-// Reference returns an invalid reference for FunctionCall.
-func (_dcccb FunctionCall) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// Fact is an implementation of the excel FACT function which returns the
-// factorial of a positive numeric input.
-func Fact(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("F\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_bfeab := args[0].AsNumber()
-	if _bfeab.Type != ResultTypeNumber {
-		return MakeErrorResult("F\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	if _bfeab.ValueNumber < 0 {
-		return MakeErrorResult("\u0046\u0041\u0043\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u006f\u006e\u006c\u0079\u0020\u0070\u006f\u0073\u0069t\u0069\u0076\u0065\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	return MakeNumberResult(_gfbce(_bfeab.ValueNumber))
-}
-
-// Proper is an implementation of the Excel PROPER function that returns a copy
-// of the string with each word capitalized.
-func Proper(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("P\u0052\u004f\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006eg \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_efegf := args[0].AsString()
-	if _efegf.Type != ResultTypeString {
-		return MakeErrorResult("P\u0052\u004f\u0050\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073i\u006e\u0067\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006eg \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_eecab := _ca.Buffer{}
-	_fcefa := false
-	for _, _cdeg := range _efegf.ValueString {
-		if !_fcefa && _d.IsLetter(_cdeg) {
-			_eecab.WriteRune(_d.ToUpper(_cdeg))
-		} else {
-			_eecab.WriteRune(_d.ToLower(_cdeg))
-		}
-		_fcefa = _d.IsLetter(_cdeg)
-	}
-	return MakeStringResult(_eecab.String())
-}
-
-// String returns a string representation of a horizontal range with prefix.
-func (_ddde PrefixHorizontalRange) String() string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0064\u003a\u0025\u0064", _ddde._edfe.String(), _ddde._ddaba, _ddde._aageg)
-}
-
-const _gdgc = 2
-
-// ReferenceType is a type of reference
-//go:generate stringer -type=ReferenceType
-type ReferenceType byte
-
-func _dgdbf(_acge []Result, _aegc rmode) Result {
-	if len(_acge) != 2 {
-		return MakeErrorResult("\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_dbfef := _acge[0].AsNumber()
-	if _dbfef.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_cgga := _acge[1].AsNumber()
-	if _cgga.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_fdgd := _cgga.ValueNumber
-	_adbcf := _dbfef.ValueNumber
-	_gacaf := 1.0
-	if _fdgd > 0 {
-		_gacaf = _cd.Pow(1/10.0, _fdgd)
-	} else {
-		_gacaf = _cd.Pow(10.0, -_fdgd)
-	}
-	_adbcf, _fafda := _cd.Modf(_adbcf / _gacaf)
-	switch _aegc {
-	case _edeab:
-		const _edgb = 0.499999999
-		if _fafda >= _edgb {
-			_adbcf++
-		} else if _fafda <= -_edgb {
-			_adbcf--
-		}
-	case _acfd:
-	case _cdec:
-		if _fafda > 0 {
-			_adbcf++
-		} else if _fafda < 0 {
-			_adbcf--
-		}
-	}
-	return MakeNumberResult(_adbcf * _gacaf)
-}
-
-var _eebg = []ri{{1000, "\u004d"}, {999, "\u0049\u004d"}, {995, "\u0056\u004d"}, {990, "\u0058\u004d"}, {950, "\u004c\u004d"}, {900, "\u0043\u004d"}, {500, "\u0044"}, {499, "\u0049\u0044"}, {495, "\u0056\u0044"}, {490, "\u0058\u0044"}, {450, "\u004c\u0044"}, {400, "\u0043\u0044"}, {100, "\u0043"}, {99, "\u0049\u0043"}, {90, "\u0058\u0043"}, {50, "\u004c"}, {45, "\u0056\u004c"}, {40, "\u0058\u004c"}, {10, "\u0058"}, {9, "\u0049\u0058"}, {5, "\u0056"}, {4, "\u0049\u0056"}, {1, "\u0049"}}
-
-func _ddcfc(_beecd, _bdcd, _cccge Reference) string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _beecd.Value, _bdcd.Value, _cccge.Value)
-}
-func _egcf(_fagf float64) bool { return _fagf == 1 || _fagf == 2 || _fagf == 4 }
-
-// NewPrefixHorizontalRange constructs a new full rows range with prefix.
-func NewPrefixHorizontalRange(pfx Expression, v string) Expression {
-	_gcdd := _ea.Split(v, "\u003a")
-	if len(_gcdd) != 2 {
-		return nil
-	}
-	_ceeeec, _ := _dd.Atoi(_gcdd[0])
-	_aeag, _ := _dd.Atoi(_gcdd[1])
-	if _ceeeec > _aeag {
-		_ceeeec, _aeag = _aeag, _ceeeec
-	}
-	return PrefixHorizontalRange{_edfe: pfx, _ddaba: _ceeeec, _aageg: _aeag}
-}
-
-// Median implements the MEDIAN function that returns the median of a range of
-// values.
-func Median(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u004d\u0045D\u0049\u0041\u004e\u0020r\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020l\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_bafb := _fegcb(args)
-	_e.Float64s(_bafb)
-	var _gbda float64
-	if len(_bafb)%2 == 0 {
-		_gbda = (_bafb[len(_bafb)/2-1] + _bafb[len(_bafb)/2]) / 2
-	} else {
-		_gbda = _bafb[len(_bafb)/2]
-	}
-	return MakeNumberResult(_gbda)
-}
-
-var _dgfa = [...]int{0, 7, 3, 3, 3, 8, 8, 8, 8, 1, 1, 1, 2, 2, 2, 2, 2, 14, 15, 15, 17, 17, 4, 4, 4, 13, 5, 6, 6, 6, 6, 6, 6, 6, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 9, 9, 9, 16, 16, 11, 10, 10}
-
-func _fe(_efa BinOpType, _ce, _fc [][]Result) Result {
-	_cdc := [][]Result{}
-	for _cac := range _ce {
-		_ff := _gc(_efa, _ce[_cac], _fc[_cac])
-		if _ff.Type == ResultTypeError {
-			return _ff
-		}
-		_cdc = append(_cdc, _ff.ValueList)
-	}
-	return MakeArrayResult(_cdc)
-}
-
-// Lookup implements the LOOKUP function that returns a matching value from a
-// column, or from the same index in a second column.
-func Lookup(args []Result) Result {
-	if len(args) < 2 {
-		return MakeErrorResult("\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074 \u0074\u0077\u006f\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	if len(args) > 3 {
-		return MakeErrorResult("\u004c\u004f\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0061\u0074\u0020\u006do\u0073\u0074\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_fdgg := args[0]
-	_aefga := args[1]
-	if _aefga.Type != ResultTypeArray && _aefga.Type != ResultTypeList {
-		return MakeErrorResult("\u0056\u004cO\u004f\u004b\u0055\u0050\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_gaef := _feabe(_aefga)
-	_edbg := -1
-	for _eaegd, _dbege := range _gaef {
-		if _fdacce(_fdgg, _dbege, false, false) == _gabf {
-			_edbg = _eaegd
-		}
-	}
-	if _edbg == -1 {
-		return MakeErrorResultType(ErrorTypeNA, "\u004c\u004f\u004f\u004bUP\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075n\u0064")
-	}
-	_daca := _gaef
-	if len(args) == 3 {
-		_daca = _feabe(args[2])
-	}
-	if _edbg < 0 || _edbg >= len(_daca) {
-		return MakeErrorResultType(ErrorTypeNA, "\u004c\u004f\u004f\u004bUP\u0020\u006e\u006f\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0066\u006f\u0075n\u0064")
-	}
-	return _daca[_edbg]
-}
-
-// ISTEXT is an implementation of the Excel ISTEXT() function.
-func IsText(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u0054EX\u0054\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070t\u0073 \u0061 \u0073i\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	return MakeBoolResult(args[0].Type == ResultTypeString)
-}
-func LexReader(r _bg.Reader) chan *node {
-	_bagbb := NewLexer()
-	go _bagbb.lex(r)
-	return _bagbb._aabcee
-}
-
-// Reference returns a string reference value to a horizontal range.
-func (_fbegc HorizontalRange) Reference(ctx Context, ev Evaluator) Reference {
-	return Reference{Type: ReferenceTypeHorizontalRange, Value: _fbegc.horizontalRangeReference()}
-}
-
-// Mround is an implementation of the Excel MROUND function.  It is not a
-// generic rounding function and has some oddities to match Excel's behavior.
-func Mround(args []Result) Result {
-	if len(args) != 2 {
-		return MakeErrorResult("\u004d\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0077o\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_cdab := args[0].AsNumber()
-	if _cdab.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006de\u006e\u0074\u0020\u0074o\u0020\u004d\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_eaggb := float64(1)
-	_feda := args[1].AsNumber()
-	if _feda.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0073e\u0063\u006fn\u0064\u0020\u0061\u0072g\u0075\u006d\u0065n\u0074\u0020\u0074\u006f\u0020\u004d\u0052\u004f\u0055ND\u0028\u0029\u0020m\u0075\u0073t\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006db\u0065\u0072")
-	}
-	_eaggb = _feda.ValueNumber
-	if _eaggb < 0 && _cdab.ValueNumber > 0 || _eaggb > 0 && _cdab.ValueNumber < 0 {
-		return MakeErrorResult("\u004d\u0052\u004fUN\u0044\u0028\u0029\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020s\u0069g\u006e\u0073\u0020\u006d\u0075\u0073\u0074\u0020\u006d\u0061\u0074\u0063\u0068")
-	}
-	_acgc := _cdab.ValueNumber
-	_acgc, _cbcg := _cd.Modf(_acgc / _eaggb)
-	if _cd.Trunc(_cbcg+0.5) > 0 {
-		_acgc++
-	}
-	return MakeNumberResult(_acgc * _eaggb)
-}
-
-const _ddfde = -1000
-const (
-	_edeab rmode = iota
-	_acfd
-	_cdec
-)
-
-// ISREF is an implementation of the Excel ISREF() function.
-func IsRef(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0049\u0053\u0052\u0045\u0046\u0028)\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	return MakeBoolResult(ev.LastEvalIsRef())
-}
-
-// Dollarde implements the Excel DOLLARDE function.
-func Dollarde(args []Result) Result {
-	_bgfa, _gbdf, _cded := _aagg(args, "\u0044\u004f\u004c\u004c\u0041\u0052\u0044\u0045")
-	if _cded.Type == ResultTypeError {
-		return _cded
-	}
-	if _gbdf < 1 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0044\u004f\u004c\u004c\u0041\u0052\u0044\u0045\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0072a\u0063t\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0065\u0071\u0075\u0061\u006c\u0020\u006f\u0072 \u006d\u006f\u0072\u0065\u0020\u0074\u0068\u0061\u006e\u0020\u0031")
-	}
-	if _bgfa == 0 {
-		return MakeNumberResult(0)
-	}
-	_ddcf := _bgfa < 0
-	if _ddcf {
-		_bgfa = -_bgfa
-	}
-	_bdfc := args[0].Value()
-	_acef := _ea.Split(_bdfc, "\u002e")
-	_ebbcb := float64(int(_bgfa))
-	_agbg := _acef[1]
-	_feef := len(_agbg)
-	_dbgb := int(_cd.Log10(_gbdf)) + 1
-	_bcda := float64(_dbgb - _feef)
-	_agad, _bacc := _dd.ParseFloat(_agbg, 64)
-	if _bacc != nil {
-		return MakeErrorResult("I\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0066\u0072\u0061\u0063\u0074\u0069\u006f\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006fr \u0044\u004f\u004cL\u0041R\u0044\u0045")
-	}
-	_agad *= _cd.Pow(10, _bcda)
-	_ffebg := _ebbcb + _agad/_gbdf
-	if _ddcf {
-		_ffebg = -_ffebg
-	}
-	return MakeNumberResult(_ffebg)
-}
-
-var _ggae []byte = []byte{0, 1, 2, 1, 11, 1, 12, 1, 13, 1, 14, 1, 15, 1, 16, 1, 17, 1, 18, 1, 19, 1, 20, 1, 21, 1, 22, 1, 23, 1, 24, 1, 25, 1, 26, 1, 27, 1, 28, 1, 29, 1, 30, 1, 31, 1, 32, 1, 33, 1, 34, 1, 35, 1, 36, 1, 37, 1, 38, 1, 39, 1, 40, 1, 41, 1, 42, 1, 43, 2, 0, 1, 2, 3, 4, 2, 3, 5, 2, 3, 6, 2, 3, 7, 2, 3, 8, 2, 3, 9, 2, 3, 10}
-var _dfc float64 = 25569.0
-
-// MakeEmptyResult is ued when parsing an empty argument.
-func MakeEmptyResult() Result { return Result{Type: ResultTypeEmpty} }
-
-var _fagea = [...]int{-1000, -7, -3, -1, 27, 18, 22, 23, -2, -8, -4, -9, 20, -14, 10, 11, 12, 13, -5, -13, -6, -12, 17, 16, 15, 9, 4, 5, 22, 23, 24, 25, 26, 28, 29, 30, 31, 27, 32, 35, -1, 18, 27, -15, -17, -1, -1, -1, -1, 33, -5, 4, 5, 21, -16, -11, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19, 36, 34, 21, -5, 33, 21, 34, 19, -17, -1, -5, -10, -1}
-
-// Reference returns an invalid reference for EmptyExpr.
-func (_dac EmptyExpr) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// Accrintm implements the Excel ACCRINTM function.
-func Accrintm(args []Result) Result {
-	_cbcf := len(args)
-	if _cbcf != 4 && _cbcf != 5 {
-		return MakeErrorResult("A\u0043\u0043\u0052\u0049\u004e\u0054\u004d\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066o\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
-	}
-	_decd, _bggg := _bgg(args[0], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d")
-	if _bggg.Type == ResultTypeError {
-		return _bggg
-	}
-	_afca, _bggg := _bgg(args[1], "\u0073e\u0074t\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065", "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d")
-	if _bggg.Type == ResultTypeError {
-		return _bggg
-	}
-	if _decd >= _afca {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049\u0073\u0073\u0075\u0065\u0020d\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0065\u0061\u0072\u006c\u0069\u0065r\u0020\u0074\u0068\u0061\u006e\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065n\u0074 \u0064\u0061\u0074\u0065")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0041C\u0043\u0052I\u004e\u0054\u004d\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020to\u0020\u0062\u0065 \u006e\u0075m\u0062\u0065\u0072\u0020\u0061\u0072g\u0075\u006de\u006e\u0074")
-	}
-	_faeb := args[2].ValueNumber
-	if _faeb <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0041\u0043\u0043\u0052\u0049\u004e\u0054\u004d\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061t\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0041\u0043\u0043\u0052\u0049\u004e\u0054M\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0070\u0061\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cba := args[3].ValueNumber
-	if _cba <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0041\u0043C\u0052\u0049\u004e\u0054\u004d \u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0061\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_baeg := 0
-	if _cbcf == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0041C\u0043\u0052I\u004e\u0054\u004d \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_baeg = int(args[4].ValueNumber)
-		if !_dca(_baeg) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0041\u0043\u0043R\u0049\u004e\u0054\u004d")
-		}
-	}
-	_gfdg, _bggg := _bgae(_decd, _afca, _baeg)
-	if _bggg.Type == ResultTypeError {
-		return _bggg
-	}
-	return MakeNumberResult(_cba * _faeb * _gfdg)
-}
-
-// Coupncd implements the Excel COUPNCD function.
-func Coupncd(args []Result) Result {
-	_bbgf, _beff := _gcbc(args, "\u0043O\u0055\u0050\u004e\u0043\u0044")
-	if _beff.Type == ResultTypeError {
-		return _beff
-	}
-	_ccaa := _cdb(_bbgf._bce)
-	_fbba := _cdb(_bbgf._dgf)
-	_adec := _bbgf._fdef
-	_aebb := _bagf(_ccaa, _fbba, _adec)
-	_age, _cefcc, _cgeb := _aebb.Date()
-	return MakeNumberResult(_decg(_age, int(_cefcc), _cgeb))
-}
-func _cdbdb(_gcbb Result, _fgde int) []Result {
-	_dggce := []Result{}
-	switch _gcbb.Type {
-	case ResultTypeList:
-		_fedf := _gcbb.ValueList
-		_efabe := len(_fedf)
-		for _bded := 0; _bded < _fgde; _bded++ {
-			if _bded < _efabe {
-				_dggce = append(_dggce, _fedf[_bded])
-			} else {
-				_dggce = append(_dggce, MakeErrorResultType(ErrorTypeNA, ""))
-			}
-		}
-	case ResultTypeNumber, ResultTypeString, ResultTypeError, ResultTypeEmpty:
-		for _ffgb := 0; _ffgb < _fgde; _ffgb++ {
-			_dggce = append(_dggce, _gcbb)
-		}
-	}
-	return _dggce
-}
-
-// Eval evaluates and returns the result of a constant array expression.
-func (_cga ConstArrayExpr) Eval(ctx Context, ev Evaluator) Result {
-	_agd := [][]Result{}
-	for _, _eac := range _cga._cdg {
-		_bda := []Result{}
-		for _, _gba := range _eac {
-			_bda = append(_bda, _gba.Eval(ctx, ev))
-		}
-		_agd = append(_agd, _bda)
-	}
-	return MakeArrayResult(_agd)
-}
-func _bfe(_gecc string) (int, int, float64, bool, bool, Result) {
-	_ccc := ""
-	_cgfb := []string{}
-	for _edb, _fcgd := range _faf {
-		_cgfb = _fcgd.FindStringSubmatch(_gecc)
-		if len(_cgfb) > 1 {
-			_ccc = _edb
-			break
-		}
-	}
-	if _ccc == "" {
-		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-	}
-	_bcfa := _cgfb[1] == ""
-	_cgfb = _cgfb[49:]
-	_egfb := len(_cgfb)
-	_acaa := _cgfb[_egfb-1]
-	_ffdd := _acaa == "\u0061\u006d"
-	_dfe := _acaa == "\u0070\u006d"
-	var _ecae, _dcf int
-	var _gcd float64
-	var _fdac error
-	switch _ccc {
-	case "\u0068\u0068":
-		_ecae, _fdac = _dd.Atoi(_cgfb[0])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_dcf = 0
-		_gcd = 0
-	case "\u0068\u0068\u003am\u006d":
-		_ecae, _fdac = _dd.Atoi(_cgfb[0])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_dcf, _fdac = _dd.Atoi(_cgfb[2])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_gcd = 0
-	case "\u006d\u006d\u003as\u0073":
-		_ecae = 0
-		_dcf, _fdac = _dd.Atoi(_cgfb[0])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_gcd, _fdac = _dd.ParseFloat(_cgfb[2], 64)
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-	case "\u0068\u0068\u003a\u006d\u006d\u003a\u0073\u0073":
-		_ecae, _fdac = _dd.Atoi(_cgfb[0])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_dcf, _fdac = _dd.Atoi(_cgfb[2])
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-		_gcd, _fdac = _dd.ParseFloat(_cgfb[4], 64)
-		if _fdac != nil {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		}
-	}
-	if _dcf >= 60 {
-		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-	}
-	if _ffdd || _dfe {
-		if _ecae > 12 || _gcd >= 60 {
-			return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-		} else if _ecae == 12 {
-			_ecae = 0
-		}
-	} else if _ecae >= 24 || _gcd >= 10000 {
-		return 0, 0, 0, false, false, MakeErrorResultType(ErrorTypeValue, _gad)
-	}
-	return _ecae, _dcf, _gcd, _dfe, _bcfa, _fcc
-}
-
-// Eval evaluates and returns the result of a Negate expression.
-func (_aebac Negate) Eval(ctx Context, ev Evaluator) Result {
-	_cfgg := _aebac._ebfdf.Eval(ctx, ev)
-	if _cfgg.Type == ResultTypeNumber {
-		return MakeNumberResult(-_cfgg.ValueNumber)
-	}
-	return MakeErrorResult("\u004e\u0045\u0047A\u0054\u0045\u0020\u0065x\u0070\u0065\u0063\u0074\u0065\u0064\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-}
-
-// String returns a string representation of a vertical range.
-func (_efbaa VerticalRange) String() string { return _efbaa.verticalRangeReference() }
-
-// Eval evaluates and returns a boolean.
-func (_fde Bool) Eval(ctx Context, ev Evaluator) Result { return MakeBoolResult(_fde._cf) }
-
-type Reference struct {
-	Type  ReferenceType
-	Value string
-}
-
-// Ispmt implements the Excel ISPMT function.
-func Ispmt(args []Result) Result {
-	if len(args) != 4 {
-		return MakeErrorResult("\u0049\u0053P\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u006f\u0075\u0072\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_abec := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072e\u0071\u0075\u0069r\u0065\u0073\u0020\u0070e\u0072\u0069\u006f\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fefe := args[1].ValueNumber
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0065\u0072\u0069o\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_ddda := args[2].ValueNumber
-	if _ddda <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0049S\u0050\u004d\u0054\u0020\u0072\u0065\u0071ui\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020p\u0065\u0072i\u006f\u0064\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006eu\u006d\u0062er\u0020\u0061\u0072g\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0049\u0053\u0050\u004d\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0065s\u0065\u006e\u0074\u0020\u0076\u0061\u006cu\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_bbed := args[3].ValueNumber
-	return MakeNumberResult(_bbed * _abec * (_fefe/_ddda - 1))
-}
-func _gecg(_fgfa int) string {
-	if _fgfa >= 1 && _fgfa-1 < len(_bgbcg) {
-		if _bgbcg[_fgfa-1] != "" {
-			return _bgbcg[_fgfa-1]
-		}
-	}
-	return _cb.Sprintf("\u0074\u006f\u006b\u002d\u0025\u0076", _fgfa)
-}
-
-// Reference returns an invalid reference for Number.
-func (_dbbbe Number) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-
-// Int is an implementation of the Excel INT() function that rounds a number
-// down to an integer.
-func Int(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("I\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_ffeg := args[0].AsNumber()
-	if _ffeg.Type != ResultTypeNumber {
-		return MakeErrorResult("I\u004e\u0054\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069n\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067u\u006de\u006e\u0074")
-	}
-	_daac, _ebdb := _cd.Modf(_ffeg.ValueNumber)
-	if _ebdb < 0 {
-		_daac--
-	}
-	return MakeNumberResult(_daac)
-}
-
-// MaxIfs implements the MAXIFS function.
-func MaxIfs(args []Result) Result {
-	_gbdga := _cafb(args, true, "\u004d\u0041\u0058\u0049\u0046\u0053")
-	if _gbdga.Type != ResultTypeEmpty {
-		return _gbdga
-	}
-	_deeda := _egec(args[1:])
-	_cdbfb := -_cd.MaxFloat64
-	_bdded := _dacf(args[0])
-	for _, _ceea := range _deeda {
-		_cfcbc := _bdded[_ceea._fedb][_ceea._ggafd].ValueNumber
-		if _cdbfb < _cfcbc {
-			_cdbfb = _cfcbc
-		}
-	}
-	if _cdbfb == -_cd.MaxFloat64 {
-		_cdbfb = 0
-	}
-	return MakeNumberResult(float64(_cdbfb))
-}
-
-// NA is an implementation of the Excel NA() function that just returns the #N/A! error.
-func NA(args []Result) Result {
-	if len(args) != 0 {
-		return MakeErrorResult("\u004eA\u0028\u0029\u0020\u0061c\u0063\u0065\u0070\u0074\u0073 \u006eo\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s")
-	}
-	return MakeErrorResultType(ErrorTypeNA, "")
-}
-
-// True is an implementation of the Excel TRUE() function.  It takes no
-// arguments.
-func True(args []Result) Result {
-	if len(args) != 0 {
-		return MakeErrorResult("\u0054\u0052\u0055E \u0074\u0061\u006b\u0065\u0073\u0020\u006e\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	return MakeBoolResult(true)
-}
-func _bcad(_dcdd, _aafg float64) float64 {
-	_dcdd = _cd.Trunc(_dcdd)
-	_aafg = _cd.Trunc(_aafg)
-	if _dcdd == 0 {
-		return _aafg
-	}
-	if _aafg == 0 {
-		return _dcdd
-	}
-	for _dcdd != _aafg {
-		if _dcdd > _aafg {
-			_dcdd = _dcdd - _aafg
-		} else {
-			_aafg = _aafg - _dcdd
-		}
-	}
-	return _dcdd
-}
-
-const (
-	ReferenceTypeInvalid ReferenceType = iota
-	ReferenceTypeCell
-	ReferenceTypeHorizontalRange
-	ReferenceTypeVerticalRange
-	ReferenceTypeNamedRange
-	ReferenceTypeRange
-	ReferenceTypeSheet
-)
-
-// IsDBCS returns false for the invalid reference context.
-func (_eefbg *ivr) IsDBCS() bool { return false }
-
-// LookupFunction looks up and returns a standard function or nil.
-func LookupFunction(name string) Function {
-	_febda.Lock()
-	defer _febda.Unlock()
-	if _eddae, _fadfcg := _deffb[name]; _fadfcg {
-		return _eddae
-	}
-	return nil
-}
-
-// Update updates references in the Range after removing a row/column.
-func (_acbb Range) Update(q *_ef.UpdateQuery) Expression {
-	_bbgd := _acbb
-	if q.UpdateCurrentSheet {
-		_bbgd._bgaad = _acbb._bgaad.Update(q)
-		_bbgd._eeebc = _acbb._eeebc.Update(q)
-	}
-	return _bbgd
-}
-
-// Eval evaluates and returns the result of a sheet expression.
-func (_ebbd SheetPrefixExpr) Eval(ctx Context, ev Evaluator) Result {
-	return MakeErrorResult("\u0073\u0068\u0065\u0065\u0074\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065r\u0020\u0062\u0065\u0020\u0065v\u0061\u006cu\u0061\u0074\u0065\u0064")
-}
-func _bed(_gef, _dgd _ee.Time, _feebd int) float64 {
-	if _gef.After(_dgd) {
-		_gef, _dgd = _dgd, _gef
-	}
-	_ecaec := 0
-	_bfga, _gege, _fdec := _gef.Date()
-	_efda, _gac, _cdgc := _dgd.Date()
-	_ecad, _fbb := int(_gege), int(_gac)
-	_acf, _gcdf := _fbga(_bfga, _ecad, _fdec, _feebd), _fbga(_efda, _fbb, _cdgc, _feebd)
-	if !_bcg(_feebd) {
-		return _decg(_efda, _fbb, _gcdf) - _decg(_bfga, _ecad, _acf)
-	}
-	if _feebd == 0 {
-		if (_ecad == 2 || _acf < 30) && _cdgc == 31 {
-			_gcdf = 31
-		} else if _fbb == 2 && _gcdf == _baf(_efda, _fbb) {
-			_gcdf = _baf(_efda, 2)
-		}
-	} else {
-		if _ecad == 2 && _acf == 30 {
-			_acf = _baf(_bfga, 2)
-		}
-		if _fbb == 2 && _gcdf == 30 {
-			_gcdf = _baf(_efda, 2)
-		}
-	}
-	if _bfga < _efda || (_bfga == _efda && _ecad < _fbb) {
-		_ecaec = 30 - _acf + 1
-		_fdec = 1
-		_acf = 1
-		_bfb := _ee.Date(_bfga, _ee.Month(_ecad), _fdec, 0, 0, 0, 0, _ee.UTC).AddDate(0, 1, 0)
-		if _bfb.Year() < _efda {
-			_ecaec += _abgf(_bfb.Year(), int(_bfb.Month()), 12, _feebd)
-			_bfb = _bfb.AddDate(0, 13-int(_bfb.Month()), 0)
-			_ecaec += _cgb(_bfb.Year(), _efda-1, _feebd)
-		}
-		_ecaec += _abgf(_efda, int(_bfb.Month()), _fbb-1, _feebd)
-		_bfb = _bfb.AddDate(0, _fbb-int(_bfb.Month()), 0)
-		_ecad = _bfb.Day()
-	}
-	_ecaec += _gcdf - _acf
-	if _ecaec > 0 {
-		return float64(_ecaec)
-	} else {
-		return 0
-	}
-}
-
-// Update updates references in the PrefixVerticalRange after removing a row/column.
-func (_begb PrefixVerticalRange) Update(q *_ef.UpdateQuery) Expression {
-	if q.UpdateType == _ef.UpdateActionRemoveColumn {
-		_gegda := _begb
-		_bfegg := _begb._feccb.String()
-		if _bfegg == q.SheetToUpdate {
-			_ebdda := q.ColumnIdx
-			_gegda._gadf = _dg(_begb._gadf, _ebdda)
-			_gegda._agbc = _dg(_begb._agbc, _ebdda)
-		}
-		return _gegda
-	}
-	return _begb
-}
-func _fbfa(_debfbg, _baccg Reference) string {
-	return _cb.Sprintf("\u0025\u0073\u003a%\u0073", _debfbg.Value, _baccg.Value)
-}
-
-// Eval evaluates a range returning a list of results or an error.
-func (_cbbde Range) Eval(ctx Context, ev Evaluator) Result {
-	_ccec := _cbbde._bgaad.Reference(ctx, ev)
-	_fbbef := _cbbde._eeebc.Reference(ctx, ev)
-	_begea := _fbfa(_ccec, _fbbef)
-	if _ccec.Type == ReferenceTypeCell && _fbbef.Type == ReferenceTypeCell {
-		if _cgebe, _afebg := ev.GetFromCache(_begea); _afebg {
-			return _cgebe
-		} else {
-			_bfcbe := _bgggd(ctx, ev, _ccec.Value, _fbbef.Value)
-			ev.SetCache(_begea, _bfcbe)
-			return _bfcbe
-		}
-	}
-	return MakeErrorResult("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072a\u006e\u0067\u0065\u0020" + _begea)
-}
-
-// MakeListResult constructs a list result.
-func MakeListResult(list []Result) Result { return Result{Type: ResultTypeList, ValueList: list} }
-
-const _ecbfa = 57363
-
-// Right implements the Excel RIGHT(string,[n]) function which returns the
-// rightmost n characters.
-func Right(args []Result) Result {
-	_efbbc := 1
-	switch len(args) {
-	case 1:
-	case 2:
-		if args[1].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0052\u0049\u0047\u0048\u0054\u0020\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_efbbc = int(args[1].ValueNumber)
-		if _efbbc < 0 {
-			return MakeErrorResult("R\u0049\u0047\u0048\u0054\u0020\u0065x\u0070\u0065\u0063\u0074\u0065\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u003e\u003d \u0030")
-		}
-		if _efbbc == 0 {
-			return MakeStringResult("")
-		}
-	default:
-		return MakeErrorResult("\u0052\u0049\u0047HT\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type == ResultTypeList {
-		return MakeErrorResult("\u0052\u0049\u0047\u0048\u0054\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020c\u0061l\u006c\u0065\u0064\u0020\u006f\u006e\u0020\u0061\u0020\u0072\u0061\u006e\u0067\u0065")
-	}
-	_degb := args[0].Value()
-	_fdfa := len(_degb)
-	if _efbbc > _fdfa {
-		return MakeStringResult(_degb)
-	}
-	return MakeStringResult(_degb[_fdfa-_efbbc : _fdfa])
-}
-func _gec(_decb, _agc, _accd int) bool {
-	if _agc < 1 || _agc > 12 {
-		return false
-	}
-	if _accd < 1 {
-		return false
-	}
-	return _accd <= _baf(_decb, _agc)
 }
 
 // Averagea implements the AVERAGEA function, AVERAGEA counts cells that contain
 // text as a zero where AVERAGE ignores them entirely.
 func Averagea(args []Result) Result {
-	_cbggggc, _ddfbg := _feca(args, true)
-	if _ddfbg == 0 {
+	_ddead, _aagf := _gcdg(args, true)
+	if _aagf == 0 {
 		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0041\u0056\u0045\u0052AG\u0045\u0020\u0064\u0069\u0076\u0069\u0064\u0065\u0020\u0062\u0079\u0020\u007a\u0065r\u006f")
 	}
-	return MakeNumberResult(_cbggggc / _ddfbg)
+	return MakeNumberResult(_ddead / _aagf)
 }
-
-const _ggdcg = _ee.Millisecond * 1000
-
-// Xnpv implements the Excel XNPV function.
-func Xnpv(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("\u0058\u004eP\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006den\u0074\u0073")
+func _ggaf(_ffff []Result, _affga bool) Result {
+	_gfdg := "\u004d\u0041\u0058"
+	if _affga {
+		_gfdg = "\u004d\u0041\u0058\u0041"
 	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("X\u004e\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r \u0061\u0072\u0067u\u006de\u006e\u0074")
+	if len(_ffff) == 0 {
+		return MakeErrorResult(_gfdg + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0061\u0074\u0020\u006c\u0065\u0061s\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_gfgf := args[0].ValueNumber
-	if _gfgf <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0058\u004e\u0050\u0056\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073i\u0074\u0069\u0076\u0065")
-	}
-	_gdce, _fbbc := _adbcb(args[1], args[2], "\u0058\u004e\u0050\u0056")
-	if _fbbc.Type == ResultTypeError {
-		return _fbbc
-	}
-	_bccd := _gdce._gfbd
-	_ggfgf := _gdce._ggfb
-	_ccdca := 0.0
-	_ggcf := _ggfgf[0]
-	for _aeba, _dbgba := range _bccd {
-		_ccdca += _dbgba / _cd.Pow(1+_gfgf, (_ggfgf[_aeba]-_ggcf)/365)
-	}
-	return MakeNumberResult(_ccdca)
-}
-
-// Tbilleq implements the Excel TBILLEQ function.
-func Tbilleq(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("\u0054\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020t\u0068\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_dfdc, _gbab, _agab := _fcfd(args[0], args[1], "\u0054B\u0049\u004c\u004c\u0045\u0051")
-	if _agab.Type == ResultTypeError {
-		return _agab
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("T\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0064is\u0063\u006f\u0075\u006et\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cage := _gbab - _dfdc
-	if _cage > 365 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0045\u0051\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006d\u0061\u0074\u0075\u0072\u0069\u0074\u0079\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eo\u0074\u0020m\u006f\u0072e\u0020\u0074\u0068\u0061\u006e\u0020\u006f\u006e\u0065\u0020\u0079\u0065\u0061r \u0061\u0066\u0074\u0065\u0072\u0020\u0073\u0065\u0074t\u006c\u0065\u006d\u0065\u006e\u0074")
-	}
-	_fgb := args[2].ValueNumber
-	if _fgb <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0054\u0042\u0049\u004c\u004c\u0045Q\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074 \u0074\u006f\u0020\u0062\u0065 p\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	return MakeNumberResult((365 * _fgb) / (360 - _fgb*_cage))
-}
-func (_egfe *ivr) Sheet(name string) Context { return _egfe }
-func (_eef *evCache) SetCache(key string, value Result) {
-	_eef._gg.Lock()
-	_eef._fa[key] = value
-	_eef._gg.Unlock()
-}
-
-const _acga = 86400000000000
-
-func _fefc(_egfg Context, _fadgc, _egade string) (string, string) {
-	_eecd := _fadgc + "\u0031"
-	_gcbdgb := _egfg.LastRow(_fadgc)
-	_baacg := _egade + _dd.Itoa(_gcbdgb)
-	return _eecd, _baacg
-}
-
-// Value is an implementation of the Excel VALUE function.
-func Value(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0056\u0041\u004c\u0055\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020a\u0020s\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_cdeea := args[0]
-	if _cdeea.Type == ResultTypeNumber {
-		return _cdeea
-	}
-	if _cdeea.Type == ResultTypeString {
-		_fbdca, _fdcbb := _dd.ParseFloat(_cdeea.Value(), 64)
-		if _fdcbb == nil {
-			return MakeNumberResult(_fbdca)
-		}
-	}
-	return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u0056\u0041L\u0055\u0045")
-}
-func _eegc(_eeec _ee.Time) _ee.Time {
-	_eeec = _eeec.UTC()
-	return _ee.Date(_eeec.Year(), _eeec.Month(), _eeec.Day(), _eeec.Hour(), _eeec.Minute(), _eeec.Second(), _eeec.Nanosecond(), _ee.Local)
-}
-
-// SeriesSum implements the Excel SERIESSUM function.
-func SeriesSum(args []Result) Result {
-	if len(args) != 4 {
-		return MakeErrorResult("\u0053\u0045\u0052\u0049\u0045\u0053\u0053\u0055\u004d\u0028\u0029\u0020\u0072\u0065\u0071u\u0069r\u0065\u0073\u0020\u0034\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_edgab := args[0].AsNumber()
-	_aebab := args[1].AsNumber()
-	_gdacg := args[2].AsNumber()
-	_deagf := args[3].ListValues()
-	if _edgab.Type != ResultTypeNumber || _aebab.Type != ResultTypeNumber || _gdacg.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u0045\u0052\u0049\u0045\u0053S\u0055\u004d\u0028)\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073t\u0020\u0074\u0068\u0072\u0065e \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063")
-	}
-	_dccb := float64(0)
-	for _dgea, _badf := range _deagf {
-		_dccb += _badf.ValueNumber * _cd.Pow(_edgab.ValueNumber, _aebab.ValueNumber+float64(_dgea)*_gdacg.ValueNumber)
-	}
-	return MakeNumberResult(_dccb)
-}
-
-// Cumprinc implements the Excel CUMPRINC function.
-func Cumprinc(args []Result) Result {
-	_dfgb, _cace := _bcb(args, "\u0043\u0055\u004d\u0050\u0052\u0049\u004e\u0043")
-	if _cace.Type == ResultTypeError {
-		return _cace
-	}
-	_aeca := _dfgb._cdee
-	_agea := _dfgb._dgdf
-	_dbgc := _dfgb._eeab
-	_ecbd := _dfgb._bdgg
-	_gfaf := _dfgb._ceaf
-	_ceff := _dfgb._fbgd
-	_abcb := _aeda(_aeca, _agea, _dbgc, 0, _ceff)
-	_cgea := 0.0
-	if _ecbd == 1 {
-		if _ceff == 0 {
-			_cgea = _abcb + _dbgc*_aeca
-		} else {
-			_cgea = _abcb
-		}
-		_ecbd++
-	}
-	for _bfef := _ecbd; _bfef <= _gfaf; _bfef++ {
-		if _ceff == 1 {
-			_cgea += _abcb - (_bdce(_aeca, _bfef-2, _abcb, _dbgc, 1)-_abcb)*_aeca
-		} else {
-			_cgea += _abcb - _bdce(_aeca, _bfef-1, _abcb, _dbgc, 0)*_aeca
-		}
-	}
-	return MakeNumberResult(_cgea)
-}
-func (_abfgg *noCache) GetFromCache(key string) (Result, bool) { return _fcc, false }
-
-const _bdbb = 187
-
-type criteriaRegex struct {
-	_bfbg   byte
-	_cgfbcc string
-}
-
-// Eval evaluates the binary expression using the context given.
-func (_gb BinaryExpr) Eval(ctx Context, ev Evaluator) Result {
-	_gbc := _gb._ba.Eval(ctx, ev)
-	if _gbc.Type == ResultTypeError {
-		return _gbc
-	}
-	_caf := _gb._af.Eval(ctx, ev)
-	if _caf.Type == ResultTypeError {
-		return _caf
-	}
-	if _gbc.Type == _caf.Type {
-		if _gbc.Type == ResultTypeArray {
-			if !_da(_gbc.ValueArray, _caf.ValueArray) {
-				return MakeErrorResult("l\u0068\u0073\u002f\u0072\u0068\u0073 \u0073\u0068\u006f\u0075\u006c\u0064 \u0068\u0061\u0076\u0065\u0020\u0073\u0061m\u0065\u0020\u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006fn\u0073")
-			}
-			return _fe(_gb._ad, _gbc.ValueArray, _caf.ValueArray)
-		} else if _gbc.Type == ResultTypeList {
-			if len(_gbc.ValueList) != len(_caf.ValueList) {
-				return MakeErrorResult("l\u0068\u0073\u002f\u0072\u0068\u0073 \u0073\u0068\u006f\u0075\u006c\u0064 \u0068\u0061\u0076\u0065\u0020\u0073\u0061m\u0065\u0020\u0064\u0069\u006d\u0065\u006e\u0073\u0069\u006fn\u0073")
-			}
-			return _gc(_gb._ad, _gbc.ValueList, _caf.ValueList)
-		}
-	} else if _gbc.Type == ResultTypeArray && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-		return _fg(_gb._ad, _gbc.ValueArray, _caf)
-	} else if _gbc.Type == ResultTypeList && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-		return _bff(_gb._ad, _gbc.ValueList, _caf)
-	}
-	switch _gb._ad {
-	case BinOpTypePlus:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeNumberResult(_gbc.ValueNumber + _caf.ValueNumber)
-			}
-		}
-	case BinOpTypeMinus:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeNumberResult(_gbc.ValueNumber - _caf.ValueNumber)
-			}
-		}
-	case BinOpTypeMult:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeNumberResult(_gbc.ValueNumber * _caf.ValueNumber)
-			}
-		}
-	case BinOpTypeDiv:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				if _caf.ValueNumber == 0 {
-					return MakeErrorResultType(ErrorTypeDivideByZero, "\u0064\u0069\u0076\u0069\u0064\u0065\u0020\u0062\u0079 \u007a\u0065\u0072\u006f")
-				}
-				return MakeNumberResult(_gbc.ValueNumber / _caf.ValueNumber)
-			}
-		}
-	case BinOpTypeExp:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeNumberResult(_cd.Pow(_gbc.ValueNumber, _caf.ValueNumber))
-			}
-		}
-	case BinOpTypeLT:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber < _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString < _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(false)
-			}
-		} else if _gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber {
-			return MakeBoolResult(false)
-		} else if _gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString {
-			return MakeBoolResult(true)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(true)
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(false)
-		}
-	case BinOpTypeGT:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber > _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString > _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(false)
-			}
-		} else if _gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber {
-			return MakeBoolResult(true)
-		} else if _gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString {
-			return MakeBoolResult(false)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(false)
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(true)
-		}
-	case BinOpTypeEQ:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber == _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString == _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(true)
-			}
-		} else if (_gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber) || (_gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString) {
-			return MakeBoolResult(false)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(_efb(_caf))
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(_efb(_gbc))
-		}
-	case BinOpTypeNE:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber != _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString != _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(false)
-			}
-		} else if (_gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber) || (_gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString) {
-			return MakeBoolResult(true)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(!_efb(_caf))
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(!_efb(_gbc))
-		}
-	case BinOpTypeLEQ:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber <= _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString <= _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(true)
-			}
-		} else if _gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber {
-			return MakeBoolResult(false)
-		} else if _gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString {
-			return MakeBoolResult(true)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(_efb(_caf))
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(_efb(_gbc))
-		}
-	case BinOpTypeGEQ:
-		if _gbc.Type == _caf.Type {
-			if _gbc.Type == ResultTypeNumber {
-				return MakeBoolResult(_gbc.ValueNumber >= _caf.ValueNumber)
-			}
-			if _gbc.Type == ResultTypeString {
-				return MakeBoolResult(_gbc.ValueString >= _caf.ValueString)
-			}
-			if _gbc.Type == ResultTypeEmpty {
-				return MakeBoolResult(true)
-			}
-		} else if _gbc.Type == ResultTypeString && _caf.Type == ResultTypeNumber {
-			return MakeBoolResult(true)
-		} else if _gbc.Type == ResultTypeNumber && _caf.Type == ResultTypeString {
-			return MakeBoolResult(false)
-		} else if _gbc.Type == ResultTypeEmpty && (_caf.Type == ResultTypeNumber || _caf.Type == ResultTypeString) {
-			return MakeBoolResult(_efb(_caf))
-		} else if (_gbc.Type == ResultTypeNumber || _gbc.Type == ResultTypeString) && _caf.Type == ResultTypeEmpty {
-			return MakeBoolResult(_efb(_gbc))
-		}
-	case BinOpTypeConcat:
-		return MakeStringResult(_gbc.Value() + _caf.Value())
-	}
-	return MakeErrorResult("u\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006f\u0070")
-}
-
-// Update returns the same object as updating sheet references does not affect EmptyExpr.
-func (_ffeb EmptyExpr) Update(q *_ef.UpdateQuery) Expression { return _ffeb }
-
-const _efg = "\u0028(\u005b0\u002d\u0039\u005d\u0029\u002b)\u0020\u0028a\u006d\u007c\u0070\u006d\u0029"
-
-var _ged = []*_gd.Regexp{}
-
-// Lower is an implementation of the Excel LOWER function that returns a lower
-// case version of a string.
-func Lower(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u004c\u004f\u0057\u0045\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0061\u0020\u0073\u0069\u006eg\u006c\u0065\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_beea := args[0]
-	switch _beea.Type {
-	case ResultTypeError:
-		return _beea
-	case ResultTypeNumber, ResultTypeString:
-		return _agbgb(args[0])
-	case ResultTypeList:
-		_adcc := _beea.ValueList
-		_ecbf := []Result{}
-		for _, _ffae := range _adcc {
-			_bfdf := _agbgb(_ffae)
-			if _bfdf.Type == ResultTypeError {
-				return _bfdf
-			}
-			_ecbf = append(_ecbf, _bfdf)
-		}
-		return MakeListResult(_ecbf)
-	case ResultTypeArray:
-		_fedbc := _beea.ValueArray
-		_ddee := [][]Result{}
-		for _, _cdfbc := range _fedbc {
-			_gdbce := []Result{}
-			for _, _degaf := range _cdfbc {
-				_fcca := _agbgb(_degaf)
-				if _fcca.Type == ResultTypeError {
-					return _fcca
-				}
-				_gdbce = append(_gdbce, _fcca)
-			}
-			_ddee = append(_ddee, _gdbce)
-		}
-		return MakeArrayResult(_ddee)
-	default:
-		return MakeErrorResult("\u0049\u006e\u0063\u006fr\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020\u0066\u006f\u0072\u0020\u004c\u004fW\u0045\u0052")
-	}
-}
-
-// Char is an implementation of the Excel CHAR function that takes an integer in
-// the range [0,255] and returns the corresponding ASCII character.
-func Char(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_gbaga := args[0].AsNumber()
-	if _gbaga.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0043\u0048\u0041\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u0061\u0020\u0073\u0069\u006e\u0067l\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_bfec := int(_gbaga.ValueNumber)
-	if _bfec < 0 || _bfec > 255 {
-		return MakeErrorResult("\u0043H\u0041\u0052 \u0072\u0065\u0071\u0075i\u0072\u0065\u0073 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073 i\u006e\u0020\u0074h\u0065\u0020r\u0061\u006e\u0067\u0065\u0020\u005b0\u002c\u00325\u0035\u005d")
-	}
-	return MakeStringResult(_cb.Sprintf("\u0025\u0063", _bfec))
-}
-
-// NewSheetPrefixExpr constructs a new prefix expression.
-func NewSheetPrefixExpr(s string) Expression { return &SheetPrefixExpr{_dcecf: s} }
-func _effe(_ecfg, _gabg float64, _aced, _fecc int) float64 {
-	_bec := _cdb(_ecfg)
-	_cgdb := _cdb(_gabg)
-	_agdg := _aed(_bec, _cgdb, _aced, _fecc)
-	return _bed(_agdg, _bec, _fecc)
-}
-func _aed(_dgc, _eedd _ee.Time, _gbea, _faec int) _ee.Time {
-	_eaa := _eedd
-	_adeb := _dgc.Year() - _eedd.Year()
-	_eaa = _eaa.AddDate(_adeb, 0, 0)
-	if _dgc.After(_eaa) {
-		_eaa = _eaa.AddDate(1, 0, 0)
-	}
-	_dfcf := -12 / _gbea
-	for _eaa.After(_dgc) {
-		_eaa = _eaa.AddDate(0, _dfcf, 0)
-	}
-	return _eaa
-}
-
-const _dddca = 57371
-
-func (_effd HorizontalRange) horizontalRangeReference() string {
-	return _cb.Sprintf("\u0025\u0064\u003a%\u0064", _effd._cbgge, _effd._faff)
-}
-func _dca(_ggb int) bool { return _ggb >= 0 && _ggb <= 4 }
-
-// Yieldmat implements the Excel YIELDMAT function.
-func Yieldmat(args []Result) Result {
-	_decbe := len(args)
-	if _decbe != 5 && _decbe != 6 {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0069v\u0065\u0020\u006f\u0072\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
-	}
-	_ffebe, _fceee, _dgec := _fcfd(args[0], args[1], "\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054")
-	if _dgec.Type == ResultTypeError {
-		return _dgec
-	}
-	_fba, _dgec := _bgg(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054")
-	if _dgec.Type == ResultTypeError {
-		return _dgec
-	}
-	if _fba >= _ffebe {
-		return MakeErrorResult("\u0059\u0049\u0045\u004cD\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0062\u0065\u0066\u006fr\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049E\u004c\u0044\u004d\u0041T\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_dfgf := args[3].ValueNumber
-	if _dfgf < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0059\u0049\u0045\u004c\u0044M\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	if args[4].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0059\u0049\u0045\u004c\u0044\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_deacg := args[4].ValueNumber
-	if _deacg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "Y\u0049\u0045\u004c\u0044\u004d\u0041T\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0072\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069v\u0065")
-	}
-	_cffd := 0
-	if _decbe == 6 && args[5].Type != ResultTypeEmpty {
-		if args[5].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0059I\u0045\u004cD\u004d\u0041\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_cffd = int(args[5].ValueNumber)
-		if !_dca(_cffd) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0059\u0049\u0045L\u0044\u004d\u0041\u0054")
-		}
-	}
-	_gafdf, _dgec := _bgae(_fba, _fceee, _cffd)
-	if _dgec.Type == ResultTypeError {
-		return _dgec
-	}
-	_gfdf, _dgec := _bgae(_fba, _ffebe, _cffd)
-	if _dgec.Type == ResultTypeError {
-		return _dgec
-	}
-	_cafa, _dgec := _bgae(_ffebe, _fceee, _cffd)
-	if _dgec.Type == ResultTypeError {
-		return _dgec
-	}
-	_gbgb := 1 + _gafdf*_dfgf
-	_gbgb /= _deacg/100 + _gfdf*_dfgf
-	_gbgb--
-	_gbgb /= _cafa
-	return MakeNumberResult(_gbgb)
-}
-
-// String returns a string representation of a range with prefix.
-func (_dedfc PrefixRangeExpr) String() string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0073\u003a\u0025\u0073", _dedfc._aecbe.String(), _dedfc._acdg.String(), _dedfc._adeff.String())
-}
-
-// String returns a string representation of a horizontal range.
-func (_ebdba HorizontalRange) String() string { return _ebdba.horizontalRangeReference() }
-func _gaed(_agdb, _edgf, _aaff, _bgbc, _dgdbg, _ggff float64) float64 {
-	var _deea, _gcbfb float64
-	_febf := 0.0
-	_ffdge := _cd.Ceil(_dgdbg)
-	_agdc := _agdb - _edgf
-	_faebf := false
-	_efab := 0.0
-	for _dcbd := 1.0; _dcbd <= _ffdge; _dcbd++ {
-		if !_faebf {
-			_deea = _dfad(_agdb, _edgf, _aaff, _dcbd, _ggff)
-			_efab = _agdc / (_aaff - _dcbd + 1)
-			if _efab > _deea {
-				_gcbfb = _efab
-				_faebf = true
-			} else {
-				_gcbfb = _deea
-				_agdc -= _deea
-			}
-		} else {
-			_gcbfb = _efab
-		}
-		if _dcbd == _ffdge {
-			_gcbfb *= _dgdbg + 1 - _ffdge
-		}
-		_febf += _gcbfb
-	}
-	return _febf
-}
-
-const _cbgba = 16
-
-func _gc(_ceg BinOpType, _bd, _ffa []Result) Result {
-	_ded := []Result{}
-	for _bgf := range _bd {
-		_aa := _bd[_bgf].AsNumber()
-		_fd := _ffa[_bgf].AsNumber()
-		if _aa.Type != ResultTypeNumber || _fd.Type != ResultTypeNumber {
-			return MakeErrorResult("\u006e\u006f\u006e\u002d\u006e\u0075\u006e\u006d\u0065\u0072\u0069\u0063\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069\u006e\u0020\u0062\u0069n\u0061\u0072\u0079\u0020\u006fp\u0065\u0072a\u0074\u0069\u006f\u006e")
-		}
-		switch _ceg {
-		case BinOpTypePlus:
-			_ded = append(_ded, MakeNumberResult(_aa.ValueNumber+_fd.ValueNumber))
-		case BinOpTypeMinus:
-			_ded = append(_ded, MakeNumberResult(_aa.ValueNumber-_fd.ValueNumber))
-		case BinOpTypeMult:
-			_ded = append(_ded, MakeNumberResult(_aa.ValueNumber*_fd.ValueNumber))
-		case BinOpTypeDiv:
-			if _fd.ValueNumber == 0 {
-				return MakeErrorResultType(ErrorTypeDivideByZero, "")
-			}
-			_ded = append(_ded, MakeNumberResult(_aa.ValueNumber/_fd.ValueNumber))
-		case BinOpTypeExp:
-			_ded = append(_ded, MakeNumberResult(_cd.Pow(_aa.ValueNumber, _fd.ValueNumber)))
-		case BinOpTypeLT:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber < _fd.ValueNumber))
-		case BinOpTypeGT:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber > _fd.ValueNumber))
-		case BinOpTypeEQ:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber == _fd.ValueNumber))
-		case BinOpTypeLEQ:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber <= _fd.ValueNumber))
-		case BinOpTypeGEQ:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber >= _fd.ValueNumber))
-		case BinOpTypeNE:
-			_ded = append(_ded, MakeBoolResult(_aa.ValueNumber != _fd.ValueNumber))
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u006c\u0069\u0073\u0074\u0020\u0062\u0069\u006e\u0061\u0072\u0079\u0020\u006fp \u0025\u0073", _ceg))
-		}
-	}
-	return MakeListResult(_ded)
-}
-
-// RegisterFunctionComplex registers a standard function.
-func RegisterFunctionComplex(name string, fn FunctionComplex) {
-	_febda.Lock()
-	defer _febda.Unlock()
-	if _, _gdggd := _gecbg[name]; _gdggd {
-		_db.Log.Debug("\u0064\u0075p\u006c\u0069\u0063\u0061t\u0065\u0020r\u0065\u0067\u0069\u0073\u0074\u0072\u0061\u0074i\u006f\u006e\u0020\u006f\u0066\u0020\u0066\u0075\u006e\u0063\u0074\u0069o\u006e\u0020\u0025\u0073", name)
-	}
-	_gecbg[name] = fn
-}
-
-// Npv implements the Excel NPV function.
-func Npv(args []Result) Result {
-	_ggdb := len(args)
-	if _ggdb < 2 {
-		return MakeErrorResult("\u004e\u0050\u0056 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074w\u006f \u006fr\u0020m\u006f\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u004e\u0050\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020r\u0061\u0074\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_efacc := args[0].ValueNumber
-	if _efacc == -1 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "")
-	}
-	_bbedd := []float64{}
-	for _, _abca := range args[1:] {
-		switch _abca.Type {
+	_bcbbb := -_aca.MaxFloat64
+	for _, _ccdf := range _ffff {
+		switch _ccdf.Type {
 		case ResultTypeNumber:
-			_bbedd = append(_bbedd, _abca.ValueNumber)
-		case ResultTypeArray, ResultTypeList:
-			_fbgdb := _dacf(_abca)
-			for _, _bcdc := range _fbgdb {
-				for _, _dabf := range _bcdc {
-					if _dabf.Type == ResultTypeNumber && !_dabf.IsBoolean {
-						_bbedd = append(_bbedd, _dabf.ValueNumber)
-					}
-				}
+			if (_affga || !_ccdf.IsBoolean) && _ccdf.ValueNumber > _bcbbb {
+				_bcbbb = _ccdf.ValueNumber
 			}
+		case ResultTypeList, ResultTypeArray:
+			_cbce := _ggaf(_ccdf.ListValues(), _affga)
+			if _cbce.ValueNumber > _bcbbb {
+				_bcbbb = _cbce.ValueNumber
+			}
+		case ResultTypeEmpty:
+		case ResultTypeString:
+			_aade := 0.0
+			if _affga {
+				_aade = _ccdf.AsNumber().ValueNumber
+			}
+			if _aade > _bcbbb {
+				_bcbbb = _aade
+			}
+		default:
+			_cc.Log.Debug("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020"+_gfdg+"\u0028\u0029\u0020\u0061rg\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _ccdf.Type)
 		}
 	}
-	_ffgg := 0.0
-	for _cdbf, _dgcb := range _bbedd {
-		_ffgg += _dgcb / _cd.Pow(1+_efacc, float64(_cdbf)+1)
+	if _bcbbb == -_aca.MaxFloat64 {
+		_bcbbb = 0
 	}
-	return MakeNumberResult(_ffgg)
+	return MakeNumberResult(_bcbbb)
 }
 
-const _dcgb = 57372
-
-var _bcffg = [...]uint8{0, 17, 33, 49, 63, 78, 93, 108}
-
-// Minute is an implementation of the Excel MINUTE() function.
-func Minute(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u004d\u0049\u004e\u0055T\u0045\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+// Today is an implementation of the Excel TODAY() function.
+func Today(args []Result) Result {
+	if len(args) > 0 {
+		return MakeErrorResult("\u0054\u004f\u0044A\u0059\u0020\u0064\u006fe\u0073\u006e\u0027\u0074\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
 	}
-	_fcb := args[0]
-	switch _fcb.Type {
-	case ResultTypeEmpty:
-		return MakeNumberResult(0)
-	case ResultTypeNumber:
-		_gbd := _cdb(_fcb.ValueNumber)
-		return MakeNumberResult(float64(_gbd.Minute()))
-	case ResultTypeString:
-		_geg := _ea.ToLower(_fcb.ValueString)
-		if !_fcfb(_geg) {
-			_, _, _, _cee, _bbaf := _dff(_geg)
-			if _bbaf.Type == ResultTypeError {
-				_bbaf.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074s\u0020\u0066\u006f\u0072\u0020\u004d\u0049\u004e\u0055\u0054\u0045"
-				return _bbaf
+	_bcbb := _ad.Now()
+	_, _ded := _bcbb.Zone()
+	_adcd := _dca(_dgf, _bcbb.Unix()+int64(_ded)) + 1
+	return MakeNumberResult(_adcd)
+}
+
+// FunctionCall is a function call expression.
+type FunctionCall struct {
+	_fcgae string
+	_agdag []Expression
+}
+
+// Update returns the same object as updating sheet references does not affect SheetPrefixExpr.
+func (_fgda SheetPrefixExpr) Update(q *_fe.UpdateQuery) Expression { return _fgda }
+func (_gfeac Result) String() string                               { return _gfeac.Value() }
+
+// Coupncd implements the Excel COUPNCD function.
+func Coupncd(args []Result) Result {
+	_egbe, _eacd := _fcdg(args, "\u0043O\u0055\u0050\u004e\u0043\u0044")
+	if _eacd.Type == ResultTypeError {
+		return _eacd
+	}
+	_abcdb := _cgf(_egbe._cgfd)
+	_fea := _cgf(_egbe._fccg)
+	_cedb := _egbe._eccb
+	_becd := _adece(_abcdb, _fea, _cedb)
+	_cfdd, _affc, _edb := _becd.Date()
+	return MakeNumberResult(_dbeg(_cfdd, int(_affc), _edb))
+}
+func _agfb(_egf int) bool { return _egf == 0 || _egf == 4 }
+func _ebc(_bc Result) bool {
+	if _bc.Type == ResultTypeString {
+		return _bc.ValueString == ""
+	}
+	return _bc.ValueNumber == 0
+}
+
+// Column implements the Excel COLUMN function.
+func Column(args []Result) Result {
+	if len(args) < 1 {
+		return MakeErrorResult("\u0043\u004f\u004c\u0055M\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
+	}
+	_cebf := args[0].Ref
+	if _cebf.Type != ReferenceTypeCell {
+		return MakeErrorResult("\u0043\u004f\u004c\u0055\u004dN\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u006e\u0020a\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063e")
+	}
+	_cceb, _badgd := _de.ParseCellReference(_cebf.Value)
+	if _badgd != nil {
+		return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _cebf.Value)
+	}
+	return MakeNumberResult(float64(_cceb.ColumnIdx + 1))
+}
+
+// Coupdaysnc implements the Excel COUPDAYSNC function.
+func Coupdaysnc(args []Result) Result {
+	_egdgb, _bbbb := _fcdg(args, "\u0043\u004f\u0055\u0050\u0044\u0041\u0059\u0053\u004e\u0043")
+	if _bbbb.Type == ResultTypeError {
+		return _bbbb
+	}
+	return MakeNumberResult(_eeag(_egdgb._cgfd, _egdgb._fccg, _egdgb._eccb, _egdgb._bgf))
+}
+
+type parsedReplaceObject struct {
+	_ebagf string
+	_fdaaa int
+	_ddfb  int
+	_fdgb  string
+}
+
+func _gcdg(_fbcgd []Result, _feeb bool) (float64, float64) {
+	_ebefc := 0.0
+	_efag := 0.0
+	for _, _bgfc := range _fbcgd {
+		switch _bgfc.Type {
+		case ResultTypeNumber:
+			if _feeb || !_bgfc.IsBoolean {
+				_efag += _bgfc.ValueNumber
+				_ebefc++
 			}
-			if _cee {
-				return MakeNumberResult(0)
+		case ResultTypeList, ResultTypeArray:
+			_babgad, _dgab := _gcdg(_bgfc.ListValues(), _feeb)
+			_efag += _babgad
+			_ebefc += _dgab
+		case ResultTypeString:
+			if _feeb {
+				_ebefc++
 			}
+		case ResultTypeEmpty:
 		}
-		_, _ceb, _, _, _, _eed := _bfe(_geg)
-		if _eed.Type == ResultTypeError {
-			return _eed
-		}
-		return MakeNumberResult(float64(_ceb))
-	default:
-		return MakeErrorResult("\u0049\u006ec\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u004d\u0049NU\u0054\u0045")
 	}
+	return _efag, _ebefc
 }
-func (_egbe node) String() string {
-	return _cb.Sprintf("\u007b%\u0073\u0020\u0025\u0073\u007d", _egbe._dgfdea, _gefca(string(_egbe._acfe)))
-}
+
+// Update updates the horizontal range references after removing a row/column.
+func (_baaaa HorizontalRange) Update(q *_fe.UpdateQuery) Expression { return _baaaa }
+
+// Reference returns an invalid reference for FunctionCall.
+func (_ddcc FunctionCall) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
 
 // FactDouble is an implementation of the excel FACTDOUBLE function which
 // returns the double factorial of a positive numeric input.
@@ -11811,1127 +12722,210 @@ func FactDouble(args []Result) Result {
 	if len(args) != 1 {
 		return MakeErrorResult("\u0046\u0041C\u0054\u0044\u004f\u0055\u0042\u004c\u0045\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	_agca := args[0].AsNumber()
-	if _agca.Type != ResultTypeNumber {
+	_abcb := args[0].AsNumber()
+	if _abcb.Type != ResultTypeNumber {
 		return MakeErrorResult("\u0046\u0041C\u0054\u0044\u004f\u0055\u0042\u004c\u0045\u0028\u0029\u0020\u0061\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
 	}
-	if _agca.ValueNumber < 0 {
+	if _abcb.ValueNumber < 0 {
 		return MakeErrorResult("\u0046A\u0043\u0054D\u004f\u0055\u0042\u004cE\u0028\u0029\u0020a\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u006f\u006ely\u0020\u0070\u006fs\u0069\u0074i\u0076\u0065\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
 	}
-	_cdba := float64(1)
-	_bddfc := _cd.Trunc(_agca.ValueNumber)
-	for _cgab := _bddfc; _cgab > 1; _cgab -= 2 {
-		_cdba *= _cgab
+	_gbddg := float64(1)
+	_gcag := _aca.Trunc(_abcb.ValueNumber)
+	for _efgc := _gcag; _efgc > 1; _efgc -= 2 {
+		_gbddg *= _efgc
 	}
-	return MakeNumberResult(_cdba)
+	return MakeNumberResult(_gbddg)
 }
 
-// Reference returns a string reference value to a named range.
-func (_fdefed NamedRangeRef) Reference(ctx Context, ev Evaluator) Reference {
-	return Reference{Type: ReferenceTypeNamedRange, Value: _fdefed._ffead}
-}
+// Update returns the same object as updating sheet references does not affect EmptyExpr.
+func (_ce EmptyExpr) Update(q *_fe.UpdateQuery) Expression { return _ce }
 
-// NewBool constructs a new boolean expression.
-func NewBool(v string) Expression {
-	_cc, _gfg := _dd.ParseBool(v)
-	if _gfg != nil {
-		_db.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020p\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u006d\u0075\u006ca\u0020\u0062\u006f\u006f\u006c\u0020\u0025s\u003a\u0020\u0025\u0076", v, _gfg)
-	}
-	return Bool{_cf: _cc}
-}
+const _deec = 57370
 
-// Update updates references in the PrefixHorizontalRange after removing a row/column.
-func (_gaeg PrefixHorizontalRange) Update(q *_ef.UpdateQuery) Expression { return _gaeg }
-
-// Pricemat implements the Excel PRICEMAT function.
-func Pricemat(args []Result) Result {
-	_agbb := len(args)
-	if _agbb != 5 && _agbb != 6 {
-		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0066\u0069v\u0065\u0020\u006f\u0072\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
+func _dafdc(_affgb []Result, _fbaf rmode) Result {
+	if len(_affgb) != 2 {
+		return MakeErrorResult("\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0077\u006f\u0020\u006e\u0075\u006de\u0072\u0069\u0063\u0020\u0061r\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_ggc, _fead, _cfa := _fcfd(args[0], args[1], "\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054")
-	if _cfa.Type == ResultTypeError {
-		return _cfa
+	_eff := _affgb[0].AsNumber()
+	if _eff.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072s\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	_cffe, _cfa := _bgg(args[2], "\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065", "\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054")
-	if _cfa.Type == ResultTypeError {
-		return _cfa
+	_cdef := _affgb[1].AsNumber()
+	if _cdef.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0073\u0065\u0063\u006f\u006e\u0064\u0020a\u0072\u0067\u0075m\u0065\u006e\u0074\u0020t\u006f\u0020\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	if _cffe >= _ggc {
-		return MakeErrorResult("\u0050\u0052\u0049\u0043E\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0069\u0073\u0073\u0075\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062e\u0020\u0062\u0065\u0066\u006fr\u0065\u0020\u0073\u0065\u0074\u0074\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0064\u0061\u0074\u0065")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052I\u0043\u0045\u004d\u0041T\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_bceb := args[3].ValueNumber
-	if _bceb < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049\u0043\u0045M\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072a\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	if args[4].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020o\u0066\u0020\u0074\u0079\u0070e\u0020\u006eu\u006d\u0062\u0065\u0072")
-	}
-	_bfcb := args[4].ValueNumber
-	if _bfcb < 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049C\u0045\u004d\u0041\u0054\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0079\u0069\u0065\u006c\u0064\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e \u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	_edcgd := 0
-	if _agbb == 6 && args[5].Type != ResultTypeEmpty {
-		if args[5].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050R\u0049\u0043E\u004d\u0041\u0054 \u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_edcgd = int(args[5].ValueNumber)
-		if !_dca(_edcgd) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006ec\u006f\u0072\u0072\u0065c\u0074\u0020b\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074\u0020\u0066\u006f\u0072\u0020\u0050\u0052\u0049C\u0045\u004d\u0041\u0054")
-		}
-	}
-	_eaca, _cfa := _bgae(_ggc, _fead, _edcgd)
-	if _cfa.Type == ResultTypeError {
-		return _cfa
-	}
-	_bgac, _cfa := _bgae(_cffe, _fead, _edcgd)
-	if _cfa.Type == ResultTypeError {
-		return _cfa
-	}
-	_bgaea, _cfa := _bgae(_cffe, _ggc, _edcgd)
-	if _cfa.Type == ResultTypeError {
-		return _cfa
-	}
-	_bdgf := 1 + _bgac*_bceb
-	_cdbcg := 1 + _eaca*_bfcb
-	return MakeNumberResult((_bdgf/_cdbcg - _bgaea*_bceb) * 100)
-}
-func _dgaf(_eefg []Result) (float64, float64, Result) {
-	_gdeb := 0.0
-	_aefge := 1.0
-	for _, _ecge := range _eefg {
-		switch _ecge.Type {
-		case ResultTypeNumber:
-			_gdeb += _ecge.ValueNumber
-			_aefge *= _gfbce(_ecge.ValueNumber)
-		case ResultTypeList, ResultTypeArray:
-			_bbbbc, _ffbe, _cgba := _dgaf(_ecge.ListValues())
-			_gdeb += _bbbbc
-			_aefge *= _gfbce(_ffbe)
-			if _cgba.Type == ResultTypeError {
-				return 0, 0, _cgba
-			}
-		case ResultTypeString:
-			return 0, 0, MakeErrorResult("M\u0055\u004c\u0054\u0049\u004e\u004f\u004d\u0049\u0041\u004c\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063 a\u0072\u0067\u0075m\u0065n\u0074\u0073")
-		case ResultTypeError:
-			return 0, 0, _ecge
-		}
-	}
-	return _gdeb, _aefge, _fcc
-}
-
-// Disc implements the Excel DISC function.
-func Disc(args []Result) Result {
-	_bbcd := len(args)
-	if _bbcd != 4 && _bbcd != 5 {
-		return MakeErrorResult("\u0044\u0049SC\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s f\u006fur\u0020\u006f\u0072\u0020\u0066\u0069\u0076e \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_dfcfc, _ecdb, _fgag := _fcfd(args[0], args[1], "\u0044\u0049\u0053\u0043")
-	if _fgag.Type == ResultTypeError {
-		return _fgag
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0072\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fdag := args[2].ValueNumber
-	if _fdag <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0070\u0072\u0020\u0074o \u0062\u0065\u0020\u0070o\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0044\u0049S\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065\u006d\u0070\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_adag := args[3].ValueNumber
-	if _adag <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0044\u0049\u0053\u0043\u0020\u0072\u0065q\u0075\u0069\u0072e\u0073\u0020\u0072e\u0064\u0065m\u0070\u0074\u0069\u006f\u006e\u0020t\u006f b\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_geaf := 0
-	if _bbcd == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0044\u0049\u0053\u0043\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_geaf = int(args[4].ValueNumber)
-		if !_dca(_geaf) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0020\u0066\u006f\u0072 \u0044\u0049\u0053\u0043")
-		}
-	}
-	_eadgb, _fgag := _bgae(_dfcfc, _ecdb, _geaf)
-	if _fgag.Type == ResultTypeError {
-		return _fgag
-	}
-	return MakeNumberResult((_adag - _fdag) / _adag / _eadgb)
-}
-
-// NewRange constructs a new range.
-func NewRange(from, to Expression) Expression {
-	_cfafc, _eddgg, _cfec := _egca(from, to)
-	if _cfec != nil {
-		_db.Log.Debug(_cfec.Error())
-		return NewError(_cfec.Error())
-	}
-	return Range{_bgaad: _cfafc, _eeebc: _eddgg}
-}
-
-// String returns a string representation of String.
-func (_cddfb String) String() string { return "\u0022" + _cddfb._dfcbb + "\u0022" }
-
-// TimeValue is an implementation of the Excel TIMEVALUE() function.
-func TimeValue(args []Result) Result {
-	if len(args) != 1 || args[0].Type != ResultTypeString {
-		return MakeErrorResult("\u0054I\u004d\u0045V\u0041\u004c\u0055\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069ng\u006c\u0065\u0020s\u0074\u0072i\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
-	}
-	_bgde := _ea.ToLower(args[0].ValueString)
-	if !_fcfb(_bgde) {
-		_, _, _, _gegg, _dfd := _dff(_bgde)
-		if _dfd.Type == ResultTypeError {
-			_dfd.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020f\u006f\u0072\u0020\u0054\u0049\u004d\u0045V\u0041\u004c\u0055\u0045"
-			return _dfd
-		}
-		if _gegg {
-			return MakeNumberResult(0)
-		}
-	}
-	_gdbc, _aab, _bdc, _egaa, _, _aabc := _bfe(_bgde)
-	if _aabc.Type == ResultTypeError {
-		return _aabc
-	}
-	_efaa := _gfde(float64(_gdbc), float64(_aab), _bdc)
-	if _egaa {
-		_efaa += 0.5
-	} else if _efaa >= 1 {
-		_efaa -= float64(int(_efaa))
-	}
-	return MakeNumberResult(_efaa)
-}
-
-// Coupdays implements the Excel COUPDAYS function.
-func Coupdays(args []Result) Result {
-	_gcbd, _edc := _gcbc(args, "\u0043\u004f\u0055\u0050\u0044\u0041\u0059\u0053")
-	if _edc.Type == ResultTypeError {
-		return _edc
-	}
-	return MakeNumberResult(_efed(_gcbd._bce, _gcbd._dgf, _gcbd._fdef, _gcbd._fab))
-}
-
-const _gae = _fbg + "\u0020\u0028\u0028[0\u002d\u0039\u005d\u0029\u002b\u0029\u002c\u0020\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
-const _fgeg = 57361
-
-type parsedSearchObject struct {
-	_bfdbg string
-	_egge  string
-	_daeag int
-}
-
-const _ebaaa int = 30
-
-// NamedRangeRef is a reference to a named range.
-type NamedRangeRef struct{ _ffead string }
-
-// MDeterm is an implementation of the Excel MDETERM which finds the determinant
-// of a matrix.
-func MDeterm(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u004d\u0044\u0045T\u0045\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0072\u0061\u0079 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fdcf := args[0]
-	if _fdcf.Type != ResultTypeArray {
-		return MakeErrorResult("\u004d\u0044\u0045T\u0045\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069\u006e\u0067\u006c\u0065\u0020\u0061\u0072\u0072\u0061\u0079 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fbff := len(_fdcf.ValueArray)
-	for _, _gbge := range _fdcf.ValueArray {
-		if len(_gbge) != _fbff {
-			return MakeErrorResult("\u004d\u0044\u0045TE\u0052\u004d\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u0061 \u0073\u0071\u0075\u0061\u0072\u0065\u0020\u006d\u0061\u0074\u0072\u0069\u0078")
-		}
-	}
-	return MakeNumberResult(_efbaf(_fdcf.ValueArray))
-}
-
-// NewPrefixVerticalRange constructs a new full columns range with prefix.
-func NewPrefixVerticalRange(pfx Expression, v string) Expression {
-	_eagd := _ea.Split(v, "\u003a")
-	if len(_eagd) != 2 {
-		return nil
-	}
-	if _eagd[0] > _eagd[1] {
-		_eagd[0], _eagd[1] = _eagd[1], _eagd[0]
-	}
-	return PrefixVerticalRange{_feccb: pfx, _gadf: _eagd[0], _agbc: _eagd[1]}
-}
-
-// Update returns the same object as updating sheet references does not affect named ranges.
-func (_geed NamedRangeRef) Update(q *_ef.UpdateQuery) Expression { return _geed }
-
-// String returns an empty string for EmptyExpr.
-func (_cgae EmptyExpr) String() string { return "" }
-
-// NewNegate constructs a new negate expression.
-func NewNegate(e Expression) Expression { return Negate{_ebfdf: e} }
-
-// Reference returns an invalid reference for String.
-func (_abce String) Reference(ctx Context, ev Evaluator) Reference { return ReferenceInvalid }
-func _gdgf(_eadad Result, _efgea, _gfcf string) (float64, Result) {
-	switch _eadad.Type {
-	case ResultTypeEmpty:
-		return 0, _fcc
-	case ResultTypeNumber:
-		return _eadad.ValueNumber, _fcc
-	case ResultTypeString:
-		_cafc, _daadb := _dd.ParseFloat(_eadad.ValueString, 64)
-		if _daadb != nil {
-			return 0, MakeErrorResult(_gfcf + "\u0020s\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0066\u006f\u0072\u0020" + _efgea)
-		}
-		return _cafc, _fcc
-	default:
-		return 0, MakeErrorResult(_efgea + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020" + _gfcf + "\u0020t\u006f\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0065\u006d\u0070\u0074\u0079")
-	}
-}
-
-// Pricedisc implements the Excel PRICEDISC function.
-func Pricedisc(args []Result) Result {
-	_dedf := len(args)
-	if _dedf != 4 && _dedf != 5 {
-		return MakeErrorResult("\u0050\u0052\u0049\u0043\u0045D\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020f\u006f\u0075\u0072\u0020\u006f\u0072\u0020\u0066\u0069\u0076\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	_gaafb, _ddag, _dgdb := _fcfd(args[0], args[1], "\u0050R\u0049\u0043\u0045\u0044\u0049\u0053C")
-	if _dgdb.Type == ResultTypeError {
-		return _dgdb
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0052\u0049C\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_fffec := args[2].ValueNumber
-	if _fffec <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0052\u0049C\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0064\u0069\u0073\u0063\u006f\u0075\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[3].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020n\u0075\u006db\u0065\u0072")
-	}
-	_gdff := args[3].ValueNumber
-	if _gdff <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0072\u0065\u0064\u0065mp\u0074\u0069\u006fn\u0020\u0074o\u0020\u0062\u0065\u0020\u0070\u006fs\u0069\u0074i\u0076\u0065")
-	}
-	_caed := 0
-	if _dedf == 5 && args[4].Type != ResultTypeEmpty {
-		if args[4].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0050\u0052I\u0043\u0045\u0044\u0049\u0053\u0043\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_caed = int(args[4].ValueNumber)
-		if !_dca(_caed) {
-			return MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062\u0061\u0073\u0069\u0073\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074 \u0066\u006f\u0072\u0020\u0050R\u0049\u0043E\u0044\u0049\u0053\u0043")
-		}
-	}
-	_ecaea, _dgdb := _bgae(_gaafb, _ddag, _caed)
-	if _dgdb.Type == ResultTypeError {
-		return _dgdb
-	}
-	return MakeNumberResult(_gdff * (1 - _fffec*_ecaea))
-}
-
-const _cgfeg int = 30
-
-// Update updates references in the Negate after removing a row/column.
-func (_dggcb Negate) Update(q *_ef.UpdateQuery) Expression {
-	return Negate{_ebfdf: _dggcb._ebfdf.Update(q)}
-}
-
-// FloorPrecise is an implementation of the FlOOR.PRECISE function.
-func FloorPrecise(args []Result) Result {
-	if len(args) == 0 {
-		return MakeErrorResult("\u0046\u004cO\u004f\u0052\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	if len(args) > 2 {
-		return MakeErrorResult("\u0046L\u004f\u004fR\u002e\u0050\u0052\u0045C\u0049\u0053\u0045(\u0029\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020at\u0020\u006d\u006fs\u0074\u0020t\u0077\u006f\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
-	}
-	_ddbd := args[0].AsNumber()
-	if _ddbd.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020F\u004c\u004f\u004f\u0052\u002e\u0050\u0052E\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074 \u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_cebe := float64(1)
-	if _ddbd.ValueNumber < 0 {
-		_cebe = -1
-	}
-	if len(args) > 1 {
-		_dgce := args[1].AsNumber()
-		if _dgce.Type != ResultTypeNumber {
-			return MakeErrorResult("\u0073\u0065\u0063\u006f\u006ed\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020F\u004c\u004f\u004f\u0052\u002e\u0050\u0052\u0045\u0043\u0049\u0053\u0045\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065r")
-		}
-		_cebe = _cd.Abs(_dgce.ValueNumber)
-	}
-	if len(args) == 1 {
-		return MakeNumberResult(_cd.Floor(_ddbd.ValueNumber))
-	}
-	_fgdbb := _ddbd.ValueNumber
-	_fgdbb, _gbeab := _cd.Modf(_fgdbb / _cebe)
-	if _gbeab != 0 {
-		if _ddbd.ValueNumber < 0 {
-			_fgdbb--
-		}
-	}
-	return MakeNumberResult(_fgdbb * _cebe)
-}
-
-// RoundUp is an implementation of the Excel ROUNDUP function that rounds a number
-// up to a specified number of digits.
-func RoundUp(args []Result) Result { return _dgdbf(args, _cdec) }
-
-// ErrorType is a formula evaluation error type.
-type ErrorType byte
-
-var _ffacfe []byte = []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-
-// Coupnum implements the Excel COUPNUM function.
-func Coupnum(args []Result) Result {
-	_ccce, _gff := _gcbc(args, "\u0043O\u0055\u0050\u004e\u0055\u004d")
-	if _gff.Type == ResultTypeError {
-		return _gff
-	}
-	_gbga := _ccce._fdef
-	_fcff := _ccce._fab
-	_gffg, _gff := _baag(_ccce._bce, _ccce._dgf, _gbga, _fcff)
-	if _gff.Type == ResultTypeError {
-		return _gff
-	}
-	return MakeNumberResult(_gffg)
-}
-
-const _cag = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u002f\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u002f\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029"
-
-func _aeda(_dffa, _abgff, _aae, _ggbg float64, _gcfa int) float64 {
-	var _abcc float64
-	if _dffa == 0 {
-		_abcc = (_aae + _ggbg) / _abgff
+	_cfaec := _cdef.ValueNumber
+	_cdfa := _eff.ValueNumber
+	_cabb := 1.0
+	if _cfaec > 0 {
+		_cabb = _aca.Pow(1/10.0, _cfaec)
 	} else {
-		_aceg := _cd.Pow(1+_dffa, _abgff)
-		if _gcfa == 1 {
-			_abcc = (_ggbg*_dffa/(_aceg-1) + _aae*_dffa/(1-1/_aceg)) / (1 + _dffa)
-		} else {
-			_abcc = _ggbg*_dffa/(_aceg-1) + _aae*_dffa/(1-1/_aceg)
+		_cabb = _aca.Pow(10.0, -_cfaec)
+	}
+	_cdfa, _gffe := _aca.Modf(_cdfa / _cabb)
+	switch _fbaf {
+	case _ddgb:
+		const _eaff = 0.499999999
+		if _gffe >= _eaff {
+			_cdfa++
+		} else if _gffe <= -_eaff {
+			_cdfa--
+		}
+	case _ggdc:
+	case _dcfec:
+		if _gffe > 0 {
+			_cdfa++
+		} else if _gffe < 0 {
+			_cdfa--
 		}
 	}
-	return -_abcc
+	return MakeNumberResult(_cdfa * _cabb)
 }
-func _ebaba(_bcgf []Result, _eaag string) (*durationArgs, Result) {
-	_efba := len(_bcgf)
-	if _efba != 5 && _efba != 6 {
-		return nil, MakeErrorResult(_eaag + "\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s\u0020\u0066\u0069\u0076\u0065\u0020\u006fr\u0020\u0073\u0069\u0078\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+func _ffd(_gabg, _dcfef, _adgg, _dcdc, _bcgb, _gdff float64, _cgcd int) (float64, Result) {
+	_ebefe := int(_gdff)
+	_dced := _gfbe(_gabg, _dcfef, _ebefe, _cgcd)
+	_gagg := _eeag(_gabg, _dcfef, _ebefe, _cgcd) / _dced
+	_acfc, _egbg := _fba(_gabg, _dcfef, _ebefe, _cgcd)
+	if _egbg.Type == ResultTypeError {
+		return 0, _egbg
 	}
-	_efdd, _gece, _fbc := _fcfd(_bcgf[0], _bcgf[1], _eaag)
-	if _fbc.Type == ResultTypeError {
-		return nil, _fbc
+	_daaa := _feba(_gabg, _dcfef, _ebefe, _cgcd)
+	_dfgge := _bcgb / _aca.Pow(1+_dcdc/_gdff, _acfc-1+_gagg)
+	_dfgge -= 100 * _adgg / _gdff * _daaa / _dced
+	_cafec := 100 * _adgg / _gdff
+	_defd := 1 + _dcdc/_gdff
+	for _fbde := 0.0; _fbde < _acfc; _fbde++ {
+		_dfgge += _cafec / _aca.Pow(_defd, _fbde+_gagg)
 	}
-	_ccba := _bcgf[2]
-	if _ccba.Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_eaag + "\u0020\u0072eq\u0075\u0069\u0072e\u0073\u0020\u0063\u006fupo\u006e r\u0061\u0074\u0065\u0020\u006f\u0066\u0020ty\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
-	}
-	_acb := _ccba.ValueNumber
-	if _acb < 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, "\u0043\u006f\u0075po\u006e\u0020\u0072\u0061\u0074\u0065\u0020\u0073\u0068o\u0075l\u0064 \u006eo\u0074\u0020\u0062\u0065\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065")
-	}
-	_gcfg := _bcgf[3]
-	if _gcfg.Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_eaag + " \u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0079\u0069\u0065\u006cd\u0020\u0072\u0061\u0074\u0065\u0020\u006ff\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062e\u0072")
-	}
-	_fcge := _gcfg.ValueNumber
-	if _fcge < 0 {
-		return nil, MakeErrorResultType(ErrorTypeNum, "\u0059\u0069\u0065\u006c\u0064\u0020r\u0061\u0074\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u006ft\u0020\u0062\u0065\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065")
-	}
-	_abf := _bcgf[4]
-	if _abf.Type != ResultTypeNumber {
-		return nil, MakeErrorResult(_eaag + "\u0020\u0072\u0065qu\u0069\u0072\u0065\u0073\u0020\u0066\u0072\u0065\u0071u\u0065n\u0063y\u0020o\u0066\u0020\u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-	}
-	_ebbe := float64(int(_abf.ValueNumber))
-	if !_egcf(_ebbe) {
-		return nil, MakeErrorResultType(ErrorTypeNum, "\u0049n\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0066\u0072e\u0071u\u0065n\u0063\u0065\u0020\u0076\u0061\u006c\u0075e")
-	}
-	_aba := 0
-	if _efba == 6 && _bcgf[5].Type != ResultTypeEmpty {
-		_cead := _bcgf[5]
-		if _cead.Type != ResultTypeNumber {
-			return nil, MakeErrorResult(_eaag + "\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020b\u0061\u0073\u0069\u0073\u0020\u006f\u0066 \u0074\u0079\u0070\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
-		}
-		_aba = int(_cead.ValueNumber)
-		if !_dca(_aba) {
-			return nil, MakeErrorResultType(ErrorTypeNum, "\u0049\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u0020\u0062a\u0073\u0069\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0020f\u006f\u0072\u0020"+_eaag)
-		}
-	}
-	return &durationArgs{_efdd, _gece, _acb, _fcge, _ebbe, _aba}, _fcc
-}
-func (_dcfe PrefixHorizontalRange) horizontalRangeReference(_addce string) string {
-	return _cb.Sprintf("\u0025\u0073\u0021\u0025\u0064\u003a\u0025\u0064", _addce, _dcfe._ddaba, _dcfe._aageg)
+	return _dfgge, MakeEmptyResult()
 }
 
-// MakeBoolResult constructs a boolean result (internally a number).
-func MakeBoolResult(b bool) Result {
-	if b {
-		return Result{Type: ResultTypeNumber, ValueNumber: 1, IsBoolean: true}
+// Fv implements the Excel FV function.
+func Fv(args []Result) Result {
+	_fecb := len(args)
+	if _fecb < 3 || _fecb > 5 {
+		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020\u0069\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u006f\u0066\u0020\u0033\u0020\u0061\u006e\u0064\u00205")
 	}
-	return Result{Type: ResultTypeNumber, ValueNumber: 0, IsBoolean: true}
+	if args[0].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+	}
+	_aeeg := args[0].ValueNumber
+	if args[1].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et")
+	}
+	_aagd := args[1].ValueNumber
+	if _aagd != float64(int(_aagd)) {
+		return MakeErrorResultType(ErrorTypeNum, "\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006ff\u0020\u0070\u0065\u0072\u0069\u006f\u0064\u0073\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020a\u0072\u0067\u0075\u006d\u0065n\u0074")
+	}
+	if args[2].Type != ResultTypeNumber {
+		return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0073\u0020\u0070\u0061\u0079\u006d\u0065\u006e\u0074 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+	}
+	_bedbf := args[2].ValueNumber
+	_gffc := 0.0
+	if _fecb >= 4 && args[3].Type != ResultTypeEmpty {
+		if args[3].Type != ResultTypeNumber {
+			return MakeErrorResult("F\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u0070\u0072\u0065\u0073\u0065\u006et \u0076\u0061\u006c\u0075e\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075mb\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
+		}
+		_gffc = args[3].ValueNumber
+	}
+	_abce := 0
+	if _fecb == 5 && args[4].Type != ResultTypeEmpty {
+		if args[4].Type != ResultTypeNumber {
+			return MakeErrorResult("\u0046\u0056\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0079\u0070\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006eu\u006d\u0062\u0065\u0072\u0020a\u0072\u0067u\u006d\u0065\u006e\u0074")
+		}
+		_abce = int(args[4].ValueNumber)
+		if _abce != 0 {
+			_abce = 1
+		}
+	}
+	return MakeNumberResult(_cacd(_aeeg, _aagd, _bedbf, _gffc, _abce))
+}
+func _faac(_cegfg int) string {
+	if _cegfg >= 0 && _cegfg < len(_cggd) {
+		if _cggd[_cegfg] != "" {
+			return _cggd[_cegfg]
+		}
+	}
+	return _a.Sprintf("\u0073\u0074\u0061\u0074\u0065\u002d\u0025\u0076", _cegfg)
 }
 
-type rmode byte
-
-// Cell is an implementation of the Excel CELL function that returns information
-// about the formatting, location, or contents of a cell.
-func Cell(ctx Context, ev Evaluator, args []Result) Result {
-	if len(args) != 1 && len(args) != 2 {
-		return MakeErrorResult("\u0043\u0045\u004cL \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020o\u006ee\u0020o\u0072 \u0074\u0077\u006f\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
+// Eval evaluates the binary expression using the context given.
+func (_cgc BinaryExpr) String() string {
+	_bbg := ""
+	switch _cgc._df {
+	case BinOpTypePlus:
+		_bbg = "\u002b"
+	case BinOpTypeMinus:
+		_bbg = "\u002d"
+	case BinOpTypeMult:
+		_bbg = "\u002a"
+	case BinOpTypeDiv:
+		_bbg = "\u002f"
+	case BinOpTypeExp:
+		_bbg = "\u005e"
+	case BinOpTypeLT:
+		_bbg = "\u003c"
+	case BinOpTypeGT:
+		_bbg = "\u003e"
+	case BinOpTypeEQ:
+		_bbg = "\u003d"
+	case BinOpTypeLEQ:
+		_bbg = "\u003c\u003d"
+	case BinOpTypeGEQ:
+		_bbg = "\u003e\u003d"
+	case BinOpTypeNE:
+		_bbg = "\u003c\u003e"
+	case BinOpTypeConcat:
+		_bbg = "\u0026"
 	}
-	_gfge := args[0].AsString()
-	if _gfge.Type != ResultTypeString {
-		return MakeErrorResult("\u0043\u0045\u004c\u004c\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079\u0070\u0065 \u0073t\u0072\u0069\u006e\u0067")
+	return _cgc._db.String() + _bbg + _cgc._cg.String()
+}
+func _ede(_eca, _adec, _aac int) bool {
+	if _adec < 1 || _adec > 12 {
+		return false
 	}
-	_gffa := "\u0041\u0031"
-	if len(args) == 2 {
-		_cccc := args[1].Ref
-		if _cccc.Type != ReferenceTypeCell {
-			return MakeErrorResult("\u0043\u0045\u004c\u004c\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0073\u0065\u0063\u006f\u006e\u0064 \u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006f\u0066\u0020\u0074\u0079p\u0065\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065")
-		}
-		_gffa = _cccc.Value
+	if _aac < 1 {
+		return false
 	}
-	switch _gfge.ValueString {
-	case "\u0061d\u0064\u0072\u0065\u0073\u0073":
-		_dbcd, _ddgd := _f.ParseCellReference(_gffa)
-		if _ddgd != nil {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _gffa)
-		}
-		_beef := "\u0024" + _dbcd.Column + "\u0024" + _dd.Itoa(int(_dbcd.RowIdx))
-		if _dbcd.SheetName != "" {
-			_beef = _dbcd.SheetName + "\u0021" + _beef
-		}
-		return MakeStringResult(_beef)
-	case "\u0063\u006f\u006c":
-		_gdfb, _dfcfcd := _f.ParseCellReference(_gffa)
-		if _dfcfcd != nil {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _gffa)
-		}
-		return MakeNumberResult(float64(_gdfb.ColumnIdx + 1))
-	case "\u0063\u006f\u006co\u0072":
-		_fbcg := _ea.Contains(ctx.GetFormat(_gffa), "\u005b\u0052\u0045D\u005d")
-		return MakeBoolResult(_fbcg)
-	case "\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073":
-		return args[1]
-	case "\u0066\u0069\u006c\u0065\u006e\u0061\u006d\u0065":
-		return MakeStringResult(ctx.GetFilename())
-	case "\u0066\u006f\u0072\u006d\u0061\u0074":
-		_cdef := "\u0047"
-		_gbdd := ctx.GetFormat(_gffa)
-		if _gbdd == "\u0047e\u006e\u0065\u0072\u0061\u006c" || _bgca.MatchString(_gbdd) {
-			_cdef = "\u0046\u0030"
-		} else if _gbdd == "\u0030\u0025" {
-			_cdef = "\u0050\u0030"
-		} else if _gbdd == "\u004d\u004d\u004d\u0020\u0044\u0044" {
-			_cdef = "\u0044\u0032"
-		} else if _gbdd == "\u004d\u004d\u002fY\u0059" {
-			_cdef = "\u0044\u0033"
-		} else if _gbdd == "\u004d\u004d\u002f\u0044D/\u0059\u0059\u005c\u0020\u0048\u0048\u003a\u004d\u004d\u005c\u0020\u0041\u004d\u002fP\u004d" || _gbdd == "M\u004d/\u0044\u0044\u002f\u0059\u0059\u0059\u0059\u005c \u0048\u0048\u003a\u004dM:\u0053\u0053" {
-			_cdef = "\u0044\u0034"
-		} else if _gbdd == "\u004d\u004d\u005c\u002d\u0044\u0044" {
-			_cdef = "\u0044\u0035"
-		} else if _gbdd == "\u0048H\u003aM\u004d\u003a\u0053\u0053\u005c\u0020\u0041\u004d\u002f\u0050\u004d" {
-			_cdef = "\u0044\u0036"
-		} else if _gbdd == "\u0048\u0048\u003aM\u004d\u005c\u0020\u0041\u004d\u002f\u0050\u004d" {
-			_cdef = "\u0044\u0037"
-		} else if _gbdd == "\u0048\u0048\u003a\u004d\u004d\u003a\u0053\u0053" {
-			_cdef = "\u0044\u0038"
-		} else if _gbdd == "\u0048\u0048\u003aM\u004d" {
-			_cdef = "\u0044\u0039"
-		} else if _eeeg.MatchString(_gbdd) {
-			_cdef = "\u002e\u0030"
-		} else if _dgaa.MatchString(_gbdd) {
-			_cdef = "\u002e\u0030\u0028\u0029"
-		} else if _faac.MatchString(_gbdd) {
-			_cdef = "\u0043\u0030"
-		} else if _ebaab.MatchString(_gbdd) || _ecef.MatchString(_gbdd) {
-			_cdef = "\u0044\u0031"
-		} else if _fbfe := _cbbg.FindStringSubmatch(_gbdd); len(_fbfe) > 1 {
-			_cdef = "\u0046" + _dd.Itoa(len(_fbfe[1]))
-		} else if _bbfg := _gggc.FindStringSubmatch(_gbdd); len(_bbfg) > 1 {
-			_cdef = "\u002e" + _dd.Itoa(len(_bbfg[2]))
-		} else if _gfdef := _gbfc.FindStringSubmatch(_gbdd); len(_gfdef) > 1 {
-			_cdef = "\u0050" + _dd.Itoa(len(_gfdef[2]))
-		} else if _fbde := _bcbf.FindStringSubmatch(_gbdd); len(_fbde) > 1 {
-			_cdef = "\u0043" + _acag(_fbde, 1)
-		} else if _gacc := _gefc.FindStringSubmatch(_gbdd); len(_gacc) > 1 {
-			_cdef = "\u0043" + _acag(_gacc, 1)
-		} else if _cbgggg := _cgebb.FindStringSubmatch(_gbdd); len(_cbgggg) > 1 {
-			_cdef = "\u002e" + _acag(_cbgggg, 1) + "\u0028\u0029"
-		} else if _dffb := _fcbg.FindStringSubmatch(_gbdd); len(_dffb) > 1 {
-			_cdef = "\u002e" + _acag(_dffb, 1)
-		} else if _ffaa := _aebce.FindStringSubmatch(_gbdd); len(_ffaa) > 1 {
-			_cdef = "\u0053" + _acag(_ffaa, 3)
-		}
-		if _cdef != "\u0047" && _ea.Contains(_gbdd, "\u005b\u0052\u0045D\u005d") {
-			_cdef += "\u002d"
-		}
-		return MakeStringResult(_cdef)
-	case "p\u0061\u0072\u0065\u006e\u0074\u0068\u0065\u0073\u0065\u0073":
-		_dfaef := ctx.GetFormat(_gffa)
-		if _eabac.MatchString(_dfaef) {
-			return MakeNumberResult(1)
-		} else {
-			return MakeNumberResult(0)
-		}
-	case "\u0070\u0072\u0065\u0066\u0069\u0078":
-		return MakeStringResult(ctx.GetLabelPrefix(_gffa))
-	case "\u0070r\u006f\u0074\u0065\u0063\u0074":
-		_fca := 0.0
-		if ctx.GetLocked(_gffa) {
-			_fca = 1.0
-		}
-		return MakeNumberResult(_fca)
-	case "\u0072\u006f\u0077":
-		_ddaf, _accfc := _f.ParseCellReference(_gffa)
-		if _accfc != nil {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _gffa)
-		}
-		return MakeNumberResult(float64(_ddaf.RowIdx))
-	case "\u0074\u0079\u0070\u0065":
-		switch args[1].Type {
-		case ResultTypeEmpty:
-			return MakeStringResult("\u0062")
-		case ResultTypeString:
-			return MakeStringResult("\u006c")
-		default:
-			return MakeStringResult("\u0076")
-		}
-	case "\u0077\u0069\u0064t\u0068":
-		_fbcgc, _agge := _f.ParseCellReference(_gffa)
-		if _agge != nil {
-			return MakeErrorResult("I\u006e\u0063\u006f\u0072re\u0063t\u0020\u0072\u0065\u0066\u0065r\u0065\u006e\u0063\u0065\u003a\u0020" + _gffa)
-		}
-		if _fbcgc.SheetName == "" {
-			return MakeNumberResult(ctx.GetWidth(int(_fbcgc.ColumnIdx)))
-		} else {
-			return MakeNumberResult(ctx.Sheet(_fbcgc.SheetName).GetWidth(int(_fbcgc.ColumnIdx)))
-		}
-	}
-	return MakeErrorResult("\u0049\u006e\u0063or\u0072\u0065\u0063\u0074\u0020\u0066\u0069\u0072\u0073t\u0020a\u0072g\u0075m\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0043\u0045\u004c\u004c\u003a\u0020" + _gfge.ValueString)
+	return _aac <= _egdc(_eca, _adec)
 }
 
-// Rows implements the Excel ROWS function.
-func Rows(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u0052\u004f\u0057\u0053\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074")
-	}
-	_agfdd := args[0]
-	if _agfdd.Type != ResultTypeArray && _agfdd.Type != ResultTypeList {
-		return MakeErrorResult("\u0052\u004f\u0057S\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u006f\u0066\u0020\u0074y\u0070\u0065\u0020\u0061\u0072\u0072\u0061\u0079")
-	}
-	_edbd := _agfdd.ValueArray
-	if len(_edbd) == 0 {
-		return MakeErrorResult("\u0052O\u0057\u0053 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0074\u006f\u0020c\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0061\u0074\u0020\u006ce\u0061\u0073\u0074\u0020\u0031\u0020\u0072\u006f\u0077")
-	}
-	return MakeNumberResult(float64(len(_edbd)))
-}
+const _efc = "\u0028\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b\u0030-\u0039]\u0029\u002b\u0029\u0028\u0020\u0028\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"
 
-// Cumipmt implements the Excel CUMIPMT function.
-func Cumipmt(args []Result) Result {
-	_bgad, _ccag := _bcb(args, "\u0043U\u004d\u0049\u0050\u004d\u0054")
-	if _ccag.Type == ResultTypeError {
-		return _ccag
-	}
-	_egbb := _bgad._cdee
-	_eefb := _bgad._dgdf
-	_dbfa := _bgad._eeab
-	_efac := _bgad._bdgg
-	_dfea := _bgad._ceaf
-	_eec := _bgad._fbgd
-	_eadg := _aeda(_egbb, _eefb, _dbfa, 0, _eec)
-	_efaaf := 0.0
-	if _efac == 1 {
-		if _eec == 0 {
-			_efaaf = -_dbfa
-			_efac++
-		}
-	}
-	for _aeeb := _efac; _aeeb <= _dfea; _aeeb++ {
-		if _eec == 1 {
-			_efaaf += _bdce(_egbb, _aeeb-2, _eadg, _dbfa, 1) - _eadg
-		} else {
-			_efaaf += _bdce(_egbb, _aeeb-1, _eadg, _dbfa, 0)
-		}
-	}
-	_efaaf *= _egbb
-	return MakeNumberResult(_efaaf)
-}
-
-// Xirr implements the Excel XIRR function.
-func Xirr(args []Result) Result {
-	_edcaf := len(args)
-	if _edcaf != 2 && _edcaf != 3 {
-		return MakeErrorResult("\u0058\u0049RR\u0020\u0072\u0065q\u0075\u0069\u0072\u0065s t\u0077o \u006f\u0072\u0020\u0074\u0068\u0072\u0065e \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
-	}
-	_accf, _agg := _adbcb(args[0], args[1], "\u0058\u0049\u0052\u0052")
-	if _agg.Type == ResultTypeError {
-		return _agg
-	}
-	_cggc := _accf._gfbd
-	_fcda := _accf._ggfb
-	_dgfde := 0.1
-	if _edcaf == 3 && args[2].Type != ResultTypeEmpty {
-		if args[2].Type != ResultTypeNumber {
-			return MakeErrorResult("\u0058\u0049\u0052\u0052\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-		}
-		_dgfde = args[2].ValueNumber
-		if _dgfde <= -1 {
-			return MakeErrorResult("\u0058\u0049\u0052\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0067\u0075\u0065\u0073\u0073\u0020\u0074\u006f\u0020\u0062e\u0020\u006d\u006f\u0072\u0065 \u0074\u0068a\u006e\u0020\u002d\u0031")
-		}
-	}
-	return _fcec(_cggc, _fcda, _dgfde)
-}
-func _abd() {
-	_eb["\u006d\u006d\u002f\u0064\u0064\u002f\u0079\u0079"] = _gd.MustCompile("\u005e" + _cag + _cea)
-	_eb["\u006dm\u0020\u0064\u0064\u002c\u0020\u0079y"] = _gd.MustCompile("\u005e" + _gae + _cea)
-	_eb["\u0079\u0079\u002d\u006d\u006d\u002d\u0064\u0064"] = _gd.MustCompile("\u005e" + _eag + _cea)
-	_eb["y\u0079\u002d\u006d\u006d\u0053\u0074\u0072\u002d\u0064\u0064"] = _gd.MustCompile("\u005e" + _fec + _cea)
-	_faf["\u0068\u0068"] = _gd.MustCompile(_bbe + _efg + "\u0024")
-	_faf["\u0068\u0068\u003am\u006d"] = _gd.MustCompile(_bbe + _ffef + "\u0024")
-	_faf["\u006d\u006d\u003as\u0073"] = _gd.MustCompile(_bbe + _cdcg + "\u0024")
-	_faf["\u0068\u0068\u003a\u006d\u006d\u003a\u0073\u0073"] = _gd.MustCompile(_bbe + _fgc + "\u0024")
-	_fcg = []*_gd.Regexp{_gd.MustCompile("\u005e" + _cag + "\u0024"), _gd.MustCompile("\u005e" + _gae + "\u0024"), _gd.MustCompile("\u005e" + _eag + "\u0024"), _gd.MustCompile("\u005e" + _fec + "\u0024")}
-	_ged = []*_gd.Regexp{_gd.MustCompile("\u005e" + _efg + "\u0024"), _gd.MustCompile("\u005e" + _ffef + "\u0024"), _gd.MustCompile("\u005e" + _cdcg + "\u0024"), _gd.MustCompile("\u005e" + _fgc + "\u0024")}
-}
-func (_ccfc Result) String() string { return _ccfc.Value() }
-
-// Mod is an implementation of the Excel MOD function which returns the
-// remainder after division. It requires two numeric argumnts.
-func Mod(args []Result) Result {
+// Mround is an implementation of the Excel MROUND function.  It is not a
+// generic rounding function and has some oddities to match Excel's behavior.
+func Mround(args []Result) Result {
 	if len(args) != 2 {
-		return MakeErrorResult("\u004d\u004fD(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0074wo\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+		return MakeErrorResult("\u004d\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0074\u0077o\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0061\u0072\u0067\u0075m\u0065\u006e\u0074\u0073")
 	}
-	_agfg := args[0].AsNumber()
-	_gdac := args[1].AsNumber()
-	if _agfg.Type != ResultTypeNumber || _gdac.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004d\u004fD(\u0029\u0020\u0072e\u0071\u0075\u0069\u0072es \u0074wo\u0020\u006e\u0075\u006d\u0065\u0072\u0069c \u0061\u0072\u0067\u0075\u006d\u0065\u006et\u0073")
+	_fgaf := args[0].AsNumber()
+	if _fgaf.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0066\u0069\u0072\u0073\u0074\u0020\u0061r\u0067\u0075\u006de\u006e\u0074\u0020\u0074o\u0020\u004d\u0052\u004f\u0055\u004e\u0044\u0028\u0029\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072")
 	}
-	if _gdac.ValueNumber == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "M\u004fD\u0028\u0029\u0020\u0064\u0069\u0076\u0069\u0064e\u0020\u0062\u0079\u0020ze\u0072\u006f")
+	_fddg := float64(1)
+	_cdcfa := args[1].AsNumber()
+	if _cdcfa.Type != ResultTypeNumber {
+		return MakeErrorResult("\u0073e\u0063\u006fn\u0064\u0020\u0061\u0072g\u0075\u006d\u0065n\u0074\u0020\u0074\u006f\u0020\u004d\u0052\u004f\u0055ND\u0028\u0029\u0020m\u0075\u0073t\u0020\u0062\u0065\u0020\u0061\u0020n\u0075\u006db\u0065\u0072")
 	}
-	_ggca, _ebccf := _cd.Modf(_agfg.ValueNumber / _gdac.ValueNumber)
-	if _ebccf < 0 {
-		_ggca--
+	_fddg = _cdcfa.ValueNumber
+	if _fddg < 0 && _fgaf.ValueNumber > 0 || _fddg > 0 && _fgaf.ValueNumber < 0 {
+		return MakeErrorResult("\u004d\u0052\u004fUN\u0044\u0028\u0029\u0020\u0061\u0072\u0067\u0075\u006de\u006et\u0020s\u0069g\u006e\u0073\u0020\u006d\u0075\u0073\u0074\u0020\u006d\u0061\u0074\u0063\u0068")
 	}
-	return MakeNumberResult(_agfg.ValueNumber - _gdac.ValueNumber*_ggca)
+	_bcbbg := _fgaf.ValueNumber
+	_bcbbg, _agfg := _aca.Modf(_bcbbg / _fddg)
+	if _aca.Trunc(_agfg+0.5) > 0 {
+		_bcbbg++
+	}
+	return MakeNumberResult(_bcbbg * _fddg)
 }
 
-// Replace is an implementation of the Excel REPLACE().
-func Replace(args []Result) Result {
-	_cacag, _edcbc := _dbggd("\u0052E\u0050\u004c\u0041\u0043\u0045", args)
-	if _edcbc.Type != ResultTypeEmpty {
-		return _edcbc
-	}
-	_gefg := _cacag._ffge
-	_cdfc := _cacag._adagg
-	_cgdee := _cacag._ccgg
-	_afcb := _cacag._bcecb
-	_gdaag := len(_gefg)
-	if _cdfc > _gdaag {
-		_cdfc = _gdaag
-	}
-	_cceec := _cdfc + _cgdee
-	if _cceec > _gdaag {
-		_cceec = _gdaag
-	}
-	_cbfe := _gefg[0:_cdfc] + _afcb + _gefg[_cceec:]
-	return MakeStringResult(_cbfe)
+type yySymType struct {
+	_gfgbbe int
+	_ffef   *node
+	_dbade  Expression
+	_adaa   []Expression
+	_fdeb   [][]Expression
 }
 
-// Sum is an implementation of the Excel SUM() function.
-func Sum(args []Result) Result {
-	_fedfe := MakeNumberResult(0)
-	for _, _bece := range args {
-		_bece = _bece.AsNumber()
-		switch _bece.Type {
-		case ResultTypeNumber:
-			_fedfe.ValueNumber += _bece.ValueNumber
-		case ResultTypeList, ResultTypeArray:
-			_becf := Sum(_bece.ListValues())
-			if _becf.Type != ResultTypeNumber {
-				return _becf
-			}
-			_fedfe.ValueNumber += _becf.ValueNumber
-		case ResultTypeString:
-		case ResultTypeError:
-			return _bece
-		case ResultTypeEmpty:
-		default:
-			return MakeErrorResult(_cb.Sprintf("\u0075\u006e\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u0053\u0055\u004d\u0028\u0029 \u0061r\u0067\u0075\u006d\u0065\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", _bece.Type))
-		}
-	}
-	return _fedfe
-}
-
-// Parse parses an io.Reader to get an Expression. If expression is parsed with an error, nil is returned
-func Parse(r _bg.Reader) Expression {
-	_cbfb := &plex{_afgb: LexReader(r)}
-	_adebg(_cbfb)
-	if _cbfb._bbabd != "" {
-		return nil
-	}
-	return _cbfb._addfd
-}
-
-type plex struct {
-	_afgb  chan *node
-	_addfd Expression
-	_bbabd string
-}
-
-// Count implements the COUNT function.
-func Count(args []Result) Result { return MakeNumberResult(_ecgb(args, _cgegb)) }
-func _dff(_gbfg string) (int, int, int, bool, Result) {
-	_cae := ""
-	_gfd := []string{}
-	for _fdae, _efeg := range _eb {
-		_gfd = _efeg.FindStringSubmatch(_gbfg)
-		if len(_gfd) > 1 {
-			_cae = _fdae
-			break
-		}
-	}
-	if _cae == "" {
-		return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-	}
-	_feab := false
-	var _ddea, _bbeg, _abe int
-	var _ede error
-	switch _cae {
-	case "\u006d\u006d\u002f\u0064\u0064\u002f\u0079\u0079":
-		_bbeg, _ede = _dd.Atoi(_gfd[1])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_abe, _ede = _dd.Atoi(_gfd[3])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_ddea, _ede = _dd.Atoi(_gfd[5])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		if _ddea < 0 || _ddea > 9999 || (_ddea > 99 && _ddea < 1900) {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_ddea = _cdeb(_ddea)
-		_feab = _gfd[8] == ""
-	case "\u006dm\u0020\u0064\u0064\u002c\u0020\u0079y":
-		_bbeg = _bfd[_gfd[1]]
-		_abe, _ede = _dd.Atoi(_gfd[14])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_ddea, _ede = _dd.Atoi(_gfd[16])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		if _ddea < 0 || _ddea > 9999 || (_ddea > 99 && _ddea < 1900) {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_ddea = _cdeb(_ddea)
-		_feab = _gfd[19] == ""
-	case "\u0079\u0079\u002d\u006d\u006d\u002d\u0064\u0064":
-		_aage, _cbgg := _dd.Atoi(_gfd[1])
-		if _cbgg != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_abbd, _cbgg := _dd.Atoi(_gfd[3])
-		if _cbgg != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_deg, _cbgg := _dd.Atoi(_gfd[5])
-		if _cbgg != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		if _aage >= 1900 && _aage < 10000 {
-			_ddea = _aage
-			_bbeg = _abbd
-			_abe = _deg
-		} else if _aage > 0 && _aage < 13 {
-			_bbeg = _aage
-			_abe = _abbd
-			_ddea = _deg
-		} else {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_feab = _gfd[8] == ""
-	case "y\u0079\u002d\u006d\u006d\u0053\u0074\u0072\u002d\u0064\u0064":
-		_ddea, _ede = _dd.Atoi(_gfd[16])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_bbeg = _bfd[_gfd[3]]
-		_abe, _ede = _dd.Atoi(_gfd[1])
-		if _ede != nil {
-			return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-		}
-		_feab = _gfd[19] == ""
-	}
-	if !_gec(_ddea, _bbeg, _abe) {
-		return 0, 0, 0, false, MakeErrorResultType(ErrorTypeValue, _cdf)
-	}
-	return _ddea, _bbeg, _abe, _feab, _fcc
-}
-
-// BinOpType is the binary operation operator type
-//go:generate stringer -type=BinOpType
-type BinOpType byte
-
-func (_bfee *Lexer) emit(_ccca tokenType, _afggc []byte) {
-	if _daacd {
-		_cb.Println("\u0065\u006d\u0069\u0074", _ccca, _gefca(string(_afggc)))
-	}
-	_bfee._aabcee <- &node{_ccca, string(_afggc)}
-}
-
-var _cdbaa = [...]int{0, 0, 71, 70, 69, 4, 67, 66, 53, 51, 50, 49, 48, 47, 46, 45, 44, 2}
-
-// Even is an implementation of the Excel EVEN() that rounds a number to the
-// nearest even integer.
-func Even(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u0045\u0056\u0045\u004e(\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073 \u006fn\u0065\u0020\u0061\u0072\u0067\u0075\u006de\u006e\u0074")
-	}
-	_decga := args[0].AsNumber()
-	if _decga.Type != ResultTypeNumber {
-		return MakeErrorResult("\u0045\u0056\u0045N\u0028\u0029\u0020\u0072e\u0071\u0075\u0069\u0072\u0065\u0073\u0020n\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_ecbdb := _cd.Signbit(_decga.ValueNumber)
-	_cgca, _edcef := _cd.Modf(_decga.ValueNumber / 2)
-	_deag := _cgca * 2
-	if _edcef != 0 {
-		if !_ecbdb {
-			_deag += 2
-		} else {
-			_deag -= 2
-		}
-	}
-	return MakeNumberResult(_deag)
-}
-
-// MakeArrayResult constructs an array result (matrix).
-func MakeArrayResult(arr [][]Result) Result { return Result{Type: ResultTypeArray, ValueArray: arr} }
-
-// Pduration implements the Excel PDURATION function.
-func Pduration(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("\u0050\u0044\u0055RA\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075i\u0072e\u0073 \u0074h\u0072\u0065\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050D\u0055\u0052A\u0054\u0049\u004fN\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073\u0020\u0072\u0061\u0074\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_gagf := args[0].ValueNumber
-	if _gagf <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0072\u0061\u0074\u0065\u0020t\u006f\u0020\u0062\u0065\u0020p\u006f\u0073i\u0074\u0069\u0076\u0065")
-	}
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0073\u0020\u0063\u0075\u0072\u0072\u0065\u006e\u0074\u0020\u0076\u0061l\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006dbe\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_adgd := args[1].ValueNumber
-	if _adgd <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "P\u0044\u0055\u0052\u0041\u0054\u0049\u004f\u004e\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073 c\u0075\u0072\u0072\u0065n\u0074\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074o \u0062\u0065 \u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065")
-	}
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0050\u0044\u0055\u0052\u0041\u0054I\u004f\u004e\u0020r\u0065\u0071\u0075i\u0072\u0065\u0073\u0020\u0073\u0070\u0065\u0063\u0069\u0066i\u0065\u0064\u0020\u0076\u0061lu\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_dggg := args[2].ValueNumber
-	if _dggg <= 0 {
-		return MakeErrorResultType(ErrorTypeNum, "\u0050\u0044\u0055\u0052\u0041\u0054I\u004f\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u0070o\u0073i\u0074\u0069\u0076\u0065")
-	}
-	return MakeNumberResult((_cd.Log10(_dggg) - _cd.Log10(_adgd)) / _cd.Log10(1+_gagf))
-}
-
-// LastEvalIsRef returns if last evaluation with the evaluator was a reference.
-func (_bfg *defEval) LastEvalIsRef() bool     { return _bfg._aeb }
-func MakeRangeReference(ref string) Reference { return Reference{Type: ReferenceTypeRange, Value: ref} }
-
-const _fbebc = 57350
-
-func _cgde(_bcd, _ebacc, _eaac, _cdcbg, _gafe float64, _adb int) Result {
-	_ebbc, _cfea := _bgae(_bcd, _ebacc, _adb)
-	if _cfea.Type == ResultTypeError {
-		return _cfea
-	}
-	_egda, _ddfb := _baag(_bcd, _ebacc, int(_gafe), _adb)
-	if _ddfb.Type == ResultTypeError {
-		return _ddfb
-	}
-	_efedd := 0.0
-	_gbfd := 0.0
-	_eaac *= 100 / _gafe
-	_cdcbg /= _gafe
-	_cdcbg++
-	_acdf := _ebbc*_gafe - _egda
-	for _bac := 1.0; _bac < _egda; _bac++ {
-		_eabf := _bac + _acdf
-		_cagb := _eaac / _cd.Pow(_cdcbg, _eabf)
-		_gbfd += _cagb
-		_efedd += _eabf * _cagb
-	}
-	_addc := (_eaac + 100) / _cd.Pow(_cdcbg, _egda+_acdf)
-	_gbfd += _addc
-	_efedd += (_egda + _acdf) * _addc
-	_efedd /= _gbfd
-	_efedd /= _gafe
-	return MakeNumberResult(_efedd)
-}
-
-// DateValue is an implementation of the Excel DATEVALUE() function.
-func DateValue(args []Result) Result {
-	if len(args) != 1 || args[0].Type != ResultTypeString {
-		return MakeErrorResult("\u0044A\u0054\u0045V\u0041\u004c\u0055\u0045 \u0072\u0065\u0071u\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0073\u0069ng\u006c\u0065\u0020s\u0074\u0072i\u006e\u0067\u0020\u0061\u0072\u0067u\u006d\u0065n\u0074\u0073")
-	}
-	_gfb := _ea.ToLower(args[0].ValueString)
-	if !_cca(_gfb) {
-		_, _, _, _, _gfee, _ffda := _bfe(_gfb)
-		if _ffda.Type == ResultTypeError {
-			_ffda.ErrorMessage = "\u0049\u006e\u0063\u006f\u0072\u0072e\u0063\u0074\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074\u0073\u0020f\u006f\u0072\u0020\u0044\u0041\u0054\u0045V\u0041\u004c\u0055\u0045"
-			return _ffda
-		}
-		if _gfee {
-			return MakeNumberResult(0)
-		}
-	}
-	_afgc, _gagd, _bgb, _, _debf := _dff(_gfb)
-	if _debf.Type == ResultTypeError {
-		return _debf
-	}
-	return MakeNumberResult(_decg(_afgc, _gagd, _bgb))
-}
-func _cgb(_bbg, _cff, _ecc int) int {
-	if _bbg > _cff {
-		return 0
-	}
-	if _bcg(_ecc) {
-		return (_cff - _bbg + 1) * 360
-	}
-	_gfea := 0
-	for _dfaa := _bbg; _dfaa <= _cff; _dfaa++ {
-		_gea := 365
-		if _eabc(_dfaa) {
-			_gea = 366
-		}
-		_gfea += _gea
-	}
-	return _gfea
-}
-
-// Munit is an implementation of the Excel MUNIT function that returns an
-// identity matrix.
-func Munit(args []Result) Result {
-	if len(args) != 1 {
-		return MakeErrorResult("\u004d\u0055\u004eIT\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073 \u006fn\u0065 \u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069\u006e\u0070\u0075\u0074")
-	}
-	_cdbb := args[0].AsNumber()
-	if _cdbb.Type != ResultTypeNumber {
-		return MakeErrorResult("\u004d\u0055\u004eIT\u0028\u0029\u0020\u0072\u0065\u0071\u0075\u0069\u0072e\u0073 \u006fn\u0065 \u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069\u006e\u0070\u0075\u0074")
-	}
-	_dfec := int(_cdbb.ValueNumber)
-	_debd := make([][]Result, 0, _dfec)
-	for _gdgg := 0; _gdgg < _dfec; _gdgg++ {
-		_abff := make([]Result, _dfec)
-		for _bgce := 0; _bgce < _dfec; _bgce++ {
-			if _gdgg == _bgce {
-				_abff[_bgce] = MakeNumberResult(1.0)
-			} else {
-				_abff[_bgce] = MakeNumberResult(0.0)
-			}
-		}
-		_debd = append(_debd, _abff)
-	}
-	return MakeArrayResult(_debd)
-}
-
-// Rand is an implementation of the Excel RAND() function that returns random
-// numbers in the range [0,1).
-func Rand(args []Result) Result {
-	if len(args) != 0 {
-		return MakeErrorResult("R\u0041\u004e\u0044\u0028\u0029\u0020a\u0063\u0063\u0065\u0070\u0074\u0073\u0020\u006e\u006f \u0061\u0072\u0067u\u006de\u006e\u0074\u0073")
-	}
-	return MakeNumberResult(_ffefa.Float64())
-}
-
-// Xor is an implementation of the Excel XOR() function and takes a variable
-// number of arguments. It's odd to say the least.  If any argument is numeric,
-// it returns true if the number of non-zero numeric arguments is odd and false
-// otherwise.  If no argument is numeric, it returns an error.
-func Xor(args []Result) Result {
-	if len(args) < 1 {
-		return MakeErrorResult("\u0058\u004f\u0052 r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061t\u0020l\u0065a\u0073t\u0020\u006f\u006e\u0065\u0020\u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_fbaa := 0
-	_cgeaa := false
-	for _, _ddeaa := range args {
-		switch _ddeaa.Type {
-		case ResultTypeList, ResultTypeArray:
-			_caae := Xor(_ddeaa.ListValues())
-			if _caae.Type == ResultTypeError {
-				return _caae
-			}
-			if _caae.ValueNumber != 0 {
-				_fbaa++
-			}
-			_cgeaa = true
-		case ResultTypeNumber:
-			if _ddeaa.ValueNumber != 0 {
-				_fbaa++
-			}
-			_cgeaa = true
-		case ResultTypeString:
-		case ResultTypeError:
-			return _ddeaa
-		default:
-			return MakeErrorResult("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0061\u0072\u0067u\u006de\u006e\u0074\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0058\u004f\u0052")
-		}
-	}
-	if !_cgeaa {
-		return MakeErrorResult("\u0058\u004f\u0052\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065s\u0020\u006e\u0075\u006d\u0065\u0072\u0069\u0063\u0020\u0069n\u0070\u0075\u0074")
-	}
-	return MakeBoolResult(_fbaa%2 != 0)
-}
-
-// Coupdaysnc implements the Excel COUPDAYSNC function.
-func Coupdaysnc(args []Result) Result {
-	_gdbd, _gacb := _gcbc(args, "\u0043\u004f\u0055\u0050\u0044\u0041\u0059\u0053\u004e\u0043")
-	if _gacb.Type == ResultTypeError {
-		return _gacb
-	}
-	return MakeNumberResult(_aceda(_gdbd._bce, _gdbd._dgf, _gdbd._fdef, _gdbd._fab))
-}
-
-// ResultType is the type of the result
-//go:generate stringer -type=ResultType
-type ResultType byte
-
-func _cacde(_abge Result) *criteriaParsed {
-	_acbfd := _abge.Type == ResultTypeNumber
-	_eeea := _abge.ValueNumber
-	_acegf := _ea.ToLower(_abge.ValueString)
-	_bedc := _gbdgb(_acegf)
-	return &criteriaParsed{_acbfd, _eeea, _acegf, _bedc}
-}
-
-// Sln implements the Excel SLN function.
-func Sln(args []Result) Result {
-	if len(args) != 3 {
-		return MakeErrorResult("\u0053\u004c\u004e\u0020r\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0074\u0068r\u0065e\u0020\u0061\u0072\u0067\u0075\u006d\u0065n\u0074\u0073")
-	}
-	if args[0].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020c\u006f\u0073\u0074\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_fbeb := args[0].ValueNumber
-	if args[1].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u004c\u004e \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0073\u0061\u006c\u0076\u0061\u0067\u0065\u0020\u0074\u006f\u0020\u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u0061\u0072\u0067\u0075\u006d\u0065\u006e\u0074")
-	}
-	_efbd := args[1].ValueNumber
-	if args[2].Type != ResultTypeNumber {
-		return MakeErrorResult("\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020l\u0069\u0066\u0065\u0020\u0074\u006f \u0062\u0065\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0061\u0072\u0067u\u006d\u0065\u006e\u0074")
-	}
-	_bgcg := args[2].ValueNumber
-	if _bgcg == 0 {
-		return MakeErrorResultType(ErrorTypeDivideByZero, "\u0053\u004c\u004e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u006c\u0069f\u0065 \u0074\u006f\u0020\u0062\u0065\u0020\u006e\u006f\u006e\u0020\u007a\u0065\u0072\u006f")
-	}
-	return MakeNumberResult((_fbeb - _efbd) / _bgcg)
-}
+const _ffgg int = 30
+const _bcbg = "\u0028\u0028\u005b\u0030\u002d\u0039]\u0029\u002b\u0029:\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b\u0029\u003a\u0028\u0028\u005b0\u002d\u0039\u005d\u0029\u002b(\\\u002e\u0028\u005b\u0030\u002d\u0039\u005d\u0029\u002b\u0029\u003f\u0029\u0028\u0020\u0028\u0061\u006d\u007c\u0070\u006d\u0029\u0029\u003f"

@@ -2,857 +2,235 @@ package mscfb
 
 import (
 	_a "bytes"
-	_gg "encoding/binary"
-	_eg "fmt"
-	_g "io"
-	_dc "os"
-	_aa "strconv"
-	_e "time"
-	_db "unicode"
-	_f "unicode/utf16"
+	_ae "encoding/binary"
+	_d "fmt"
+	_bd "io"
+	_f "os"
+	_cb "strconv"
+	_be "time"
+	_b "unicode"
+	_g "unicode/utf16"
 
-	_fa "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
-	_ae "github.com/richardlehane/msoleps/types"
+	_e "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
+	_ad "github.com/richardlehane/msoleps/types"
 )
 
-func (_abc fileInfo) Mode() _dc.FileMode { return _abc.File.mode() }
-func (_ebc *File) ReadAt(p []byte, off int64) (_fcd int, _fgf error) {
-	_dea, _gf, _add := _ebc._cgg, _ebc._aad, _ebc._dabg
-	_, _fgf = _ebc.Seek(off, 0)
-	if _fgf == nil {
-		_fcd, _fgf = _ebc.Read(p)
+func (_cffb Error) Typ() int { return _cffb._cfbb }
+func (_dgc *File) WriteAt(p []byte, off int64) (_afbd int, _gbc error) {
+	_ebgc, _eaa, _gfg := _dgc._ceg, _dgc._aaf, _dgc._gb
+	_, _gbc = _dgc.Seek(off, 0)
+	if _gbc == nil {
+		_afbd, _gbc = _dgc.Write(p)
 	}
-	_ebc._cgg, _ebc._aad, _ebc._dabg = _dea, _gf, _add
-	return _fcd, _fgf
+	_dgc._ceg, _dgc._aaf, _dgc._gb = _ebgc, _eaa, _gfg
+	return _afbd, _gbc
 }
-func (_fbe *Reader) findFatLocsOffset(_bfaa bool) int64 {
-	var _dbb uint32
-	if _bfaa {
-		_dbb = _fbe._fdf._ebaa[0]
-	} else {
-		_dbb = _fbe._fdf._cegf[0]
-	}
-	return _gfg(_fbe._ebcf, _dbb)
-}
-func _ccc(_bd uint16, _eec *File) {
-	_bef(_eec)
-	if _eec._cg != _ge {
+func _ce(_defe *File) {
+	if _defe._de < 4 || _defe._de > 64 {
 		return
 	}
-	if _bd > 3 {
-		_eec.Size = int64(_gg.LittleEndian.Uint64(_eec._fb[:]))
-	} else {
-		_eec.Size = int64(_gg.LittleEndian.Uint32(_eec._fb[:4]))
+	_fac := int(_defe._de/2 - 1)
+	_defe.Initial = _defe._fg[0]
+	var _cg int
+	if !_b.IsPrint(rune(_defe.Initial)) {
+		_cg = 1
 	}
+	_defe.Name = string(_g.Decode(_defe._fg[_cg:_fac]))
 }
-func (_ddb *Reader) exportMiniStream() (*_fa.Writer, *_fa.Writer, error) {
-	_fdbd, _fde := _fa.NewWriter(), _fa.NewWriter()
-	_cde := uint32(0)
-	for _, _eaa := range _ddb.File {
-		if _eaa.Size == 0 {
+func (_babg *Reader) exportMiniStream() (*_e.Writer, *_e.Writer, error) {
+	_ebc, _cce := _e.NewWriter(), _e.NewWriter()
+	_cae := uint32(0)
+	for _, _dcff := range _babg.File {
+		if _dcff.Size == 0 {
 			continue
 		}
-		_eaa.reset()
-		_eaa._cec = _cde
-		_gde := int(_eaa.Size) / int(_fgg)
-		if int(_eaa.Size)%int(_fgg) != 0 {
-			_gde++
+		_dcff.reset()
+		_dcff._dc = _cae
+		_eef := int(_dcff.Size) / int(_ged)
+		if int(_dcff.Size)%int(_ged) != 0 {
+			_eef++
 		}
-		for _cad := 1; _cad < _gde; _cad++ {
-			_cde++
-			if _fgec := _gg.Write(_fdbd, _gg.LittleEndian, _cde); _fgec != nil {
-				return nil, nil, _fgec
+		for _cfgd := 1; _cfgd < _eef; _cfgd++ {
+			_cae++
+			if _aeca := _ae.Write(_ebc, _ae.LittleEndian, _cae); _aeca != nil {
+				return nil, nil, _aeca
 			}
 		}
-		if _fdeb := _gg.Write(_fdbd, _gg.LittleEndian, _fgc); _fdeb != nil {
-			return nil, nil, _fdeb
+		if _bdbf := _ae.Write(_ebc, _ae.LittleEndian, _caf); _bdbf != nil {
+			return nil, nil, _bdbf
 		}
-		_cde++
-		if _, _daga := _g.Copy(_fde, _eaa); _daga != nil {
-			return nil, nil, _daga
+		_cae++
+		if _, _dcfg := _bd.Copy(_cce, _dcff); _dcfg != nil {
+			return nil, nil, _dcfg
 		}
-		if _cgf := _fde.AlignLength(64); _cgf != nil {
-			return nil, nil, _cgf
+		if _bfc := _cce.AlignLength(64); _bfc != nil {
+			return nil, nil, _bfc
 		}
 	}
-	if _gdf := _fdbd.FillWithByte(int(_ddb._ebcf)-_fdbd.Len(), _abdf); _gdf != nil {
-		return nil, nil, _gdf
+	if _agg := _ebc.FillWithByte(int(_babg._aeb)-_ebc.Len(), _cea); _agg != nil {
+		return nil, nil, _agg
 	}
-	if _geaec := _fde.AlignLength(int(_ddb._ebcf)); _geaec != nil {
-		return nil, nil, _geaec
+	if _bdg := _cce.AlignLength(int(_babg._aeb)); _bdg != nil {
+		return nil, nil, _bdg
 	}
-	return _fdbd, _fde, nil
+	return _ebc, _cce, nil
 }
-func (_dbe *File) reset() { _dbe._cgg = 0; _dbe._aad = 0; _dbe._dabg = _dbe._cec }
-func (_ggbb Error) Error() string {
-	return "\u006ds\u0063\u0066\u0062\u003a\u0020" + _ggbb._gdg + "\u003b\u0020" + _aa.FormatInt(_ggbb._acf, 10)
+func _dcb(_dfe []byte) *directoryEntryFields {
+	_ge := &directoryEntryFields{}
+	for _ee := range _ge._fg {
+		_ge._fg[_ee] = _ae.LittleEndian.Uint16(_dfe[_ee*2 : _ee*2+2])
+	}
+	_ge._de = _ae.LittleEndian.Uint16(_dfe[64:66])
+	_ge._fb = uint8(_dfe[66])
+	_ge._dd = uint8(_dfe[67])
+	_ge._df = _ae.LittleEndian.Uint32(_dfe[68:72])
+	_ge._bf = _ae.LittleEndian.Uint32(_dfe[72:76])
+	_ge._af = _ae.LittleEndian.Uint32(_dfe[76:80])
+	_ge._fa = _ad.MustGuid(_dfe[80:96])
+	copy(_ge._fbg[:], _dfe[96:100])
+	_ge._bde = _ad.MustFileTime(_dfe[100:108])
+	_ge._da = _ad.MustFileTime(_dfe[108:116])
+	_ge._dc = _ae.LittleEndian.Uint32(_dfe[116:120])
+	copy(_ge._dfg[:], _dfe[120:128])
+	return _ge
 }
-func (_ccbc *Reader) saveToFatLocs(_cdce uint32, _fcc interface{}, _aca bool) error {
-	_bfcb := _a.NewBuffer([]byte{})
-	if _dac := _gg.Write(_bfcb, _gg.LittleEndian, _fcc); _dac != nil {
-		return _dac
+func (_daa *Reader) saveToFatLocs(_aagf uint32, _cfga interface{}, _acdb bool) error {
+	_bdda := _a.NewBuffer([]byte{})
+	if _bbe := _ae.Write(_bdda, _ae.LittleEndian, _cfga); _bbe != nil {
+		return _bbe
 	}
-	_gfe := _ccbc.findFatLocsOffset(_aca) + int64(_cdce*4)
-	_, _ebcb := _ccbc._caaa.WriteAt(_bfcb.Bytes(), _gfe)
-	return _ebcb
+	_cefc := _daa.findFatLocsOffset(_acdb) + int64(_aagf*4)
+	_, _ded := _daa._fda.WriteAt(_bdda.Bytes(), _cefc)
+	return _ded
 }
-func (_bfgd *Reader) readAt(_cdgf int64, _efff int) ([]byte, error) {
-	if _bfgd._dce {
-		_fad, _acee := _bfgd._dee.(slicer).Slice(_cdgf, _efff)
-		if _acee != nil {
-			return nil, Error{ErrRead, "\u0073\u006c\u0069\u0063er\u0020\u0072\u0065\u0061\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0028" + _acee.Error() + "\u0029", _cdgf}
-		}
-		return _fad, nil
-	}
-	if _efff > len(_bfgd._cga) {
-		return nil, Error{ErrRead, "\u0072\u0065ad\u0020\u006c\u0065n\u0067\u0074\u0068\u0020gre\u0061te\u0072\u0020\u0074\u0068\u0061\u006e\u0020re\u0061\u0064\u0020\u0062\u0075\u0066\u0066e\u0072", int64(_efff)}
-	}
-	if _, _cff := _bfgd._dee.ReadAt(_bfgd._cga[:_efff], _cdgf); _cff != nil {
-		return nil, Error{ErrRead, _cff.Error(), _cdgf}
-	}
-	return _bfgd._cga[:_efff], nil
-}
-func (_cegb fileInfo) Sys() interface{} { return nil }
-func (_dbdff *File) stream(_bfe int) ([][2]int64, error) {
-	var _ed bool
-	var _ded int
-	var _cbb int64
-	if _dbdff.Size < _fgag {
-		_ed = true
-		_ded = _bfe/int(_fgg) + 2
-		_cbb = int64(_fgg)
-	} else {
-		_ded = _bfe/int(_dbdff._abe._ebcf) + 2
-		_cbb = int64(_dbdff._abe._ebcf)
-	}
-	_affe := make([][2]int64, 0, _ded)
-	var _acgf, _aed int
-	if _dbdff._aad > 0 {
-		_adb, _gfd := _dbdff._abe.getOffset(_dbdff._dabg, _ed)
-		if _gfd != nil {
-			return nil, _gfd
-		}
-		if _cbb-_dbdff._aad >= int64(_bfe) {
-			_affe = append(_affe, [2]int64{_adb + _dbdff._aad, int64(_bfe)})
-		} else {
-			_affe = append(_affe, [2]int64{_adb + _dbdff._aad, _cbb - _dbdff._aad})
-		}
-		if _cbb-_dbdff._aad <= int64(_bfe) {
-			_dbdff._dabg, _gfd = _dbdff._abe.findNext(_dbdff._dabg, _ed)
-			if _gfd != nil {
-				return nil, _gfd
-			}
-			_aed += int(_cbb - _dbdff._aad)
-			_dbdff._aad = 0
-		} else {
-			_dbdff._aad += int64(_bfe)
-		}
-		if _affe[0][1] == int64(_bfe) {
-			return _affe, nil
-		}
-		if _dbdff._dabg == _fgc {
-			return nil, Error{ErrRead, "\u0075\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0065\u0061\u0072\u006c\u0079\u0020\u0065\u006e\u0064\u0020\u006f\u0066\u0020\u0063ha\u0069\u006e", int64(_dbdff._dabg)}
-		}
-		_acgf++
-	}
-	for {
-		if _acgf >= cap(_affe) {
-			return nil, Error{ErrRead, "\u0069\u006e\u0064\u0065x\u0020\u006f\u0076\u0065\u0072\u0072\u0075\u006e\u0073\u0020s\u0065c\u0074\u006f\u0072\u0020\u006c\u0065\u006eg\u0074\u0068", int64(_acgf)}
-		}
-		_bfa, _bb := _dbdff._abe.getOffset(_dbdff._dabg, _ed)
-		if _bb != nil {
-			return nil, _bb
-		}
-		if _bfe-_aed < int(_cbb) {
-			_affe = append(_affe, [2]int64{_bfa, int64(_bfe - _aed)})
-			_dbdff._aad = int64(_bfe - _aed)
-			return _fgd(_affe), nil
-		} else {
-			_affe = append(_affe, [2]int64{_bfa, _cbb})
-			_aed += int(_cbb)
-			_dbdff._dabg, _bb = _dbdff._abe.findNext(_dbdff._dabg, _ed)
-			if _bb != nil {
-				return nil, _bb
-			}
-			if _aed == _bfe {
-				return _fgd(_affe), nil
-			}
-		}
-		_acgf++
-	}
-}
-func (_fca *Reader) exportDifats(_beea *_fa.Writer) error {
-	if _fca._fdf._gfa == 0 {
-		return nil
-	}
-	return nil
-}
-func (_ebd *Reader) findNext(_gecg uint32, _gaa bool) (uint32, error) {
-	_cdbc := _ebd._ebcf / 4
-	_dgbg := int(_gecg / _cdbc)
-	var _fbg uint32
-	if _gaa {
-		if _dgbg < 0 || _dgbg >= len(_ebd._fdf._ebaa) {
-			return 0, Error{ErrRead, "\u006d\u0069\u006e\u0069\u0073e\u0063\u0074\u006f\u0072\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0069\u0073 \u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u006d\u0069\u006e\u0069\u0046\u0041\u0054\u0020\u0072\u0061\u006e\u0067\u0065", int64(_dgbg)}
-		}
-		_fbg = _ebd._fdf._ebaa[_dgbg]
-	} else {
-		if _dgbg < 0 || _dgbg >= len(_ebd._fdf._cegf) {
-			return 0, Error{ErrRead, "\u0046\u0041\u0054\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0069\u0073\u0020\u006f\u0075t\u0073i\u0064\u0065\u0020\u0044\u0049\u0046\u0041\u0054\u0020\u0072\u0061\u006e\u0067\u0065", int64(_dgbg)}
-		}
-		_fbg = _ebd._fdf._cegf[_dgbg]
-	}
-	_ffc := _gecg % _cdbc
-	_cfba := _gfg(_ebd._ebcf, _fbg) + int64(_ffc*4)
-	_ggc, _aeb := _ebd.readAt(_cfba, 4)
-	if _aeb != nil {
-		return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _aeb.Error() + "\u0029", _cfba}
-	}
-	_affc := _gg.LittleEndian.Uint32(_ggc)
-	return _affc, nil
-}
-func (_aae *File) ensureWriterAt() error {
-	if _aae._abe._caaa == nil {
-		_ecd, _cgc := _aae._abe._dee.(_g.WriterAt)
-		if !_cgc {
-			return Error{ErrWrite, "\u006d\u0073\u0063\u0066\u0062\u002e\u004ee\u0077\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0067\u0069\u0076\u0065n\u0020R\u0065\u0061\u0064\u0065\u0072\u0041t\u0020\u0063\u006f\u006e\u0076\u0065\u0072t\u0069\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0061\u0020\u0069\u006f\u002e\u0057\u0072\u0069\u0074\u0065\u0072\u0041\u0074\u0020\u0069n\u0020\u006f\u0072\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0077\u0072\u0069t\u0065", 0}
-		}
-		_aae._abe._caaa = _ecd
-	}
-	return nil
-}
-func _bef(_ga *File) {
-	if _ga._c < 4 || _ga._c > 64 {
+func (_ag *File) FileInfo() _f.FileInfo { return fileInfo{_ag} }
+func _bee(_aa uint16, _gf *File) {
+	_ce(_gf)
+	if _gf._fb != _dg {
 		return
 	}
-	_gbe := int(_ga._c/2 - 1)
-	_ga.Initial = _ga._bf[0]
-	var _dab int
-	if !_db.IsPrint(rune(_ga.Initial)) {
-		_dab = 1
+	if _aa > 3 {
+		_gf.Size = int64(_ae.LittleEndian.Uint64(_gf._dfg[:]))
+	} else {
+		_gf.Size = int64(_ae.LittleEndian.Uint32(_gf._dfg[:4]))
 	}
-	_ga.Name = string(_f.Decode(_ga._bf[_dab:_gbe]))
 }
-func (_beg *Reader) exportDirEntries(_eegb *_fa.Writer) error {
-	if int64(_eegb.Len()) != _gfg(_beg._ebcf, _beg._fdf._gge) {
-		return Error{ErrWrite, _eg.Sprintf("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0077\u0072\u0069\u0074\u0065\u0072\u0020l\u0065\u006e\u0067t\u0068:\u0020\u0025\u0076", _eegb.Len()), 0}
-	}
-	for _, _ggg := range _beg._acc {
-		_fbc, _eef := _fga(_ggg.directoryEntryFields)
-		if _eef != nil {
-			return _eef
+func (_ec fileInfo) Sys() interface{} { return nil }
+
+type Error struct {
+	_cfbb  int
+	_cafbb string
+	_becdd int64
+}
+
+func (_bcef *Reader) findNextFreeSector(_cbg bool) (uint32, error) {
+	_dfa := _bcef.findFatLocsOffset(_cbg)
+	_cef := uint32(0)
+	_eccb := _bcef._aeb / 4
+	for {
+		_bbgb, _deaa := _bcef.readAt(_dfa, 4)
+		if _deaa != nil {
+			return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _deaa.Error() + "\u0029", _dfa}
 		}
-		if _, _bce := _g.Copy(_eegb, _fbc); _bce != nil {
-			return _bce
+		_eddg := _ae.LittleEndian.Uint32(_bbgb)
+		if _eddg == _baeb {
+			break
+		}
+		if _cef >= _eccb {
+			return 0, Error{ErrRead, "\u0065\u006e\u0064\u0020of\u0020\u006d\u0069\u006e\u0069\u0046\u0061\u0074\u0020\u0072\u0065\u0061\u0063\u0068e\u0064", _dfa}
+		}
+		_cef++
+		_dfa += 4
+	}
+	return _cef, nil
+}
+func (_ceag *Reader) setHeader() error {
+	_ege, _dcg := _ceag.readAt(0, _feb)
+	if _dcg != nil {
+		return _dcg
+	}
+	_ceag._dcga = &header{headerFields: _eega(_ege)}
+	if _ceag._dcga._gaa != _ccbd {
+		return Error{ErrFormat, "\u0062\u0061\u0064\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065", int64(_ceag._dcga._gaa)}
+	}
+	if _ceag._dcga._bffa == 0x0009 || _ceag._dcga._bffa == 0x000c {
+		_ceag._aeb = uint32(1 << _ceag._dcga._bffa)
+	} else {
+		return Error{ErrFormat, "\u0069\u006c\u006c\u0065ga\u006c\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0073\u0069\u007a\u0065", int64(_ceag._dcga._bffa)}
+	}
+	if _ceag._dcga._dbaf > 0 {
+		_dfb := (_ceag._aeb / 4) - 1
+		if int(_ceag._dcga._dbaf*_dfb+109) < 0 {
+			return Error{ErrFormat, "\u0044I\u0046A\u0054\u0020\u0069\u006e\u0074 \u006f\u0076e\u0072\u0066\u006c\u006f\u0077", int64(_ceag._dcga._dbaf)}
+		}
+		if _ceag._dcga._dbaf*_dfb+109 > _ceag._dcga._agcf+_dfb {
+			return Error{ErrFormat, "\u006e\u0075\u006d\u0020\u0044\u0049\u0046\u0041\u0054\u0073 \u0065\u0078\u0063\u0065\u0065\u0064\u0073 \u0046\u0041\u0054\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0073", int64(_ceag._dcga._dbaf)}
+		}
+	}
+	if _ceag._dcga._fegc > 0 {
+		if int(_ceag._aeb/4*_ceag._dcga._fegc) < 0 {
+			return Error{ErrFormat, "m\u0069\u006e\u0069\u0020FA\u0054 \u0069\u006e\u0074\u0020\u006fv\u0065\u0072\u0066\u006c\u006f\u0077", int64(_ceag._dcga._fegc)}
+		}
+		if _ceag._dcga._fegc > _ceag._dcga._agcf*(_ceag._aeb/_ged) {
+			return Error{ErrFormat, "\u006e\u0075\u006d\u0020\u006d\u0069n\u0069\u0020\u0046\u0041\u0054\u0073\u0020\u0065\u0078\u0063\u0065\u0065\u0064s\u0020\u0046\u0041\u0054\u0020\u0073\u0065c\u0074\u006f\u0072\u0073", int64(_ceag._dcga._agcf)}
 		}
 	}
 	return nil
 }
-func (_ebda *Reader) ID() string { return _ebda.File[0].ID() }
+func (_ga *File) ID() string        { return _ga._fa.String() }
+func _fae(_ccb, _ebef uint32) int64 { return int64((_ebef + 1) * _ccb) }
+
+type header struct {
+	*headerFields
+	_bba  []uint32
+	_dgb  []uint32
+	_bgdc []uint32
+}
 
 const (
-	_efb  uint64 = 0xE11AB1A1E011CFD0
-	_fgg  uint32 = 64
-	_fgag int64  = 4096
-	_ecc  uint32 = 128
+	_aee uint8 = 0x0
+	_ef  uint8 = 0x1
 )
 
-func (_ebe *File) Modified() _e.Time { return _ebe._gea.Time() }
-func (_cdf fileInfo) IsDir() bool    { return _cdf.mode().IsDir() }
-func (_dbd fileInfo) Name() string   { return _dbd.File.Name }
-func (_ace *File) changeSize(_bdd int64) error {
-	if _bdd == _ace.Size {
-		return nil
-	}
-	var _abd *File
-	for _, _cdd := range _ace._abe._acc {
-		if _cdd.Name == _ace.Name {
-			_abd = _cdd
-			break
-		}
-	}
-	if _abd == nil {
-		return _eg.Errorf("\u004e\u006f\u0020\u0064\u0069\u0072e\u0063\u0074\u006f\u0072\u0079\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u0066o\u0072\u0020\u0061\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0073", _ace.Name)
-	}
-	_ff := _a.NewBuffer([]byte{})
-	if _fdd := _gg.Write(_ff, _gg.LittleEndian, _bdd); _fdd != nil {
-		return _fdd
-	}
-	for _cfbf, _agcb := range _ff.Bytes() {
-		_abd._fb[_cfbf] = _agcb
-	}
-	var _afg int64
-	var _gebd bool
-	if _ace.Size < _fgag {
-		_gebd = true
-		_afg = int64(_fgg)
+func New(ra _bd.ReaderAt) (*Reader, error) {
+	_bfd := &Reader{_aed: ra}
+	if _, _dcca := ra.(slicer); _dcca {
+		_bfd._gcag = true
 	} else {
-		_afg = int64(_ace._abe._ebcf)
+		_bfd._geg = make([]byte, _feb)
 	}
-	_ade := int((_ace.Size-1)/_afg) + 1
-	_fge := int((_bdd-1)/_afg) + 1
-	if _ade < _fge {
-		_daa, _eab := _ace.findLast(_gebd)
-		if _eab != nil {
-			return _eab
-		}
-		_bcc, _eab := _ace._abe.findNextFreeSector(_gebd)
-		if _eab != nil {
-			return _eab
-		}
-		for _gbeb := _fge - _ade; _gbeb > 0; _gbeb-- {
-			if _ffe := _ace._abe.saveToFatLocs(_daa, _bcc, _gebd); _ffe != nil {
-				return _ffe
-			}
-			if _gbeb > 1 {
-				_daa = _bcc
-				_bcc++
-			} else if _dbc := _ace._abe.saveToFatLocs(_bcc, _fgc, _gebd); _dbc != nil {
-				return _dbc
-			}
-		}
-	} else if _ade > _fge {
-		_baa := _ace._cec
-		var _dbdf error
-		for _ebeb := 0; _ebeb < _fge-1; _ebeb++ {
-			_baa, _dbdf = _ace._abe.findNext(_baa, _gebd)
-			if _dbdf != nil {
-				return _dbdf
-			}
-		}
-		if _ccf := _ace._abe.saveToFatLocs(_baa, _fgc, _gebd); _ccf != nil {
-			return _ccf
-		}
+	if _bafc := _bfd.setHeader(); _bafc != nil {
+		return nil, _bafc
 	}
-	_ace.Size = _bdd
-	return nil
+	if !_bfd._gcag && int(_bfd._aeb) > len(_bfd._geg) {
+		_bfd._geg = make([]byte, _bfd._aeb)
+	}
+	if _dggb := _bfd.setDifats(); _dggb != nil {
+		return nil, _dggb
+	}
+	if _afc := _bfd.setDirEntries(); _afc != nil {
+		return nil, _afc
+	}
+	if _dgdb := _bfd.setMiniStream(); _dgdb != nil {
+		return nil, _dgdb
+	}
+	if _dgae := _bfd.traverse(); _dgae != nil {
+		return nil, _dgae
+	}
+	return _bfd, nil
 }
-
-const _bc int = 64 + 4*4 + 16 + 4 + 8*2 + 4 + 8
-
-func (_def *File) SetEntryContent(b []byte) error {
-	if _bg := _def.ensureWriterAt(); _bg != nil {
-		return _bg
-	}
-	_def.reset()
-	if _ccca := _def.changeSize(int64(len(b))); _ccca != nil {
-		return _ccca
-	}
-	_, _cf := _def.Write(b)
-	return _cf
-}
-
-type headerFields struct {
-	_fgdg uint64
-	_     [16]byte
-	_dgf  uint16
-	_dad  uint16
-	_     [2]byte
-	_eebd uint16
-	_     [2]byte
-	_     [6]byte
-	_aeeb uint32
-	_fgde uint32
-	_gge  uint32
-	_     [4]byte
-	_     [4]byte
-	_gdd  uint32
-	_bdg  uint32
-	_gbf  uint32
-	_gfa  uint32
-	_fee  [109]uint32
-}
-
-func (_ega *File) Write(b []byte) (int, error) {
-	if _ega.Size < 1 || _ega._cgg >= _ega.Size {
-		return 0, _g.EOF
-	}
-	if _dda := _ega.ensureWriterAt(); _dda != nil {
-		return 0, _dda
-	}
-	_gd := len(b)
-	if int64(_gd) > _ega.Size-_ega._cgg {
-		_gd = int(_ega.Size - _ega._cgg)
-	}
-	_efg, _ea := _ega.stream(_gd)
-	if _ea != nil {
-		return 0, _ea
-	}
-	var _gad, _dcc int
-	for _, _daf := range _efg {
-		_ceea := _gad + int(_daf[1])
-		if _ceea < _gad || _ceea > _gd {
-			return 0, Error{ErrWrite, "\u0062\u0061d\u0020\u0077\u0072i\u0074\u0065\u0020\u006c\u0065\u006e\u0067\u0074\u0068", int64(_ceea)}
-		}
-		_cb, _aaec := _ega._abe._caaa.WriteAt(b[_gad:_ceea], _daf[0])
-		_dcc = _dcc + _cb
-		if _aaec != nil {
-			_ega._cgg += int64(_dcc)
-			return _dcc, Error{ErrWrite, "\u0075n\u0064\u0065\u0072\u006c\u0079\u0069\u006e\u0067\u0020\u0077\u0072i\u0074\u0065\u0072\u0020\u0066\u0061\u0069\u006c\u0020\u0028" + _aaec.Error() + "\u0029", int64(_gad)}
-		}
-		_gad = _ceea
-	}
-	_ega._cgg += int64(_dcc)
-	if _dcc != _gd {
-		_ea = Error{ErrWrite, "\u0062\u0079t\u0065\u0073\u0020\u0077\u0072\u0069\u0074\u0074\u0065\u006e\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0077\u0072\u0069\u0074\u0065\u0020\u0073\u0069\u007a\u0065", int64(_dcc)}
-	} else if _dcc < len(b) {
-		_ea = _g.EOF
-	}
-	return _dcc, _ea
-}
-func (_ege Error) Typ() int { return _ege._dfaa }
-func (_cag *Reader) exportFAT(_dgff *_fa.Writer, _bdff []uint32) error {
-	if _cag._fdf._fgde == 0 {
-		return nil
-	}
-	_dag := _a.NewBuffer([]byte{})
-	if _ecdg := _gg.Write(_dag, _gg.LittleEndian, _caa); _ecdg != nil {
-		return _ecdg
-	}
-	for _bgff := 0; _bgff < len(_bdff)-1; _bgff++ {
-		for _feg := _bdff[_bgff]; _feg < _bdff[_bgff+1]-1; _feg++ {
-			if _fddc := _gg.Write(_dag, _gg.LittleEndian, _feg); _fddc != nil {
-				return _fddc
-			}
-		}
-		if _fgcc := _gg.Write(_dag, _gg.LittleEndian, _fgc); _fgcc != nil {
-			return _fgcc
-		}
-	}
-	_gbde := 512
-	for _, _bcac := range _dag.Bytes() {
-		if _gac := _dgff.WriteByteAt(_bcac, _gbde); _gac != nil {
-			return _gac
-		}
-		_gbde++
-	}
-	return nil
-}
-func (_ad *File) FileInfo() _dc.FileInfo { return fileInfo{_ad} }
-func (_dg fileInfo) ModTime() _e.Time    { return _dg.Modified() }
-func (_cdb *File) Read(b []byte) (int, error) {
-	if _cdb.Size < 1 || _cdb._cgg >= _cdb.Size {
-		return 0, _g.EOF
-	}
-	_aff := len(b)
-	if int64(_aff) > _cdb.Size-_cdb._cgg {
-		_aff = int(_cdb.Size - _cdb._cgg)
-	}
-	_geb, _agd := _cdb.stream(_aff)
-	if _agd != nil {
-		return 0, _agd
-	}
-	var _bfb, _cee int
-	for _, _abg := range _geb {
-		_bfc := _bfb + int(_abg[1])
-		if _bfc < _bfb || _bfc > _aff {
-			return 0, Error{ErrRead, "\u0062a\u0064 \u0072\u0065\u0061\u0064\u0020\u006c\u0065\u006e\u0067\u0074\u0068", int64(_bfc)}
-		}
-		_agdg, _agc := _cdb._abe._dee.ReadAt(b[_bfb:_bfc], _abg[0])
-		_cee = _cee + _agdg
-		if _agc != nil {
-			_cdb._cgg += int64(_cee)
-			return _cee, Error{ErrRead, "\u0075n\u0064\u0065\u0072\u006c\u0079\u0069\u006e\u0067\u0020\u0072\u0065a\u0064\u0065\u0072\u0020\u0066\u0061\u0069\u006c\u0020\u0028" + _agc.Error() + "\u0029", int64(_bfb)}
-		}
-		_bfb = _bfc
-	}
-	_cdb._cgg += int64(_cee)
-	if _cee != _aff {
-		_agd = Error{ErrRead, "\u0062\u0079\u0074e\u0073\u0020\u0072\u0065\u0061\u0064\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020r\u0065\u0061\u0064\u0020\u0073\u0069\u007a\u0065", int64(_cee)}
-	} else if _cee < len(b) {
-		_agd = _g.EOF
-	}
-	return _cee, _agd
-}
-func (_eb *File) ID() string { return _eb._gga.String() }
-func (_abcd *Reader) Next() (*File, error) {
-	_abcd._adg++
-	if _abcd._adg >= len(_abcd.File) {
-		return nil, _g.EOF
-	}
-	return _abcd.File[_abcd._adg], nil
-}
-func (_fdg *File) WriteAt(p []byte, off int64) (_cda int, _gebc error) {
-	_cege, _agdga, _abb := _fdg._cgg, _fdg._aad, _fdg._dabg
-	_, _gebc = _fdg.Seek(off, 0)
-	if _gebc == nil {
-		_cda, _gebc = _fdg.Write(p)
-	}
-	_fdg._cgg, _fdg._aad, _fdg._dabg = _cege, _agdga, _abb
-	return _cda, _gebc
-}
-func (_cc *Reader) setDirEntries() error {
-	_gec := 20
-	if _cc._fdf._aeeb > 0 {
-		_gec = int(_cc._fdf._aeeb)
-	}
-	_bca := make([]*File, 0, _gec)
-	_fc := make(map[uint32]bool)
-	_fg := int(_cc._ebcf / _ecc)
-	_cecf := _cc._fdf._gge
-	for _cecf != _fgc {
-		_ceg, _fe := _cc.readAt(_gfg(_cc._ebcf, _cecf), int(_cc._ebcf))
-		if _fe != nil {
-			return Error{ErrRead, "\u0064\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020e\u006e\u0074\u0072\u0069\u0065\u0073\u0020r\u0065\u0061\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0028" + _fe.Error() + "\u0029", _gfg(_cc._ebcf, _cecf)}
-		}
-		for _fag := 0; _fag < _fg; _fag++ {
-			_be := &File{_abe: _cc}
-			_be.directoryEntryFields = _df(_ceg[_fag*int(_ecc):])
-			_ccc(_cc._fdf._dad, _be)
-			_be._dabg = _be._cec
-			_bca = append(_bca, _be)
-		}
-		_bad, _fe := _cc.findNext(_cecf, false)
-		if _fe != nil {
-			return Error{ErrRead, "d\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0065r\u0072\u006f\u0072\u0020\u0066\u0069\u006e\u0064\u0069\u006eg \u0073\u0065\u0063t\u006fr\u0020\u0028" + _fe.Error() + "\u0029", int64(_bad)}
-		}
-		if _bad <= _cecf {
-			if _bad == _cecf || _fc[_bad] {
-				return Error{ErrRead, "\u0064\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020e\u006e\u0074\u0072\u0069\u0065\u0073\u0020s\u0065\u0063\u0074\u006f\u0072\u0020\u0063\u0079\u0063\u006c\u0065", int64(_bad)}
-			}
-			_fc[_bad] = true
-		}
-		_cecf = _bad
-	}
-	_cc._acc = _bca
-	return nil
-}
-func (_ac *Reader) traverse() error {
-	_ac.File = make([]*File, 0, len(_ac._acc))
-	var (
-		_ef   func(int, []string)
-		_ggaf error
-		_agf  int
-	)
-	_ef = func(_ec int, _eeb []string) {
-		_agf++
-		if _agf > len(_ac._acc) {
-			_ggaf = Error{ErrTraverse, "\u0074\u0072\u0061\u0076\u0065\u0072\u0073\u0061\u006c\u0020\u0063o\u0075\u006e\u0074\u0065\u0072\u0020\u006f\u0076\u0065\u0072f\u006c\u006f\u0077", int64(_ec)}
-			return
-		}
-		if _ec < 0 || _ec >= len(_ac._acc) {
-			_ggaf = Error{ErrTraverse, "\u0069\u006c\u006ceg\u0061\u006c\u0020\u0074\u0072\u0061\u0076\u0065\u0072\u0073\u0061\u006c\u0020\u0069\u006e\u0064\u0065\u0078", int64(_ec)}
-			return
-		}
-		_fagb := _ac._acc[_ec]
-		if _fagb._ce != _dgd {
-			_ef(int(_fagb._ce), _eeb)
-		}
-		_ac.File = append(_ac.File, _fagb)
-		_fagb.Path = _eeb
-		if _fagb._gb != _dgd {
-			if _ec > 0 {
-				_ef(int(_fagb._gb), append(_eeb, _fagb.Name))
-			} else {
-				_ef(int(_fagb._gb), _eeb)
-			}
-		}
-		if _fagb._ee != _dgd {
-			_ef(int(_fagb._ee), _eeb)
-		}
-		return
-	}
-	_ef(0, []string{})
-	return _ggaf
-}
-func (_dfgd *Reader) Created() _e.Time { return _dfgd.File[0].Created() }
+func (_dca fileInfo) Name() string { return _dca.File.Name }
 
 const (
-	_de  uint8 = 0x0
-	_aee uint8 = 0x1
-	_ge  uint8 = 0x2
-	_fd  uint8 = 0x5
+	_eddb uint32 = 0xFFFFFFFA
+	_gba  uint32 = 0xFFFFFFFC
+	_cba  uint32 = 0xFFFFFFFD
+	_caf  uint32 = 0xFFFFFFFE
+	_baeb uint32 = 0xFFFFFFFF
+	_cea  byte   = 0xFF
+	_efg  uint32 = 0xFFFFFFFA
+	_dea  uint32 = 0xFFFFFFFF
 )
-
-func (_fec *File) findLast(_faf bool) (uint32, error) {
-	_ced := _fec._cec
-	for {
-		_eba, _efgf := _fec._abe.findNext(_ced, _faf)
-		if _efgf != nil {
-			return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _efgf.Error() + "\u0029", 0}
-		}
-		if _eba == _fgc {
-			break
-		}
-		_ced = _eba
-	}
-	return _ced, nil
-}
-func _gfg(_ffg, _gbed uint32) int64 { return int64((_gbed + 1) * _ffg) }
-func (_fdb fileInfo) Size() int64 {
-	if _fdb._cg != _ge {
-		return 0
-	}
-	return _fdb.File.Size
-}
-func (_bbg *Reader) GetEntry(entryName string) (*File, error) {
-	for _bbgb, _gbb := _bbg.Next(); _gbb == nil; _bbgb, _gbb = _bbg.Next() {
-		if _bbgb.Name == entryName {
-			return _bbgb, nil
-		}
-	}
-	return nil, Error{ErrTraverse, "\u004e\u006f\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u0066o\u0075\u006e\u0064\u0020\u0066\u006f\u0072 \u0067\u0069\u0076\u0065\u006e\u0020\u006e\u0061\u006d\u0065\u002e", 0}
-}
-
-type fileInfo struct{ *File }
-type slicer interface {
-	Slice(_badc int64, _bgfg int) ([]byte, error)
-}
-
-func (_ceec *Reader) exportHeader(_adbf *_fa.Writer) error {
-	if _bbb := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._fgdg); _bbb != nil {
-		return _bbb
-	}
-	if _age := _adbf.Skip(16); _age != nil {
-		return _age
-	}
-	if _efgc := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._dgf); _efgc != nil {
-		return _efgc
-	}
-	if _geca := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._dad); _geca != nil {
-		return _geca
-	}
-	if _ecdbb := _gg.Write(_adbf, _gg.LittleEndian, uint16(0xfffe)); _ecdbb != nil {
-		return _ecdbb
-	}
-	if _cgda := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._eebd); _cgda != nil {
-		return _cgda
-	}
-	if _gcf := _gg.Write(_adbf, _gg.LittleEndian, uint16(0x0006)); _gcf != nil {
-		return _gcf
-	}
-	if _dbf := _adbf.Skip(6); _dbf != nil {
-		return _dbf
-	}
-	if _aefa := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._aeeb); _aefa != nil {
-		return _aefa
-	}
-	if _aceeb := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._fgde); _aceeb != nil {
-		return _aceeb
-	}
-	if _bdfg := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._gge); _bdfg != nil {
-		return _bdfg
-	}
-	if _bee := _adbf.Skip(4); _bee != nil {
-		return _bee
-	}
-	if _afc := _gg.Write(_adbf, _gg.LittleEndian, uint32(0x00001000)); _afc != nil {
-		return _afc
-	}
-	if _fcb := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._gdd); _fcb != nil {
-		return _fcb
-	}
-	if _efd := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._bdg); _efd != nil {
-		return _efd
-	}
-	if _ccda := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._gbf); _ccda != nil {
-		return _ccda
-	}
-	if _bgba := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._gfa); _bgba != nil {
-		return _bgba
-	}
-	for _fgcd := 0; _fgcd < 109; _fgcd++ {
-		if _dcf := _gg.Write(_adbf, _gg.LittleEndian, &_ceec._fdf._fee[_fgcd]); _dcf != nil {
-			return _dcf
-		}
-	}
-	return nil
-}
-func (_eda *Reader) findNextFreeSector(_cca bool) (uint32, error) {
-	_bcg := _eda.findFatLocsOffset(_cca)
-	_bceg := uint32(0)
-	_dafg := _eda._ebcf / 4
-	for {
-		_bdgb, _ddgc := _eda.readAt(_bcg, 4)
-		if _ddgc != nil {
-			return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _ddgc.Error() + "\u0029", _bcg}
-		}
-		_afa := _gg.LittleEndian.Uint32(_bdgb)
-		if _afa == _dgb {
-			break
-		}
-		if _bceg >= _dafg {
-			return 0, Error{ErrRead, "\u0065\u006e\u0064\u0020of\u0020\u006d\u0069\u006e\u0069\u0046\u0061\u0074\u0020\u0072\u0065\u0061\u0063\u0068e\u0064", _bcg}
-		}
-		_bceg++
-		_bcg += 4
-	}
-	return _bceg, nil
-}
-func _df(_ba []byte) *directoryEntryFields {
-	_ag := &directoryEntryFields{}
-	for _af := range _ag._bf {
-		_ag._bf[_af] = _gg.LittleEndian.Uint16(_ba[_af*2 : _af*2+2])
-	}
-	_ag._c = _gg.LittleEndian.Uint16(_ba[64:66])
-	_ag._cg = uint8(_ba[66])
-	_ag._cd = uint8(_ba[67])
-	_ag._ce = _gg.LittleEndian.Uint32(_ba[68:72])
-	_ag._ee = _gg.LittleEndian.Uint32(_ba[72:76])
-	_ag._gb = _gg.LittleEndian.Uint32(_ba[76:80])
-	_ag._gga = _ae.MustGuid(_ba[80:96])
-	copy(_ag._da[:], _ba[96:100])
-	_ag._ab = _ae.MustFileTime(_ba[100:108])
-	_ag._gea = _ae.MustFileTime(_ba[108:116])
-	_ag._cec = _gg.LittleEndian.Uint32(_ba[116:120])
-	copy(_ag._fb[:], _ba[120:128])
-	return _ag
-}
-func (_eegc *Reader) Read(b []byte) (_fafc int, _ccde error) {
-	if _eegc._adg >= len(_eegc.File) {
-		return 0, _g.EOF
-	}
-	return _eegc.File[_eegc._adg].Read(b)
-}
-func (_egd *Reader) Export() ([]byte, error) {
-	_acd := _fa.NewWriter()
-	if _cgb := _egd.exportHeader(_acd); _cgb != nil {
-		return nil, _cgb
-	}
-	if _cfc := _acd.FillWithByte(512, _abdf); _cfc != nil {
-		return nil, _cfc
-	}
-	_efe := []uint32{}
-	if _fbbd := _egd.exportDifats(_acd); _fbbd != nil {
-		return nil, _fbbd
-	}
-	_defgg, _baf, _ecdb := _egd.exportMiniStream()
-	if _ecdb != nil {
-		return nil, _ecdb
-	}
-	_efe = append(_efe, uint32(_acd.Len())/_egd._ebcf)
-	if _eeeg := _egd.exportDirEntries(_acd); _eeeg != nil {
-		return nil, _eeeg
-	}
-	_efe = append(_efe, uint32(_acd.Len())/_egd._ebcf)
-	if _, _cgd := _defgg.WriteTo(_acd); _cgd != nil {
-		return nil, _cgd
-	}
-	_efe = append(_efe, uint32(_acd.Len())/_egd._ebcf)
-	if _, _gce := _baf.WriteTo(_acd); _gce != nil {
-		return nil, _gce
-	}
-	_efe = append(_efe, uint32(_acd.Len())/_egd._ebcf)
-	if _ggad := _egd.exportFAT(_acd, _efe); _ggad != nil {
-		return nil, _ggad
-	}
-	return _acd.Bytes(), nil
-}
-
-type directoryEntryFields struct {
-	_bf  [32]uint16
-	_c   uint16
-	_cg  uint8
-	_cd  uint8
-	_ce  uint32
-	_ee  uint32
-	_gb  uint32
-	_gga _ae.Guid
-	_da  [4]byte
-	_ab  _ae.FileTime
-	_gea _ae.FileTime
-	_cec uint32
-	_fb  [8]byte
-}
-
-const _cdc int = 8 + 16 + 10 + 6 + 12 + 8 + 16 + 109*4
-
-func New(ra _g.ReaderAt) (*Reader, error) {
-	_bgc := &Reader{_dee: ra}
-	if _, _bbe := ra.(slicer); _bbe {
-		_bgc._dce = true
-	} else {
-		_bgc._cga = make([]byte, _cdc)
-	}
-	if _aebb := _bgc.setHeader(); _aebb != nil {
-		return nil, _aebb
-	}
-	if !_bgc._dce && int(_bgc._ebcf) > len(_bgc._cga) {
-		_bgc._cga = make([]byte, _bgc._ebcf)
-	}
-	if _dabf := _bgc.setDifats(); _dabf != nil {
-		return nil, _dabf
-	}
-	if _egg := _bgc.setDirEntries(); _egg != nil {
-		return nil, _egg
-	}
-	if _aaf := _bgc.setMiniStream(); _aaf != nil {
-		return nil, _aaf
-	}
-	if _bcec := _bgc.traverse(); _bcec != nil {
-		return nil, _bcec
-	}
-	return _bgc, nil
-}
-func (_gbd *File) seek(_fba int64) error {
-	var _ecg bool
-	var _cccf int64
-	if _gbd.Size < _fgag {
-		_ecg = true
-		_cccf = 64
-	} else {
-		_cccf = int64(_gbd._abe._ebcf)
-	}
-	var _ca int64
-	var _acg error
-	if _gbd._aad > 0 {
-		if _cccf-_gbd._aad <= _fba {
-			_gbd._dabg, _acg = _gbd._abe.findNext(_gbd._dabg, _ecg)
-			if _acg != nil {
-				return _acg
-			}
-			_ca += _cccf - _gbd._aad
-			_gbd._aad = 0
-			if _ca == _fba {
-				return nil
-			}
-		} else {
-			_gbd._aad += _fba
-			return nil
-		}
-		if _gbd._dabg == _fgc {
-			return Error{ErrRead, "\u0075\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0065\u0061\u0072\u006c\u0079\u0020\u0065\u006e\u0064\u0020\u006f\u0066\u0020\u0063ha\u0069\u006e", int64(_gbd._dabg)}
-		}
-	}
-	for {
-		if _fba-_ca < _cccf {
-			_gbd._aad = _fba - _ca
-			return nil
-		} else {
-			_ca += _cccf
-			_gbd._dabg, _acg = _gbd._abe.findNext(_gbd._dabg, _ecg)
-			if _acg != nil {
-				return _acg
-			}
-			if _ca == _fba {
-				return nil
-			}
-		}
-	}
-}
-func (_eee *Reader) setDifats() error {
-	_eee._fdf._cegf = _eee._fdf._fee[:]
-	if _eee._fdf._gfa == 0 {
-		return nil
-	}
-	_gfae := (_eee._ebcf / 4) - 1
-	_dfb := make([]uint32, 109, _eee._fdf._gfa*_gfae+109)
-	copy(_dfb, _eee._fdf._cegf)
-	_eee._fdf._cegf = _dfb
-	_eed := _eee._fdf._gbf
-	for _ddfb := 0; _ddfb < int(_eee._fdf._gfa); _ddfb++ {
-		_dafb, _dbea := _eee.readAt(_gfg(_eee._ebcf, _eed), int(_eee._ebcf))
-		if _dbea != nil {
-			return Error{ErrFormat, "e\u0072r\u006f\u0072\u0020\u0073\u0065\u0074\u0074\u0069n\u0067\u0020\u0044\u0049FA\u0054\u0028" + _dbea.Error() + "\u0029", int64(_eed)}
-		}
-		for _agdb := 0; _agdb < int(_gfae); _agdb++ {
-			_eee._fdf._cegf = append(_eee._fdf._cegf, _gg.LittleEndian.Uint32(_dafb[_agdb*4:_agdb*4+4]))
-		}
-		_eed = _gg.LittleEndian.Uint32(_dafb[len(_dafb)-4:])
-	}
-	return nil
-}
-
 const (
 	ErrFormat = iota
 	ErrRead
@@ -861,274 +239,900 @@ const (
 	ErrTraverse
 )
 
-func (_eca *Reader) setMiniStream() error {
-	if _eca._acc[0]._cec == _fgc || _eca._fdf._gdd == _fgc || _eca._fdf._bdg == 0 {
+func (_ba fileInfo) Mode() _f.FileMode { return _ba.File.mode() }
+func (_ddb *File) Write(b []byte) (int, error) {
+	if _ddb.Size < 1 || _ddb._ceg >= _ddb.Size {
+		return 0, _bd.EOF
+	}
+	if _eaf := _ddb.ensureWriterAt(); _eaf != nil {
+		return 0, _eaf
+	}
+	_acgb := len(b)
+	if int64(_acgb) > _ddb.Size-_ddb._ceg {
+		_acgb = int(_ddb.Size - _ddb._ceg)
+	}
+	_gag, _cd := _ddb.stream(_acgb)
+	if _cd != nil {
+		return 0, _cd
+	}
+	var _ffg, _bcb int
+	for _, _cc := range _gag {
+		_dgd := _ffg + int(_cc[1])
+		if _dgd < _ffg || _dgd > _acgb {
+			return 0, Error{ErrWrite, "\u0062\u0061d\u0020\u0077\u0072i\u0074\u0065\u0020\u006c\u0065\u006e\u0067\u0074\u0068", int64(_dgd)}
+		}
+		_cdf, _dec := _ddb._db._fda.WriteAt(b[_ffg:_dgd], _cc[0])
+		_bcb = _bcb + _cdf
+		if _dec != nil {
+			_ddb._ceg += int64(_bcb)
+			return _bcb, Error{ErrWrite, "\u0075n\u0064\u0065\u0072\u006c\u0079\u0069\u006e\u0067\u0020\u0077\u0072i\u0074\u0065\u0072\u0020\u0066\u0061\u0069\u006c\u0020\u0028" + _dec.Error() + "\u0029", int64(_ffg)}
+		}
+		_ffg = _dgd
+	}
+	_ddb._ceg += int64(_bcb)
+	if _bcb != _acgb {
+		_cd = Error{ErrWrite, "\u0062\u0079t\u0065\u0073\u0020\u0077\u0072\u0069\u0074\u0074\u0065\u006e\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0077\u0072\u0069\u0074\u0065\u0020\u0073\u0069\u007a\u0065", int64(_bcb)}
+	} else if _bcb < len(b) {
+		_cd = _bd.EOF
+	}
+	return _bcb, _cd
+}
+
+type fileInfo struct{ *File }
+
+func (_cgg *File) SetEntryContent(b []byte) error {
+	if _bce := _cgg.ensureWriterAt(); _bce != nil {
+		return _bce
+	}
+	_cgg.reset()
+	if _bcd := _cgg.changeSize(int64(len(b))); _bcd != nil {
+		return _bcd
+	}
+	_, _aea := _cgg.Write(b)
+	return _aea
+}
+
+type headerFields struct {
+	_gaa  uint64
+	_     [16]byte
+	_gad  uint16
+	_eccg uint16
+	_     [2]byte
+	_bffa uint16
+	_     [2]byte
+	_     [6]byte
+	_ecf  uint32
+	_agcf uint32
+	_becd uint32
+	_     [4]byte
+	_     [4]byte
+	_geda uint32
+	_fegc uint32
+	_adfa uint32
+	_dbaf uint32
+	_ddbf [109]uint32
+}
+
+func _bff(_beec [][2]int64) [][2]int64 {
+	_acb := len(_beec)
+	for _gfgg, _fbf := 0, 0; _gfgg < _acb && _fbf+1 < len(_beec); _gfgg++ {
+		if _beec[_fbf][0]+_beec[_fbf][1] == _beec[_fbf+1][0] {
+			_beec[_fbf][1] = _beec[_fbf][1] + _beec[_fbf+1][1]
+			for _agd := range _beec[_fbf+1 : len(_beec)-1] {
+				_beec[_fbf+1+_agd] = _beec[_agd+_fbf+2]
+			}
+			_beec = _beec[:len(_beec)-1]
+		} else {
+			_fbf += 1
+		}
+	}
+	return _beec
+}
+func (_afaa *Reader) exportFAT(_efe *_e.Writer, _bbfb []uint32) error {
+	if _afaa._dcga._agcf == 0 {
 		return nil
 	}
-	_bdf := int(_eca._fdf._bdg)
-	_eca._fdf._ebaa = make([]uint32, _bdf)
-	_eca._fdf._ebaa[0] = _eca._fdf._gdd
-	for _gca := 1; _gca < _bdf; _gca++ {
-		_bfg, _eebc := _eca.findNext(_eca._fdf._ebaa[_gca-1], false)
-		if _eebc != nil {
-			return Error{ErrFormat, "s\u0065\u0074\u0074\u0069ng\u0020m\u0069\u006e\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028" + _eebc.Error() + "\u0029", int64(_eca._fdf._ebaa[_gca-1])}
-		}
-		_eca._fdf._ebaa[_gca] = _bfg
+	_dcf := _a.NewBuffer([]byte{})
+	if _ccbg := _ae.Write(_dcf, _ae.LittleEndian, _cba); _ccbg != nil {
+		return _ccbg
 	}
-	_bdf = int(_eca._ebcf / 4 * _eca._fdf._bdg)
-	_eca._fdf._babe = make([]uint32, 0, _bdf)
-	_gaf := _eca._acc[0]._cec
-	var _abeb error
-	for _gaf != _fgc {
-		_eca._fdf._babe = append(_eca._fdf._babe, _gaf)
-		_gaf, _abeb = _eca.findNext(_gaf, false)
-		if _abeb != nil {
-			return Error{ErrFormat, "s\u0065\u0074\u0074\u0069ng\u0020m\u0069\u006e\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028" + _abeb.Error() + "\u0029", int64(_gaf)}
-		}
-	}
-	return nil
-}
-func (_fgfd *Reader) Debug() map[string][]uint32 {
-	_bga := map[string][]uint32{"s\u0065\u0063\u0074\u006f\u0072\u0020\u0073\u0069\u007a\u0065": []uint32{_fgfd._ebcf}, "\u006d\u0069\u006e\u0069\u0020\u0066\u0061\u0074\u0020\u006c\u006f\u0063\u0073": _fgfd._fdf._ebaa, "\u006d\u0069n\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u006c\u006f\u0063\u0073": _fgfd._fdf._babe, "\u0064\u0069r\u0065\u0063\u0074o\u0072\u0079\u0020\u0073\u0065\u0063\u0074\u006f\u0072": []uint32{_fgfd._fdf._gge}, "\u006d\u0069\u006e\u0069 s\u0074\u0072\u0065\u0061\u006d\u0020\u0073\u0074\u0061\u0072\u0074\u002f\u0073\u0069z\u0065": []uint32{_fgfd.File[0]._cec, _gg.LittleEndian.Uint32(_fgfd.File[0]._fb[:])}}
-	for _bgb, _cbe := _fgfd.Next(); _cbe == nil; _bgb, _cbe = _fgfd.Next() {
-		_bga[_bgb.Name+" \u0073\u0074\u0061\u0072\u0074\u002f\u0073\u0069\u007a\u0065"] = []uint32{_bgb._cec, _gg.LittleEndian.Uint32(_bgb._fb[:])}
-	}
-	return _bga
-}
-func (_aef *File) Created() _e.Time { return _aef._ab.Time() }
-func _fgd(_aaee [][2]int64) [][2]int64 {
-	_aab := len(_aaee)
-	for _gfc, _fgfa := 0, 0; _gfc < _aab && _fgfa+1 < len(_aaee); _gfc++ {
-		if _aaee[_fgfa][0]+_aaee[_fgfa][1] == _aaee[_fgfa+1][0] {
-			_aaee[_fgfa][1] = _aaee[_fgfa][1] + _aaee[_fgfa+1][1]
-			for _cccg := range _aaee[_fgfa+1 : len(_aaee)-1] {
-				_aaee[_fgfa+1+_cccg] = _aaee[_cccg+_fgfa+2]
+	for _abb := 0; _abb < len(_bbfb)-1; _abb++ {
+		for _dddg := _bbfb[_abb]; _dddg < _bbfb[_abb+1]-1; _dddg++ {
+			if _abcf := _ae.Write(_dcf, _ae.LittleEndian, _dddg); _abcf != nil {
+				return _abcf
 			}
-			_aaee = _aaee[:len(_aaee)-1]
-		} else {
-			_fgfa += 1
+		}
+		if _gcf := _ae.Write(_dcf, _ae.LittleEndian, _caf); _gcf != nil {
+			return _gcf
 		}
 	}
-	return _aaee
+	_dceg := 512
+	for _, _bdefc := range _dcf.Bytes() {
+		if _cfg := _efe.WriteByteAt(_bdefc, _dceg); _cfg != nil {
+			return _cfg
+		}
+		_dceg++
+	}
+	return nil
 }
-func (_ecb *Reader) GetHeader() *header { return _ecb._fdf }
-func (_eff *Reader) setHeader() error {
-	_bbc, _cgce := _eff.readAt(0, _cdc)
-	if _cgce != nil {
-		return _cgce
-	}
-	_eff._fdf = &header{headerFields: _ggac(_bbc)}
-	if _eff._fdf._fgdg != _efb {
-		return Error{ErrFormat, "\u0062\u0061\u0064\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065", int64(_eff._fdf._fgdg)}
-	}
-	if _eff._fdf._eebd == 0x0009 || _eff._fdf._eebd == 0x000c {
-		_eff._ebcf = uint32(1 << _eff._fdf._eebd)
+func (_bbc *Reader) findNext(_cda uint32, _bbcf bool) (uint32, error) {
+	_fgcdd := _bbc._aeb / 4
+	_beae := int(_cda / _fgcdd)
+	var _ccba uint32
+	if _bbcf {
+		if _beae < 0 || _beae >= len(_bbc._dcga._dgb) {
+			return 0, Error{ErrRead, "\u006d\u0069\u006e\u0069\u0073e\u0063\u0074\u006f\u0072\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0069\u0073 \u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u006d\u0069\u006e\u0069\u0046\u0041\u0054\u0020\u0072\u0061\u006e\u0067\u0065", int64(_beae)}
+		}
+		_ccba = _bbc._dcga._dgb[_beae]
 	} else {
-		return Error{ErrFormat, "\u0069\u006c\u006c\u0065ga\u006c\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0073\u0069\u007a\u0065", int64(_eff._fdf._eebd)}
+		if _beae < 0 || _beae >= len(_bbc._dcga._bba) {
+			return 0, Error{ErrRead, "\u0046\u0041\u0054\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0069\u0073\u0020\u006f\u0075t\u0073i\u0064\u0065\u0020\u0044\u0049\u0046\u0041\u0054\u0020\u0072\u0061\u006e\u0067\u0065", int64(_beae)}
+		}
+		_ccba = _bbc._dcga._bba[_beae]
 	}
-	if _eff._fdf._gfa > 0 {
-		_gc := (_eff._ebcf / 4) - 1
-		if int(_eff._fdf._gfa*_gc+109) < 0 {
-			return Error{ErrFormat, "\u0044I\u0046A\u0054\u0020\u0069\u006e\u0074 \u006f\u0076e\u0072\u0066\u006c\u006f\u0077", int64(_eff._fdf._gfa)}
-		}
-		if _eff._fdf._gfa*_gc+109 > _eff._fdf._fgde+_gc {
-			return Error{ErrFormat, "\u006e\u0075\u006d\u0020\u0044\u0049\u0046\u0041\u0054\u0073 \u0065\u0078\u0063\u0065\u0065\u0064\u0073 \u0046\u0041\u0054\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0073", int64(_eff._fdf._gfa)}
+	_fag := _cda % _fgcdd
+	_fbd := _fae(_bbc._aeb, _ccba) + int64(_fag*4)
+	_dbab, _ffe := _bbc.readAt(_fbd, 4)
+	if _ffe != nil {
+		return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _ffe.Error() + "\u0029", _fbd}
+	}
+	_dfgg := _ae.LittleEndian.Uint32(_dbab)
+	return _dfgg, nil
+}
+func (_ada *Reader) GetEntry(entryName string) (*File, error) {
+	for _aba, _aadd := _ada.Next(); _aadd == nil; _aba, _aadd = _ada.Next() {
+		if _aba.Name == entryName {
+			return _aba, nil
 		}
 	}
-	if _eff._fdf._bdg > 0 {
-		if int(_eff._ebcf/4*_eff._fdf._bdg) < 0 {
-			return Error{ErrFormat, "m\u0069\u006e\u0069\u0020FA\u0054 \u0069\u006e\u0074\u0020\u006fv\u0065\u0072\u0066\u006c\u006f\u0077", int64(_eff._fdf._bdg)}
+	return nil, Error{ErrTraverse, "\u004e\u006f\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u0066o\u0075\u006e\u0064\u0020\u0066\u006f\u0072 \u0067\u0069\u0076\u0065\u006e\u0020\u006e\u0061\u006d\u0065\u002e", 0}
+}
+
+const (
+	_ff uint8 = 0x0
+	_bb uint8 = 0x1
+	_dg uint8 = 0x2
+	_gd uint8 = 0x5
+)
+
+type directoryEntryFields struct {
+	_fg  [32]uint16
+	_de  uint16
+	_fb  uint8
+	_dd  uint8
+	_df  uint32
+	_bf  uint32
+	_af  uint32
+	_fa  _ad.Guid
+	_fbg [4]byte
+	_bde _ad.FileTime
+	_da  _ad.FileTime
+	_dc  uint32
+	_dfg [8]byte
+}
+
+func (_bafe *Reader) Next() (*File, error) {
+	_bafe._fdf++
+	if _bafe._fdf >= len(_bafe.File) {
+		return nil, _bd.EOF
+	}
+	return _bafe.File[_bafe._fdf], nil
+}
+func (_ecea *File) stream(_bdf int) ([][2]int64, error) {
+	var _bdce bool
+	var _dbe int
+	var _bad int64
+	if _ecea.Size < _fgb {
+		_bdce = true
+		_dbe = _bdf/int(_ged) + 2
+		_bad = int64(_ged)
+	} else {
+		_dbe = _bdf/int(_ecea._db._aeb) + 2
+		_bad = int64(_ecea._db._aeb)
+	}
+	_cca := make([][2]int64, 0, _dbe)
+	var _afad, _bec int
+	if _ecea._aaf > 0 {
+		_dbeg, _ecc := _ecea._db.getOffset(_ecea._gb, _bdce)
+		if _ecc != nil {
+			return nil, _ecc
 		}
-		if _eff._fdf._bdg > _eff._fdf._fgde*(_eff._ebcf/_fgg) {
-			return Error{ErrFormat, "\u006e\u0075\u006d\u0020\u006d\u0069n\u0069\u0020\u0046\u0041\u0054\u0073\u0020\u0065\u0078\u0063\u0065\u0065\u0064s\u0020\u0046\u0041\u0054\u0020\u0073\u0065c\u0074\u006f\u0072\u0073", int64(_eff._fdf._fgde)}
+		if _bad-_ecea._aaf >= int64(_bdf) {
+			_cca = append(_cca, [2]int64{_dbeg + _ecea._aaf, int64(_bdf)})
+		} else {
+			_cca = append(_cca, [2]int64{_dbeg + _ecea._aaf, _bad - _ecea._aaf})
+		}
+		if _bad-_ecea._aaf <= int64(_bdf) {
+			_ecea._gb, _ecc = _ecea._db.findNext(_ecea._gb, _bdce)
+			if _ecc != nil {
+				return nil, _ecc
+			}
+			_bec += int(_bad - _ecea._aaf)
+			_ecea._aaf = 0
+		} else {
+			_ecea._aaf += int64(_bdf)
+		}
+		if _cca[0][1] == int64(_bdf) {
+			return _cca, nil
+		}
+		if _ecea._gb == _caf {
+			return nil, Error{ErrRead, "\u0075\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0065\u0061\u0072\u006c\u0079\u0020\u0065\u006e\u0064\u0020\u006f\u0066\u0020\u0063ha\u0069\u006e", int64(_ecea._gb)}
+		}
+		_afad++
+	}
+	for {
+		if _afad >= cap(_cca) {
+			return nil, Error{ErrRead, "\u0069\u006e\u0064\u0065x\u0020\u006f\u0076\u0065\u0072\u0072\u0075\u006e\u0073\u0020s\u0065c\u0074\u006f\u0072\u0020\u006c\u0065\u006eg\u0074\u0068", int64(_afad)}
+		}
+		_fcb, _gfa := _ecea._db.getOffset(_ecea._gb, _bdce)
+		if _gfa != nil {
+			return nil, _gfa
+		}
+		if _bdf-_bec < int(_bad) {
+			_cca = append(_cca, [2]int64{_fcb, int64(_bdf - _bec)})
+			_ecea._aaf = int64(_bdf - _bec)
+			return _bff(_cca), nil
+		} else {
+			_cca = append(_cca, [2]int64{_fcb, _bad})
+			_bec += int(_bad)
+			_ecea._gb, _gfa = _ecea._db.findNext(_ecea._gb, _bdce)
+			if _gfa != nil {
+				return nil, _gfa
+			}
+			if _bec == _bdf {
+				return _bff(_cca), nil
+			}
+		}
+		_afad++
+	}
+}
+func (_afa *Reader) setDirEntries() error {
+	_faa := 20
+	if _afa._dcga._ecf > 0 {
+		_faa = int(_afa._dcga._ecf)
+	}
+	_deb := make([]*File, 0, _faa)
+	_bdd := make(map[uint32]bool)
+	_fgc := int(_afa._aeb / _bcee)
+	_eg := _afa._dcga._becd
+	for _eg != _caf {
+		_def, _ebg := _afa.readAt(_fae(_afa._aeb, _eg), int(_afa._aeb))
+		if _ebg != nil {
+			return Error{ErrRead, "\u0064\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020e\u006e\u0074\u0072\u0069\u0065\u0073\u0020r\u0065\u0061\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0028" + _ebg.Error() + "\u0029", _fae(_afa._aeb, _eg)}
+		}
+		for _gdg := 0; _gdg < _fgc; _gdg++ {
+			_fc := &File{_db: _afa}
+			_fc.directoryEntryFields = _dcb(_def[_gdg*int(_bcee):])
+			_bee(_afa._dcga._eccg, _fc)
+			_fc._gb = _fc._dc
+			_deb = append(_deb, _fc)
+		}
+		_eeb, _ebg := _afa.findNext(_eg, false)
+		if _ebg != nil {
+			return Error{ErrRead, "d\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0065r\u0072\u006f\u0072\u0020\u0066\u0069\u006e\u0064\u0069\u006eg \u0073\u0065\u0063t\u006fr\u0020\u0028" + _ebg.Error() + "\u0029", int64(_eeb)}
+		}
+		if _eeb <= _eg {
+			if _eeb == _eg || _bdd[_eeb] {
+				return Error{ErrRead, "\u0064\u0069\u0072\u0065\u0063\u0074\u006f\u0072\u0079\u0020e\u006e\u0074\u0072\u0069\u0065\u0073\u0020s\u0065\u0063\u0074\u006f\u0072\u0020\u0063\u0079\u0063\u006c\u0065", int64(_eeb)}
+			}
+			_bdd[_eeb] = true
+		}
+		_eg = _eeb
+	}
+	_afa._egae = _deb
+	return nil
+}
+func (_dgcf *Reader) GetHeader() *header { return _dgcf._dcga }
+func (_fbdg *Reader) ID() string         { return _fbdg.File[0].ID() }
+func (_bcc *Reader) Modified() _be.Time  { return _bcc.File[0].Modified() }
+func (_aagg *Reader) exportDifats(_dbaa *_e.Writer) error {
+	if _aagg._dcga._dbaf == 0 {
+		return nil
+	}
+	return nil
+}
+func (_dcef *Reader) Created() _be.Time { return _dcef.File[0].Created() }
+func (_fbdd Error) Error() string {
+	return "\u006ds\u0063\u0066\u0062\u003a\u0020" + _fbdd._cafbb + "\u003b\u0020" + _cb.FormatInt(_fbdd._becdd, 10)
+}
+func (_ecec *Reader) getOffset(_bgbd uint32, _bdef bool) (int64, error) {
+	if _bdef {
+		_ccad := _ecec._aeb / 64
+		_ccg := int(_bgbd / _ccad)
+		if _ccg >= len(_ecec._dcga._bgdc) {
+			return 0, Error{ErrRead, "\u006di\u006e\u0069s\u0065\u0063\u0074o\u0072\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0069\u0073\u0020\u006f\u0075t\u0073\u0069\u0064\u0065\u0020\u006d\u0069\u006e\u0069\u0073\u0065c\u0074\u006f\u0072\u0020\u0072\u0061\u006e\u0067\u0065", int64(_ccg)}
+		}
+		_eag := _bgbd % _ccad
+		return int64((_ecec._dcga._bgdc[_ccg]+1)*_ecec._aeb + _eag*64), nil
+	}
+	return _fae(_ecec._aeb, _bgbd), nil
+}
+
+type Reader struct {
+	_gcag bool
+	_aeb  uint32
+	_geg  []byte
+	_dcga *header
+	File  []*File
+	_egae []*File
+	_fdf  int
+	_aed  _bd.ReaderAt
+	_fda  _bd.WriterAt
+}
+
+func (_fd *File) changeSize(_ccc int64) error {
+	if _ccc == _fd.Size {
+		return nil
+	}
+	var _bbg *File
+	for _, _afb := range _fd._db._egae {
+		if _afb.Name == _fd.Name {
+			_bbg = _afb
+			break
+		}
+	}
+	if _bbg == nil {
+		return _d.Errorf("\u004e\u006f\u0020\u0064\u0069\u0072e\u0063\u0074\u006f\u0072\u0079\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u0066o\u0072\u0020\u0061\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0073", _fd.Name)
+	}
+	_fgg := _a.NewBuffer([]byte{})
+	if _abg := _ae.Write(_fgg, _ae.LittleEndian, _ccc); _abg != nil {
+		return _abg
+	}
+	for _gdab, _bdca := range _fgg.Bytes() {
+		_bbg._dfg[_gdab] = _bdca
+	}
+	var _bbf int64
+	var _gg bool
+	if _fd.Size < _fgb {
+		_gg = true
+		_bbf = int64(_ged)
+	} else {
+		_bbf = int64(_fd._db._aeb)
+	}
+	_ddf := int((_fd.Size-1)/_bbf) + 1
+	_dgg := int((_ccc-1)/_bbf) + 1
+	if _ddf < _dgg {
+		_aec, _fe := _fd.findLast(_gg)
+		if _fe != nil {
+			return _fe
+		}
+		_cabe, _fe := _fd._db.findNextFreeSector(_gg)
+		if _fe != nil {
+			return _fe
+		}
+		for _cbe := _dgg - _ddf; _cbe > 0; _cbe-- {
+			if _dag := _fd._db.saveToFatLocs(_aec, _cabe, _gg); _dag != nil {
+				return _dag
+			}
+			if _cbe > 1 {
+				_aec = _cabe
+				_cabe++
+			} else if _cga := _fd._db.saveToFatLocs(_cabe, _caf, _gg); _cga != nil {
+				return _cga
+			}
+		}
+	} else if _ddf > _dgg {
+		_gcd := _fd._dc
+		var _ade error
+		for _ddgf := 0; _ddgf < _dgg-1; _ddgf++ {
+			_gcd, _ade = _fd._db.findNext(_gcd, _gg)
+			if _ade != nil {
+				return _ade
+			}
+		}
+		if _cff := _fd._db.saveToFatLocs(_gcd, _caf, _gg); _cff != nil {
+			return _cff
+		}
+	}
+	_fd.Size = _ccc
+	return nil
+}
+func (_dcbe *Reader) Debug() map[string][]uint32 {
+	_eca := map[string][]uint32{"s\u0065\u0063\u0074\u006f\u0072\u0020\u0073\u0069\u007a\u0065": []uint32{_dcbe._aeb}, "\u006d\u0069\u006e\u0069\u0020\u0066\u0061\u0074\u0020\u006c\u006f\u0063\u0073": _dcbe._dcga._dgb, "\u006d\u0069n\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u006c\u006f\u0063\u0073": _dcbe._dcga._bgdc, "\u0064\u0069r\u0065\u0063\u0074o\u0072\u0079\u0020\u0073\u0065\u0063\u0074\u006f\u0072": []uint32{_dcbe._dcga._becd}, "\u006d\u0069\u006e\u0069 s\u0074\u0072\u0065\u0061\u006d\u0020\u0073\u0074\u0061\u0072\u0074\u002f\u0073\u0069z\u0065": []uint32{_dcbe.File[0]._dc, _ae.LittleEndian.Uint32(_dcbe.File[0]._dfg[:])}}
+	for _cdb, _cbfc := _dcbe.Next(); _cbfc == nil; _cdb, _cbfc = _dcbe.Next() {
+		_eca[_cdb.Name+" \u0073\u0074\u0061\u0072\u0074\u002f\u0073\u0069\u007a\u0065"] = []uint32{_cdb._dc, _ae.LittleEndian.Uint32(_cdb._dfg[:])}
+	}
+	return _eca
+}
+func (_adb *Reader) setDifats() error {
+	_adb._dcga._bba = _adb._dcga._ddbf[:]
+	if _adb._dcga._dbaf == 0 {
+		return nil
+	}
+	_ddc := (_adb._aeb / 4) - 1
+	_fbfd := make([]uint32, 109, _adb._dcga._dbaf*_ddc+109)
+	copy(_fbfd, _adb._dcga._bba)
+	_adb._dcga._bba = _fbfd
+	_cafb := _adb._dcga._adfa
+	for _eaag := 0; _eaag < int(_adb._dcga._dbaf); _eaag++ {
+		_cfcb, _cad := _adb.readAt(_fae(_adb._aeb, _cafb), int(_adb._aeb))
+		if _cad != nil {
+			return Error{ErrFormat, "e\u0072r\u006f\u0072\u0020\u0073\u0065\u0074\u0074\u0069n\u0067\u0020\u0044\u0049FA\u0054\u0028" + _cad.Error() + "\u0029", int64(_cafb)}
+		}
+		for _baf := 0; _baf < int(_ddc); _baf++ {
+			_adb._dcga._bba = append(_adb._dcga._bba, _ae.LittleEndian.Uint32(_cfcb[_baf*4:_baf*4+4]))
+		}
+		_cafb = _ae.LittleEndian.Uint32(_cfcb[len(_cfcb)-4:])
+	}
+	return nil
+}
+func (_aebc *Reader) Export() ([]byte, error) {
+	_eebd := _e.NewWriter()
+	if _dda := _aebc.exportHeader(_eebd); _dda != nil {
+		return nil, _dda
+	}
+	if _dfag := _eebd.FillWithByte(512, _cea); _dfag != nil {
+		return nil, _dfag
+	}
+	_fgf := []uint32{}
+	if _gdc := _aebc.exportDifats(_eebd); _gdc != nil {
+		return nil, _gdc
+	}
+	_gge, _bgde, _ggf := _aebc.exportMiniStream()
+	if _ggf != nil {
+		return nil, _ggf
+	}
+	_fgf = append(_fgf, uint32(_eebd.Len())/_aebc._aeb)
+	if _fcfb := _aebc.exportDirEntries(_eebd); _fcfb != nil {
+		return nil, _fcfb
+	}
+	_fgf = append(_fgf, uint32(_eebd.Len())/_aebc._aeb)
+	if _, _febb := _gge.WriteTo(_eebd); _febb != nil {
+		return nil, _febb
+	}
+	_fgf = append(_fgf, uint32(_eebd.Len())/_aebc._aeb)
+	if _, _dad := _bgde.WriteTo(_eebd); _dad != nil {
+		return nil, _dad
+	}
+	_fgf = append(_fgf, uint32(_eebd.Len())/_aebc._aeb)
+	if _bcba := _aebc.exportFAT(_eebd, _fgf); _bcba != nil {
+		return nil, _bcba
+	}
+	return _eebd.Bytes(), nil
+}
+func (_ed fileInfo) ModTime() _be.Time { return _ed.Modified() }
+
+type slicer interface {
+	Slice(_aca int64, _ggba int) ([]byte, error)
+}
+
+func (_eae *Reader) setMiniStream() error {
+	if _eae._egae[0]._dc == _caf || _eae._dcga._geda == _caf || _eae._dcga._fegc == 0 {
+		return nil
+	}
+	_cfad := int(_eae._dcga._fegc)
+	_eae._dcga._dgb = make([]uint32, _cfad)
+	_eae._dcga._dgb[0] = _eae._dcga._geda
+	for _acf := 1; _acf < _cfad; _acf++ {
+		_cbd, _cfe := _eae.findNext(_eae._dcga._dgb[_acf-1], false)
+		if _cfe != nil {
+			return Error{ErrFormat, "s\u0065\u0074\u0074\u0069ng\u0020m\u0069\u006e\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028" + _cfe.Error() + "\u0029", int64(_eae._dcga._dgb[_acf-1])}
+		}
+		_eae._dcga._dgb[_acf] = _cbd
+	}
+	_cfad = int(_eae._aeb / 4 * _eae._dcga._fegc)
+	_eae._dcga._bgdc = make([]uint32, 0, _cfad)
+	_edb := _eae._egae[0]._dc
+	var _dggad error
+	for _edb != _caf {
+		_eae._dcga._bgdc = append(_eae._dcga._bgdc, _edb)
+		_edb, _dggad = _eae.findNext(_edb, false)
+		if _dggad != nil {
+			return Error{ErrFormat, "s\u0065\u0074\u0074\u0069ng\u0020m\u0069\u006e\u0069\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028" + _dggad.Error() + "\u0029", int64(_edb)}
 		}
 	}
 	return nil
 }
+func (_dce *File) ReadAt(p []byte, off int64) (_cac int, _fgcf error) {
+	_fdc, _aag, _feg := _dce._ceg, _dce._aaf, _dce._gb
+	_, _fgcf = _dce.Seek(off, 0)
+	if _fgcf == nil {
+		_cac, _fgcf = _dce.Read(p)
+	}
+	_dce._ceg, _dce._aaf, _dce._gb = _fdc, _aag, _feg
+	return _cac, _fgcf
+}
+func (_cbf fileInfo) IsDir() bool { return _cbf.mode().IsDir() }
+func (_gfb *Reader) traverse() error {
+	_gfb.File = make([]*File, 0, len(_gfb._egae))
+	var (
+		_cf  func(int, []string)
+		_bda error
+		_fgd int
+	)
+	_cf = func(_ca int, _bdc []string) {
+		_fgd++
+		if _fgd > len(_gfb._egae) {
+			_bda = Error{ErrTraverse, "\u0074\u0072\u0061\u0076\u0065\u0072\u0073\u0061\u006c\u0020\u0063o\u0075\u006e\u0074\u0065\u0072\u0020\u006f\u0076\u0065\u0072f\u006c\u006f\u0077", int64(_ca)}
+			return
+		}
+		if _ca < 0 || _ca >= len(_gfb._egae) {
+			_bda = Error{ErrTraverse, "\u0069\u006c\u006ceg\u0061\u006c\u0020\u0074\u0072\u0061\u0076\u0065\u0072\u0073\u0061\u006c\u0020\u0069\u006e\u0064\u0065\u0078", int64(_ca)}
+			return
+		}
+		_gc := _gfb._egae[_ca]
+		if _gc._df != _dea {
+			_cf(int(_gc._df), _bdc)
+		}
+		_gfb.File = append(_gfb.File, _gc)
+		_gc.Path = _bdc
+		if _gc._af != _dea {
+			if _ca > 0 {
+				_cf(int(_gc._af), append(_bdc, _gc.Name))
+			} else {
+				_cf(int(_gc._af), _bdc)
+			}
+		}
+		if _gc._bf != _dea {
+			_cf(int(_gc._bf), _bdc)
+		}
+		return
+	}
+	_cf(0, []string{})
+	return _bda
+}
+
+const _feb int = 8 + 16 + 10 + 6 + 12 + 8 + 16 + 109*4
+
+func _eega(_acga []byte) *headerFields {
+	_bgf := &headerFields{}
+	_bgf._gaa = _ae.LittleEndian.Uint64(_acga[:8])
+	_bgf._gad = _ae.LittleEndian.Uint16(_acga[24:26])
+	_bgf._eccg = _ae.LittleEndian.Uint16(_acga[26:28])
+	_bgf._bffa = _ae.LittleEndian.Uint16(_acga[30:32])
+	_bgf._ecf = _ae.LittleEndian.Uint32(_acga[40:44])
+	_bgf._agcf = _ae.LittleEndian.Uint32(_acga[44:48])
+	_bgf._becd = _ae.LittleEndian.Uint32(_acga[48:52])
+	_bgf._geda = _ae.LittleEndian.Uint32(_acga[60:64])
+	_bgf._fegc = _ae.LittleEndian.Uint32(_acga[64:68])
+	_bgf._adfa = _ae.LittleEndian.Uint32(_acga[68:72])
+	_bgf._dbaf = _ae.LittleEndian.Uint32(_acga[72:76])
+	var _gcc int
+	for _gaad := 76; _gaad < 512; _gaad = _gaad + 4 {
+		_bgf._ddbf[_gcc] = _ae.LittleEndian.Uint32(_acga[_gaad : _gaad+4])
+		_gcc++
+	}
+	return _bgf
+}
+func (_ac *File) Modified() _be.Time { return _ac._da.Time() }
 
 const (
-	_dd uint8 = 0x0
-	_b  uint8 = 0x1
+	_ccbd uint64 = 0xE11AB1A1E011CFD0
+	_ged  uint32 = 64
+	_fgb  int64  = 4096
+	_bcee uint32 = 128
 )
 
-func (_geae *File) Seek(offset int64, whence int) (int64, error) {
-	var _fbf int64
-	switch whence {
-	default:
-		return 0, Error{ErrSeek, "\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0077h\u0065\u006e\u0063\u0065", int64(whence)}
-	case 0:
-		_fbf = offset
-	case 1:
-		_fbf = _geae._cgg + offset
-	case 2:
-		_fbf = _geae.Size - offset
+func (_fgcd fileInfo) Size() int64 {
+	if _fgcd._fb != _dg {
+		return 0
 	}
-	switch {
-	case _fbf < 0:
-		return _geae._cgg, Error{ErrSeek, "\u0063\u0061\u006e'\u0074\u0020\u0073\u0065e\u006b\u0020\u0062\u0065\u0066\u006f\u0072e\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u006f\u0066\u0020\u0046\u0069\u006c\u0065", _fbf}
-	case _fbf >= _geae.Size:
-		return _geae._cgg, Error{ErrSeek, "c\u0061\u006e\u0027\u0074\u0020\u0073e\u0065\u006b\u0020\u0070\u0061\u0073\u0074\u0020\u0046i\u006c\u0065\u0020l\u0065n\u0067\u0074\u0068", _fbf}
-	case _fbf == _geae._cgg:
-		return _fbf, nil
-	case _fbf > _geae._cgg:
-		_eabd := _geae._cgg
-		_geae._cgg = _fbf
-		return _geae._cgg, _geae.seek(_fbf - _eabd)
+	return _fgcd.File.Size
+}
+func (_eeg *Reader) exportDirEntries(_fad *_e.Writer) error {
+	if int64(_fad.Len()) != _fae(_eeg._aeb, _eeg._dcga._becd) {
+		return Error{ErrWrite, _d.Sprintf("I\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0077\u0072\u0069\u0074\u0065\u0072\u0020l\u0065\u006e\u0067t\u0068:\u0020\u0025\u0076", _fad.Len()), 0}
 	}
-	if _geae._aad >= _geae._cgg-_fbf {
-		_geae._aad = _geae._aad - (_geae._cgg - _fbf)
-		_geae._cgg = _fbf
-		return _geae._cgg, nil
+	for _, _dfc := range _eeg._egae {
+		_abf, _gfgga := _dgdd(_dfc.directoryEntryFields)
+		if _gfgga != nil {
+			return _gfgga
+		}
+		if _, _dfec := _bd.Copy(_fad, _abf); _dfec != nil {
+			return _dfec
+		}
 	}
-	_geae._aad = 0
-	_geae._dabg = _geae._cec
-	_geae._cgg = _fbf
-	return _geae._cgg, _geae.seek(_fbf)
+	return nil
 }
-func _ggac(_bgf []byte) *headerFields {
-	_eebf := &headerFields{}
-	_eebf._fgdg = _gg.LittleEndian.Uint64(_bgf[:8])
-	_eebf._dgf = _gg.LittleEndian.Uint16(_bgf[24:26])
-	_eebf._dad = _gg.LittleEndian.Uint16(_bgf[26:28])
-	_eebf._eebd = _gg.LittleEndian.Uint16(_bgf[30:32])
-	_eebf._aeeb = _gg.LittleEndian.Uint32(_bgf[40:44])
-	_eebf._fgde = _gg.LittleEndian.Uint32(_bgf[44:48])
-	_eebf._gge = _gg.LittleEndian.Uint32(_bgf[48:52])
-	_eebf._gdd = _gg.LittleEndian.Uint32(_bgf[60:64])
-	_eebf._bdg = _gg.LittleEndian.Uint32(_bgf[64:68])
-	_eebf._gbf = _gg.LittleEndian.Uint32(_bgf[68:72])
-	_eebf._gfa = _gg.LittleEndian.Uint32(_bgf[72:76])
-	var _cdaa int
-	for _cce := 76; _cce < 512; _cce = _cce + 4 {
-		_eebf._fee[_cdaa] = _gg.LittleEndian.Uint32(_bgf[_cce : _cce+4])
-		_cdaa++
+func (_cbb *Reader) Read(b []byte) (_acd int, _ddgg error) {
+	if _cbb._fdf >= len(_cbb.File) {
+		return 0, _bd.EOF
 	}
-	return _eebf
+	return _cbb.File[_cbb._fdf].Read(b)
 }
-
-type header struct {
-	*headerFields
-	_cegf []uint32
-	_ebaa []uint32
-	_babe []uint32
+func (_ddgc *File) seek(_gfgb int64) error {
+	var _cfa bool
+	var _faaf int64
+	if _ddgc.Size < _fgb {
+		_cfa = true
+		_faaf = 64
+	} else {
+		_faaf = int64(_ddgc._db._aeb)
+	}
+	var _fbc int64
+	var _dcc error
+	if _ddgc._aaf > 0 {
+		if _faaf-_ddgc._aaf <= _gfgb {
+			_ddgc._gb, _dcc = _ddgc._db.findNext(_ddgc._gb, _cfa)
+			if _dcc != nil {
+				return _dcc
+			}
+			_fbc += _faaf - _ddgc._aaf
+			_ddgc._aaf = 0
+			if _fbc == _gfgb {
+				return nil
+			}
+		} else {
+			_ddgc._aaf += _gfgb
+			return nil
+		}
+		if _ddgc._gb == _caf {
+			return Error{ErrRead, "\u0075\u006ee\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0065\u0061\u0072\u006c\u0079\u0020\u0065\u006e\u0064\u0020\u006f\u0066\u0020\u0063ha\u0069\u006e", int64(_ddgc._gb)}
+		}
+	}
+	for {
+		if _gfgb-_fbc < _faaf {
+			_ddgc._aaf = _gfgb - _fbc
+			return nil
+		} else {
+			_fbc += _faaf
+			_ddgc._gb, _dcc = _ddgc._db.findNext(_ddgc._gb, _cfa)
+			if _dcc != nil {
+				return _dcc
+			}
+			if _fbc == _gfgb {
+				return nil
+			}
+		}
+	}
 }
-type Reader struct {
-	_dce  bool
-	_ebcf uint32
-	_cga  []byte
-	_fdf  *header
-	File  []*File
-	_acc  []*File
-	_adg  int
-	_dee  _g.ReaderAt
-	_caaa _g.WriterAt
+func (_cbc *File) ensureWriterAt() error {
+	if _cbc._db._fda == nil {
+		_ebb, _acg := _cbc._db._aed.(_bd.WriterAt)
+		if !_acg {
+			return Error{ErrWrite, "\u006d\u0073\u0063\u0066\u0062\u002e\u004ee\u0077\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0067\u0069\u0076\u0065n\u0020R\u0065\u0061\u0064\u0065\u0072\u0041t\u0020\u0063\u006f\u006e\u0076\u0065\u0072t\u0069\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0061\u0020\u0069\u006f\u002e\u0057\u0072\u0069\u0074\u0065\u0072\u0041\u0074\u0020\u0069n\u0020\u006f\u0072\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0077\u0072\u0069t\u0065", 0}
+		}
+		_cbc._db._fda = _ebb
+	}
+	return nil
 }
-
-func (_gag *Reader) Modified() _e.Time { return _gag.File[0].Modified() }
-
-const (
-	_bged uint32 = 0xFFFFFFFA
-	_aea  uint32 = 0xFFFFFFFC
-	_caa  uint32 = 0xFFFFFFFD
-	_fgc  uint32 = 0xFFFFFFFE
-	_dgb  uint32 = 0xFFFFFFFF
-	_abdf byte   = 0xFF
-	_cfd  uint32 = 0xFFFFFFFA
-	_dgd  uint32 = 0xFFFFFFFF
-)
+func (_eaff *File) findLast(_aad bool) (uint32, error) {
+	_ega := _eaff._dc
+	for {
+		_bae, _aeg := _eaff._db.findNext(_ega, _aad)
+		if _aeg != nil {
+			return 0, Error{ErrRead, "\u0062\u0061\u0064\u0020\u0072\u0065\u0061\u0064\u0020\u0066i\u006e\u0064\u0069\u006e\u0067\u0020\u006ee\u0078\u0074\u0020\u0073\u0065\u0063\u0074\u006f\u0072\u0020\u0028" + _aeg.Error() + "\u0029", 0}
+		}
+		if _bae == _caf {
+			break
+		}
+		_ega = _bae
+	}
+	return _ega, nil
+}
+func (_cfeb *Reader) findFatLocsOffset(_faf bool) int64 {
+	var _bgdb uint32
+	if _faf {
+		_bgdb = _cfeb._dcga._dgb[0]
+	} else {
+		_bgdb = _cfeb._dcga._bba[0]
+	}
+	return _fae(_cfeb._aeb, _bgdb)
+}
 
 type File struct {
 	Name    string
 	Initial uint16
 	Path    []string
 	Size    int64
-	_cgg    int64
-	_dabg   uint32
-	_aad    int64
+	_ceg    int64
+	_gb     uint32
+	_aaf    int64
 	*directoryEntryFields
-	_abe *Reader
-}
-type Error struct {
-	_dfaa int
-	_gdg  string
-	_acf  int64
+	_db *Reader
 }
 
-func (_dfg *File) mode() _dc.FileMode {
-	if _dfg._cg != _ge {
-		return _dc.ModeDir | 0777
+func (_egea *Reader) exportHeader(_cfea *_e.Writer) error {
+	if _fga := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._gaa); _fga != nil {
+		return _fga
+	}
+	if _cgb := _cfea.Skip(16); _cgb != nil {
+		return _cgb
+	}
+	if _gega := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._gad); _gega != nil {
+		return _gega
+	}
+	if _fge := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._eccg); _fge != nil {
+		return _fge
+	}
+	if _gea := _ae.Write(_cfea, _ae.LittleEndian, uint16(0xfffe)); _gea != nil {
+		return _gea
+	}
+	if _aeag := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._bffa); _aeag != nil {
+		return _aeag
+	}
+	if _ffgf := _ae.Write(_cfea, _ae.LittleEndian, uint16(0x0006)); _ffgf != nil {
+		return _ffgf
+	}
+	if _aef := _cfea.Skip(6); _aef != nil {
+		return _aef
+	}
+	if _ebec := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._ecf); _ebec != nil {
+		return _ebec
+	}
+	if _edf := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._agcf); _edf != nil {
+		return _edf
+	}
+	if _cag := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._becd); _cag != nil {
+		return _cag
+	}
+	if _adg := _cfea.Skip(4); _adg != nil {
+		return _adg
+	}
+	if _ggec := _ae.Write(_cfea, _ae.LittleEndian, uint32(0x00001000)); _ggec != nil {
+		return _ggec
+	}
+	if _gee := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._geda); _gee != nil {
+		return _gee
+	}
+	if _ddd := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._fegc); _ddd != nil {
+		return _ddd
+	}
+	if _efd := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._adfa); _efd != nil {
+		return _efd
+	}
+	if _gcef := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._dbaf); _gcef != nil {
+		return _gcef
+	}
+	for _cde := 0; _cde < 109; _cde++ {
+		if _gdca := _ae.Write(_cfea, _ae.LittleEndian, &_egea._dcga._ddbf[_cde]); _gdca != nil {
+			return _gdca
+		}
+	}
+	return nil
+}
+func (_gca *File) Created() _be.Time { return _gca._bde.Time() }
+
+const _eb int = 64 + 4*4 + 16 + 4 + 8*2 + 4 + 8
+
+func (_agc *File) reset() { _agc._ceg = 0; _agc._aaf = 0; _agc._gb = _agc._dc }
+func (_eee *File) mode() _f.FileMode {
+	if _eee._fb != _dg {
+		return _f.ModeDir | 0777
 	}
 	return 0666
 }
-func _fga(_defg *directoryEntryFields) (*_a.Buffer, error) {
-	_eeg := _a.NewBuffer([]byte{})
-	for _, _fbb := range _defg._bf {
-		if _dff := _gg.Write(_eeg, _gg.LittleEndian, &_fbb); _dff != nil {
-			return nil, _dff
+func (_cab *File) Read(b []byte) (int, error) {
+	if _cab.Size < 1 || _cab._ceg >= _cab.Size {
+		return 0, _bd.EOF
+	}
+	_bc := len(b)
+	if int64(_bc) > _cab.Size-_cab._ceg {
+		_bc = int(_cab.Size - _cab._ceg)
+	}
+	_ab, _bbb := _cab.stream(_bc)
+	if _bbb != nil {
+		return 0, _bbb
+	}
+	var _afg, _gda int
+	for _, _dbg := range _ab {
+		_egd := _afg + int(_dbg[1])
+		if _egd < _afg || _egd > _bc {
+			return 0, Error{ErrRead, "\u0062a\u0064 \u0072\u0065\u0061\u0064\u0020\u006c\u0065\u006e\u0067\u0074\u0068", int64(_egd)}
 		}
+		_aff, _cgd := _cab._db._aed.ReadAt(b[_afg:_egd], _dbg[0])
+		_gda = _gda + _aff
+		if _cgd != nil {
+			_cab._ceg += int64(_gda)
+			return _gda, Error{ErrRead, "\u0075n\u0064\u0065\u0072\u006c\u0079\u0069\u006e\u0067\u0020\u0072\u0065a\u0064\u0065\u0072\u0020\u0066\u0061\u0069\u006c\u0020\u0028" + _cgd.Error() + "\u0029", int64(_afg)}
+		}
+		_afg = _egd
 	}
-	if _ccg := _gg.Write(_eeg, _gg.LittleEndian, &_defg._c); _ccg != nil {
-		return nil, _ccg
+	_cab._ceg += int64(_gda)
+	if _gda != _bc {
+		_bbb = Error{ErrRead, "\u0062\u0079\u0074e\u0073\u0020\u0072\u0065\u0061\u0064\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020r\u0065\u0061\u0064\u0020\u0073\u0069\u007a\u0065", int64(_gda)}
+	} else if _gda < len(b) {
+		_bbb = _bd.EOF
 	}
-	if _dbdb := _gg.Write(_eeg, _gg.LittleEndian, &_defg._cg); _dbdb != nil {
-		return nil, _dbdb
-	}
-	if _bab := _gg.Write(_eeg, _gg.LittleEndian, &_defg._cd); _bab != nil {
-		return nil, _bab
-	}
-	if _dddd := _gg.Write(_eeg, _gg.LittleEndian, &_defg._ce); _dddd != nil {
-		return nil, _dddd
-	}
-	if _afgf := _gg.Write(_eeg, _gg.LittleEndian, &_defg._ee); _afgf != nil {
-		return nil, _afgf
-	}
-	if _edc := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gb); _edc != nil {
-		return nil, _edc
-	}
-	if _fae := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gga.DataA); _fae != nil {
-		return nil, _fae
-	}
-	if _cdg := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gga.DataB); _cdg != nil {
-		return nil, _cdg
-	}
-	if _bae := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gga.DataC); _bae != nil {
-		return nil, _bae
-	}
-	if _, _bff := _eeg.Write(_defg._gga.DataD[:]); _bff != nil {
-		return nil, _bff
-	}
-	if _, _ebg := _eeg.Write(_defg._da[:]); _ebg != nil {
-		return nil, _ebg
-	}
-	if _fbfc := _gg.Write(_eeg, _gg.LittleEndian, &_defg._ab.Low); _fbfc != nil {
-		return nil, _fbfc
-	}
-	if _bgg := _gg.Write(_eeg, _gg.LittleEndian, &_defg._ab.High); _bgg != nil {
-		return nil, _bgg
-	}
-	if _dfa := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gea.Low); _dfa != nil {
-		return nil, _dfa
-	}
-	if _bge := _gg.Write(_eeg, _gg.LittleEndian, &_defg._gea.High); _bge != nil {
-		return nil, _bge
-	}
-	if _ddf := _gg.Write(_eeg, _gg.LittleEndian, &_defg._cec); _ddf != nil {
-		return nil, _ddf
-	}
-	if _, _cece := _eeg.Write(_defg._fb[:]); _cece != nil {
-		return nil, _cece
-	}
-	return _eeg, nil
+	return _gda, _bbb
 }
-func (_aag *Reader) getOffset(_afb uint32, _dba bool) (int64, error) {
-	if _dba {
-		_ffa := _aag._ebcf / 64
-		_ggae := int(_afb / _ffa)
-		if _ggae >= len(_aag._fdf._babe) {
-			return 0, Error{ErrRead, "\u006di\u006e\u0069s\u0065\u0063\u0074o\u0072\u0020\u006e\u0075\u006d\u0062\u0065r\u0020\u0069\u0073\u0020\u006f\u0075t\u0073\u0069\u0064\u0065\u0020\u006d\u0069\u006e\u0069\u0073\u0065c\u0074\u006f\u0072\u0020\u0072\u0061\u006e\u0067\u0065", int64(_ggae)}
+func _dgdd(_bab *directoryEntryFields) (*_a.Buffer, error) {
+	_cfc := _a.NewBuffer([]byte{})
+	for _, _dga := range _bab._fg {
+		if _bdb := _ae.Write(_cfc, _ae.LittleEndian, &_dga); _bdb != nil {
+			return nil, _bdb
 		}
-		_ede := _afb % _ffa
-		return int64((_aag._fdf._babe[_ggae]+1)*_aag._ebcf + _ede*64), nil
 	}
-	return _gfg(_aag._ebcf, _afb), nil
+	if _ede := _ae.Write(_cfc, _ae.LittleEndian, &_bab._de); _ede != nil {
+		return nil, _ede
+	}
+	if _dba := _ae.Write(_cfc, _ae.LittleEndian, &_bab._fb); _dba != nil {
+		return nil, _dba
+	}
+	if _bg := _ae.Write(_cfc, _ae.LittleEndian, &_bab._dd); _bg != nil {
+		return nil, _bg
+	}
+	if _bbfa := _ae.Write(_cfc, _ae.LittleEndian, &_bab._df); _bbfa != nil {
+		return nil, _bbfa
+	}
+	if _adf := _ae.Write(_cfc, _ae.LittleEndian, &_bab._bf); _adf != nil {
+		return nil, _adf
+	}
+	if _gff := _ae.Write(_cfc, _ae.LittleEndian, &_bab._af); _gff != nil {
+		return nil, _gff
+	}
+	if _cfb := _ae.Write(_cfc, _ae.LittleEndian, &_bab._fa.DataA); _cfb != nil {
+		return nil, _cfb
+	}
+	if _bgd := _ae.Write(_cfc, _ae.LittleEndian, &_bab._fa.DataB); _bgd != nil {
+		return nil, _bgd
+	}
+	if _gcaa := _ae.Write(_cfc, _ae.LittleEndian, &_bab._fa.DataC); _gcaa != nil {
+		return nil, _gcaa
+	}
+	if _, _bfed := _cfc.Write(_bab._fa.DataD[:]); _bfed != nil {
+		return nil, _bfed
+	}
+	if _, _bea := _cfc.Write(_bab._fbg[:]); _bea != nil {
+		return nil, _bea
+	}
+	if _dbae := _ae.Write(_cfc, _ae.LittleEndian, &_bab._bde.Low); _dbae != nil {
+		return nil, _dbae
+	}
+	if _gce := _ae.Write(_cfc, _ae.LittleEndian, &_bab._bde.High); _gce != nil {
+		return nil, _gce
+	}
+	if _edd := _ae.Write(_cfc, _ae.LittleEndian, &_bab._da.Low); _edd != nil {
+		return nil, _edd
+	}
+	if _daf := _ae.Write(_cfc, _ae.LittleEndian, &_bab._da.High); _daf != nil {
+		return nil, _daf
+	}
+	if _egac := _ae.Write(_cfc, _ae.LittleEndian, &_bab._dc); _egac != nil {
+		return nil, _egac
+	}
+	if _, _efa := _cfc.Write(_bab._dfg[:]); _efa != nil {
+		return nil, _efa
+	}
+	return _cfc, nil
+}
+func (_ggb *Reader) readAt(_gbb int64, _eegd int) ([]byte, error) {
+	if _ggb._gcag {
+		_geb, _faea := _ggb._aed.(slicer).Slice(_gbb, _eegd)
+		if _faea != nil {
+			return nil, Error{ErrRead, "\u0073\u006c\u0069\u0063er\u0020\u0072\u0065\u0061\u0064\u0020\u0065\u0072\u0072\u006f\u0072\u0020\u0028" + _faea.Error() + "\u0029", _gbb}
+		}
+		return _geb, nil
+	}
+	if _eegd > len(_ggb._geg) {
+		return nil, Error{ErrRead, "\u0072\u0065ad\u0020\u006c\u0065n\u0067\u0074\u0068\u0020gre\u0061te\u0072\u0020\u0074\u0068\u0061\u006e\u0020re\u0061\u0064\u0020\u0062\u0075\u0066\u0066e\u0072", int64(_eegd)}
+	}
+	if _, _cfcf := _ggb._aed.ReadAt(_ggb._geg[:_eegd], _gbb); _cfcf != nil {
+		return nil, Error{ErrRead, _cfcf.Error(), _gbb}
+	}
+	return _ggb._geg[:_eegd], nil
+}
+func (_beg *File) Seek(offset int64, whence int) (int64, error) {
+	var _bega int64
+	switch whence {
+	default:
+		return 0, Error{ErrSeek, "\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0077h\u0065\u006e\u0063\u0065", int64(whence)}
+	case 0:
+		_bega = offset
+	case 1:
+		_bega = _beg._ceg + offset
+	case 2:
+		_bega = _beg.Size - offset
+	}
+	switch {
+	case _bega < 0:
+		return _beg._ceg, Error{ErrSeek, "\u0063\u0061\u006e'\u0074\u0020\u0073\u0065e\u006b\u0020\u0062\u0065\u0066\u006f\u0072e\u0020\u0073\u0074\u0061\u0072\u0074\u0020\u006f\u0066\u0020\u0046\u0069\u006c\u0065", _bega}
+	case _bega >= _beg.Size:
+		return _beg._ceg, Error{ErrSeek, "c\u0061\u006e\u0027\u0074\u0020\u0073e\u0065\u006b\u0020\u0070\u0061\u0073\u0074\u0020\u0046i\u006c\u0065\u0020l\u0065n\u0067\u0074\u0068", _bega}
+	case _bega == _beg._ceg:
+		return _bega, nil
+	case _bega > _beg._ceg:
+		_gab := _beg._ceg
+		_beg._ceg = _bega
+		return _beg._ceg, _beg.seek(_bega - _gab)
+	}
+	if _beg._aaf >= _beg._ceg-_bega {
+		_beg._aaf = _beg._aaf - (_beg._ceg - _bega)
+		_beg._ceg = _bega
+		return _beg._ceg, nil
+	}
+	_beg._aaf = 0
+	_beg._gb = _beg._dc
+	_beg._ceg = _bega
+	return _beg._ceg, _beg.seek(_bega)
 }

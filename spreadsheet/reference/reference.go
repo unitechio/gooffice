@@ -1,96 +1,131 @@
 package reference
 
 import (
-	_f "errors"
-	_ce "fmt"
-	_e "regexp"
-	_c "strconv"
-	_g "strings"
+	_e "errors"
+	_eeb "fmt"
+	_c "regexp"
+	_ea "strconv"
+	_ee "strings"
 
-	_a "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
+	_d "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
 )
 
-var _ba = _e.MustCompile("^\u005b\u0061\u002d\u007aA-\u005a]\u0028\u005b\u0061\u002d\u007aA\u002d\u005a\u005d\u003f\u0029\u0024")
+// Update updates reference to point one of the neighboring cells with respect to the update type after removing a row/column.
+func (_cg *CellReference) Update(updateType _d.UpdateAction) *CellReference {
+	switch updateType {
+	case _d.UpdateActionRemoveColumn:
+		_cc := _cg
+		_cc.ColumnIdx = _cg.ColumnIdx - 1
+		_cc.Column = IndexToColumn(_cc.ColumnIdx)
+		return _cc
+	default:
+		return _cg
+	}
+}
+
+// ParseColumnReference parses a column reference of the form 'Sheet1!A' and splits it
+// into sheet name and column segments.
+func ParseColumnReference(s string) (ColumnReference, error) {
+	s = _ee.TrimSpace(s)
+	if len(s) < 1 {
+		return ColumnReference{}, _e.New("\u0063\u006f\u006c\u0075\u006d\u006e \u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0063\u0068a\u0072a\u0063\u0074\u0065\u0072")
+	}
+	_g := ColumnReference{}
+	_bgb, _bb, _ag := _cb(s)
+	if _ag != nil {
+		return ColumnReference{}, _ag
+	}
+	if _bgb != "" {
+		_g.SheetName = _bgb
+	}
+	if _bb[0] == '$' {
+		_g.AbsoluteColumn = true
+		_bb = _bb[1:]
+	}
+	if !_ab.MatchString(_bb) {
+		return ColumnReference{}, _e.New("\u0063\u006f\u006c\u0075\u006dn\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0041\u0020\u0061\u006e\u0064\u0020\u005a\u005a")
+	}
+	_g.Column = _bb
+	_g.ColumnIdx = ColumnToIndex(_g.Column)
+	return _g, nil
+}
 
 // ParseCellReference parses a cell reference of the form 'A10' and splits it
 // into column/row segments.
 func ParseCellReference(s string) (CellReference, error) {
-	s = _g.TrimSpace(s)
+	s = _ee.TrimSpace(s)
 	if len(s) < 2 {
-		return CellReference{}, _f.New("\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066e\u0072\u0065\u006ece\u0020\u006d\u0075\u0073\u0074\u0020h\u0061\u0076\u0065\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077o\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0073")
+		return CellReference{}, _e.New("\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066e\u0072\u0065\u006ece\u0020\u006d\u0075\u0073\u0074\u0020h\u0061\u0076\u0065\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077o\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0073")
 	}
-	_fa := CellReference{}
-	_d, _ge, _fb := _ca(s)
-	if _fb != nil {
-		return CellReference{}, _fb
+	_ca := CellReference{}
+	_a, _f, _fa := _cb(s)
+	if _fa != nil {
+		return CellReference{}, _fa
 	}
-	if _d != "" {
-		_fa.SheetName = _d
+	if _a != "" {
+		_ca.SheetName = _a
 	}
 	if s[0] == '$' {
-		_fa.AbsoluteColumn = true
-		_ge = _ge[1:]
+		_ca.AbsoluteColumn = true
+		_f = _f[1:]
 	}
-	_bf := -1
-_da:
-	for _ac := 0; _ac < len(_ge); _ac++ {
+	_cd := -1
+_cdg:
+	for _bg := 0; _bg < len(_f); _bg++ {
 		switch {
-		case _ge[_ac] >= '0' && _ge[_ac] <= '9' || _ge[_ac] == '$':
-			_bf = _ac
-			break _da
+		case _f[_bg] >= '0' && _f[_bg] <= '9' || _f[_bg] == '$':
+			_cd = _bg
+			break _cdg
 		}
 	}
-	switch _bf {
+	switch _cd {
 	case 0:
-		return CellReference{}, _ce.Errorf("\u006e\u006f\u0020\u006cet\u0074\u0065\u0072\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0069\u006e\u0020%\u0073", _ge)
+		return CellReference{}, _eeb.Errorf("\u006e\u006f\u0020\u006cet\u0074\u0065\u0072\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0069\u006e\u0020%\u0073", _f)
 	case -1:
-		return CellReference{}, _ce.Errorf("\u006eo\u0020d\u0069\u0067\u0069\u0074\u0073\u0020\u0069\u006e\u0020\u0025\u0073", _ge)
+		return CellReference{}, _eeb.Errorf("\u006eo\u0020d\u0069\u0067\u0069\u0074\u0073\u0020\u0069\u006e\u0020\u0025\u0073", _f)
 	}
-	_fa.Column = _ge[0:_bf]
-	if _ge[_bf] == '$' {
-		_fa.AbsoluteRow = true
-		_bf++
+	_ca.Column = _f[0:_cd]
+	if _f[_cd] == '$' {
+		_ca.AbsoluteRow = true
+		_cd++
 	}
-	_fa.ColumnIdx = ColumnToIndex(_fa.Column)
-	_dg, _fb := _c.ParseUint(_ge[_bf:], 10, 32)
-	if _fb != nil {
-		return CellReference{}, _ce.Errorf("e\u0072\u0072\u006f\u0072 p\u0061r\u0073\u0069\u006e\u0067\u0020r\u006f\u0077\u003a\u0020\u0025\u0073", _fb)
+	_ca.ColumnIdx = ColumnToIndex(_ca.Column)
+	_cfe, _fa := _ea.ParseUint(_f[_cd:], 10, 32)
+	if _fa != nil {
+		return CellReference{}, _eeb.Errorf("e\u0072\u0072\u006f\u0072 p\u0061r\u0073\u0069\u006e\u0067\u0020r\u006f\u0077\u003a\u0020\u0025\u0073", _fa)
 	}
-	if _dg == 0 {
-		return CellReference{}, _ce.Errorf("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0072\u006f\u0077\u003a \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0030")
+	if _cfe == 0 {
+		return CellReference{}, _eeb.Errorf("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0072\u006f\u0077\u003a \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0030")
 	}
-	_fa.RowIdx = uint32(_dg)
-	return _fa, nil
+	_ca.RowIdx = uint32(_cfe)
+	return _ca, nil
 }
 
-// Update updates reference to point one of the neighboring cells with respect to the update type after removing a row/column.
-func (_fc *CellReference) Update(updateType _a.UpdateAction) *CellReference {
-	switch updateType {
-	case _a.UpdateActionRemoveColumn:
-		_fcf := _fc
-		_fcf.ColumnIdx = _fc.ColumnIdx - 1
-		_fcf.Column = IndexToColumn(_fcf.ColumnIdx)
-		return _fcf
-	default:
-		return _fc
+// String returns a string representation of ColumnReference.
+func (_ac ColumnReference) String() string {
+	_cce := make([]byte, 0, 4)
+	if _ac.AbsoluteColumn {
+		_cce = append(_cce, '$')
 	}
+	_cce = append(_cce, _ac.Column...)
+	return string(_cce)
 }
 
 // IndexToColumn maps a column number to a column name (e.g. 0 = A, 1 = B, 26 = AA)
 func IndexToColumn(col uint32) string {
-	var _cf [64 + 1]byte
-	_bb := len(_cf)
-	_ffb := col
-	const _cc = 26
-	for _ffb >= _cc {
-		_bb--
-		_gf := _ffb / _cc
-		_cf[_bb] = byte('A' + uint(_ffb-_gf*_cc))
-		_ffb = _gf - 1
+	var _ge [64 + 1]byte
+	_dae := len(_ge)
+	_eag := col
+	const _dg = 26
+	for _eag >= _dg {
+		_dae--
+		_acb := _eag / _dg
+		_ge[_dae] = byte('A' + uint(_eag-_acb*_dg))
+		_eag = _acb - 1
 	}
-	_bb--
-	_cf[_bb] = byte('A' + uint(_ffb))
-	return string(_cf[_bb:])
+	_dae--
+	_ge[_dae] = byte('A' + uint(_eag))
+	return string(_ge[_dae:])
 }
 
 // ColumnReference is a parsed reference to a column.  Input is of the form 'A',
@@ -102,42 +137,69 @@ type ColumnReference struct {
 	SheetName      string
 }
 
-// ParseRangeReference splits a range reference of the form "A1:B5" into its
+// ParseColumnRangeReference splits a range reference of the form "A:B" into its
 // components.
-func ParseRangeReference(s string) (_db, _dd CellReference, _cbb error) {
-	_dcb, _cd, _cbb := _ca(s)
-	if _cbb != nil {
-		return CellReference{}, CellReference{}, _cbb
+func ParseColumnRangeReference(s string) (_cbb, _df ColumnReference, _fe error) {
+	_cad := ""
+	_dfe := _ee.Split(s, "\u0021")
+	if len(_dfe) == 2 {
+		_cad = _dfe[0]
+		s = _dfe[1]
 	}
-	_gd := _g.Split(_cd, "\u003a")
-	if len(_gd) != 2 {
-		return CellReference{}, CellReference{}, _f.New("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074")
+	_dc := _ee.Split(s, "\u003a")
+	if len(_dc) != 2 {
+		return ColumnReference{}, ColumnReference{}, _e.New("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074")
 	}
-	if _dcb != "" {
-		_gd[0] = _dcb + "\u0021" + _gd[0]
-		_gd[1] = _dcb + "\u0021" + _gd[1]
+	if _cad != "" {
+		_dc[0] = _cad + "\u0021" + _dc[0]
+		_dc[1] = _cad + "\u0021" + _dc[1]
 	}
-	_fcag, _cbb := ParseCellReference(_gd[0])
-	if _cbb != nil {
-		return CellReference{}, CellReference{}, _cbb
+	_bda, _fe := ParseColumnReference(_dc[0])
+	if _fe != nil {
+		return ColumnReference{}, ColumnReference{}, _fe
 	}
-	_fgc, _cbb := ParseCellReference(_gd[1])
-	if _cbb != nil {
-		return CellReference{}, CellReference{}, _cbb
+	_fg, _fe := ParseColumnReference(_dc[1])
+	if _fe != nil {
+		return ColumnReference{}, ColumnReference{}, _fe
 	}
-	return _fcag, _fgc, nil
+	return _bda, _fg, nil
 }
-func _ca(_ag string) (string, string, error) {
-	_cb := ""
-	_cea := _g.LastIndex(_ag, "\u0021")
-	if _cea > -1 {
-		_cb = _ag[:_cea]
-		_ag = _ag[_cea+1:]
-		if _cb == "" {
-			return "", "", _f.New("\u0049n\u0076a\u006c\u0069\u0064\u0020\u0073h\u0065\u0065t\u0020\u006e\u0061\u006d\u0065")
+
+// String returns a string representation of CellReference.
+func (_cf CellReference) String() string {
+	_eebb := make([]byte, 0, 4)
+	if _cf.AbsoluteColumn {
+		_eebb = append(_eebb, '$')
+	}
+	_eebb = append(_eebb, _cf.Column...)
+	if _cf.AbsoluteRow {
+		_eebb = append(_eebb, '$')
+	}
+	_eebb = _ea.AppendInt(_eebb, int64(_cf.RowIdx), 10)
+	return string(_eebb)
+}
+
+// ColumnToIndex maps a column to a zero based index (e.g. A = 0, B = 1, AA = 26)
+func ColumnToIndex(col string) uint32 {
+	col = _ee.ToUpper(col)
+	_da := uint32(0)
+	for _, _acf := range col {
+		_da *= 26
+		_da += uint32(_acf - 'A' + 1)
+	}
+	return _da - 1
+}
+func _cb(_db string) (string, string, error) {
+	_bd := ""
+	_fac := _ee.LastIndex(_db, "\u0021")
+	if _fac > -1 {
+		_bd = _db[:_fac]
+		_db = _db[_fac+1:]
+		if _bd == "" {
+			return "", "", _e.New("\u0049n\u0076a\u006c\u0069\u0064\u0020\u0073h\u0065\u0065t\u0020\u006e\u0061\u006d\u0065")
 		}
 	}
-	return _cb, _ag, nil
+	return _bd, _db, nil
 }
 
 // CellReference is a parsed reference to a cell.  Input is of the form 'A1',
@@ -151,105 +213,43 @@ type CellReference struct {
 	SheetName      string
 }
 
-// ColumnToIndex maps a column to a zero based index (e.g. A = 0, B = 1, AA = 26)
-func ColumnToIndex(col string) uint32 {
-	col = _g.ToUpper(col)
-	_ced := uint32(0)
-	for _, _de := range col {
-		_ced *= 26
-		_ced += uint32(_de - 'A' + 1)
-	}
-	return _ced - 1
-}
-
-// String returns a string representation of CellReference.
-func (_gc CellReference) String() string {
-	_ea := make([]byte, 0, 4)
-	if _gc.AbsoluteColumn {
-		_ea = append(_ea, '$')
-	}
-	_ea = append(_ea, _gc.Column...)
-	if _gc.AbsoluteRow {
-		_ea = append(_ea, '$')
-	}
-	_ea = _c.AppendInt(_ea, int64(_gc.RowIdx), 10)
-	return string(_ea)
-}
-
-// ParseColumnRangeReference splits a range reference of the form "A:B" into its
-// components.
-func ParseColumnRangeReference(s string) (_bba, _cda ColumnReference, _eb error) {
-	_eec := ""
-	_gaad := _g.Split(s, "\u0021")
-	if len(_gaad) == 2 {
-		_eec = _gaad[0]
-		s = _gaad[1]
-	}
-	_ffg := _g.Split(s, "\u003a")
-	if len(_ffg) != 2 {
-		return ColumnReference{}, ColumnReference{}, _f.New("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074")
-	}
-	if _eec != "" {
-		_ffg[0] = _eec + "\u0021" + _ffg[0]
-		_ffg[1] = _eec + "\u0021" + _ffg[1]
-	}
-	_ccc, _eb := ParseColumnReference(_ffg[0])
-	if _eb != nil {
-		return ColumnReference{}, ColumnReference{}, _eb
-	}
-	_gaag, _eb := ParseColumnReference(_ffg[1])
-	if _eb != nil {
-		return ColumnReference{}, ColumnReference{}, _eb
-	}
-	return _ccc, _gaag, nil
-}
-
-// ParseColumnReference parses a column reference of the form 'Sheet1!A' and splits it
-// into sheet name and column segments.
-func ParseColumnReference(s string) (ColumnReference, error) {
-	s = _g.TrimSpace(s)
-	if len(s) < 1 {
-		return ColumnReference{}, _f.New("\u0063\u006f\u006c\u0075\u006d\u006e \u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0063\u0068a\u0072a\u0063\u0074\u0065\u0072")
-	}
-	_fca := ColumnReference{}
-	_aca, _fg, _dc := _ca(s)
-	if _dc != nil {
-		return ColumnReference{}, _dc
-	}
-	if _aca != "" {
-		_fca.SheetName = _aca
-	}
-	if _fg[0] == '$' {
-		_fca.AbsoluteColumn = true
-		_fg = _fg[1:]
-	}
-	if !_ba.MatchString(_fg) {
-		return ColumnReference{}, _f.New("\u0063\u006f\u006c\u0075\u006dn\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0041\u0020\u0061\u006e\u0064\u0020\u005a\u005a")
-	}
-	_fca.Column = _fg
-	_fca.ColumnIdx = ColumnToIndex(_fca.Column)
-	return _fca, nil
-}
-
 // Update updates reference to point one of the neighboring columns with respect to the update type after removing a row/column.
-func (_ee *ColumnReference) Update(updateType _a.UpdateAction) *ColumnReference {
+func (_de *ColumnReference) Update(updateType _d.UpdateAction) *ColumnReference {
 	switch updateType {
-	case _a.UpdateActionRemoveColumn:
-		_gaa := _ee
-		_gaa.ColumnIdx = _ee.ColumnIdx - 1
-		_gaa.Column = IndexToColumn(_gaa.ColumnIdx)
-		return _gaa
+	case _d.UpdateActionRemoveColumn:
+		_gb := _de
+		_gb.ColumnIdx = _de.ColumnIdx - 1
+		_gb.Column = IndexToColumn(_gb.ColumnIdx)
+		return _gb
 	default:
-		return _ee
+		return _de
 	}
 }
 
-// String returns a string representation of ColumnReference.
-func (_ga ColumnReference) String() string {
-	_ff := make([]byte, 0, 4)
-	if _ga.AbsoluteColumn {
-		_ff = append(_ff, '$')
+// ParseRangeReference splits a range reference of the form "A1:B5" into its
+// components.
+func ParseRangeReference(s string) (_bf, _dea CellReference, _aa error) {
+	_daa, _aaa, _aa := _cb(s)
+	if _aa != nil {
+		return CellReference{}, CellReference{}, _aa
 	}
-	_ff = append(_ff, _ga.Column...)
-	return string(_ff)
+	_fab := _ee.Split(_aaa, "\u003a")
+	if len(_fab) != 2 {
+		return CellReference{}, CellReference{}, _e.New("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074")
+	}
+	if _daa != "" {
+		_fab[0] = _daa + "\u0021" + _fab[0]
+		_fab[1] = _daa + "\u0021" + _fab[1]
+	}
+	_cdd, _aa := ParseCellReference(_fab[0])
+	if _aa != nil {
+		return CellReference{}, CellReference{}, _aa
+	}
+	_bfa, _aa := ParseCellReference(_fab[1])
+	if _aa != nil {
+		return CellReference{}, CellReference{}, _aa
+	}
+	return _cdd, _bfa, nil
 }
+
+var _ab = _c.MustCompile("^\u005b\u0061\u002d\u007aA-\u005a]\u0028\u005b\u0061\u002d\u007aA\u002d\u005a\u005d\u003f\u0029\u0024")

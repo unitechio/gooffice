@@ -1,3000 +1,1388 @@
 package spreadsheet
 
 import (
-	_ba "archive/zip"
-	_aa "bytes"
-	_ad "errors"
-	_bf "fmt"
-	_ga "image"
-	_bc "image/jpeg"
-	_de "io"
-	_gbg "math"
-	_df "math/big"
-	_d "os"
+	_bc "archive/zip"
+	_fc "bytes"
+	_gb "errors"
+	_eg "fmt"
+	_fd "image"
+	_f "image/jpeg"
+	_bg "io"
+	_cd "math"
+	_aa "math/big"
+	_ee "os"
 	_b "path"
-	_be "path/filepath"
-	_ae "regexp"
-	_bd "sort"
-	_gb "strconv"
-	_gg "strings"
-	_bg "time"
+	_a "path/filepath"
+	_da "regexp"
+	_d "sort"
+	_gd "strconv"
+	_fca "strings"
+	_c "time"
 
-	_a "bitbucket.org/shenghui0779/gooffice"
-	_c "bitbucket.org/shenghui0779/gooffice/chart"
-	_dfc "bitbucket.org/shenghui0779/gooffice/color"
-	_bcb "bitbucket.org/shenghui0779/gooffice/common"
-	_gbc "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_af "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_f "bitbucket.org/shenghui0779/gooffice/measurement"
-	_ed "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_bda "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
-	_fg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/spreadsheetDrawing"
-	_adb "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_fb "bitbucket.org/shenghui0779/gooffice/schema/soo/sml"
-	_e "bitbucket.org/shenghui0779/gooffice/spreadsheet/format"
-	_fa "bitbucket.org/shenghui0779/gooffice/spreadsheet/formula"
-	_db "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
-	_ce "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
-	_ff "bitbucket.org/shenghui0779/gooffice/vmldrawing"
-	_gd "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_e "bitbucket.org/shenghui0779/gooffice"
+	_dg "bitbucket.org/shenghui0779/gooffice/chart"
+	_afd "bitbucket.org/shenghui0779/gooffice/color"
+	_egb "bitbucket.org/shenghui0779/gooffice/common"
+	_af "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_ef "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_ga "bitbucket.org/shenghui0779/gooffice/measurement"
+	_cg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_ff "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_dbg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/spreadsheetDrawing"
+	_ae "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_ege "bitbucket.org/shenghui0779/gooffice/schema/soo/sml"
+	_de "bitbucket.org/shenghui0779/gooffice/spreadsheet/format"
+	_ce "bitbucket.org/shenghui0779/gooffice/spreadsheet/formula"
+	_ba "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
+	_cf "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
+	_bcc "bitbucket.org/shenghui0779/gooffice/vmldrawing"
+	_db "bitbucket.org/shenghui0779/gooffice/zippkg"
 )
 
-func (_ffeaf *Workbook) onNewRelationship(_ggbe *_gd.DecodeMap, _ddbg, _bfba string, _gdaf []*_ba.File, _cbgcg *_adb.Relationship, _aagg _gd.Target) error {
-	_gbgb := _a.DocTypeSpreadsheet
-	switch _bfba {
-	case _a.OfficeDocumentType:
-		_ffeaf._feeg = _fb.NewWorkbook()
-		_ggbe.AddTarget(_ddbg, _ffeaf._feeg, _bfba, 0)
-		_ffeaf._bfdc = _bcb.NewRelationships()
-		_ggbe.AddTarget(_gd.RelationsPathFor(_ddbg), _ffeaf._bfdc.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.CorePropertiesType:
-		_ggbe.AddTarget(_ddbg, _ffeaf.CoreProperties.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.CustomPropertiesType:
-		_ggbe.AddTarget(_ddbg, _ffeaf.CustomProperties.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.ExtendedPropertiesType:
-		_ggbe.AddTarget(_ddbg, _ffeaf.AppProperties.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.WorksheetType:
-		_aacga := _fb.NewWorksheet()
-		_beea := uint32(len(_ffeaf._dcfb))
-		_ffeaf._dcfb = append(_ffeaf._dcfb, _aacga)
-		_ggbe.AddTarget(_ddbg, _aacga, _bfba, _beea)
-		_ddec := _bcb.NewRelationships()
-		_ggbe.AddTarget(_gd.RelationsPathFor(_ddbg), _ddec.X(), _bfba, 0)
-		_ffeaf._bbab = append(_ffeaf._bbab, _ddec)
-		_ffeaf._efcda = append(_ffeaf._efcda, nil)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._dcfb))
-	case _a.StylesType:
-		_ffeaf.StyleSheet = NewStyleSheet(_ffeaf)
-		_ggbe.AddTarget(_ddbg, _ffeaf.StyleSheet.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.ThemeType:
-		_gede := _ed.NewTheme()
-		_ffeaf._ebafd = append(_ffeaf._ebafd, _gede)
-		_ggbe.AddTarget(_ddbg, _gede, _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._ebafd))
-	case _a.SharedStringsType:
-		_ffeaf.SharedStrings = NewSharedStrings()
-		_ggbe.AddTarget(_ddbg, _ffeaf.SharedStrings.X(), _bfba, 0)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, 0)
-	case _a.ThumbnailType:
-		for _cacecd, _fecce := range _gdaf {
-			if _fecce == nil {
-				continue
-			}
-			if _fecce.Name == _ddbg {
-				_ecdd, _cdbd := _fecce.Open()
-				if _cdbd != nil {
-					return _bf.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _cdbd)
-				}
-				_ffeaf.Thumbnail, _, _cdbd = _ga.Decode(_ecdd)
-				_ecdd.Close()
-				if _cdbd != nil {
-					return _bf.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _cdbd)
-				}
-				_gdaf[_cacecd] = nil
-			}
-		}
-	case _a.ImageType:
-		for _fdbe, _babbd := range _ffeaf._ebegb {
-			_cggf := _b.Clean(_ddbg)
-			if _cggf == _fdbe {
-				_cbgcg.TargetAttr = _babbd
-				return nil
-			}
-		}
-		_gbab := _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf.Images)+1)
-		for _egad, _ecgeg := range _gdaf {
-			if _ecgeg == nil {
-				continue
-			}
-			if _ecgeg.Name == _b.Clean(_ddbg) {
-				_gabce, _dgdg := _gd.ExtractToDiskTmp(_ecgeg, _ffeaf.TmpPath)
-				if _dgdg != nil {
-					return _dgdg
-				}
-				_ebbgb, _dgdg := _bcb.ImageFromStorage(_gabce)
-				if _dgdg != nil {
-					return _dgdg
-				}
-				_aegg := _bcb.MakeImageRef(_ebbgb, &_ffeaf.DocBase, _ffeaf._bfdc)
-				_aegg.SetTarget(_gbab)
-				_ffeaf._ebegb[_ecgeg.Name] = _gbab
-				_ffeaf.Images = append(_ffeaf.Images, _aegg)
-				_gdaf[_egad] = nil
-			}
-		}
-		_cbgcg.TargetAttr = _gbab
-	case _a.DrawingType:
-		_dgefe := _fg.NewWsDr()
-		_eefa := uint32(len(_ffeaf._dfecb))
-		_ggbe.AddTarget(_ddbg, _dgefe, _bfba, _eefa)
-		_ffeaf._dfecb = append(_ffeaf._dfecb, _dgefe)
-		_aeba := _bcb.NewRelationships()
-		_ggbe.AddTarget(_gd.RelationsPathFor(_ddbg), _aeba.X(), _bfba, _eefa)
-		_ffeaf._adfbe = append(_ffeaf._adfbe, _aeba)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._dfecb))
-	case _a.VMLDrawingType:
-		_egca := _ff.NewContainer()
-		_bbadc := uint32(len(_ffeaf._bcag))
-		_ggbe.AddTarget(_ddbg, _egca, _bfba, _bbadc)
-		_ffeaf._bcag = append(_ffeaf._bcag, _egca)
-	case _a.CommentsType:
-		_ffeaf._efcda[_aagg.Index] = _fb.NewComments()
-		_ggbe.AddTarget(_ddbg, _ffeaf._efcda[_aagg.Index], _bfba, _aagg.Index)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._efcda))
-	case _a.ChartType:
-		_fbadg := _bda.NewChartSpace()
-		_beca := uint32(len(_ffeaf._dcfbf))
-		_ggbe.AddTarget(_ddbg, _fbadg, _bfba, _beca)
-		_ffeaf._dcfbf = append(_ffeaf._dcfbf, _fbadg)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._dcfbf))
-		_ffeaf._dcabe[_cbgcg.TargetAttr] = _fbadg
-	case _a.TableType:
-		_edge := _fb.NewTable()
-		_gaca := uint32(len(_ffeaf._cgfcd))
-		_ggbe.AddTarget(_ddbg, _edge, _bfba, _gaca)
-		_ffeaf._cgfcd = append(_ffeaf._cgfcd, _edge)
-		_cbgcg.TargetAttr = _a.RelativeFilename(_gbgb, _aagg.Typ, _bfba, len(_ffeaf._cgfcd))
-	default:
-		_gbc.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0072\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068\u0069\u0070\u0020\u0025\u0073\u0020\u0025\u0073", _ddbg, _bfba)
+// Protection allows control over the workbook protections.
+func (_debe *Workbook) Protection() WorkbookProtection {
+	if _debe._aadd.WorkbookProtection == nil {
+		_debe._aadd.WorkbookProtection = _ege.NewCT_WorkbookProtection()
 	}
-	return nil
+	return WorkbookProtection{_debe._aadd.WorkbookProtection}
 }
-
-// AddComment adds a new comment and returns a RichText which will contain the
-// styled comment text.
-func (_cea Comments) AddComment(cellRef string, author string) RichText {
-	_fcfg := _fb.NewCT_Comment()
-	_cea._bae.CommentList.Comment = append(_cea._bae.CommentList.Comment, _fcfg)
-	_fcfg.RefAttr = cellRef
-	_fcfg.AuthorIdAttr = _cea.getOrCreateAuthor(author)
-	_fcfg.Text = _fb.NewCT_Rst()
-	return RichText{_fcfg.Text}
-}
-
-// DefinedNames returns a slice of all defined names in the workbook.
-func (_bgga *Workbook) DefinedNames() []DefinedName {
-	if _bgga._feeg.DefinedNames == nil {
-		return nil
-	}
-	_fgbc := []DefinedName{}
-	for _, _bbaf := range _bgga._feeg.DefinedNames.DefinedName {
-		_fgbc = append(_fgbc, DefinedName{_bbaf})
-	}
-	return _fgbc
-}
-
-// InsertRow inserts a new row into a spreadsheet at a particular row number.  This
-// row will now be the row number specified, and any rows after it will be renumbed.
-func (_adcb *Sheet) InsertRow(rowNum int) Row {
-	_daaa := uint32(rowNum)
-	for _, _agea := range _adcb.Rows() {
-		if _agea._cbge.RAttr != nil && *_agea._cbge.RAttr >= _daaa {
-			*_agea._cbge.RAttr++
-			for _, _ecbe := range _agea.Cells() {
-				_ggceg, _ddc := _db.ParseCellReference(_ecbe.Reference())
-				if _ddc != nil {
-					continue
-				}
-				_ggceg.RowIdx++
-				_ecbe._cga.RAttr = _a.String(_ggceg.String())
-			}
+func (_gbgc Row) renumberAs(_bdg uint32) {
+	_gbgc._bddg.RAttr = _e.Uint32(_bdg)
+	for _, _beec := range _gbgc.Cells() {
+		_efce, _dgg := _ba.ParseCellReference(_beec.Reference())
+		if _dgg == nil {
+			_efdg := _eg.Sprintf("\u0025\u0073\u0025\u0064", _efce.Column, _bdg)
+			_beec._be.RAttr = _e.String(_efdg)
 		}
 	}
-	for _, _dcac := range _adcb.MergedCells() {
-		_geg, _ccgb, _dbee := _db.ParseRangeReference(_dcac.Reference())
-		if _dbee != nil {
-			continue
-		}
-		if int(_geg.RowIdx) >= rowNum {
-			_geg.RowIdx++
-		}
-		if int(_ccgb.RowIdx) >= rowNum {
-			_ccgb.RowIdx++
-		}
-		_ebab := _bf.Sprintf("\u0025\u0073\u003a%\u0073", _geg, _ccgb)
-		_dcac.SetReference(_ebab)
-	}
-	return _adcb.AddNumberedRow(_daaa)
+}
+func _fb(_ecg _c.Time) _c.Time {
+	_ecg = _ecg.UTC()
+	return _c.Date(_ecg.Year(), _ecg.Month(), _ecg.Day(), _ecg.Hour(), _ecg.Minute(), _ecg.Second(), _ecg.Nanosecond(), _c.Local)
 }
 
-const _dgf = "\u00320\u0030\u0036\u002d\u00301\u002d\u0030\u0032\u0054\u00315\u003a0\u0034:\u0030\u0035\u005a\u0030\u0037\u003a\u00300"
-
-// IsEmpty checks if the cell style contains nothing.
-func (_bccc CellStyle) IsEmpty() bool {
-	return _bccc._bcd == nil || _bccc._cfc == nil || _bccc._cba == nil || _bccc._cba.Xf == nil
-}
-
-type evalContext struct {
-	_beee      *Sheet
-	_age, _ggf uint32
-	_bgce      map[string]struct{}
-}
-
-// SetStyle applies a style to the cell.  This style is referenced in the
-// generated XML via CellStyle.Index().
-func (_egb Cell) SetStyle(cs CellStyle) { _egb.SetStyleIndex(cs.Index()) }
-
-// SetColorScale configures the rule as a color scale, removing existing
-// configuration.
-func (_gfb ConditionalFormattingRule) SetColorScale() ColorScale {
-	_gfb.clear()
-	_gfb.SetType(_fb.ST_CfTypeColorScale)
-	_gfb._agd.ColorScale = _fb.NewCT_ColorScale()
-	return ColorScale{_gfb._agd.ColorScale}
-}
-
-// Clear clears the cell's value and type.
-func (_bef Cell) Clear() { _bef.clearValue(); _bef._cga.TAttr = _fb.ST_CellTypeUnset }
-
-// MakeComments constructs a new Comments wrapper.
-func MakeComments(w *Workbook, x *_fb.Comments) Comments { return Comments{w, x} }
-
-// SetWidth sets the width of the anchored object.
-func (_dbe OneCellAnchor) SetWidth(w _f.Distance) { _dbe._gadf.Ext.CxAttr = int64(w / _f.EMU) }
-
-// BottomRight is a no-op.
-func (_fc AbsoluteAnchor) BottomRight() CellMarker { return CellMarker{} }
-
-// SetStyleIndex directly sets a style index to the cell.  This should only be
-// called with an index retrieved from CellStyle.Index()
-func (_gee Cell) SetStyleIndex(idx uint32) { _gee._cga.SAttr = _a.Uint32(idx) }
-func (_beg Border) SetBottom(style _fb.ST_BorderStyle, c _dfc.Color) {
-	if _beg._dfd.Bottom == nil {
-		_beg._dfd.Bottom = _fb.NewCT_BorderPr()
-	}
-	_beg._dfd.Bottom.Color = _fb.NewCT_Color()
-	_beg._dfd.Bottom.Color.RgbAttr = c.AsRGBAString()
-	_beg._dfd.Bottom.StyleAttr = style
-}
-
-// SetDrawing sets the worksheet drawing.  A worksheet can have a reference to a
-// single drawing, but the drawing can have many charts.
-func (_fbgb *Sheet) SetDrawing(d Drawing) {
-	var _dbed _bcb.Relationships
-	for _accef, _cbda := range _fbgb._gccb._dcfb {
-		if _cbda == _fbgb._eage {
-			_dbed = _fbgb._gccb._bbab[_accef]
-			break
-		}
-	}
-	var _adec string
-	for _gfed, _gdaa := range d._afdc._dfecb {
-		if _gdaa == d._acce {
-			_bbff := _dbed.AddAutoRelationship(_a.DocTypeSpreadsheet, _a.WorksheetType, _gfed+1, _a.DrawingType)
-			_adec = _bbff.ID()
-			break
-		}
-	}
-	_fbgb._eage.Drawing = _fb.NewCT_Drawing()
-	_fbgb._eage.Drawing.IdAttr = _adec
-}
-
-// SetColOffset sets the column offset of the top-left of the image in fixed units.
-func (_bb AbsoluteAnchor) SetColOffset(m _f.Distance) {
-	_bb._adf.Pos.XAttr.ST_CoordinateUnqualified = _a.Int64(int64(m / _f.EMU))
-}
-
-// SetName sets the sheet name.
-func (_dgge *Sheet) SetName(name string)              { _dgge._ceab.NameAttr = name }
-func (_fea DataValidationCompare) SetValue2(v string) { _fea._gbcb.Formula2 = &v }
-
-// SetHyperlink sets a hyperlink on a cell.
-func (_bdaf Cell) SetHyperlink(hl _bcb.Hyperlink) {
-	_gca := _bdaf._dag._eage
-	if _gca.Hyperlinks == nil {
-		_gca.Hyperlinks = _fb.NewCT_Hyperlinks()
-	}
-	_adc := _bcb.Relationship(hl)
-	_fde := _fb.NewCT_Hyperlink()
-	_fde.RefAttr = _bdaf.Reference()
-	_fde.IdAttr = _a.String(_adc.ID())
-	_gca.Hyperlinks.Hyperlink = append(_gca.Hyperlinks.Hyperlink, _fde)
-}
-
-// SetPassword sets the password hash to a hash of the input password.
-func (_dac WorkbookProtection) SetPassword(pw string) { _dac.SetPasswordHash(PasswordHash(pw)) }
-
-// SetIcons configures the rule as an icon scale, removing existing
-// configuration.
-func (_fga ConditionalFormattingRule) SetIcons() IconScale {
-	_fga.clear()
-	_fga.SetType(_fb.ST_CfTypeIconSet)
-	_fga._agd.IconSet = _fb.NewCT_IconSet()
-	_fce := IconScale{_fga._agd.IconSet}
-	_fce.SetIcons(_fb.ST_IconSetType3TrafficLights1)
-	return _fce
-}
-
-// TopLeft returns the top-left corner of the anchored object.
-func (_geede OneCellAnchor) TopLeft() CellMarker { return CellMarker{_geede._gadf.From} }
-
-// NewSharedStrings constructs a new Shared Strings table.
-func NewSharedStrings() SharedStrings {
-	return SharedStrings{_ffed: _fb.NewSst(), _gcge: make(map[string]int)}
-}
-
-// GetFill gets a Fill from a cell style.
-func (_eff CellStyle) GetFill() *_fb.CT_Fill {
-	if _abe := _eff._cfc.FillIdAttr; _abe != nil {
-		_fff := _eff._bcd.StyleSheet.Fills().X().Fill
-		if int(*_abe) < len(_fff) {
-			return _fff[int(*_abe)]
-		}
-	}
-	return nil
-}
-func _dce(_gff bool) int {
-	if _gff {
-		return 1
-	}
-	return 0
-}
-
-// SetRow set the row of the cell marker.
-func (_cgd CellMarker) SetRow(row int32) { _cgd._gdg.Row = row }
-
-// SetHeightAuto sets the row height to be automatically determined.
-func (_dcg Row) SetHeightAuto() { _dcg._cbge.HtAttr = nil; _dcg._cbge.CustomHeightAttr = nil }
-func (_ged Cell) getFormat() string {
-	if _ged._cga.SAttr == nil {
-		return "\u0047e\u006e\u0065\u0072\u0061\u006c"
-	}
-	_bdg := *_ged._cga.SAttr
-	_gbe := _ged._ea.StyleSheet.GetCellStyle(_bdg)
-	_ebf := _ged._ea.StyleSheet.GetNumberFormat(_gbe.NumberFormat())
-	return _ebf.GetFormat()
-}
-func (_gdgb ConditionalFormattingRule) InitializeDefaults() {
-	_gdgb.SetType(_fb.ST_CfTypeCellIs)
-	_gdgb.SetOperator(_fb.ST_ConditionalFormattingOperatorGreaterThan)
-	_gdgb.SetPriority(1)
-}
-
-// AddGradientStop adds a color gradient stop.
-func (_eee ColorScale) AddGradientStop(color _dfc.Color) {
-	_bcce := _fb.NewCT_Color()
-	_bcce.RgbAttr = color.AsRGBAString()
-	_eee._dfa.Color = append(_eee._dfa.Color, _bcce)
-}
-
-// HasNumberFormat returns true if the cell style has a number format applied.
-func (_fad CellStyle) HasNumberFormat() bool {
-	return _fad._cfc.NumFmtIdAttr != nil && _fad._cfc.ApplyNumberFormatAttr != nil && *_fad._cfc.ApplyNumberFormatAttr
-}
-
-// GetFormula returns the formula for a cell.
-func (_gag Cell) GetFormula() string {
-	if _gag._cga.F != nil {
-		return _gag._cga.F.Content
-	}
-	return ""
-}
-func NewPatternFill(fills *_fb.CT_Fills) PatternFill {
-	_gddc := _fb.NewCT_Fill()
-	_gddc.PatternFill = _fb.NewCT_PatternFill()
-	return PatternFill{_gddc.PatternFill, _gddc}
-}
-
-// Column returns the cell column
-func (_aeg Cell) Column() (string, error) {
-	_gcc, _gbb := _db.ParseCellReference(_aeg.Reference())
-	if _gbb != nil {
-		return "", _gbb
-	}
-	return _gcc.Column, nil
-}
-
-// SetWrapped configures the cell to wrap text.
-func (_cdb CellStyle) SetWrapped(b bool) {
-	if _cdb._cfc.Alignment == nil {
-		_cdb._cfc.Alignment = _fb.NewCT_CellAlignment()
-	}
+// SetHidden controls the visibility of a column.
+func (_abb Column) SetHidden(b bool) {
 	if !b {
-		_cdb._cfc.Alignment.WrapTextAttr = nil
+		_abb._ceef.HiddenAttr = nil
 	} else {
-		_cdb._cfc.Alignment.WrapTextAttr = _a.Bool(true)
-		_cdb._cfc.ApplyAlignmentAttr = _a.Bool(true)
+		_abb._ceef.HiddenAttr = _e.Bool(true)
 	}
 }
-
-// SetNumberFormatStandard sets the format based off of the ECMA 376 standard formats.  These
-// formats are standardized and don't need to be defined in the styles.
-func (_dbf CellStyle) SetNumberFormatStandard(s StandardFormat) {
-	_dbf._cfc.NumFmtIdAttr = _a.Uint32(uint32(s))
-	_dbf._cfc.ApplyNumberFormatAttr = _a.Bool(true)
+func (_abga Fill) SetPatternFill() PatternFill {
+	_abga._bgdb.GradientFill = nil
+	_abga._bgdb.PatternFill = _ege.NewCT_PatternFill()
+	_abga._bgdb.PatternFill.PatternTypeAttr = _ege.ST_PatternTypeSolid
+	return PatternFill{_abga._bgdb.PatternFill, _abga._bgdb}
 }
 
-// GetEpoch returns a workbook's time epoch.
-func (_abebg *evalContext) GetEpoch() _bg.Time { return _abebg._beee._gccb.Epoch() }
-
-// AddRule adds and returns a new rule that can be configured.
-func (_fefd ConditionalFormatting) AddRule() ConditionalFormattingRule {
-	_ggce := _fb.NewCT_CfRule()
-	_fefd._bgag.CfRule = append(_fefd._bgag.CfRule, _ggce)
-	_edb := ConditionalFormattingRule{_ggce}
-	_edb.InitializeDefaults()
-	_edb.SetPriority(int32(len(_fefd._bgag.CfRule) + 1))
-	return _edb
+// NumberFormat returns the number format that the cell style uses, or zero if
+// it is not set.
+func (_fcdc CellStyle) NumberFormat() uint32 {
+	if _fcdc._ceca.NumFmtIdAttr == nil {
+		return 0
+	}
+	return *_fcdc._ceca.NumFmtIdAttr
 }
 
-// Save writes the workbook out to a writer in the zipped xlsx format.
-func (_adgca *Workbook) Save(w _de.Writer) error {
-	_beffc := _ba.NewWriter(w)
-	defer _beffc.Close()
-	_gcecb := _a.DocTypeSpreadsheet
-	if _cdff := _gd.MarshalXML(_beffc, _a.BaseRelsFilename, _adgca.Rels.X()); _cdff != nil {
-		return _cdff
-	}
-	if _ebbg := _gd.MarshalXMLByType(_beffc, _gcecb, _a.ExtendedPropertiesType, _adgca.AppProperties.X()); _ebbg != nil {
-		return _ebbg
-	}
-	if _aabb := _gd.MarshalXMLByType(_beffc, _gcecb, _a.CorePropertiesType, _adgca.CoreProperties.X()); _aabb != nil {
-		return _aabb
-	}
-	_eaafa := _a.AbsoluteFilename(_gcecb, _a.OfficeDocumentType, 0)
-	if _cgcf := _gd.MarshalXML(_beffc, _eaafa, _adgca._feeg); _cgcf != nil {
-		return _cgcf
-	}
-	if _fcgac := _gd.MarshalXML(_beffc, _gd.RelationsPathFor(_eaafa), _adgca._bfdc.X()); _fcgac != nil {
-		return _fcgac
-	}
-	if _bdcd := _gd.MarshalXMLByType(_beffc, _gcecb, _a.StylesType, _adgca.StyleSheet.X()); _bdcd != nil {
-		return _bdcd
-	}
-	for _ddeagf, _cage := range _adgca._ebafd {
-		if _ggea := _gd.MarshalXMLByTypeIndex(_beffc, _gcecb, _a.ThemeType, _ddeagf+1, _cage); _ggea != nil {
-			return _ggea
-		}
-	}
-	for _egbd, _geedg := range _adgca._dcfb {
-		_geedg.Dimension.RefAttr = Sheet{_adgca, nil, _geedg}.Extents()
-		_edde := _a.AbsoluteFilename(_gcecb, _a.WorksheetType, _egbd+1)
-		_gd.MarshalXML(_beffc, _edde, _geedg)
-		_gd.MarshalXML(_beffc, _gd.RelationsPathFor(_edde), _adgca._bbab[_egbd].X())
-	}
-	if _cbgg := _gd.MarshalXMLByType(_beffc, _gcecb, _a.SharedStringsType, _adgca.SharedStrings.X()); _cbgg != nil {
-		return _cbgg
-	}
-	if _adgca.CustomProperties.X() != nil {
-		if _bedb := _gd.MarshalXMLByType(_beffc, _gcecb, _a.CustomPropertiesType, _adgca.CustomProperties.X()); _bedb != nil {
-			return _bedb
-		}
-	}
-	if _adgca.Thumbnail != nil {
-		_cbgfd := _a.AbsoluteFilename(_gcecb, _a.ThumbnailType, 0)
-		_bbed, _fdfa := _beffc.Create(_cbgfd)
-		if _fdfa != nil {
-			return _fdfa
-		}
-		if _geec := _bc.Encode(_bbed, _adgca.Thumbnail, nil); _geec != nil {
-			return _geec
-		}
-	}
-	for _gdda, _abgg := range _adgca._dcfbf {
-		_gfae := _a.AbsoluteFilename(_gcecb, _a.ChartType, _gdda+1)
-		_gd.MarshalXML(_beffc, _gfae, _abgg)
-	}
-	for _cgac, _dagb := range _adgca._cgfcd {
-		_bcdg := _a.AbsoluteFilename(_gcecb, _a.TableType, _cgac+1)
-		_gd.MarshalXML(_beffc, _bcdg, _dagb)
-	}
-	for _dbaa, _gcabf := range _adgca._dfecb {
-		_ffbg := _a.AbsoluteFilename(_gcecb, _a.DrawingType, _dbaa+1)
-		_gd.MarshalXML(_beffc, _ffbg, _gcabf)
-		if !_adgca._adfbe[_dbaa].IsEmpty() {
-			_gd.MarshalXML(_beffc, _gd.RelationsPathFor(_ffbg), _adgca._adfbe[_dbaa].X())
-		}
-	}
-	for _fefef, _ffef := range _adgca._bcag {
-		_gd.MarshalXML(_beffc, _a.AbsoluteFilename(_gcecb, _a.VMLDrawingType, _fefef+1), _ffef)
-	}
-	for _caf, _ffffg := range _adgca.Images {
-		if _faeg := _bcb.AddImageToZip(_beffc, _ffffg, _caf+1, _a.DocTypeSpreadsheet); _faeg != nil {
-			return _faeg
-		}
-	}
-	if _gegbb := _gd.MarshalXML(_beffc, _a.ContentTypesFilename, _adgca.ContentTypes.X()); _gegbb != nil {
-		return _gegbb
-	}
-	for _gfac, _dbce := range _adgca._efcda {
-		if _dbce == nil {
-			continue
-		}
-		_gd.MarshalXML(_beffc, _a.AbsoluteFilename(_gcecb, _a.CommentsType, _gfac+1), _dbce)
-	}
-	if _faecg := _adgca.WriteExtraFiles(_beffc); _faecg != nil {
-		return _faecg
-	}
-	return _beffc.Close()
-}
+// GetFormat sets the number format code.
+func (_ead NumberFormat) GetFormat() string { return _ead._cecf.FormatCodeAttr }
 
-// SetRotation configures the cell to be rotated.
-func (_gdc CellStyle) SetRotation(deg uint8) {
-	if _gdc._cfc.Alignment == nil {
-		_gdc._cfc.Alignment = _fb.NewCT_CellAlignment()
-	}
-	_gdc._cfc.ApplyAlignmentAttr = _a.Bool(true)
-	_gdc._cfc.Alignment.TextRotationAttr = _a.Uint8(deg)
-}
-
-// GetFormat returns a cell data format.
-func (_fcef *evalContext) GetFormat(cellRef string) string {
-	return _fcef._beee.Cell(cellRef).getFormat()
-}
-
-// SetVerticalAlignment sets the vertical alignment of a cell style.
-func (_fcf CellStyle) SetVerticalAlignment(a _fb.ST_VerticalAlignment) {
-	if _fcf._cfc.Alignment == nil {
-		_fcf._cfc.Alignment = _fb.NewCT_CellAlignment()
-	}
-	_fcf._cfc.ApplyAlignmentAttr = _a.Bool(true)
-	_fcf._cfc.Alignment.VerticalAttr = a
-}
-
-// TopLeft is a no-op.
-func (_ge AbsoluteAnchor) TopLeft() CellMarker { return CellMarker{} }
-
-// SetTopLeft sets the top left visible cell after the split.
-func (_bcbd SheetView) SetTopLeft(cellRef string) {
-	_bcbd.ensurePane()
-	_bcbd._ccfb.Pane.TopLeftCellAttr = &cellRef
-}
-
-// LessCells returns true if the lhs value is less than the rhs value. If the
-// cells contain numeric values, their value interpreted as a floating point is
-// compared. Otherwise their string contents are compared.
-func (_baa Comparer) LessCells(lhs, rhs Cell) bool {
-	if _baa.Order == SortOrderDescending {
-		lhs, rhs = rhs, lhs
-	}
-	if lhs.X() == nil {
-		if rhs.X() == nil {
-			return false
-		}
-		return true
-	}
-	if rhs.X() == nil {
-		return false
-	}
-	_begd, _fbge := lhs.getRawSortValue()
-	_ffa, _cac := rhs.getRawSortValue()
-	switch {
-	case _fbge && _cac:
-		_agbe, _ := _gb.ParseFloat(_begd, 64)
-		_fcff, _ := _gb.ParseFloat(_ffa, 64)
-		return _agbe < _fcff
-	case _fbge:
-		return true
-	case _cac:
-		return false
-	}
-	_begd = lhs.GetFormattedValue()
-	_ffa = rhs.GetFormattedValue()
-	return _begd < _ffa
-}
-func (_bfgd *Sheet) setArray(_agbd string, _adge _fa.Result) error {
-	_ggcca, _gdbc := _db.ParseCellReference(_agbd)
-	if _gdbc != nil {
-		return _gdbc
-	}
-	for _gcgc, _dfff := range _adge.ValueArray {
-		_facg := _bfgd.Row(_ggcca.RowIdx + uint32(_gcgc))
-		for _fceb, _dbeb := range _dfff {
-			_fbbc := _facg.Cell(_db.IndexToColumn(_ggcca.ColumnIdx + uint32(_fceb)))
-			if _dbeb.Type != _fa.ResultTypeEmpty {
-				if _dbeb.IsBoolean {
-					_fbbc.SetBool(_dbeb.ValueNumber != 0)
-				} else {
-					_fbbc.SetCachedFormulaResult(_dbeb.String())
-				}
+// SetAutoFilter creates autofilters on the sheet. These are the automatic
+// filters that are common for a header row.  The RangeRef should be of the form
+// "A1:C5" and cover the entire range of cells to be filtered, not just the
+// header. SetAutoFilter replaces any existing auto filter on the sheet.
+func (_dgee *Sheet) SetAutoFilter(rangeRef string) {
+	rangeRef = _fca.Replace(rangeRef, "\u0024", "", -1)
+	_dgee._eaa.AutoFilter = _ege.NewCT_AutoFilter()
+	_dgee._eaa.AutoFilter.RefAttr = _e.String(rangeRef)
+	_bfa := "\u0027" + _dgee.Name() + "\u0027\u0021"
+	var _gcbdb DefinedName
+	for _, _fgdc := range _dgee._geaf.DefinedNames() {
+		if _fgdc.Name() == _ddab {
+			if _fca.HasPrefix(_fgdc.Content(), _bfa) {
+				_gcbdb = _fgdc
+				_gcbdb.SetContent(_dgee.RangeReference(rangeRef))
+				break
 			}
 		}
 	}
-	return nil
-}
-
-// PasswordHash returns the hash of the workbook password.
-func (_fdbce SheetProtection) PasswordHash() string {
-	if _fdbce._abfb.PasswordAttr == nil {
-		return ""
+	if _gcbdb.X() == nil {
+		_gcbdb = _dgee._geaf.AddDefinedName(_ddab, _dgee.RangeReference(rangeRef))
 	}
-	return *_fdbce._abfb.PasswordAttr
-}
-
-// SetMinLength sets the minimum bar length in percent.
-func (_gdb DataBarScale) SetMinLength(l uint32) { _gdb._efcf.MinLengthAttr = _a.Uint32(l) }
-
-var _bedf *_ae.Regexp = _ae.MustCompile("\u005e(\u005ba\u002d\u007a\u005d\u002b\u0029(\u005b\u0030-\u0039\u005d\u002b\u0029\u0024")
-
-// Wrapped returns true if the cell will wrap text.
-func (_gdf CellStyle) Wrapped() bool {
-	if _gdf._cfc.Alignment == nil {
-		return false
-	}
-	if _gdf._cfc.Alignment.WrapTextAttr == nil {
-		return false
-	}
-	return *_gdf._cfc.Alignment.WrapTextAttr
-}
-
-// SetBold causes the text to be displayed in bold.
-func (_cecb RichTextRun) SetBold(b bool) {
-	_cecb.ensureRpr()
-	_cecb._dcfc.RPr.B = _fb.NewCT_BooleanProperty()
-	_cecb._dcfc.RPr.B.ValAttr = _a.Bool(b)
-}
-
-// HasFormula returns true if the cell contains formula.
-func (_ebec *evalContext) HasFormula(cellRef string) bool {
-	return _ebec._beee.Cell(cellRef).HasFormula()
-}
-
-// AddNamedCell adds a new named cell to a row and returns it. You should
-// normally prefer Cell() as it will return the existing cell if the cell
-// already exists, while AddNamedCell will duplicate the cell creating an
-// invaild spreadsheet.
-func (_baeeg Row) AddNamedCell(col string) Cell {
-	_bgd := _fb.NewCT_Cell()
-	_bgd.RAttr = _a.Stringf("\u0025\u0073\u0025\u0064", col, _baeeg.RowNumber())
-	_dfgd := -1
-	_ecgc := _db.ColumnToIndex(col)
-	for _cbgb, _ccbd := range _baeeg._cbge.C {
-		_cffb, _accb := _db.ParseCellReference(*_ccbd.RAttr)
-		if _accb != nil {
-			return Cell{}
-		}
-		if _ecgc < _cffb.ColumnIdx {
-			_dfgd = _cbgb
-			break
+	for _fgda, _fga := range _dgee._geaf._gbed {
+		if _fga == _dgee._eaa {
+			_gcbdb.SetLocalSheetID(uint32(_fgda))
 		}
 	}
-	if _dfgd == -1 {
-		_baeeg._cbge.C = append(_baeeg._cbge.C, _bgd)
-	} else {
-		_baeeg._cbge.C = append(_baeeg._cbge.C[:_dfgd], append([]*_fb.CT_Cell{_bgd}, _baeeg._cbge.C[_dfgd:]...)...)
+}
+
+// Text returns text from the workbook as one string separated with line breaks.
+func (_bcab *WorkbookText) Text() string {
+	_ggeba := _fc.NewBuffer([]byte{})
+	for _, _cged := range _bcab.Sheets {
+		_ggeba.WriteString(_cged.Text())
 	}
-	return Cell{_baeeg._abdd, _baeeg._becf, _baeeg._cbge, _bgd}
+	return _ggeba.String()
+}
+func (_cade PatternFill) SetBgColor(c _afd.Color) {
+	_cade._gbec.BgColor = _ege.NewCT_Color()
+	_cade._gbec.BgColor.RgbAttr = c.AsRGBAString()
 }
 
-// AddFormatValue adds a format value to be used to determine the cell background.
-func (_cag ColorScale) AddFormatValue(t _fb.ST_CfvoType, val string) {
-	_aec := _fb.NewCT_Cfvo()
-	_aec.TypeAttr = t
-	_aec.ValAttr = _a.String(val)
-	_cag._dfa.Cfvo = append(_cag._dfa.Cfvo, _aec)
-}
-func (_aged Sheet) validateRowCellNumbers() error {
-	_bddd := map[uint32]struct{}{}
-	for _, _aecc := range _aged._eage.SheetData.Row {
-		if _aecc.RAttr != nil {
-			if _, _fddf := _bddd[*_aecc.RAttr]; _fddf {
-				return _bf.Errorf("\u0027%\u0073'\u0020\u0072\u0065\u0075\u0073e\u0064\u0020r\u006f\u0077\u0020\u0025\u0064", _aged.Name(), *_aecc.RAttr)
-			}
-			_bddd[*_aecc.RAttr] = struct{}{}
-		}
-		_ccff := map[string]struct{}{}
-		for _, _cdcad := range _aecc.C {
-			if _cdcad.RAttr == nil {
-				continue
-			}
-			if _, _dead := _ccff[*_cdcad.RAttr]; _dead {
-				return _bf.Errorf("\u0027\u0025\u0073\u0027 r\u0065\u0075\u0073\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0025\u0073", _aged.Name(), *_cdcad.RAttr)
-			}
-			_ccff[*_cdcad.RAttr] = struct{}{}
-		}
+// GetValueAsNumber retrieves the cell's value as a number
+func (_egfd Cell) GetValueAsNumber() (float64, error) {
+	if _egfd._be.V == nil && _egfd._be.Is == nil {
+		return 0, nil
 	}
-	return nil
+	if _egfd._be.TAttr == _ege.ST_CellTypeS || !_de.IsNumber(*_egfd._be.V) {
+		return _cd.NaN(), _gb.New("\u0063\u0065\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020t\u0079\u0070\u0065")
+	}
+	return _gd.ParseFloat(*_egfd._be.V, 64)
 }
 
-// MoveTo is a no-op.
-func (_bcg AbsoluteAnchor) MoveTo(x, y int32) {}
-
-// Row returns the row of the cell marker.
-func (_aea CellMarker) Row() int32 { return _aea._gdg.Row }
-
-// SetColOffset sets the column offset of the top-left anchor.
-func (_baeeb OneCellAnchor) SetColOffset(m _f.Distance) { _baeeb.TopLeft().SetColOffset(m) }
-
-// LockObject controls the locking of the sheet objects.
-func (_cgfd SheetProtection) LockObject(b bool) {
+// LockStructure controls the locking of the workbook structure.
+func (_ffaeg WorkbookProtection) LockStructure(b bool) {
 	if !b {
-		_cgfd._abfb.ObjectsAttr = nil
+		_ffaeg._gcge.LockStructureAttr = nil
 	} else {
-		_cgfd._abfb.ObjectsAttr = _a.Bool(true)
+		_ffaeg._gcge.LockStructureAttr = _e.Bool(true)
 	}
+}
+
+// GetFilename returns the name of file from which workbook was opened with full path to it
+func (_dafg *Workbook) GetFilename() string { return _dafg._aaa }
+
+// BottomRight returns the CellMaker for the bottom right corner of the anchor.
+func (_cecd TwoCellAnchor) BottomRight() CellMarker { return CellMarker{_cecd._fdab.To} }
+func (_ddc Comments) getOrCreateAuthor(_bff string) uint32 {
+	for _cbg, _agd := range _ddc._abcb.Authors.Author {
+		if _agd == _bff {
+			return uint32(_cbg)
+		}
+	}
+	_cgc := uint32(len(_ddc._abcb.Authors.Author))
+	_ddc._abcb.Authors.Author = append(_ddc._abcb.Authors.Author, _bff)
+	return _cgc
 }
 
 // SetHeightCells is a no-op.
-func (_bbbd OneCellAnchor) SetHeightCells(int32) {}
+func (_gg AbsoluteAnchor) SetHeightCells(int32) {}
 
-// IsError returns true if the cell is an error type cell.
-func (_bega Cell) IsError() bool { return _bega._cga.TAttr == _fb.ST_CellTypeE }
-
-// Index returns the index of the border for use with a cell style.
-func (_gbf Border) Index() uint32 {
-	for _ffb, _ee := range _gbf._dg.Border {
-		if _ee == _gbf._dfd {
-			return uint32(_ffb)
-		}
+// NewStyleSheet constructs a new default stylesheet.
+func NewStyleSheet(wb *Workbook) StyleSheet {
+	_fdggc := _ege.NewStyleSheet()
+	_fdggc.CellStyleXfs = _ege.NewCT_CellStyleXfs()
+	_fdggc.CellXfs = _ege.NewCT_CellXfs()
+	_fdggc.CellStyles = _ege.NewCT_CellStyles()
+	_edbcd := _ege.NewCT_CellStyle()
+	_edbcd.NameAttr = _e.String("\u004e\u006f\u0072\u006d\u0061\u006c")
+	_edbcd.XfIdAttr = 0
+	_edbcd.BuiltinIdAttr = _e.Uint32(0)
+	_fdggc.CellStyles.CellStyle = append(_fdggc.CellStyles.CellStyle, _edbcd)
+	_fdggc.CellStyles.CountAttr = _e.Uint32(uint32(len(_fdggc.CellStyles.CellStyle)))
+	_fecee := _ege.NewCT_Xf()
+	_fecee.NumFmtIdAttr = _e.Uint32(0)
+	_fecee.FontIdAttr = _e.Uint32(0)
+	_fecee.FillIdAttr = _e.Uint32(0)
+	_fecee.BorderIdAttr = _e.Uint32(0)
+	_fdggc.CellStyleXfs.Xf = append(_fdggc.CellStyleXfs.Xf, _fecee)
+	_fdggc.CellStyleXfs.CountAttr = _e.Uint32(uint32(len(_fdggc.CellStyleXfs.Xf)))
+	_ebfg := NewFills()
+	_fdggc.Fills = _ebfg.X()
+	_fabb := _ebfg.AddFill().SetPatternFill()
+	_fabb.SetPattern(_ege.ST_PatternTypeNone)
+	_fabb = _ebfg.AddFill().SetPatternFill()
+	_fabb.SetPattern(_ege.ST_PatternTypeGray125)
+	_fdggc.Fonts = _ege.NewCT_Fonts()
+	_fdggc.Borders = _ege.NewCT_Borders()
+	_eaada := StyleSheet{wb, _fdggc}
+	_eaada.AddBorder().InitializeDefaults()
+	_dgbg := _eaada.AddFont()
+	_dgbg.SetName("\u0043a\u006c\u0069\u0062\u0072\u0069")
+	_dgbg.SetSize(11)
+	_dbcgg := _ege.NewCT_Xf()
+	*_dbcgg = *_fecee
+	_dbcgg.XfIdAttr = _e.Uint32(0)
+	_fdggc.CellXfs.Xf = append(_fdggc.CellXfs.Xf, _dbcgg)
+	_fdggc.CellXfs.CountAttr = _e.Uint32(uint32(len(_fdggc.CellXfs.Xf)))
+	return _eaada
+}
+func (_deg Border) SetDiagonal(style _ege.ST_BorderStyle, c _afd.Color, up, down bool) {
+	if _deg._ac.Diagonal == nil {
+		_deg._ac.Diagonal = _ege.NewCT_BorderPr()
 	}
-	return 0
+	_deg._ac.Diagonal.Color = _ege.NewCT_Color()
+	_deg._ac.Diagonal.Color.RgbAttr = c.AsRGBAString()
+	_deg._ac.Diagonal.StyleAttr = style
+	if up {
+		_deg._ac.DiagonalUpAttr = _e.Bool(true)
+	}
+	if down {
+		_deg._ac.DiagonalDownAttr = _e.Bool(true)
+	}
 }
 
-var (
-	_eddb = [...]uint8{0, 21, 46, 61, 76, 91}
-	_dbdf = [...]uint8{0, 21, 37, 53, 69, 85, 103, 119, 135, 151, 167, 185, 201, 217, 239}
-	_ffbf = [...]uint8{0, 16, 32, 48, 64}
-	_fagd = [...]uint8{0, 16, 32, 48, 64, 80}
+// SetRowOffset sets the row offset of the two cell anchor
+func (_dgfd TwoCellAnchor) SetRowOffset(m _ga.Distance) {
+	_ffabc := m - _dgfd.TopLeft().RowOffset()
+	_dgfd.TopLeft().SetRowOffset(m)
+	_dgfd.BottomRight().SetRowOffset(_dgfd.BottomRight().RowOffset() + _ffabc)
+}
+
+// AddGradientStop adds a color gradient stop.
+func (_gccf ColorScale) AddGradientStop(color _afd.Color) {
+	_aedd := _ege.NewCT_Color()
+	_aedd.RgbAttr = color.AsRGBAString()
+	_gccf._bada.Color = append(_gccf._bada.Color, _aedd)
+}
+
+// RowOffset returns the offset from the row cell.
+func (_bee CellMarker) RowOffset() _ga.Distance {
+	if _bee._cgf.RowOff.ST_CoordinateUnqualified == nil {
+		return 0
+	}
+	return _ga.Distance(float64(*_bee._cgf.RowOff.ST_CoordinateUnqualified) * _ga.EMU)
+}
+
+// SetActiveSheetIndex sets the index of the active sheet (0-n) which will be
+// the tab displayed when the spreadsheet is initially opened.
+func (_agfce *Workbook) SetActiveSheetIndex(idx uint32) {
+	if _agfce._aadd.BookViews == nil {
+		_agfce._aadd.BookViews = _ege.NewCT_BookViews()
+	}
+	if len(_agfce._aadd.BookViews.WorkbookView) == 0 {
+		_agfce._aadd.BookViews.WorkbookView = append(_agfce._aadd.BookViews.WorkbookView, _ege.NewCT_BookView())
+	}
+	_agfce._aadd.BookViews.WorkbookView[0].ActiveTabAttr = _e.Uint32(idx)
+}
+
+// CellsWithEmpty returns a slice of cells including empty ones from the first column to the last one used in the sheet.
+// The cells can be manipulated, but appending to the slice will have no effect.
+func (_cabb Row) CellsWithEmpty(lastColIdx uint32) []Cell {
+	_ecdd := []Cell{}
+	for _baag := uint32(0); _baag <= lastColIdx; _baag++ {
+		_ceda := _cabb.Cell(_ba.IndexToColumn(_baag))
+		_ecdd = append(_ecdd, _ceda)
+	}
+	return _ecdd
+}
+
+type Fill struct {
+	_bgdb *_ege.CT_Fill
+	_facb *_ege.CT_Fills
+}
+type Fills struct{ _gdcc *_ege.CT_Fills }
+
+// SetRow set the row of the cell marker.
+func (_affd CellMarker) SetRow(row int32) { _affd._cgf.Row = row }
+
+// X returns the inner wrapped XML type.
+func (_fdfdf *Workbook) X() *_ege.Workbook { return _fdfdf._aadd }
+
+// SetColor sets teh color of the databar.
+func (_eeee DataBarScale) SetColor(c _afd.Color) {
+	_eeee._bca.Color = _ege.NewCT_Color()
+	_eeee._bca.Color.RgbAttr = c.AsRGBAString()
+}
+
+// Type returns the type of anchor
+func (_fgcd TwoCellAnchor) Type() AnchorType { return AnchorTypeTwoCell }
+
+const (
+	DVOpGreater = _ege.ST_DataValidationOperatorGreaterThanOrEqual
 )
 
-type SheetProtection struct{ _abfb *_fb.CT_SheetProtection }
-
-// ExtractText returns text from the sheet as a SheetText object.
-func (_bfbb *Sheet) ExtractText() *SheetText {
-	_ede := []CellText{}
-	for _, _bcfc := range _bfbb.Rows() {
-		for _, _eeeg := range _bcfc.Cells() {
-			if !_eeeg.IsEmpty() {
-				if _gdgg := _eeeg.GetFormattedValue(); _gdgg != "" {
-					_ede = append(_ede, CellText{Text: _gdgg, Cell: _eeeg})
-				}
-			}
-		}
-	}
-	return &SheetText{Cells: _ede}
+// Operator returns the operator for the rule
+func (_bffd ConditionalFormattingRule) Operator() _ege.ST_ConditionalFormattingOperator {
+	return _bffd._cdfd.OperatorAttr
 }
 
-// SetCachedFormulaResult sets the cached result of a formula. This is normally
-// not needed but is used internally when expanding an array formula.
-func (_dbcg Cell) SetCachedFormulaResult(s string) { _dbcg._cga.V = &s }
-
-// SetDataBar configures the rule as a data bar, removing existing
-// configuration.
-func (_dbdc ConditionalFormattingRule) SetDataBar() DataBarScale {
-	_dbdc.clear()
-	_dbdc.SetType(_fb.ST_CfTypeDataBar)
-	_dbdc._agd.DataBar = _fb.NewCT_DataBar()
-	_gcff := DataBarScale{_dbdc._agd.DataBar}
-	_gcff.SetShowValue(true)
-	_gcff.SetMinLength(10)
-	_gcff.SetMaxLength(90)
-	return _gcff
+// AddFormatValue adds a format value to be used in determining which icons to display.
+func (_eeed IconScale) AddFormatValue(t _ege.ST_CfvoType, val string) {
+	_dfdb := _ege.NewCT_Cfvo()
+	_dfdb.TypeAttr = t
+	_dfdb.ValAttr = _e.String(val)
+	_eeed._aggb.Cfvo = append(_eeed._aggb.Cfvo, _dfdb)
 }
 
-// AddView adds a sheet view.
-func (_gaed *Sheet) AddView() SheetView {
-	if _gaed._eage.SheetViews == nil {
-		_gaed._eage.SheetViews = _fb.NewCT_SheetViews()
-	}
-	_ffgg := _fb.NewCT_SheetView()
-	_gaed._eage.SheetViews.SheetView = append(_gaed._eage.SheetViews.SheetView, _ffgg)
-	return SheetView{_ffgg}
-}
-func (_bdb *evalContext) NamedRange(ref string) _fa.Reference {
-	for _, _dde := range _bdb._beee._gccb.DefinedNames() {
-		if _dde.Name() == ref {
-			return _fa.MakeRangeReference(_dde.Content())
-		}
-	}
-	for _, _faa := range _bdb._beee._gccb.Tables() {
-		if _faa.Name() == ref {
-			return _fa.MakeRangeReference(_bf.Sprintf("\u0025\u0073\u0021%\u0073", _bdb._beee.Name(), _faa.Reference()))
-		}
-	}
-	return _fa.ReferenceInvalid
+// Workbook is the top level container item for a set of spreadsheets.
+type Workbook struct {
+	_egb.DocBase
+	_aadd         *_ege.Workbook
+	StyleSheet    StyleSheet
+	SharedStrings SharedStrings
+	_gafdb        []*_ege.Comments
+	_gbed         []*_ege.Worksheet
+	_abeb         []_egb.Relationships
+	_ceee         _egb.Relationships
+	_bfag         []*_cg.Theme
+	_caea         []*_dbg.WsDr
+	_gbbbb        []_egb.Relationships
+	_edbcf        []*_bcc.Container
+	_fbaf         []*_ff.ChartSpace
+	_fcbbc        []*_ege.Table
+	_aaa          string
+	_eece         map[string]string
+	_bgea         map[string]*_ff.ChartSpace
+	_ebge         string
 }
 
-// SetBorder is a helper function for creating borders across multiple cells. In
-// the OOXML spreadsheet format, a border applies to a single cell.  To draw a
-// 'boxed' border around multiple cells, you need to apply different styles to
-// the cells on the top,left,right,bottom and four corners.  This function
-// breaks apart a single border into its components and applies it to cells as
-// needed to give the effect of a border applying to multiple cells.
-func (_ddgg *Sheet) SetBorder(cellRange string, border Border) error {
-	_gfge, _ebdg, _cbdb := _db.ParseRangeReference(cellRange)
-	if _cbdb != nil {
-		return _cbdb
+func (_dede *Sheet) setList(_eabcc string, _fefd _ce.Result) error {
+	_aecf, _afec := _ba.ParseCellReference(_eabcc)
+	if _afec != nil {
+		return _afec
 	}
-	_cace := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_debb := _ddgg._gccb.StyleSheet.AddBorder()
-	_cace.SetBorder(_debb)
-	_debb._dfd.Top = border._dfd.Top
-	_debb._dfd.Left = border._dfd.Left
-	_faec := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_gggf := _ddgg._gccb.StyleSheet.AddBorder()
-	_faec.SetBorder(_gggf)
-	_gggf._dfd.Top = border._dfd.Top
-	_gggf._dfd.Right = border._dfd.Right
-	_cadg := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_dbae := _ddgg._gccb.StyleSheet.AddBorder()
-	_cadg.SetBorder(_dbae)
-	_dbae._dfd.Top = border._dfd.Top
-	_bbcb := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_deaec := _ddgg._gccb.StyleSheet.AddBorder()
-	_bbcb.SetBorder(_deaec)
-	_deaec._dfd.Left = border._dfd.Left
-	_cdba := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_ebac := _ddgg._gccb.StyleSheet.AddBorder()
-	_cdba.SetBorder(_ebac)
-	_ebac._dfd.Right = border._dfd.Right
-	_fcffbe := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_abbg := _ddgg._gccb.StyleSheet.AddBorder()
-	_fcffbe.SetBorder(_abbg)
-	_abbg._dfd.Bottom = border._dfd.Bottom
-	_ccfg := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_fbebe := _ddgg._gccb.StyleSheet.AddBorder()
-	_ccfg.SetBorder(_fbebe)
-	_fbebe._dfd.Bottom = border._dfd.Bottom
-	_fbebe._dfd.Left = border._dfd.Left
-	_agcb := _ddgg._gccb.StyleSheet.AddCellStyle()
-	_ebcc := _ddgg._gccb.StyleSheet.AddBorder()
-	_agcb.SetBorder(_ebcc)
-	_ebcc._dfd.Bottom = border._dfd.Bottom
-	_ebcc._dfd.Right = border._dfd.Right
-	_fbad := _gfge.RowIdx
-	_bgb := _gfge.ColumnIdx
-	_fcfc := _ebdg.RowIdx
-	_gbca := _ebdg.ColumnIdx
-	for _begda := _fbad; _begda <= _fcfc; _begda++ {
-		for _cbde := _bgb; _cbde <= _gbca; _cbde++ {
-			_ggfe := _bf.Sprintf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_cbde), _begda)
-			switch {
-			case _begda == _fbad && _cbde == _bgb:
-				_ddgg.Cell(_ggfe).SetStyle(_cace)
-			case _begda == _fbad && _cbde == _gbca:
-				_ddgg.Cell(_ggfe).SetStyle(_faec)
-			case _begda == _fcfc && _cbde == _bgb:
-				_ddgg.Cell(_ggfe).SetStyle(_ccfg)
-			case _begda == _fcfc && _cbde == _gbca:
-				_ddgg.Cell(_ggfe).SetStyle(_agcb)
-			case _begda == _fbad:
-				_ddgg.Cell(_ggfe).SetStyle(_cadg)
-			case _begda == _fcfc:
-				_ddgg.Cell(_ggfe).SetStyle(_fcffbe)
-			case _cbde == _bgb:
-				_ddgg.Cell(_ggfe).SetStyle(_bbcb)
-			case _cbde == _gbca:
-				_ddgg.Cell(_ggfe).SetStyle(_cdba)
+	_ggda := _dede.Row(_aecf.RowIdx)
+	for _faef, _ecffg := range _fefd.ValueList {
+		_eafeb := _ggda.Cell(_ba.IndexToColumn(_aecf.ColumnIdx + uint32(_faef)))
+		if _ecffg.Type != _ce.ResultTypeEmpty {
+			if _ecffg.IsBoolean {
+				_eafeb.SetBool(_ecffg.ValueNumber != 0)
+			} else {
+				_eafeb.SetCachedFormulaResult(_ecffg.String())
 			}
 		}
 	}
 	return nil
 }
-func (_bdf Font) SetColor(c _dfc.Color) {
-	_egaa := _fb.NewCT_Color()
-	_aae := "\u0066\u0066" + *c.AsRGBString()
-	_egaa.RgbAttr = &_aae
-	_bdf._ebgf.Color = []*_fb.CT_Color{_egaa}
-}
 
-// ColOffset returns the offset from the row cell.
-func (_cbf CellMarker) ColOffset() _f.Distance {
-	if _cbf._gdg.RowOff.ST_CoordinateUnqualified == nil {
-		return 0
+// AnchorType is the type of anchor.
+type AnchorType byte
+
+// GetString retrieves a string from the shared strings table by index.
+func (_bgdce SharedStrings) GetString(id int) (string, error) {
+	if id < 0 {
+		return "", _eg.Errorf("\u0069\u006eva\u006c\u0069\u0064 \u0073\u0074\u0072\u0069ng \u0069nd\u0065\u0078\u0020\u0025\u0064\u002c\u0020mu\u0073\u0074\u0020\u0062\u0065\u0020\u003e \u0030", id)
 	}
-	return _f.Distance(float64(*_cbf._gdg.ColOff.ST_CoordinateUnqualified) * _f.EMU)
+	if id > len(_bgdce._baee.Si) {
+		return "", _eg.Errorf("\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0025\u0064\u002c\u0020\u0074\u0061b\u006c\u0065\u0020\u006f\u006e\u006c\u0079\u0020\u0068\u0061\u0073\u0020\u0025\u0064 \u0076a\u006c\u0075\u0065\u0073", id, len(_bgdce._baee.Si))
+	}
+	_affbc := _bgdce._baee.Si[id]
+	if _affbc.T != nil {
+		return *_affbc.T, nil
+	}
+	return "", nil
 }
 
-const (
-	DVOpGreater = _fb.ST_DataValidationOperatorGreaterThanOrEqual
-)
-
-// IsStructureLocked returns whether the workbook structure is locked.
-func (_bafa WorkbookProtection) IsStructureLocked() bool {
-	return _bafa._acac.LockStructureAttr != nil && *_bafa._acac.LockStructureAttr
-}
-
-// AddHyperlink creates and sets a hyperlink on a cell.
-func (_cdc Cell) AddHyperlink(url string) {
-	for _afg, _deda := range _cdc._ea._dcfb {
-		if _deda == _cdc._dag._eage {
-			_cdc.SetHyperlink(_cdc._ea._bbab[_afg].AddHyperlink(url))
-			return
+// RecalculateFormulas re-computes any computed formula values that are stored
+// in the sheet. As unioffice formula support is still new and not all functins are
+// supported,  if formula execution fails either due to a parse error or missing
+// function, or erorr in the result (even if expected) the cached value will be
+// left empty allowing Excel to recompute it on load.
+func (_dabd *Sheet) RecalculateFormulas() {
+	_cfcc := _ce.NewEvaluator()
+	_abgae := _dabd.FormulaContext()
+	for _, _gfca := range _dabd.Rows() {
+		for _, _eefe := range _gfca.Cells() {
+			if _eefe.X().F != nil {
+				_dbcb := _eefe.X().F.Content
+				if _eefe.X().F.TAttr == _ege.ST_CellFormulaTypeShared && len(_dbcb) == 0 {
+					continue
+				}
+				_edef := _cfcc.Eval(_abgae, _dbcb).AsString()
+				if _edef.Type == _ce.ResultTypeError {
+					_af.Log.Debug("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073", _dbcb, _edef.ErrorMessage)
+					_eefe.X().V = nil
+				} else {
+					if _edef.Type == _ce.ResultTypeNumber {
+						_eefe.X().TAttr = _ege.ST_CellTypeN
+					} else {
+						_eefe.X().TAttr = _ege.ST_CellTypeInlineStr
+					}
+					_eefe.X().V = _e.String(_edef.Value())
+					if _eefe.X().F.TAttr == _ege.ST_CellFormulaTypeArray {
+						if _edef.Type == _ce.ResultTypeArray {
+							_dabd.setArray(_eefe.Reference(), _edef)
+						} else if _edef.Type == _ce.ResultTypeList {
+							_dabd.setList(_eefe.Reference(), _edef)
+						}
+					} else if _eefe.X().F.TAttr == _ege.ST_CellFormulaTypeShared && _eefe.X().F.RefAttr != nil {
+						_eggd, _fadd, _gcd := _ba.ParseRangeReference(*_eefe.X().F.RefAttr)
+						if _gcd != nil {
+							_af.Log.Debug("\u0065\u0072r\u006f\u0072\u0020\u0069n\u0020\u0073h\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072m\u0075\u006c\u0061\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063e\u003a\u0020\u0025\u0073", _gcd)
+							continue
+						}
+						_dabd.setShared(_eefe.Reference(), _eggd, _fadd, _dbcb)
+					}
+				}
+			}
 		}
 	}
-}
-
-// BottomRight is a no-op.
-func (_cbff OneCellAnchor) BottomRight() CellMarker { return CellMarker{} }
-
-// X returns the inner wrapped XML type.
-func (_bde Drawing) X() *_fg.WsDr { return _bde._acce }
-
-// RangeReference converts a range reference of the form 'A1:A5' to 'Sheet
-// 1'!$A$1:$A$5 . Renaming a sheet after calculating a range reference will
-// invalidate the reference.
-func (_ffdb Sheet) RangeReference(n string) string {
-	_fffa := _gg.Split(n, "\u003a")
-	_fbgd, _ := _db.ParseCellReference(_fffa[0])
-	_ecd := _bf.Sprintf("\u0024\u0025\u0073\u0024\u0025\u0064", _fbgd.Column, _fbgd.RowIdx)
-	if len(_fffa) == 1 {
-		return _bf.Sprintf("\u0027%\u0073\u0027\u0021\u0025\u0073", _ffdb.Name(), _ecd)
-	}
-	_bddb, _ := _db.ParseCellReference(_fffa[1])
-	_ageae := _bf.Sprintf("\u0024\u0025\u0073\u0024\u0025\u0064", _bddb.Column, _bddb.RowIdx)
-	return _bf.Sprintf("\u0027\u0025\u0073\u0027\u0021\u0025\u0073\u003a\u0025\u0073", _ffdb.Name(), _ecd, _ageae)
-}
-func (_fag Cell) GetRawValue() (string, error) {
-	switch _fag._cga.TAttr {
-	case _fb.ST_CellTypeInlineStr:
-		if _fag._cga.Is == nil || _fag._cga.Is.T == nil {
-			return "", nil
-		}
-		return *_fag._cga.Is.T, nil
-	case _fb.ST_CellTypeS:
-		if _fag._cga.V == nil {
-			return "", nil
-		}
-		_efc, _dede := _gb.Atoi(*_fag._cga.V)
-		if _dede != nil {
-			return "", _dede
-		}
-		return _fag._ea.SharedStrings.GetString(_efc)
-	case _fb.ST_CellTypeStr:
-		if _fag._cga.F != nil {
-			return _fag._cga.F.Content, nil
-		}
-	}
-	if _fag._cga.V == nil {
-		return "", nil
-	}
-	return *_fag._cga.V, nil
-}
-
-// SetRichTextString sets the cell to rich string mode and returns a struct that
-// can be used to add formatted text to the cell.
-func (_dff Cell) SetRichTextString() RichText {
-	_dff.clearValue()
-	_dff._cga.Is = _fb.NewCT_Rst()
-	_dff._cga.TAttr = _fb.ST_CellTypeInlineStr
-	return RichText{_dff._cga.Is}
-}
-
-// Uses1904Dates returns true if the the workbook uses dates relative to
-// 1 Jan 1904. This is uncommon.
-func (_afec *Workbook) Uses1904Dates() bool {
-	if _afec._feeg.WorkbookPr == nil || _afec._feeg.WorkbookPr.Date1904Attr == nil {
-		return false
-	}
-	return *_afec._feeg.WorkbookPr.Date1904Attr
-}
-
-// SetNumberWithStyle sets a number and applies a standard format to the cell.
-func (_eae Cell) SetNumberWithStyle(v float64, f StandardFormat) {
-	_eae.SetNumber(v)
-	_eae.SetStyle(_eae._ea.StyleSheet.GetOrCreateStandardNumberFormat(f))
-}
-
-// Type returns the type of anchor
-func (_ecdga TwoCellAnchor) Type() AnchorType { return AnchorTypeTwoCell }
-
-// Validate validates the sheet, returning an error if it is found to be invalid.
-func (_bfgf Sheet) Validate() error {
-	_ffcfg := []func() error{_bfgf.validateRowCellNumbers, _bfgf.validateMergedCells, _bfgf.validateSheetNames}
-	for _, _efgd := range _ffcfg {
-		if _gafgb := _efgd(); _gafgb != nil {
-			return _gafgb
-		}
-	}
-	if _gadc := _bfgf._eage.Validate(); _gadc != nil {
-		return _gadc
-	}
-	return _bfgf._eage.Validate()
-}
-
-// AddRun adds a new run of text to the cell.
-func (_abfd RichText) AddRun() RichTextRun {
-	_cbb := _fb.NewCT_RElt()
-	_abfd._cde.R = append(_abfd._cde.R, _cbb)
-	return RichTextRun{_cbb}
-}
-func _gbgd(_ebff _bg.Time) _bg.Time {
-	_ebff = _ebff.Local()
-	return _bg.Date(_ebff.Year(), _ebff.Month(), _ebff.Day(), _ebff.Hour(), _ebff.Minute(), _ebff.Second(), _ebff.Nanosecond(), _bg.UTC)
-}
-func _aeb() *_fg.CT_AbsoluteAnchor { _beab := _fg.NewCT_AbsoluteAnchor(); return _beab }
-
-// SetDateWithStyle sets a date with the default date style applied.
-func (_fcb Cell) SetDateWithStyle(d _bg.Time) {
-	_fcb.SetDate(d)
-	for _, _dbg := range _fcb._ea.StyleSheet.CellStyles() {
-		if _dbg.HasNumberFormat() && _dbg.NumberFormat() == uint32(StandardFormatDate) {
-			_fcb.SetStyle(_dbg)
-			return
-		}
-	}
-	_gcd := _fcb._ea.StyleSheet.AddCellStyle()
-	_gcd.SetNumberFormatStandard(StandardFormatDate)
-	_fcb.SetStyle(_gcd)
-}
-func (_ece SheetView) ensurePane() {
-	if _ece._ccfb.Pane == nil {
-		_ece._ccfb.Pane = _fb.NewCT_Pane()
-		_ece._ccfb.Pane.ActivePaneAttr = _fb.ST_PaneBottomLeft
-	}
-}
-
-// SetContent sets the defined name content.
-func (_aeac DefinedName) SetContent(s string) { _aeac._dgeb.Content = s }
-
-// GetFormat sets the number format code.
-func (_agbea NumberFormat) GetFormat() string { return _agbea._dab.FormatCodeAttr }
-
-// Text returns text from the sheet as one string separated with line breaks.
-func (_ecb *SheetText) Text() string {
-	_bgf := _aa.NewBuffer([]byte{})
-	for _, _cccg := range _ecb.Cells {
-		if _cccg.Text != "" {
-			_bgf.WriteString(_cccg.Text)
-			_bgf.WriteString("\u000a")
-		}
-	}
-	return _bgf.String()
-}
-
-// SetStyle sets the style to be used for conditional rules
-func (_eeec ConditionalFormattingRule) SetStyle(d DifferentialStyle) {
-	_eeec._agd.DxfIdAttr = _a.Uint32(d.Index())
-}
-
-// SetFill applies a fill to a cell style. The fill is referenced by its index
-// so modifying the fill afterward will affect all styles that reference it.
-func (_dbag CellStyle) SetFill(f Fill) {
-	_dbag._cfc.FillIdAttr = _a.Uint32(f.Index())
-	_dbag._cfc.ApplyFillAttr = _a.Bool(true)
-}
-
-// SetFont applies a font to a cell style. The font is referenced by its
-// index so modifying the font afterward will affect all styles that reference
-// it.
-func (_agc CellStyle) SetFont(f Font) {
-	_agc._cfc.FontIdAttr = _a.Uint32(f.Index())
-	_agc._cfc.ApplyFontAttr = _a.Bool(true)
-}
-func (_dfcg Cell) clearValue() {
-	_dfcg._cga.F = nil
-	_dfcg._cga.Is = nil
-	_dfcg._cga.V = nil
-	_dfcg._cga.TAttr = _fb.ST_CellTypeUnset
-}
-
-// CellReference returns the cell reference within a sheet that a comment refers
-// to (e.g. "A1")
-func (_bba Comment) CellReference() string { return _bba._gbbd.RefAttr }
-
-// X returns the inner wrapped XML type.
-func (_bag RichText) X() *_fb.CT_Rst { return _bag._cde }
-
-// Row will return a row with a given row number, creating a new row if
-// necessary.
-func (_egba *Sheet) Row(rowNum uint32) Row {
-	for _, _bgdf := range _egba._eage.SheetData.Row {
-		if _bgdf.RAttr != nil && *_bgdf.RAttr == rowNum {
-			return Row{_egba._gccb, _egba, _bgdf}
-		}
-	}
-	return _egba.AddNumberedRow(rowNum)
 }
 
 // SortOrder is a column sort order.
 //go:generate stringer -type=SortOrder
 type SortOrder byte
 
-// Comparer is used to compare rows based off a column and cells based off of
-// their value.
-type Comparer struct{ Order SortOrder }
-
-// X returns the inner wrapped XML type.
-func (_bceec Table) X() *_fb.Table { return _bceec._bcfd }
-
-// Content returns the content of the defined range (the range in most cases)/
-func (_adfeg DefinedName) Content() string { return _adfeg._dgeb.Content }
-
-// DVCompareOp is a comparison operator for a data validation rule.
-type DVCompareOp byte
-
-// Cell creates or returns a cell given a cell reference of the form 'A10'
-func (_gedc *Sheet) Cell(cellRef string) Cell {
-	_abba, _eebd := _db.ParseCellReference(cellRef)
-	if _eebd != nil {
-		_gbc.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0063e\u006cl\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u0025\u0073", _eebd)
-		return _gedc.AddRow().AddCell()
-	}
-	return _gedc.Row(_abba.RowIdx).Cell(_abba.Column)
-}
-
-// SetPassword sets the password hash to a hash of the input password.
-func (_accee SheetProtection) SetPassword(pw string) { _accee.SetPasswordHash(PasswordHash(pw)) }
-
-// SetInlineString adds a string inline instead of in the shared strings table.
-func (_daf Cell) SetInlineString(s string) {
-	_daf.clearValue()
-	_daf._cga.Is = _fb.NewCT_Rst()
-	_daf._cga.Is.T = _a.String(s)
-	_daf._cga.TAttr = _fb.ST_CellTypeInlineStr
-}
-
-// AbsoluteAnchor has a fixed top-left corner in distance units as well as a
-// fixed height/width.
-type AbsoluteAnchor struct{ _adf *_fg.CT_AbsoluteAnchor }
-
-// RemoveColumn removes column from the sheet and moves all columns to the right of the removed column one step left.
-func (_dcab *Sheet) RemoveColumn(column string) error {
-	_geda, _bded := _dcab.getAllCellsInFormulaArraysForColumn()
-	if _bded != nil {
-		return _bded
-	}
-	_cbcb := _db.ColumnToIndex(column)
-	for _, _gebde := range _dcab.Rows() {
-		_beec := _bf.Sprintf("\u0025\u0073\u0025\u0064", column, *_gebde.X().RAttr)
-		if _, _eebb := _geda[_beec]; _eebb {
-			return nil
-		}
-	}
-	for _, _ebeaa := range _dcab.Rows() {
-		_bbbb := _ebeaa._cbge.C
-		for _dedc, _dabf := range _bbbb {
-			_fbag, _bffe := _db.ParseCellReference(*_dabf.RAttr)
-			if _bffe != nil {
-				return _bffe
-			}
-			if _fbag.ColumnIdx == _cbcb {
-				_ebeaa._cbge.C = append(_bbbb[:_dedc], _dcab.slideCellsLeft(_bbbb[_dedc+1:])...)
-				break
-			} else if _fbag.ColumnIdx > _cbcb {
-				_ebeaa._cbge.C = append(_bbbb[:_dedc], _dcab.slideCellsLeft(_bbbb[_dedc:])...)
-				break
-			}
-		}
-	}
-	_bded = _dcab.updateAfterRemove(_cbcb, _ce.UpdateActionRemoveColumn)
-	if _bded != nil {
-		return _bded
-	}
-	_bded = _dcab.removeColumnFromNamedRanges(_cbcb)
-	if _bded != nil {
-		return _bded
-	}
-	_bded = _dcab.removeColumnFromMergedCells(_cbcb)
-	if _bded != nil {
-		return _bded
-	}
-	for _, _bcbf := range _dcab._gccb.Sheets() {
-		_bcbf.RecalculateFormulas()
-	}
-	return nil
-}
-
-// ColorScale colors a cell background based off of the cell value.
-type ColorScale struct{ _dfa *_fb.CT_ColorScale }
-
-var _aede = [...]uint8{0, 18, 37}
-
-// X returns the inner wrapped XML type.
-func (_ddfg WorkbookProtection) X() *_fb.CT_WorkbookProtection { return _ddfg._acac }
-
-// SetHeight sets the height of the anchored object.
-func (_ab AbsoluteAnchor) SetHeight(h _f.Distance) { _ab._adf.Ext.CyAttr = int64(h / _f.EMU) }
-
-type Fill struct {
-	_egbf *_fb.CT_Fill
-	_gad  *_fb.CT_Fills
-}
-
-// SetFormulaArray sets the cell type to formula array, and the raw formula to
-// the given string. This is equivlent to entering a formula and pressing
-// Ctrl+Shift+Enter in Excel.
-func (_gf Cell) SetFormulaArray(s string) {
-	_dd := _fa.ParseString(s)
-	if _dd == nil {
-		return
-	}
-	_gf.clearValue()
-	_gf._cga.TAttr = _fb.ST_CellTypeStr
-	_gf._cga.F = _fb.NewCT_CellFormula()
-	_gf._cga.F.TAttr = _fb.ST_CellFormulaTypeArray
-	_gf._cga.F.Content = s
-}
-
-// Epoch returns the point at which the dates/times in the workbook are relative to.
-func (_bgceg *Workbook) Epoch() _bg.Time {
-	if _bgceg.Uses1904Dates() {
-		_bg.Date(1904, 1, 1, 0, 0, 0, 0, _bg.UTC)
-	}
-	return _bg.Date(1899, 12, 30, 0, 0, 0, 0, _bg.UTC)
-}
-
-// GetLocked returns true if the cell is locked.
-func (_ffad *evalContext) GetLocked(cellRef string) bool {
-	return _ffad._beee.Cell(cellRef).getLocked()
-}
-func (_fgg Font) Index() uint32 {
-	for _adcf, _ffea := range _fgg._fcdf.Fonts.Font {
-		if _fgg._ebgf == _ffea {
-			return uint32(_adcf)
-		}
-	}
-	return 0
-}
-func (_bad Cell) getLabelPrefix() string {
-	if _bad._cga.SAttr == nil {
-		return ""
-	}
-	_aegc := *_bad._cga.SAttr
-	_cc := _bad._ea.StyleSheet.GetCellStyle(_aegc)
-	switch _cc._cfc.Alignment.HorizontalAttr {
-	case _fb.ST_HorizontalAlignmentLeft:
-		return "\u0027"
-	case _fb.ST_HorizontalAlignmentRight:
-		return "\u0022"
-	case _fb.ST_HorizontalAlignmentCenter:
-		return "\u005e"
-	case _fb.ST_HorizontalAlignmentFill:
-		return "\u005c"
-	default:
-		return ""
-	}
-}
-
-// AddNumberFormat adds a new blank number format to the stylesheet.
-func (_eafbc StyleSheet) AddNumberFormat() NumberFormat {
-	if _eafbc._cfdc.NumFmts == nil {
-		_eafbc._cfdc.NumFmts = _fb.NewCT_NumFmts()
-	}
-	_bcaa := _fb.NewCT_NumFmt()
-	_bcaa.NumFmtIdAttr = uint32(200 + len(_eafbc._cfdc.NumFmts.NumFmt))
-	_eafbc._cfdc.NumFmts.NumFmt = append(_eafbc._cfdc.NumFmts.NumFmt, _bcaa)
-	_eafbc._cfdc.NumFmts.CountAttr = _a.Uint32(uint32(len(_eafbc._cfdc.NumFmts.NumFmt)))
-	return NumberFormat{_eafbc._defd, _bcaa}
-}
-
-// SetColOffset sets the column offset of the two cell anchor.
-func (_ecdc TwoCellAnchor) SetColOffset(m _f.Distance) {
-	_gaaee := m - _ecdc.TopLeft().ColOffset()
-	_ecdc.TopLeft().SetColOffset(m)
-	_ecdc.BottomRight().SetColOffset(_ecdc.BottomRight().ColOffset() + _gaaee)
-}
-func (_cdae Fill) Index() uint32 {
-	if _cdae._gad == nil {
-		return 0
-	}
-	for _edae, _eead := range _cdae._gad.Fill {
-		if _cdae._egbf == _eead {
-			return uint32(_edae)
-		}
-	}
-	return 0
-}
-
-// IsSheetLocked returns whether the sheet is locked.
-func (_gacd SheetProtection) IsSheetLocked() bool {
-	return _gacd._abfb.SheetAttr != nil && *_gacd._abfb.SheetAttr
-}
-
-// SetPasswordHash sets the password hash to the input.
-func (_fbaf SheetProtection) SetPasswordHash(pwHash string) {
-	_fbaf._abfb.PasswordAttr = _a.String(pwHash)
-}
-
-// Cell is a single cell within a sheet.
-type Cell struct {
-	_ea  *Workbook
-	_dag *Sheet
-	_eaf *_fb.CT_Row
-	_cga *_fb.CT_Cell
-}
-
-// MoveTo moves the top-left of the anchored object.
-func (_fefa OneCellAnchor) MoveTo(col, row int32) {
-	_fefa.TopLeft().SetCol(col)
-	_fefa.TopLeft().SetRow(row)
-}
-
-// X returns the inner wrapped XML type.
-func (_ecaf Font) X() *_fb.CT_Font { return _ecaf._ebgf }
-
-// SetPattern sets the pattern of the fill.
-func (_eeac PatternFill) SetPattern(p _fb.ST_PatternType) { _eeac._fba.PatternTypeAttr = p }
-
-// Border is a cell border configuraton.
-type Border struct {
-	_dfd *_fb.CT_Border
-	_dg  *_fb.CT_Borders
-}
-
-func (_bbd DataValidation) SetList() DataValidationList {
-	_bbd.clear()
-	_bbd._def.TypeAttr = _fb.ST_DataValidationTypeList
-	_bbd._def.OperatorAttr = _fb.ST_DataValidationOperatorEqual
-	return DataValidationList{_bbd._def}
-}
-
-// DataBarScale is a colored scale that fills the cell with a background
-// gradeint depending on the value.
-type DataBarScale struct{ _efcf *_fb.CT_DataBar }
-
-// Operator returns the operator for the rule
-func (_adfb ConditionalFormattingRule) Operator() _fb.ST_ConditionalFormattingOperator {
-	return _adfb._agd.OperatorAttr
-}
-func (_gaff *evalContext) SetOffset(col, row uint32) { _gaff._age = col; _gaff._ggf = row }
-
-// IsSheetLocked returns whether the sheet objects are locked.
-func (_ddgf SheetProtection) IsObjectLocked() bool {
-	return _ddgf._abfb.ObjectsAttr != nil && *_ddgf._abfb.ObjectsAttr
-}
-func (_ca CellStyle) Index() uint32 {
-	for _aaa, _ecc := range _ca._cba.Xf {
-		if _ca._cfc == _ecc {
-			return uint32(_aaa)
-		}
-	}
-	return 0
-}
-
-// ExtractText returns text from the workbook as a WorkbookText object.
-func (_dbb *Workbook) ExtractText() *WorkbookText {
-	_abec := []*SheetText{}
-	for _, _ddge := range _dbb.Sheets() {
-		_abec = append(_abec, &SheetText{Cells: _ddge.ExtractText().Cells})
-	}
-	return &WorkbookText{Sheets: _abec}
-}
-func (_bfe Cell) getLocked() bool {
-	if _bfe._cga.SAttr == nil {
-		return false
-	}
-	_adba := *_bfe._cga.SAttr
-	_aab := _bfe._ea.StyleSheet.GetCellStyle(_adba)
-	return *_aab._cfc.Protection.LockedAttr
-}
-
-// SetWidth sets the width of the anchored object.
-func (_bdab AbsoluteAnchor) SetWidth(w _f.Distance) { _bdab._adf.Ext.CxAttr = int64(w / _f.EMU) }
-
-// X returns the inner wrapped XML type.
-func (_egdf DifferentialStyle) X() *_fb.CT_Dxf { return _egdf._ccg }
-
-// SetNumber sets the cell type to number, and the value to the given number
-func (_bab Cell) SetNumber(v float64) {
-	_bab.clearValue()
-	if _gbg.IsNaN(v) || _gbg.IsInf(v, 0) {
-		_bab._cga.TAttr = _fb.ST_CellTypeE
-		_bab._cga.V = _a.String("\u0023\u004e\u0055M\u0021")
-		return
-	}
-	_bab._cga.TAttr = _fb.ST_CellTypeN
-	_bab._cga.V = _a.String(_gb.FormatFloat(v, 'f', -1, 64))
-}
-
-// SetString sets the cell type to string, and the value to the given string,
-// returning an ID from the shared strings table. To reuse a string, call
-// SetStringByID with the ID returned.
-func (_eb Cell) SetString(s string) int {
-	_eb._ea.ensureSharedStringsRelationships()
-	_eb.clearValue()
-	_dfdc := _eb._ea.SharedStrings.AddString(s)
-	_eb._cga.V = _a.String(_gb.Itoa(_dfdc))
-	_eb._cga.TAttr = _fb.ST_CellTypeS
-	return _dfdc
-}
-
-// X returns the inner XML entity for a stylesheet.
-func (_eegf StyleSheet) X() *_fb.StyleSheet { return _eegf._cfdc }
-
-// SetUnderline controls if the run is underlined.
-func (_deae RichTextRun) SetUnderline(u _fb.ST_UnderlineValues) {
-	_deae.ensureRpr()
-	_deae._dcfc.RPr.U = _fb.NewCT_UnderlineProperty()
-	_deae._dcfc.RPr.U.ValAttr = u
-}
-
-// SetFormat sets the number format code.
-func (_ebcgg NumberFormat) SetFormat(f string) { _ebcgg._dab.FormatCodeAttr = f }
-
-// ClearCachedFormulaResults clears any computed formula values that are stored
-// in the sheet. This may be required if you modify cells that are used as a
-// formula input to force the formulas to be recomputed the next time the sheet
-// is opened in Excel.
-func (_dfbd *Workbook) ClearCachedFormulaResults() {
-	for _, _gfaa := range _dfbd.Sheets() {
-		_gfaa.ClearCachedFormulaResults()
-	}
-}
-
-// SetConditionValue sets the condition value to be used for style applicaton.
-func (_afb ConditionalFormattingRule) SetConditionValue(v string) { _afb._agd.Formula = []string{v} }
-
-// SetWidthCells is a no-op.
-func (_gae AbsoluteAnchor) SetWidthCells(int32) {}
-
-// NumberFormat returns the number format that the cell style uses, or zero if
-// it is not set.
-func (_dccg CellStyle) NumberFormat() uint32 {
-	if _dccg._cfc.NumFmtIdAttr == nil {
-		return 0
-	}
-	return *_dccg._cfc.NumFmtIdAttr
-}
-
-// WorkbookText is an array of extracted text items which has some methods for representing extracted text from a workbook.
-type WorkbookText struct{ Sheets []*SheetText }
-
-// GetCachedFormulaResult returns the cached formula result if it exists. If the
-// cell type is not a formula cell, the result will be the cell value if it's a
-// string/number/bool cell.
-func (_daa Cell) GetCachedFormulaResult() string {
-	if _daa._cga.V != nil {
-		return *_daa._cga.V
-	}
-	return ""
-}
-
-// SheetText is an array of extracted text items which has some methods for representing extracted text from a sheet.
-type SheetText struct{ Cells []CellText }
-
-// X returns the inner wrapped XML type.
-func (_cdf Cell) X() *_fb.CT_Cell { return _cdf._cga }
-
-// X returns the inner wrapped XML type.
-func (_abgf MergedCell) X() *_fb.CT_MergeCell { return _abgf._degf }
-
-// Workbook is the top level container item for a set of spreadsheets.
-type Workbook struct {
-	_bcb.DocBase
-	_feeg         *_fb.Workbook
-	StyleSheet    StyleSheet
-	SharedStrings SharedStrings
-	_efcda        []*_fb.Comments
-	_dcfb         []*_fb.Worksheet
-	_bbab         []_bcb.Relationships
-	_bfdc         _bcb.Relationships
-	_ebafd        []*_ed.Theme
-	_dfecb        []*_fg.WsDr
-	_adfbe        []_bcb.Relationships
-	_bcag         []*_ff.Container
-	_dcfbf        []*_bda.ChartSpace
-	_cgfcd        []*_fb.Table
-	_adef         string
-	_ebegb        map[string]string
-	_dcabe        map[string]*_bda.ChartSpace
-	_ceaca        string
-}
-
-// InitialView returns the first defined sheet view. If there are no views, one
-// is created and returned.
-func (_eade *Sheet) InitialView() SheetView {
-	if _eade._eage.SheetViews == nil || len(_eade._eage.SheetViews.SheetView) == 0 {
-		return _eade.AddView()
-	}
-	return SheetView{_eade._eage.SheetViews.SheetView[0]}
-}
-
-// ValidateWithPath validates the sheet passing path informaton for a better
-// error message
-func (_fcbf Sheet) ValidateWithPath(path string) error { return _fcbf._eage.ValidateWithPath(path) }
-
-// X returns the inner wrapped XML type.
-func (_gde Border) X() *_fb.CT_Border { return _gde._dfd }
-
-// Protection controls the protection on an individual sheet.
-func (_gcae *Sheet) Protection() SheetProtection {
-	if _gcae._eage.SheetProtection == nil {
-		_gcae._eage.SheetProtection = _fb.NewCT_SheetProtection()
-	}
-	return SheetProtection{_gcae._eage.SheetProtection}
-}
-
-// Type returns the type of the rule
-func (_cggc ConditionalFormattingRule) Type() _fb.ST_CfType { return _cggc._agd.TypeAttr }
-
-// Font allows editing fonts within a spreadsheet stylesheet.
-type Font struct {
-	_ebgf *_fb.CT_Font
-	_fcdf *_fb.StyleSheet
-}
-
-func (_dcd DifferentialStyle) Fill() Fill {
-	if _dcd._ccg.Fill == nil {
-		_dcd._ccg.Fill = _fb.NewCT_Fill()
-	}
-	return Fill{_dcd._ccg.Fill, nil}
-}
-
-// SetText sets the text to be displayed.
-func (_gfeg RichTextRun) SetText(s string) { _gfeg._dcfc.T = s }
-
-// SetRowOffset sets a column offset in absolute distance.
-func (_bdc CellMarker) SetRowOffset(m _f.Distance) {
-	_bdc._gdg.RowOff.ST_CoordinateUnqualified = _a.Int64(int64(m / _f.EMU))
-}
-
-// SetCol set the column of the cell marker.
-func (_abdc CellMarker) SetCol(col int32) { _abdc._gdg.Col = col }
-func (_dafa *Sheet) removeColumnFromMergedCells(_egfa uint32) error {
-	if _dafa._eage.MergeCells == nil || _dafa._eage.MergeCells.MergeCell == nil {
-		return nil
-	}
-	_cbgba := []*_fb.CT_MergeCell{}
-	for _, _gbbeb := range _dafa.MergedCells() {
-		_gdbb := _ebdgc(_gbbeb.Reference(), _egfa, true)
-		if _gdbb != "" {
-			_gbbeb.SetReference(_gdbb)
-			_cbgba = append(_cbgba, _gbbeb.X())
-		}
-	}
-	_dafa._eage.MergeCells.MergeCell = _cbgba
-	return nil
-}
-
-type WorkbookProtection struct{ _acac *_fb.CT_WorkbookProtection }
-
-// RemoveSheet removes the sheet with the given index from the workbook.
-func (_bggce *Workbook) RemoveSheet(ind int) error {
-	if _bggce.SheetCount() <= ind {
-		return ErrorNotFound
-	}
-	for _, _ebadf := range _bggce._bfdc.Relationships() {
-		if _ebadf.ID() == _bggce._feeg.Sheets.Sheet[ind].IdAttr {
-			_bggce._bfdc.Remove(_ebadf)
-			break
-		}
-	}
-	_bggce.ContentTypes.RemoveOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.WorksheetContentType, ind+1))
-	copy(_bggce._dcfb[ind:], _bggce._dcfb[ind+1:])
-	_bggce._dcfb = _bggce._dcfb[:len(_bggce._dcfb)-1]
-	_dcfbc := _bggce._feeg.Sheets.Sheet[ind]
-	copy(_bggce._feeg.Sheets.Sheet[ind:], _bggce._feeg.Sheets.Sheet[ind+1:])
-	_bggce._feeg.Sheets.Sheet = _bggce._feeg.Sheets.Sheet[:len(_bggce._feeg.Sheets.Sheet)-1]
-	for _gbba := range _bggce._feeg.Sheets.Sheet {
-		if _bggce._feeg.Sheets.Sheet[_gbba].SheetIdAttr > _dcfbc.SheetIdAttr {
-			_bggce._feeg.Sheets.Sheet[_gbba].SheetIdAttr--
-		}
-	}
-	copy(_bggce._bbab[ind:], _bggce._bbab[ind+1:])
-	_bggce._bbab = _bggce._bbab[:len(_bggce._bbab)-1]
-	copy(_bggce._efcda[ind:], _bggce._efcda[ind+1:])
-	_bggce._efcda = _bggce._efcda[:len(_bggce._efcda)-1]
-	return nil
-}
-
-// Comments returns the list of comments for this sheet
-func (_adg Comments) Comments() []Comment {
-	_cec := []Comment{}
-	for _, _gffe := range _adg._bae.CommentList.Comment {
-		_cec = append(_cec, Comment{_adg._ebg, _gffe, _adg._bae})
-	}
-	return _cec
-}
-
-// Column returns or creates a column that with a given index (1-N).  Columns
-// can span multiple column indices, this method will return the column that
-// applies to a column index if it exists or create a new column that only
-// applies to the index passed in otherwise.
-func (_bcgf *Sheet) Column(idx uint32) Column {
-	for _, _efde := range _bcgf._eage.Cols {
-		for _, _ffdf := range _efde.Col {
-			if idx >= _ffdf.MinAttr && idx <= _ffdf.MaxAttr {
-				return Column{_ffdf}
-			}
-		}
-	}
-	var _eacc *_fb.CT_Cols
-	if len(_bcgf._eage.Cols) == 0 {
-		_eacc = _fb.NewCT_Cols()
-		_bcgf._eage.Cols = append(_bcgf._eage.Cols, _eacc)
-	} else {
-		_eacc = _bcgf._eage.Cols[0]
-	}
-	_cbgc := _fb.NewCT_Col()
-	_cbgc.MinAttr = idx
-	_cbgc.MaxAttr = idx
-	_eacc.Col = append(_eacc.Col, _cbgc)
-	return Column{_cbgc}
-}
-
-// X returns the inner wrapped XML type.
-func (_bdff SheetProtection) X() *_fb.CT_SheetProtection { return _bdff._abfb }
-func (_bee Border) SetRight(style _fb.ST_BorderStyle, c _dfc.Color) {
-	if _bee._dfd.Right == nil {
-		_bee._dfd.Right = _fb.NewCT_BorderPr()
-	}
-	_bee._dfd.Right.Color = _fb.NewCT_Color()
-	_bee._dfd.Right.Color.RgbAttr = c.AsRGBAString()
-	_bee._dfd.Right.StyleAttr = style
-}
-func (_ef Border) SetTop(style _fb.ST_BorderStyle, c _dfc.Color) {
-	if _ef._dfd.Top == nil {
-		_ef._dfd.Top = _fb.NewCT_BorderPr()
-	}
-	_ef._dfd.Top.Color = _fb.NewCT_Color()
-	_ef._dfd.Top.Color.RgbAttr = c.AsRGBAString()
-	_ef._dfd.Top.StyleAttr = style
-}
-
-// SetHorizontalAlignment sets the horizontal alignment of a cell style.
-func (_fec CellStyle) SetHorizontalAlignment(a _fb.ST_HorizontalAlignment) {
-	if _fec._cfc.Alignment == nil {
-		_fec._cfc.Alignment = _fb.NewCT_CellAlignment()
-	}
-	_fec._cfc.Alignment.HorizontalAttr = a
-	_fec._cfc.ApplyAlignmentAttr = _a.Bool(true)
-}
-
-// CellsWithEmpty returns a slice of cells including empty ones from the first column to the last one used in the sheet.
-// The cells can be manipulated, but appending to the slice will have no effect.
-func (_becg Row) CellsWithEmpty(lastColIdx uint32) []Cell {
-	_dgd := []Cell{}
-	for _afcg := uint32(0); _afcg <= lastColIdx; _afcg++ {
-		_add := _becg.Cell(_db.IndexToColumn(_afcg))
-		_dgd = append(_dgd, _add)
-	}
-	return _dgd
-}
-
-// GetWidth returns a worksheet's column width.
-func (_cdad *evalContext) GetWidth(colIdx int) float64 {
-	colIdx++
-	for _, _cce := range _cdad._beee.X().Cols[0].Col {
-		if int(_cce.MinAttr) <= colIdx && colIdx <= int(_cce.MaxAttr) {
-			return float64(int(*_cce.WidthAttr))
-		}
-	}
-	return 0
-}
-
-var _dfae = _a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.SharedStringsType, 0)
-
-// SetZoom controls the zoom level of the sheet and is measured in percent. The
-// default value is 100.
-func (_ebaf SheetView) SetZoom(pct uint32) { _ebaf._ccfb.ZoomScaleAttr = &pct }
-
 const (
-	AnchorTypeAbsolute AnchorType = iota
-	AnchorTypeOneCell
-	AnchorTypeTwoCell
+	DVCompareOpEqual        = DVCompareOp(_ege.ST_DataValidationOperatorEqual)
+	DVCompareOpBetween      = DVCompareOp(_ege.ST_DataValidationOperatorBetween)
+	DVCompareOpNotBetween   = DVCompareOp(_ege.ST_DataValidationOperatorNotBetween)
+	DVCompareOpNotEqual     = DVCompareOp(_ege.ST_DataValidationOperatorNotEqual)
+	DVCompareOpGreater      = DVCompareOp(_ege.ST_DataValidationOperatorGreaterThan)
+	DVCompareOpGreaterEqual = DVCompareOp(_ege.ST_DataValidationOperatorGreaterThanOrEqual)
+	DVCompareOpLess         = DVCompareOp(_ege.ST_DataValidationOperatorLessThan)
+	DVCompareOpLessEqual    = DVCompareOp(_ege.ST_DataValidationOperatorLessThanOrEqual)
 )
 
-// SetHeightCells sets the height the anchored object by moving the bottom.  It
-// is not compatible with SetHeight.
-func (_adcac TwoCellAnchor) SetHeightCells(h int32) {
-	_adcac.SetHeight(0)
-	_fcbc := _adcac.TopLeft()
-	_cgag := _adcac.BottomRight()
-	_cgag.SetRow(_fcbc.Row() + h)
+// AddDrawing adds a drawing to a workbook.  However the drawing is not actually
+// displayed or used until it's set on a sheet.
+func (_bedac *Workbook) AddDrawing() Drawing {
+	_gcbg := _dbg.NewWsDr()
+	_bedac._caea = append(_bedac._caea, _gcbg)
+	_ceeb := _e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.DrawingType, len(_bedac._caea))
+	_bedac.ContentTypes.AddOverride(_ceeb, _e.DrawingContentType)
+	_bedac._gbbbb = append(_bedac._gbbbb, _egb.NewRelationships())
+	return Drawing{_bedac, _gcbg}
 }
-func (_fcg Comments) getOrCreateAuthor(_bccd string) uint32 {
-	for _egf, _abebc := range _fcg._bae.Authors.Author {
-		if _abebc == _bccd {
-			return uint32(_egf)
+
+// SetRotation configures the cell to be rotated.
+func (_ddef CellStyle) SetRotation(deg uint8) {
+	if _ddef._ceca.Alignment == nil {
+		_ddef._ceca.Alignment = _ege.NewCT_CellAlignment()
+	}
+	_ddef._ceca.ApplyAlignmentAttr = _e.Bool(true)
+	_ddef._ceca.Alignment.TextRotationAttr = _e.Uint8(deg)
+}
+
+// Index returns the index of the border for use with a cell style.
+func (_fdd Border) Index() uint32 {
+	for _caf, _dea := range _fdd._gbd.Border {
+		if _dea == _fdd._ac {
+			return uint32(_caf)
 		}
 	}
-	_gafg := uint32(len(_fcg._bae.Authors.Author))
-	_fcg._bae.Authors.Author = append(_fcg._bae.Authors.Author, _bccd)
-	return _gafg
+	return 0
 }
-func (_bdabb ConditionalFormattingRule) clear() {
-	_bdabb._agd.OperatorAttr = _fb.ST_ConditionalFormattingOperatorUnset
-	_bdabb._agd.ColorScale = nil
-	_bdabb._agd.IconSet = nil
-	_bdabb._agd.Formula = nil
-}
-
-type MergedCell struct {
-	_abf  *Workbook
-	_dfcc *Sheet
-	_degf *_fb.CT_MergeCell
-}
-
-// RichTextRun is a segment of text within a cell that is directly formatted.
-type RichTextRun struct{ _dcfc *_fb.CT_RElt }
 
 // SetHidden marks the defined name as hidden.
-func (_fffg DefinedName) SetLocalSheetID(id uint32) { _fffg._dgeb.LocalSheetIdAttr = _a.Uint32(id) }
+func (_aafd DefinedName) SetHidden(b bool) { _aafd._bgf.HiddenAttr = _e.Bool(b) }
 
-// X returns the inner wrapped XML type.
-func (_aegaf *Workbook) X() *_fb.Workbook { return _aegaf._feeg }
-
-// X returns the inner wrapped XML type.
-func (_eef NumberFormat) X() *_fb.CT_NumFmt { return _eef._dab }
-
-// RowOffset returns the offset from the row cell.
-func (_geed CellMarker) RowOffset() _f.Distance {
-	if _geed._gdg.RowOff.ST_CoordinateUnqualified == nil {
-		return 0
+// SetWrapped configures the cell to wrap text.
+func (_fgef CellStyle) SetWrapped(b bool) {
+	if _fgef._ceca.Alignment == nil {
+		_fgef._ceca.Alignment = _ege.NewCT_CellAlignment()
 	}
-	return _f.Distance(float64(*_geed._gdg.RowOff.ST_CoordinateUnqualified) * _f.EMU)
-}
-
-// X returns the inner wrapped XML type.
-func (_ccad ConditionalFormatting) X() *_fb.CT_ConditionalFormatting { return _ccad._bgag }
-
-// SetColor sets the text color.
-func (_bggg RichTextRun) SetColor(c _dfc.Color) {
-	_bggg.ensureRpr()
-	_bggg._dcfc.RPr.Color = _fb.NewCT_Color()
-	_bbcd := "\u0066\u0066" + *c.AsRGBString()
-	_bggg._dcfc.RPr.Color.RgbAttr = &_bbcd
-}
-
-// SetRowOffset sets the row offset of the top-left of the image in fixed units.
-func (_gc AbsoluteAnchor) SetRowOffset(m _f.Distance) {
-	_gc._adf.Pos.YAttr.ST_CoordinateUnqualified = _a.Int64(int64(m / _f.EMU))
-}
-
-// X returns the inner wrapped XML type.
-func (_aedd DefinedName) X() *_fb.CT_DefinedName { return _aedd._dgeb }
-func NewFills() Fills                            { return Fills{_fb.NewCT_Fills()} }
-
-// RecalculateFormulas re-computes any computed formula values that are stored
-// in the sheet. As gooffice formula support is still new and not all functins are
-// supported, if formula execution fails either due to a parse error or missing
-// function, or erorr in the result (even if expected) the cached value will be
-// left empty allowing Excel to recompute it on load.
-func (_cbea *Workbook) RecalculateFormulas() {
-	for _, _adcff := range _cbea.Sheets() {
-		_adcff.RecalculateFormulas()
+	if !b {
+		_fgef._ceca.Alignment.WrapTextAttr = nil
+	} else {
+		_fgef._ceca.Alignment.WrapTextAttr = _e.Bool(true)
+		_fgef._ceca.ApplyAlignmentAttr = _e.Bool(true)
 	}
+}
+
+// Content returns the content of the defined range (the range in most cases)/
+func (_fbc DefinedName) Content() string { return _fbc._bgf.Content }
+func (_ffgfd *Sheet) getAllCellsInFormulaArraysForColumn() (map[string]bool, error) {
+	return _ffgfd.getAllCellsInFormulaArrays(false)
+}
+func (_cfc Cell) GetRawValue() (string, error) {
+	switch _cfc._be.TAttr {
+	case _ege.ST_CellTypeInlineStr:
+		if _cfc._be.Is == nil || _cfc._be.Is.T == nil {
+			return "", nil
+		}
+		return *_cfc._be.Is.T, nil
+	case _ege.ST_CellTypeS:
+		if _cfc._be.V == nil {
+			return "", nil
+		}
+		_fea, _ceg := _gd.Atoi(*_cfc._be.V)
+		if _ceg != nil {
+			return "", _ceg
+		}
+		return _cfc._cdb.SharedStrings.GetString(_fea)
+	case _ege.ST_CellTypeStr:
+		if _cfc._be.F != nil {
+			return _cfc._be.F.Content, nil
+		}
+	}
+	if _cfc._be.V == nil {
+		return "", nil
+	}
+	return *_cfc._be.V, nil
 }
 
 // Drawing is a drawing overlay on a sheet.  Only a single drawing is allowed
 // per sheet, so to display multiple charts and images on a single sheet, they
 // must be added to the same drawing.
 type Drawing struct {
-	_afdc *Workbook
-	_acce *_fg.WsDr
+	_gfce *Workbook
+	_cffa *_dbg.WsDr
 }
 
-// StyleSheet is a document style sheet.
-type StyleSheet struct {
-	_defd *Workbook
-	_cfdc *_fb.StyleSheet
+// Sheets returns the sheets from the workbook.
+func (_fbee *Workbook) Sheets() []Sheet {
+	_fbfdf := []Sheet{}
+	for _bcbfd, _bbffb := range _fbee._gbed {
+		_fcfb := _fbee._aadd.Sheets.Sheet[_bcbfd]
+		_gbdbd := Sheet{_fbee, _fcfb, _bbffb}
+		_fbfdf = append(_fbfdf, _gbdbd)
+	}
+	return _fbfdf
 }
 
-// Themes returns the array of workbook dml.Theme.
-func (_cfed *Workbook) Themes() []*_ed.Theme { return _cfed._ebafd }
-
-// Name returns the name of the defined name.
-func (_adgb DefinedName) Name() string { return _adgb._dgeb.NameAttr }
-
-// Sort sorts all of the rows within a sheet by the contents of a column. As the
-// file format doesn't suppot indicating that a column should be sorted by the
-// viewing/editing program, we actually need to reorder rows and change cell
-// references during a sort. If the sheet contains formulas, you should call
-// RecalculateFormulas() prior to sorting.  The column is in the form "C" and
-// specifies the column to sort by. The firstRow is a 1-based index and
-// specifies the firstRow to include in the sort, allowing skipping over a
-// header row.
-func (_gaffg *Sheet) Sort(column string, firstRow uint32, order SortOrder) {
-	_dbagf := _gaffg._eage.SheetData.Row
-	_eccf := _gaffg.Rows()
-	for _gfgbd, _dfea := range _eccf {
-		if _dfea.RowNumber() == firstRow {
-			_dbagf = _gaffg._eage.SheetData.Row[_gfgbd:]
-			break
+// SetHeight sets the row height in points.
+func (_gbff Row) SetHeight(d _ga.Distance) {
+	_gbff._bddg.HtAttr = _e.Float64(float64(d))
+	_gbff._bddg.CustomHeightAttr = _e.Bool(true)
+}
+func (_edeaa StyleSheet) GetNumberFormat(id uint32) NumberFormat {
+	if id >= 0 && id < 50 {
+		return CreateDefaultNumberFormat(StandardFormat(id))
+	}
+	for _, _ccac := range _edeaa._eebcg.NumFmts.NumFmt {
+		if _ccac.NumFmtIdAttr == id {
+			return NumberFormat{_edeaa._baea, _ccac}
 		}
 	}
-	_bbge := Comparer{Order: order}
-	_bd.Slice(_dbagf, func(_gbga, _fdcc int) bool {
-		return _bbge.LessRows(column, Row{_gaffg._gccb, _gaffg, _dbagf[_gbga]}, Row{_gaffg._gccb, _gaffg, _dbagf[_fdcc]})
-	})
-	for _fdff, _fccb := range _gaffg.Rows() {
-		_ceed := uint32(_fdff + 1)
-		if _fccb.RowNumber() != _ceed {
-			_fccb.renumberAs(_ceed)
-		}
-	}
+	return NumberFormat{}
 }
+func (_ede DataValidationCompare) SetValue2(v string) { _ede._aced.Formula2 = &v }
 
-// ClearBorder clears any border configuration from the cell style.
-func (_gbeb CellStyle) ClearBorder() { _gbeb._cfc.BorderIdAttr = nil; _gbeb._cfc.ApplyBorderAttr = nil }
-func (_dgecb Fill) SetPatternFill() PatternFill {
-	_dgecb._egbf.GradientFill = nil
-	_dgecb._egbf.PatternFill = _fb.NewCT_PatternFill()
-	_dgecb._egbf.PatternFill.PatternTypeAttr = _fb.ST_PatternTypeSolid
-	return PatternFill{_dgecb._egbf.PatternFill, _dgecb._egbf}
+// SetColorScale configures the rule as a color scale, removing existing
+// configuration.
+func (_eafe ConditionalFormattingRule) SetColorScale() ColorScale {
+	_eafe.clear()
+	_eafe.SetType(_ege.ST_CfTypeColorScale)
+	_eafe._cdfd.ColorScale = _ege.NewCT_ColorScale()
+	return ColorScale{_eafe._cdfd.ColorScale}
 }
-
-// Close closes the workbook, removing any temporary files that might have been
-// created when opening a document.
-func (_dedd *Workbook) Close() error {
-	if _dedd.TmpPath != "" {
-		return _af.RemoveAll(_dedd.TmpPath)
-	}
-	return nil
-}
-
-// AddCellStyle adds a new empty cell style to the stylesheet.
-func (_aedbf StyleSheet) AddCellStyle() CellStyle {
-	_acae := _fb.NewCT_Xf()
-	_aedbf._cfdc.CellXfs.Xf = append(_aedbf._cfdc.CellXfs.Xf, _acae)
-	_aedbf._cfdc.CellXfs.CountAttr = _a.Uint32(uint32(len(_aedbf._cfdc.CellXfs.Xf)))
-	return CellStyle{_aedbf._defd, _acae, _aedbf._cfdc.CellXfs}
-}
-func (_cfg Font) SetName(name string) { _cfg._ebgf.Name = []*_fb.CT_FontName{{ValAttr: name}} }
-
-// GetHorizontalAlignment sets the horizontal alignment of a cell style.
-func (_fae CellStyle) GetHorizontalAlignment() _fb.ST_HorizontalAlignment {
-	if _fae._cfc.Alignment == nil {
-		return _fb.ST_HorizontalAlignmentUnset
-	}
-	return _fae._cfc.Alignment.HorizontalAttr
-}
-
-// PasswordHash returns the password hash for a workbook using the modified
-// spreadsheetML password hash that is compatible with Excel.
-func PasswordHash(s string) string {
-	_ffee := uint16(0)
-	if len(s) > 0 {
-		for _eed := len(s) - 1; _eed >= 0; _eed-- {
-			_gfe := s[_eed]
-			_ffee = ((_ffee >> 14) & 0x01) | ((_ffee << 1) & 0x7fff)
-			_ffee ^= uint16(_gfe)
-		}
-		_ffee = ((_ffee >> 14) & 0x01) | ((_ffee << 1) & 0x7fff)
-		_ffee ^= uint16(len(s))
-		_ffee ^= (0x8000 | ('N' << 8) | 'K')
-	}
-	return _bf.Sprintf("\u0025\u0030\u0034\u0058", uint64(_ffee))
-}
-func (_aef CellStyle) SetShrinkToFit(b bool) {
-	if _aef._cfc.Alignment == nil {
-		_aef._cfc.Alignment = _fb.NewCT_CellAlignment()
-	}
-	_aef._cfc.ApplyAlignmentAttr = _a.Bool(true)
-	if !b {
-		_aef._cfc.Alignment.ShrinkToFitAttr = nil
-	} else {
-		_aef._cfc.Alignment.ShrinkToFitAttr = _a.Bool(b)
-	}
-}
-func (_cdcb DataValidation) clear() {
-	_cdcb._def.Formula1 = _a.String("\u0030")
-	_cdcb._def.Formula2 = _a.String("\u0030")
-}
-
-// IsWindowLocked returns whether the workbook windows are locked.
-func (_fdda WorkbookProtection) IsWindowLocked() bool {
-	return _fdda._acac.LockWindowsAttr != nil && *_fdda._acac.LockWindowsAttr
-}
-
-// Priority returns the rule priority
-func (_acc ConditionalFormattingRule) Priority() int32 { return _acc._agd.PriorityAttr }
-
-// GetFont gets a Font from a cell style.
-func (_bcf CellStyle) GetFont() *_fb.CT_Font {
-	if _begf := _bcf._cfc.FontIdAttr; _begf != nil {
-		_gfgb := _bcf._bcd.StyleSheet.Fonts()
-		if int(*_begf) < len(_gfgb) {
-			return _gfgb[int(*_begf)].X()
-		}
-	}
-	return nil
-}
-
-// GetLabelPrefix returns label prefix which depends on the cell's horizontal alignment.
-func (_aega *evalContext) GetLabelPrefix(cellRef string) string {
-	return _aega._beee.Cell(cellRef).getLabelPrefix()
-}
-
-// IconScale maps values to icons.
-type IconScale struct{ _ebag *_fb.CT_IconSet }
-
-func _effc() *_fg.CT_OneCellAnchor { _bec := _fg.NewCT_OneCellAnchor(); return _bec }
-
-// Reference returns the table reference (the cells within the table)
-func (_dbbf Table) Reference() string { return _dbbf._bcfd.RefAttr }
-
-// X returns the inner wrapped XML type.
-func (_ggfd Sheet) X() *_fb.Worksheet { return _ggfd._eage }
-
-// GetOrCreateStandardNumberFormat gets or creates a cell style with a given
-// standard format. This should only be used when you want to perform
-// number/date/time formatting only.  Manipulating the style returned will cause
-// all cells using style returned from this for a given format to be formatted.
-func (_abac StyleSheet) GetOrCreateStandardNumberFormat(f StandardFormat) CellStyle {
-	for _, _bffed := range _abac.CellStyles() {
-		if _bffed.HasNumberFormat() && _bffed.NumberFormat() == uint32(f) {
-			return _bffed
-		}
-	}
-	_ecfa := _abac.AddCellStyle()
-	_ecfa.SetNumberFormatStandard(f)
-	return _ecfa
-}
-
-// NewStyleSheet constructs a new default stylesheet.
-func NewStyleSheet(wb *Workbook) StyleSheet {
-	_gfca := _fb.NewStyleSheet()
-	_gfca.CellStyleXfs = _fb.NewCT_CellStyleXfs()
-	_gfca.CellXfs = _fb.NewCT_CellXfs()
-	_gfca.CellStyles = _fb.NewCT_CellStyles()
-	_fafg := _fb.NewCT_CellStyle()
-	_fafg.NameAttr = _a.String("\u004e\u006f\u0072\u006d\u0061\u006c")
-	_fafg.XfIdAttr = 0
-	_fafg.BuiltinIdAttr = _a.Uint32(0)
-	_gfca.CellStyles.CellStyle = append(_gfca.CellStyles.CellStyle, _fafg)
-	_gfca.CellStyles.CountAttr = _a.Uint32(uint32(len(_gfca.CellStyles.CellStyle)))
-	_faead := _fb.NewCT_Xf()
-	_faead.NumFmtIdAttr = _a.Uint32(0)
-	_faead.FontIdAttr = _a.Uint32(0)
-	_faead.FillIdAttr = _a.Uint32(0)
-	_faead.BorderIdAttr = _a.Uint32(0)
-	_gfca.CellStyleXfs.Xf = append(_gfca.CellStyleXfs.Xf, _faead)
-	_gfca.CellStyleXfs.CountAttr = _a.Uint32(uint32(len(_gfca.CellStyleXfs.Xf)))
-	_adbd := NewFills()
-	_gfca.Fills = _adbd.X()
-	_ageg := _adbd.AddFill().SetPatternFill()
-	_ageg.SetPattern(_fb.ST_PatternTypeNone)
-	_ageg = _adbd.AddFill().SetPatternFill()
-	_ageg.SetPattern(_fb.ST_PatternTypeGray125)
-	_gfca.Fonts = _fb.NewCT_Fonts()
-	_gfca.Borders = _fb.NewCT_Borders()
-	_gdgce := StyleSheet{wb, _gfca}
-	_gdgce.AddBorder().InitializeDefaults()
-	_aca := _gdgce.AddFont()
-	_aca.SetName("\u0043a\u006c\u0069\u0062\u0072\u0069")
-	_aca.SetSize(11)
-	_cbgf := _fb.NewCT_Xf()
-	*_cbgf = *_faead
-	_cbgf.XfIdAttr = _a.Uint32(0)
-	_gfca.CellXfs.Xf = append(_gfca.CellXfs.Xf, _cbgf)
-	_gfca.CellXfs.CountAttr = _a.Uint32(uint32(len(_gfca.CellXfs.Xf)))
-	return _gdgce
-}
-
-// CellMarker represents a cell position
-type CellMarker struct{ _gdg *_fg.CT_Marker }
-
-// AddDrawing adds a drawing to a workbook.  However the drawing is not actually
-// displayed or used until it's set on a sheet.
-func (_dcfbfb *Workbook) AddDrawing() Drawing {
-	_dfb := _fg.NewWsDr()
-	_dcfbfb._dfecb = append(_dcfbfb._dfecb, _dfb)
-	_eabc := _a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.DrawingType, len(_dcfbfb._dfecb))
-	_dcfbfb.ContentTypes.AddOverride(_eabc, _a.DrawingContentType)
-	_dcfbfb._adfbe = append(_dcfbfb._adfbe, _bcb.NewRelationships())
-	return Drawing{_dcfbfb, _dfb}
-}
-
-// SetHidden hides or unhides the row
-func (_ffd Row) SetHidden(hidden bool) {
-	if !hidden {
-		_ffd._cbge.HiddenAttr = nil
-	} else {
-		_ffd._cbge.HiddenAttr = _a.Bool(true)
-	}
-}
-func (_bfeg StandardFormat) String() string {
-	switch {
-	case 0 <= _bfeg && _bfeg <= 4:
-		return _ggagc[_eddb[_bfeg]:_eddb[_bfeg+1]]
-	case 9 <= _bfeg && _bfeg <= 22:
-		_bfeg -= 9
-		return _ebabb[_dbdf[_bfeg]:_dbdf[_bfeg+1]]
-	case 37 <= _bfeg && _bfeg <= 40:
-		_bfeg -= 37
-		return _cfea[_ffbf[_bfeg]:_ffbf[_bfeg+1]]
-	case 45 <= _bfeg && _bfeg <= 49:
-		_bfeg -= 45
-		return _acfe[_fagd[_bfeg]:_fagd[_bfeg+1]]
-	default:
-		return _bf.Sprintf("\u0053t\u0061n\u0064\u0061\u0072\u0064\u0046o\u0072\u006da\u0074\u0028\u0025\u0064\u0029", _bfeg)
-	}
-}
-
-// SetColor sets teh color of the databar.
-func (_gbbe DataBarScale) SetColor(c _dfc.Color) {
-	_gbbe._efcf.Color = _fb.NewCT_Color()
-	_gbbe._efcf.Color.RgbAttr = c.AsRGBAString()
-}
-
-// SetValues sets the possible values. This is incompatible with SetRange.
-func (_bgaa DataValidationList) SetValues(values []string) {
-	_bgaa._beff.Formula1 = _a.String("\u0022" + _gg.Join(values, "\u002c") + "\u0022")
-	_bgaa._beff.Formula2 = _a.String("\u0030")
-}
-
-// AddNumberedRow adds a row with a given row number.  If you reuse a row number
-// the resulting file will fail validation and fail to open in Office programs. Use
-// Row instead which creates a new row or returns an existing row.
-func (_eefc *Sheet) AddNumberedRow(rowNum uint32) Row {
-	_fffb := _fb.NewCT_Row()
-	_fffb.RAttr = _a.Uint32(rowNum)
-	_eefc._eage.SheetData.Row = append(_eefc._eage.SheetData.Row, _fffb)
-	_bd.Slice(_eefc._eage.SheetData.Row, func(_ccef, _dedbe int) bool {
-		_acgg := _eefc._eage.SheetData.Row[_ccef].RAttr
-		_cfef := _eefc._eage.SheetData.Row[_dedbe].RAttr
-		if _acgg == nil {
-			return true
-		}
-		if _cfef == nil {
-			return true
-		}
-		return *_acgg < *_cfef
-	})
-	return Row{_eefc._gccb, _eefc, _fffb}
-}
-
-// SetFgColor sets the *fill* foreground color.  As an example, the solid pattern foreground color becomes the
-// background color of the cell when applied.
-func (_adgcd PatternFill) SetFgColor(c _dfc.Color) {
-	_adgcd._fba.FgColor = _fb.NewCT_Color()
-	_adgcd._fba.FgColor.RgbAttr = c.AsRGBAString()
-}
-
-const (
-	DVCompareTypeWholeNumber = DVCompareType(_fb.ST_DataValidationTypeWhole)
-	DVCompareTypeDecimal     = DVCompareType(_fb.ST_DataValidationTypeDecimal)
-	DVCompareTypeDate        = DVCompareType(_fb.ST_DataValidationTypeDate)
-	DVCompareTypeTime        = DVCompareType(_fb.ST_DataValidationTypeTime)
-	DVompareTypeTextLength   = DVCompareType(_fb.ST_DataValidationTypeTextLength)
-)
-
-// GetDrawing return the worksheet drawing and its relationships if exists.
-func (_gbbdd *Sheet) GetDrawing() (*_fg.WsDr, _bcb.Relationships) {
-	if _addd := _gbbdd._eage.Drawing; _addd != nil {
-		_fbbd := 0
-		for _, _fbcc := range _gbbdd._gccb._dcfb {
-			if _bccb := _fbcc.Drawing; _bccb != nil {
-				if _fbcc == _gbbdd._eage {
-					return _gbbdd._gccb._dfecb[_fbbd], _gbbdd._gccb._adfbe[_fbbd]
-				}
-				_fbbd++
-			}
-		}
-	}
-	return nil, _bcb.Relationships{}
-}
-
-// RecalculateFormulas re-computes any computed formula values that are stored
-// in the sheet. As gooffice formula support is still new and not all functins are
-// supported,  if formula execution fails either due to a parse error or missing
-// function, or erorr in the result (even if expected) the cached value will be
-// left empty allowing Excel to recompute it on load.
-func (_ecafg *Sheet) RecalculateFormulas() {
-	_cdadb := _fa.NewEvaluator()
-	_babf := _ecafg.FormulaContext()
-	for _, _ecca := range _ecafg.Rows() {
-		for _, _cdcfd := range _ecca.Cells() {
-			if _cdcfd.X().F != nil {
-				_fbbdb := _cdcfd.X().F.Content
-				if _cdcfd.X().F.TAttr == _fb.ST_CellFormulaTypeShared && len(_fbbdb) == 0 {
-					continue
-				}
-				_cegcb := _cdadb.Eval(_babf, _fbbdb).AsString()
-				if _cegcb.Type == _fa.ResultTypeError {
-					_gbc.Log.Debug("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073", _fbbdb, _cegcb.ErrorMessage)
-					_cdcfd.X().V = nil
-				} else {
-					if _cegcb.Type == _fa.ResultTypeNumber {
-						_cdcfd.X().TAttr = _fb.ST_CellTypeN
-					} else {
-						_cdcfd.X().TAttr = _fb.ST_CellTypeInlineStr
-					}
-					_cdcfd.X().V = _a.String(_cegcb.Value())
-					if _cdcfd.X().F.TAttr == _fb.ST_CellFormulaTypeArray {
-						if _cegcb.Type == _fa.ResultTypeArray {
-							_ecafg.setArray(_cdcfd.Reference(), _cegcb)
-						} else if _cegcb.Type == _fa.ResultTypeList {
-							_ecafg.setList(_cdcfd.Reference(), _cegcb)
-						}
-					} else if _cdcfd.X().F.TAttr == _fb.ST_CellFormulaTypeShared && _cdcfd.X().F.RefAttr != nil {
-						_ecgb, _ddaa, _bcgb := _db.ParseRangeReference(*_cdcfd.X().F.RefAttr)
-						if _bcgb != nil {
-							_gbc.Log.Debug("\u0065\u0072r\u006f\u0072\u0020\u0069n\u0020\u0073h\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072m\u0075\u006c\u0061\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063e\u003a\u0020\u0025\u0073", _bcgb)
-							continue
-						}
-						_ecafg.setShared(_cdcfd.Reference(), _ecgb, _ddaa, _fbbdb)
-					}
-				}
-			}
-		}
-	}
-}
-
-// SetProtectedAndHidden sets protected and hidden for given cellStyle
-func (_bfb CellStyle) SetProtection(protected bool, hidden bool) {
-	_bfb._cfc.Protection = &_fb.CT_CellProtection{LockedAttr: &protected, HiddenAttr: &hidden}
-}
-
-// Borders returns the list of borders defined in the stylesheet.
-func (_dffb StyleSheet) Borders() []Border {
-	_cabg := []Border{}
-	for _, _gcdf := range _dffb._cfdc.Borders.Border {
-		_cabg = append(_cabg, Border{_dfd: _gcdf})
-	}
-	return _cabg
-}
-
-// X returns the inner wrapped XML type.
-func (_dfcf Column) X() *_fb.CT_Col { return _dfcf._abeb }
-
-// SetSize sets the text size for a rich text run.
-func (_ggag RichTextRun) SetSize(m _f.Distance) {
-	_ggag.ensureRpr()
-	_ggag._dcfc.RPr.Sz = _fb.NewCT_FontSize()
-	_ggag._dcfc.RPr.Sz.ValAttr = float64(m / _f.Point)
-}
-
-// ClearSheetViews clears the list of sheet views.  This will clear the results
-// of AddView() or SetFrozen.
-func (_adgf *Sheet) ClearSheetViews() { _adgf._eage.SheetViews = nil }
-
-// SetOperator sets the operator for the rule.
-func (_bgab ConditionalFormattingRule) SetOperator(t _fb.ST_ConditionalFormattingOperator) {
-	_bgab._agd.OperatorAttr = t
-}
-func (_afba *Sheet) removeColumnFromNamedRanges(_fafb uint32) error {
-	for _, _ddeag := range _afba._gccb.DefinedNames() {
-		_bffb := _ddeag.Name()
-		_fabc := _ddeag.Content()
-		_gbfd := _gg.Split(_fabc, "\u0021")
-		if len(_gbfd) != 2 {
-			return _ad.New("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u006e\u0061\u006d\u0065\u0064\u0020\u0072\u0061\u006e\u0067e\u003a" + _fabc)
-		}
-		_bdeg := _gbfd[0]
-		if _afba.Name() == _bdeg {
-			_dbda := _afba._gccb.RemoveDefinedName(_ddeag)
-			if _dbda != nil {
-				return _dbda
-			}
-			_egdb := _ebdgc(_gbfd[1], _fafb, true)
-			if _egdb != "" {
-				_acde := _bdeg + "\u0021" + _egdb
-				_afba._gccb.AddDefinedName(_bffb, _acde)
-			}
-		}
-	}
-	_abbdf := 0
-	if _afba._eage.TableParts != nil && _afba._eage.TableParts.TablePart != nil {
-		_abbdf = len(_afba._eage.TableParts.TablePart)
-	}
-	if _abbdf != 0 {
-		_ebga := 0
-		for _, _bece := range _afba._gccb.Sheets() {
-			if _bece.Name() == _afba.Name() {
-				break
-			} else {
-				if _bece._eage.TableParts != nil && _bece._eage.TableParts.TablePart != nil {
-					_ebga += len(_bece._eage.TableParts.TablePart)
-				}
-			}
-		}
-		_efff := _afba._gccb._cgfcd[_ebga : _ebga+_abbdf]
-		for _cbae, _bbdf := range _efff {
-			_acca := _bbdf
-			_acca.RefAttr = _ebdgc(_acca.RefAttr, _fafb, false)
-			_afba._gccb._cgfcd[_ebga+_cbae] = _acca
-		}
-	}
-	return nil
-}
-
-// X returns the inner wrapped XML type.
-func (_babb DataValidation) X() *_fb.CT_DataValidation { return _babb._def }
-
-type PatternFill struct {
-	_fba  *_fb.CT_PatternFill
-	_aacg *_fb.CT_Fill
-}
-
-// X returns the inner wrapped XML type.
-func (_feca ColorScale) X() *_fb.CT_ColorScale { return _feca._dfa }
-
-// X returns the inner wrapped XML type.
-func (_ebbc DataBarScale) X() *_fb.CT_DataBar { return _ebbc._efcf }
-
-// InitializeDefaults initializes a border to its defaulte empty values.
-func (_gdeb Border) InitializeDefaults() {
-	_gdeb._dfd.Left = _fb.NewCT_BorderPr()
-	_gdeb._dfd.Bottom = _fb.NewCT_BorderPr()
-	_gdeb._dfd.Right = _fb.NewCT_BorderPr()
-	_gdeb._dfd.Top = _fb.NewCT_BorderPr()
-	_gdeb._dfd.Diagonal = _fb.NewCT_BorderPr()
-}
-
-// X returns the inner wrapped XML type.
-func (_fdb ConditionalFormattingRule) X() *_fb.CT_CfRule { return _fdb._agd }
-
-// Index returns the index of the differential style.
-func (_gab DifferentialStyle) Index() uint32 {
-	for _ggae, _ebcg := range _gab._abg.Dxf {
-		if _gab._ccg == _ebcg {
-			return uint32(_ggae)
+func (_gdaa CellStyle) Index() uint32 {
+	for _eabf, _aga := range _gdaa._cab.Xf {
+		if _gdaa._ceca == _aga {
+			return uint32(_eabf)
 		}
 	}
 	return 0
 }
-func (_da Border) SetLeft(style _fb.ST_BorderStyle, c _dfc.Color) {
-	if _da._dfd.Left == nil {
-		_da._dfd.Left = _fb.NewCT_BorderPr()
+
+// SetFrozen removes any existing sheet views and creates a new single view with
+// either the first row, first column or both frozen.
+func (_cgbb *Sheet) SetFrozen(firstRow, firstCol bool) {
+	_cgbb._eaa.SheetViews = nil
+	_bdcg := _cgbb.AddView()
+	_bdcg.SetState(_ege.ST_PaneStateFrozen)
+	switch {
+	case firstRow && firstCol:
+		_bdcg.SetYSplit(1)
+		_bdcg.SetXSplit(1)
+		_bdcg.SetTopLeft("\u0042\u0032")
+	case firstRow:
+		_bdcg.SetYSplit(1)
+		_bdcg.SetTopLeft("\u0041\u0032")
+	case firstCol:
+		_bdcg.SetXSplit(1)
+		_bdcg.SetTopLeft("\u0042\u0031")
 	}
-	_da._dfd.Left.Color = _fb.NewCT_Color()
-	_da._dfd.Left.Color.RgbAttr = c.AsRGBAString()
-	_da._dfd.Left.StyleAttr = style
 }
 
-// ConditionalFormatting controls the formatting styles and rules for a range of
-// cells with the same conditional formatting.
-type ConditionalFormatting struct{ _bgag *_fb.CT_ConditionalFormatting }
-
-// New constructs a new workbook.
-func New() *Workbook {
-	_gafa := &Workbook{}
-	_gafa._feeg = _fb.NewWorkbook()
-	_gafa.AppProperties = _bcb.NewAppProperties()
-	_gafa.CoreProperties = _bcb.NewCoreProperties()
-	_gafa.StyleSheet = NewStyleSheet(_gafa)
-	_gafa.Rels = _bcb.NewRelationships()
-	_gafa._bfdc = _bcb.NewRelationships()
-	_gafa.Rels.AddRelationship(_a.RelativeFilename(_a.DocTypeSpreadsheet, "", _a.ExtendedPropertiesType, 0), _a.ExtendedPropertiesType)
-	_gafa.Rels.AddRelationship(_a.RelativeFilename(_a.DocTypeSpreadsheet, "", _a.CorePropertiesType, 0), _a.CorePropertiesType)
-	_gafa.Rels.AddRelationship(_a.RelativeFilename(_a.DocTypeSpreadsheet, "", _a.OfficeDocumentType, 0), _a.OfficeDocumentType)
-	_gafa._bfdc.AddRelationship(_a.RelativeFilename(_a.DocTypeSpreadsheet, _a.OfficeDocumentType, _a.StylesType, 0), _a.StylesType)
-	_gafa.ContentTypes = _bcb.NewContentTypes()
-	_gafa.ContentTypes.AddDefault("\u0076\u006d\u006c", _a.VMLDrawingContentType)
-	_gafa.ContentTypes.AddOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.OfficeDocumentType, 0), "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066\u0069\u0063e\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068e\u0065\u0074\u006d\u006c\u002e\u0073\u0068\u0065\u0065\u0074\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
-	_gafa.ContentTypes.AddOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.StylesType, 0), _a.SMLStyleSheetContentType)
-	_gafa.SharedStrings = NewSharedStrings()
-	_gafa.ContentTypes.AddOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.SharedStringsType, 0), _a.SharedStringsContentType)
-	_gafa._bfdc.AddRelationship(_a.RelativeFilename(_a.DocTypeSpreadsheet, _a.OfficeDocumentType, _a.SharedStringsType, 0), _a.SharedStringsType)
-	_gafa._ebegb = map[string]string{}
-	return _gafa
+// SetXSplit sets the column split point
+func (_fedgg SheetView) SetXSplit(v float64) {
+	_fedgg.ensurePane()
+	_fedgg._cdfa.Pane.XSplitAttr = _e.Float64(v)
+}
+func (_fgcf ConditionalFormattingRule) clear() {
+	_fgcf._cdfd.OperatorAttr = _ege.ST_ConditionalFormattingOperatorUnset
+	_fgcf._cdfd.ColorScale = nil
+	_fgcf._cdfd.IconSet = nil
+	_fgcf._cdfd.Formula = nil
 }
 
-// DVCompareType is a comparison type for a data validation rule. This restricts
-// the input format of the cell.
-type DVCompareType byte
+// AddFormatValue adds a format value to be used to determine the cell background.
+func (_dcc ColorScale) AddFormatValue(t _ege.ST_CfvoType, val string) {
+	_cff := _ege.NewCT_Cfvo()
+	_cff.TypeAttr = t
+	_cff.ValAttr = _e.String(val)
+	_dcc._bada.Cfvo = append(_dcc._bada.Cfvo, _cff)
+}
+
+// SetState sets the sheet view state (frozen/split/frozen-split)
+func (_addbb SheetView) SetState(st _ege.ST_PaneState) {
+	_addbb.ensurePane()
+	_addbb._cdfa.Pane.StateAttr = st
+}
+
+// RichText is a container for the rich text within a cell. It's similar to a
+// paragaraph for a document, except a cell can only contain one rich text item.
+type RichText struct{ _dbaa *_ege.CT_Rst }
+
+func (_addg Fill) Index() uint32 {
+	if _addg._facb == nil {
+		return 0
+	}
+	for _ccab, _gab := range _addg._facb.Fill {
+		if _addg._bgdb == _gab {
+			return uint32(_ccab)
+		}
+	}
+	return 0
+}
+
+// Save writes the workbook out to a writer in the zipped xlsx format.
+func (_dbga *Workbook) Save(w _bg.Writer) error {
+	_gbfe := _bc.NewWriter(w)
+	defer _gbfe.Close()
+	_eeac := _e.DocTypeSpreadsheet
+	if _bgfc := _db.MarshalXML(_gbfe, _e.BaseRelsFilename, _dbga.Rels.X()); _bgfc != nil {
+		return _bgfc
+	}
+	if _ffdgd := _db.MarshalXMLByType(_gbfe, _eeac, _e.ExtendedPropertiesType, _dbga.AppProperties.X()); _ffdgd != nil {
+		return _ffdgd
+	}
+	if _dac := _db.MarshalXMLByType(_gbfe, _eeac, _e.CorePropertiesType, _dbga.CoreProperties.X()); _dac != nil {
+		return _dac
+	}
+	_adfe := _e.AbsoluteFilename(_eeac, _e.OfficeDocumentType, 0)
+	if _ccec := _db.MarshalXML(_gbfe, _adfe, _dbga._aadd); _ccec != nil {
+		return _ccec
+	}
+	if _cddc := _db.MarshalXML(_gbfe, _db.RelationsPathFor(_adfe), _dbga._ceee.X()); _cddc != nil {
+		return _cddc
+	}
+	if _bfaga := _db.MarshalXMLByType(_gbfe, _eeac, _e.StylesType, _dbga.StyleSheet.X()); _bfaga != nil {
+		return _bfaga
+	}
+	for _ddfb, _bfab := range _dbga._bfag {
+		if _fcea := _db.MarshalXMLByTypeIndex(_gbfe, _eeac, _e.ThemeType, _ddfb+1, _bfab); _fcea != nil {
+			return _fcea
+		}
+	}
+	for _dagec, _ggfg := range _dbga._gbed {
+		_ggfg.Dimension.RefAttr = Sheet{_dbga, nil, _ggfg}.Extents()
+		_gcfc := _e.AbsoluteFilename(_eeac, _e.WorksheetType, _dagec+1)
+		_db.MarshalXML(_gbfe, _gcfc, _ggfg)
+		_db.MarshalXML(_gbfe, _db.RelationsPathFor(_gcfc), _dbga._abeb[_dagec].X())
+	}
+	if _face := _db.MarshalXMLByType(_gbfe, _eeac, _e.SharedStringsType, _dbga.SharedStrings.X()); _face != nil {
+		return _face
+	}
+	if _dbga.CustomProperties.X() != nil {
+		if _eegbf := _db.MarshalXMLByType(_gbfe, _eeac, _e.CustomPropertiesType, _dbga.CustomProperties.X()); _eegbf != nil {
+			return _eegbf
+		}
+	}
+	if _dbga.Thumbnail != nil {
+		_ddgg := _e.AbsoluteFilename(_eeac, _e.ThumbnailType, 0)
+		_ceag, _gedca := _gbfe.Create(_ddgg)
+		if _gedca != nil {
+			return _gedca
+		}
+		if _bcdg := _f.Encode(_ceag, _dbga.Thumbnail, nil); _bcdg != nil {
+			return _bcdg
+		}
+	}
+	for _acec, _bdbca := range _dbga._fbaf {
+		_afdd := _e.AbsoluteFilename(_eeac, _e.ChartType, _acec+1)
+		_db.MarshalXML(_gbfe, _afdd, _bdbca)
+	}
+	for _fdgba, _ggdc := range _dbga._fcbbc {
+		_eddb := _e.AbsoluteFilename(_eeac, _e.TableType, _fdgba+1)
+		_db.MarshalXML(_gbfe, _eddb, _ggdc)
+	}
+	for _fgaef, _cfaac := range _dbga._caea {
+		_bcce := _e.AbsoluteFilename(_eeac, _e.DrawingType, _fgaef+1)
+		_db.MarshalXML(_gbfe, _bcce, _cfaac)
+		if !_dbga._gbbbb[_fgaef].IsEmpty() {
+			_db.MarshalXML(_gbfe, _db.RelationsPathFor(_bcce), _dbga._gbbbb[_fgaef].X())
+		}
+	}
+	for _begfa, _gdfgd := range _dbga._edbcf {
+		_db.MarshalXML(_gbfe, _e.AbsoluteFilename(_eeac, _e.VMLDrawingType, _begfa+1), _gdfgd)
+	}
+	for _bfd, _bbd := range _dbga.Images {
+		if _gfdfc := _egb.AddImageToZip(_gbfe, _bbd, _bfd+1, _e.DocTypeSpreadsheet); _gfdfc != nil {
+			return _gfdfc
+		}
+	}
+	if _daaff := _db.MarshalXML(_gbfe, _e.ContentTypesFilename, _dbga.ContentTypes.X()); _daaff != nil {
+		return _daaff
+	}
+	for _defe, _dfe := range _dbga._gafdb {
+		if _dfe == nil {
+			continue
+		}
+		_db.MarshalXML(_gbfe, _e.AbsoluteFilename(_eeac, _e.CommentsType, _defe+1), _dfe)
+	}
+	if _cfdge := _dbga.WriteExtraFiles(_gbfe); _cfdge != nil {
+		return _cfdge
+	}
+	return _gbfe.Close()
+}
+
+// SetProtectedAndHidden sets protected and hidden for given cellStyle
+func (_ddd CellStyle) SetProtection(protected bool, hidden bool) {
+	_ddd._ceca.Protection = &_ege.CT_CellProtection{LockedAttr: &protected, HiddenAttr: &hidden}
+}
+
+// SetRowOffset sets a column offset in absolute distance.
+func (_eed CellMarker) SetRowOffset(m _ga.Distance) {
+	_eed._cgf.RowOff.ST_CoordinateUnqualified = _e.Int64(int64(m / _ga.EMU))
+}
+
+// CopySheetByName copies the existing sheet with the name `name` and puts its copy with the name `copiedSheetName`.
+func (_fgac *Workbook) CopySheetByName(name, copiedSheetName string) (Sheet, error) {
+	_edff := -1
+	for _cgef, _bcgba := range _fgac.Sheets() {
+		if name == _bcgba.Name() {
+			_edff = _cgef
+			break
+		}
+	}
+	if _edff == -1 {
+		return Sheet{}, ErrorNotFound
+	}
+	return _fgac.CopySheet(_edff, copiedSheetName)
+}
+
+// X returns the inner wrapped XML type.
+func (_dgfb IconScale) X() *_ege.CT_IconSet { return _dgfb._aggb }
+func (_befg *Sheet) updateAfterRemove(_afb uint32, _gccg _cf.UpdateAction) error {
+	_gcba := _befg.Name()
+	_fgaf := &_cf.UpdateQuery{UpdateType: _gccg, ColumnIdx: _afb, SheetToUpdate: _gcba}
+	for _, _fafcf := range _befg._geaf.Sheets() {
+		_fgaf.UpdateCurrentSheet = _gcba == _fafcf.Name()
+		for _, _gddd := range _fafcf.Rows() {
+			for _, _ccdc := range _gddd.Cells() {
+				if _ccdc.X().F != nil {
+					_agde := _ccdc.X().F.Content
+					_aeg := _ce.ParseString(_agde)
+					if _aeg == nil {
+						_ccdc.SetError("\u0023\u0052\u0045F\u0021")
+					} else {
+						_cgeg := _aeg.Update(_fgaf)
+						_ccdc.X().F.Content = _eg.Sprintf("\u003d\u0025\u0073", _cgeg.String())
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Uses1904Dates returns true if the the workbook uses dates relative to
+// 1 Jan 1904. This is uncommon.
+func (_fgfdc *Workbook) Uses1904Dates() bool {
+	if _fgfdc._aadd.WorkbookPr == nil || _fgfdc._aadd.WorkbookPr.Date1904Attr == nil {
+		return false
+	}
+	return *_fgfdc._aadd.WorkbookPr.Date1904Attr
+}
 
 // AddRow adds a new row to a sheet.  You can mix this with numbered rows,
 // however it will get confusing. You should prefer to use either automatically
 // numbered rows with AddRow or manually numbered rows with Row/AddNumberedRow
-func (_becfd *Sheet) AddRow() Row {
-	_ffba := uint32(0)
-	_ecba := uint32(len(_becfd._eage.SheetData.Row))
-	if _ecba > 0 && _becfd._eage.SheetData.Row[_ecba-1].RAttr != nil && *_becfd._eage.SheetData.Row[_ecba-1].RAttr == _ecba {
-		return _becfd.addNumberedRowFast(_ecba + 1)
+func (_efgc *Sheet) AddRow() Row {
+	_bafa := uint32(0)
+	_gbab := uint32(len(_efgc._eaa.SheetData.Row))
+	if _gbab > 0 && _efgc._eaa.SheetData.Row[_gbab-1].RAttr != nil && *_efgc._eaa.SheetData.Row[_gbab-1].RAttr == _gbab {
+		return _efgc.addNumberedRowFast(_gbab + 1)
 	}
-	for _, _eafb := range _becfd._eage.SheetData.Row {
-		if _eafb.RAttr != nil && *_eafb.RAttr > _ffba {
-			_ffba = *_eafb.RAttr
+	for _, _fbdg := range _efgc._eaa.SheetData.Row {
+		if _fbdg.RAttr != nil && *_fbdg.RAttr > _bafa {
+			_bafa = *_fbdg.RAttr
 		}
 	}
-	return _becfd.AddNumberedRow(_ffba + 1)
+	return _efgc.AddNumberedRow(_bafa + 1)
+}
+func (_bbba *Sheet) slideCellsLeft(_gfaa []*_ege.CT_Cell) []*_ege.CT_Cell {
+	for _, _efcc := range _gfaa {
+		_acbc, _ffae := _ba.ParseCellReference(*_efcc.RAttr)
+		if _ffae != nil {
+			return _gfaa
+		}
+		_efdb := _acbc.ColumnIdx - 1
+		_ffab := _ba.IndexToColumn(_efdb) + _eg.Sprintf("\u0025\u0064", _acbc.RowIdx)
+		_efcc.RAttr = &_ffab
+	}
+	return _gfaa
+}
+
+// IsBool returns true if the cell boolean value.
+func (_gbe *evalContext) IsBool(cellRef string) bool { return _gbe._aac.Cell(cellRef).IsBool() }
+
+// RichTextRun is a segment of text within a cell that is directly formatted.
+type RichTextRun struct{ _cebg *_ege.CT_RElt }
+
+// SetFont sets the font name for a rich text run.
+func (_afcc RichTextRun) SetFont(s string) {
+	_afcc.ensureRpr()
+	_afcc._cebg.RPr.RFont = _ege.NewCT_FontName()
+	_afcc._cebg.RPr.RFont.ValAttr = s
 }
 
 // X returns the inner wrapped XML type.
-func (_dabb SheetView) X() *_fb.CT_SheetView { return _dabb._ccfb }
-func (_ccfbd *Workbook) ensureSharedStringsRelationships() {
-	_cfgc := false
-	for _, _efdb := range _ccfbd.ContentTypes.X().Override {
-		if _efdb.ContentTypeAttr == _a.SharedStringsContentType {
-			_cfgc = true
-			break
+func (_fece Drawing) X() *_dbg.WsDr { return _fece._cffa }
+
+// SetStyle sets the cell style for an entire column.
+func (_dcd Column) SetStyle(cs CellStyle) { _dcd._ceef.StyleAttr = _e.Uint32(cs.Index()) }
+
+// X returns the inner wrapped XML type.
+func (_gcg DataValidation) X() *_ege.CT_DataValidation { return _gcg._faa }
+
+// ValidateWithPath validates the sheet passing path informaton for a better
+// error message
+func (_gggb Sheet) ValidateWithPath(path string) error { return _gggb._eaa.ValidateWithPath(path) }
+
+// MakeComments constructs a new Comments wrapper.
+func MakeComments(w *Workbook, x *_ege.Comments) Comments { return Comments{w, x} }
+
+// PasswordHash returns the password hash for a workbook using the modified
+// spreadsheetML password hash that is compatible with Excel.
+func PasswordHash(s string) string {
+	_acad := uint16(0)
+	if len(s) > 0 {
+		for _edgd := len(s) - 1; _edgd >= 0; _edgd-- {
+			_ecc := s[_edgd]
+			_acad = ((_acad >> 14) & 0x01) | ((_acad << 1) & 0x7fff)
+			_acad ^= uint16(_ecc)
+		}
+		_acad = ((_acad >> 14) & 0x01) | ((_acad << 1) & 0x7fff)
+		_acad ^= uint16(len(s))
+		_acad ^= (0x8000 | ('N' << 8) | 'K')
+	}
+	return _eg.Sprintf("\u0025\u0030\u0034\u0058", uint64(_acad))
+}
+
+// SetShowRuler controls the visibility of the ruler
+func (_gabf SheetView) SetShowRuler(b bool) {
+	if !b {
+		_gabf._cdfa.ShowRulerAttr = _e.Bool(false)
+	} else {
+		_gabf._cdfa.ShowRulerAttr = nil
+	}
+}
+
+// Fonts returns the list of fonts defined in the stylesheet.
+func (_bcec StyleSheet) Fonts() []Font {
+	_efbd := []Font{}
+	for _, _fgca := range _bcec._eebcg.Fonts.Font {
+		_efbd = append(_efbd, Font{_fgca, _bcec._eebcg})
+	}
+	return _efbd
+}
+func _eae(_bbf _c.Time) _c.Time {
+	_bbf = _bbf.Local()
+	return _c.Date(_bbf.Year(), _bbf.Month(), _bbf.Day(), _bbf.Hour(), _bbf.Minute(), _bbf.Second(), _bbf.Nanosecond(), _c.UTC)
+}
+func (_ddea PatternFill) ClearFgColor() { _ddea._gbec.FgColor = nil }
+
+// X returns the inner wrapped XML type.
+func (_fcec RichTextRun) X() *_ege.CT_RElt { return _fcec._cebg }
+
+// AddSheet adds a new sheet to a workbook.
+func (_egfb *Workbook) AddSheet() Sheet {
+	_dbdff := _ege.NewCT_Sheet()
+	_dbdff.SheetIdAttr = 1
+	for _, _ddbd := range _egfb._aadd.Sheets.Sheet {
+		if _dbdff.SheetIdAttr <= _ddbd.SheetIdAttr {
+			_dbdff.SheetIdAttr = _ddbd.SheetIdAttr + 1
 		}
 	}
-	if !_cfgc {
-		_ccfbd.ContentTypes.AddOverride(_dfae, _a.SharedStringsContentType)
+	_egfb._aadd.Sheets.Sheet = append(_egfb._aadd.Sheets.Sheet, _dbdff)
+	_dbdff.NameAttr = _eg.Sprintf("\u0053\u0068\u0065\u0065\u0074\u0020\u0025\u0064", _dbdff.SheetIdAttr)
+	_ffac := _ege.NewWorksheet()
+	_ffac.Dimension = _ege.NewCT_SheetDimension()
+	_ffac.Dimension.RefAttr = "\u0041\u0031"
+	_egfb._gbed = append(_egfb._gbed, _ffac)
+	_fgcc := _egb.NewRelationships()
+	_egfb._abeb = append(_egfb._abeb, _fgcc)
+	_ffac.SheetData = _ege.NewCT_SheetData()
+	_egfb._gafdb = append(_egfb._gafdb, nil)
+	_fbec := _e.DocTypeSpreadsheet
+	_fdabb := _egfb._ceee.AddAutoRelationship(_fbec, _e.OfficeDocumentType, len(_egfb._aadd.Sheets.Sheet), _e.WorksheetType)
+	_dbdff.IdAttr = _fdabb.ID()
+	_egfb.ContentTypes.AddOverride(_e.AbsoluteFilename(_fbec, _e.WorksheetContentType, len(_egfb._aadd.Sheets.Sheet)), _e.WorksheetContentType)
+	return Sheet{_egfb, _dbdff, _ffac}
+}
+
+// X returns the inner wrapped XML type.
+func (_aggc DifferentialStyle) X() *_ege.CT_Dxf { return _aggc._ccbd }
+
+// X returns the inner wrapped XML type.
+func (_bfg Comments) X() *_ege.Comments { return _bfg._abcb }
+
+// SetBold causes the text to be displayed in bold.
+func (_egbc RichTextRun) SetBold(b bool) {
+	_egbc.ensureRpr()
+	_egbc._cebg.RPr.B = _ege.NewCT_BooleanProperty()
+	_egbc._cebg.RPr.B.ValAttr = _e.Bool(b)
+}
+
+type MergedCell struct {
+	_cfbd  *Workbook
+	_dbfg  *Sheet
+	_ggbdc *_ege.CT_MergeCell
+}
+
+func (_dedd Cell) getFormat() string {
+	if _dedd._be.SAttr == nil {
+		return "\u0047e\u006e\u0065\u0072\u0061\u006c"
 	}
-	_cdee := false
-	for _, _fgeac := range _ccfbd._bfdc.Relationships() {
-		if _fgeac.X().TargetAttr == _beabd {
-			_cdee = true
-			break
-		}
+	_efb := *_dedd._be.SAttr
+	_cdbc := _dedd._cdb.StyleSheet.GetCellStyle(_efb)
+	_cfb := _dedd._cdb.StyleSheet.GetNumberFormat(_cdbc.NumberFormat())
+	return _cfb.GetFormat()
+}
+
+// Row returns the row of the cell marker.
+func (_gcec CellMarker) Row() int32 { return _gcec._cgf.Row }
+
+// Sheet is a single sheet within a workbook.
+type Sheet struct {
+	_geaf *Workbook
+	_edab *_ege.CT_Sheet
+	_eaa  *_ege.Worksheet
+}
+
+func (_ded Border) SetTop(style _ege.ST_BorderStyle, c _afd.Color) {
+	if _ded._ac.Top == nil {
+		_ded._ac.Top = _ege.NewCT_BorderPr()
 	}
-	if !_cdee {
-		_ccfbd._bfdc.AddRelationship(_beabd, _a.SharedStringsType)
-	}
+	_ded._ac.Top.Color = _ege.NewCT_Color()
+	_ded._ac.Top.Color.RgbAttr = c.AsRGBAString()
+	_ded._ac.Top.StyleAttr = style
+}
+func (_efe PatternFill) X() *_ege.CT_PatternFill { return _efe._gbec }
+
+// X returns the inner wrapped XML type.
+func (_acga NumberFormat) X() *_ege.CT_NumFmt { return _acga._cecf }
+
+// DVCompareOp is a comparison operator for a data validation rule.
+type DVCompareOp byte
+
+// SetNumberWithStyle sets a number and applies a standard format to the cell.
+func (_bagc Cell) SetNumberWithStyle(v float64, f StandardFormat) {
+	_bagc.SetNumber(v)
+	_bagc.SetStyle(_bagc._cdb.StyleSheet.GetOrCreateStandardNumberFormat(f))
 }
 
-// LastRow returns the name of last row which contains data in range of context sheet's given columns.
-func (_cbce *evalContext) LastRow(col string) int {
-	_gcab := _cbce._beee
-	_bbbe := int(_db.ColumnToIndex(col))
-	_aac := 1
-	for _, _fdd := range _gcab._eage.SheetData.Row {
-		if _fdd.RAttr != nil {
-			_fbb := Row{_gcab._gccb, _gcab, _fdd}
-			_afd := len(_fbb.Cells())
-			if _afd > _bbbe {
-				_aac = int(_fbb.RowNumber())
-			}
-		}
-	}
-	return _aac
-}
+// TwoCellAnchor is an anchor that is attached to a top-left cell with a fixed
+// width/height in cells.
+type TwoCellAnchor struct{ _fdab *_dbg.CT_TwoCellAnchor }
 
-// SetCellReference sets the cell reference within a sheet that a comment refers
-// to (e.g. "A1")
-func (_fdf Comment) SetCellReference(cellRef string) { _fdf._gbbd.RefAttr = cellRef }
-
-// SetHeightCells is a no-op.
-func (_ded AbsoluteAnchor) SetHeightCells(int32) {}
-
-// Extents returns the sheet extents in the form "A1:B15". This requires
-// scanning the entire sheet.
-func (_adcg Sheet) Extents() string {
-	_gbda, _cee, _fcga, _afe := _adcg.ExtentsIndex()
-	return _bf.Sprintf("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d", _gbda, _cee, _fcga, _afe)
-}
-func (_egc PatternFill) X() *_fb.CT_PatternFill { return _egc._fba }
-
-// SetType sets the type of the rule.
-func (_gaa ConditionalFormattingRule) SetType(t _fb.ST_CfType) { _gaa._agd.TypeAttr = t }
-
-type Fills struct{ _fdaf *_fb.CT_Fills }
-
-// SetReference sets the regin of cells that the merged cell applies to.
-func (_eddg MergedCell) SetReference(ref string) { _eddg._degf.RefAttr = ref }
-
-// DataValidation controls cell validation
-type DataValidation struct{ _def *_fb.CT_DataValidation }
-
-// CopySheetByName copies the existing sheet with the name `name` and puts its copy with the name `copiedSheetName`.
-func (_ceabg *Workbook) CopySheetByName(name, copiedSheetName string) (Sheet, error) {
-	_ccae := -1
-	for _feegc, _feaag := range _ceabg.Sheets() {
-		if name == _feaag.Name() {
-			_ccae = _feegc
-			break
-		}
-	}
-	if _ccae == -1 {
-		return Sheet{}, ErrorNotFound
-	}
-	return _ceabg.CopySheet(_ccae, copiedSheetName)
-}
-func (_ccge StyleSheet) GetCellStyle(id uint32) CellStyle {
-	for _fbged, _caee := range _ccge._cfdc.CellXfs.Xf {
-		if uint32(_fbged) == id {
-			return CellStyle{_ccge._defd, _caee, _ccge._cfdc.CellXfs}
-		}
-	}
-	return CellStyle{}
-}
-
-// SetAuthor sets the author of the comment. If the comment body contains the
-// author's name (as is the case with Excel and Comments.AddCommentWithStyle, it
-// will not be changed).  This method only changes the metadata author of the
-// comment.
-func (_feg Comment) SetAuthor(author string) {
-	_feg._gbbd.AuthorIdAttr = Comments{_feg._dcf, _feg._bed}.getOrCreateAuthor(author)
-}
-func (_bgbd *Sheet) setShared(_aff string, _eeg, _bbde _db.CellReference, _aeee string) {
-	_cae := _bgbd.FormulaContext()
-	_geabf := _fa.NewEvaluator()
-	for _bddec := _eeg.RowIdx; _bddec <= _bbde.RowIdx; _bddec++ {
-		for _cfaf := _eeg.ColumnIdx; _cfaf <= _bbde.ColumnIdx; _cfaf++ {
-			_gdde := _bddec - _eeg.RowIdx
-			_cfd := _cfaf - _eeg.ColumnIdx
-			_cae.SetOffset(_cfd, _gdde)
-			_efad := _geabf.Eval(_cae, _aeee)
-			_fab := _bf.Sprintf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_cfaf), _bddec)
-			_ffge := _bgbd.Cell(_fab)
-			if _efad.Type == _fa.ResultTypeNumber {
-				_ffge.X().TAttr = _fb.ST_CellTypeN
-			} else {
-				_ffge.X().TAttr = _fb.ST_CellTypeInlineStr
-			}
-			_ffge.X().V = _a.String(_efad.Value())
-		}
-	}
-	_ = _geabf
-	_ = _cae
-}
-
-// ClearNumberFormat removes any number formatting from the style.
-func (_ffe CellStyle) ClearNumberFormat() {
-	_ffe._cfc.NumFmtIdAttr = nil
-	_ffe._cfc.ApplyNumberFormatAttr = nil
-}
-
-// CellStyle is a formatting style for a cell. CellStyles are spreadsheet global
-// and can be applied to cells across sheets.
-type CellStyle struct {
-	_bcd *Workbook
-	_cfc *_fb.CT_Xf
-	_cba *_fb.CT_CellXfs
-}
-
-// GetValueAsTime retrieves the cell's value as a time.  There is no difference
-// in SpreadsheetML between a time/date cell other than formatting, and that
-// typically a date cell won't have a fractional component. GetValueAsTime will
-// work for date cells as well.
-func (_faf Cell) GetValueAsTime() (_bg.Time, error) {
-	if _faf._cga.TAttr != _fb.ST_CellTypeUnset {
-		return _bg.Time{}, _ad.New("\u0063e\u006c\u006c\u0020\u0074y\u0070\u0065\u0020\u0073\u0068o\u0075l\u0064 \u0062\u0065\u0020\u0075\u006e\u0073\u0065t")
-	}
-	if _faf._cga.V == nil {
-		return _bg.Time{}, _ad.New("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065")
-	}
-	_geac, _, _fcd := _df.ParseFloat(*_faf._cga.V, 10, 128, _df.ToNearestEven)
-	if _fcd != nil {
-		return _bg.Time{}, _fcd
-	}
-	_ccf := new(_df.Float)
-	_ccf.SetUint64(uint64(24 * _bg.Hour))
-	_geac.Mul(_geac, _ccf)
-	_dae, _ := _geac.Uint64()
-	_dagf := _faf._ea.Epoch().Add(_bg.Duration(_dae))
-	return _ccb(_dagf), nil
-}
-
-// SetRange sets the range that contains the possible values. This is incompatible with SetValues.
-func (_dbdg DataValidationList) SetRange(cellRange string) {
-	_dbdg._beff.Formula1 = _a.String(cellRange)
-	_dbdg._beff.Formula2 = _a.String("\u0030")
-}
-
-// AddFormatValue adds a format value (databars require two).
-func (_beb DataBarScale) AddFormatValue(t _fb.ST_CfvoType, val string) {
-	_fbe := _fb.NewCT_Cfvo()
-	_fbe.TypeAttr = t
-	_fbe.ValAttr = _a.String(val)
-	_beb._efcf.Cfvo = append(_beb._efcf.Cfvo, _fbe)
-}
-
-// DataValidationList is just a view on a DataValidation configured as a list.
-// It presents a drop-down combo box for spreadsheet users to select values. The
-// contents of the dropdown can either pull from a rang eof cells (SetRange) or
-// specified directly (SetValues).
-type DataValidationList struct{ _beff *_fb.CT_DataValidation }
-
-// RowNumber returns the row number (1-N), or zero if it is unset.
-func (_bfc Row) RowNumber() uint32 {
-	if _bfc._cbge.RAttr != nil {
-		return *_bfc._cbge.RAttr
-	}
-	return 0
-}
-
-// ClearProtection clears all workbook protections.
-func (_gegf *Workbook) ClearProtection() { _gegf._feeg.WorkbookProtection = nil }
+var _fdgb = false
 
 // Column represents a column within a sheet. It's only used for formatting
 // purposes, so it's possible to construct a sheet without configuring columns.
-type Column struct{ _abeb *_fb.CT_Col }
+type Column struct{ _ceef *_ege.CT_Col }
 
-// Open opens and reads a workbook from a file (.xlsx).
-func Open(filename string) (*Workbook, error) {
-	_cegga, _eefb := _d.Open(filename)
-	if _eefb != nil {
-		return nil, _bf.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _eefb)
-	}
-	defer _cegga.Close()
-	_efda, _eefb := _d.Stat(filename)
-	if _eefb != nil {
-		return nil, _bf.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _eefb)
-	}
-	_ebea, _eefb := Read(_cegga, _efda.Size())
-	if _eefb != nil {
-		return nil, _eefb
-	}
-	_aba, _ := _be.Abs(_be.Dir(filename))
-	_ebea._adef = _be.Join(_aba, filename)
-	return _ebea, nil
+// Comment is a single comment within a sheet.
+type Comment struct {
+	_fad *Workbook
+	_ecf *_ege.CT_Comment
+	_ggb *_ege.Comments
 }
 
-// SetPasswordHash sets the password hash to the input.
-func (_bgba WorkbookProtection) SetPasswordHash(pwHash string) {
-	_bgba._acac.WorkbookPasswordAttr = _a.String(pwHash)
+// X returns the inner wrapped XML type.
+func (_ecbc DefinedName) X() *_ege.CT_DefinedName { return _ecbc._bgf }
+func (_dde Cell) getLabelPrefix() string {
+	if _dde._be.SAttr == nil {
+		return ""
+	}
+	_fdf := *_dde._be.SAttr
+	_cafa := _dde._cdb.StyleSheet.GetCellStyle(_fdf)
+	switch _cafa._ceca.Alignment.HorizontalAttr {
+	case _ege.ST_HorizontalAlignmentLeft:
+		return "\u0027"
+	case _ege.ST_HorizontalAlignmentRight:
+		return "\u0022"
+	case _ege.ST_HorizontalAlignmentCenter:
+		return "\u005e"
+	case _ege.ST_HorizontalAlignmentFill:
+		return "\u005c"
+	default:
+		return ""
+	}
 }
 
-const (
-	DVCompareOpEqual        = DVCompareOp(_fb.ST_DataValidationOperatorEqual)
-	DVCompareOpBetween      = DVCompareOp(_fb.ST_DataValidationOperatorBetween)
-	DVCompareOpNotBetween   = DVCompareOp(_fb.ST_DataValidationOperatorNotBetween)
-	DVCompareOpNotEqual     = DVCompareOp(_fb.ST_DataValidationOperatorNotEqual)
-	DVCompareOpGreater      = DVCompareOp(_fb.ST_DataValidationOperatorGreaterThan)
-	DVCompareOpGreaterEqual = DVCompareOp(_fb.ST_DataValidationOperatorGreaterThanOrEqual)
-	DVCompareOpLess         = DVCompareOp(_fb.ST_DataValidationOperatorLessThan)
-	DVCompareOpLessEqual    = DVCompareOp(_fb.ST_DataValidationOperatorLessThanOrEqual)
-)
+const _eaad = "\u0053\u006fr\u0074\u004f\u0072\u0064e\u0072\u0041s\u0063\u0065\u006e\u0064\u0069\u006e\u0067\u0053o\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0044\u0065\u0073\u0063\u0065n\u0064\u0069\u006e\u0067"
 
-// GetBorder gets a Border from a cell style.
-func (_dfdg CellStyle) GetBorder() *_fb.CT_Border {
-	if _efd := _dfdg._cfc.BorderIdAttr; _efd != nil {
-		_baca := _dfdg._bcd.StyleSheet.Borders()
-		if int(*_efd) < len(_baca) {
-			return _baca[int(*_efd)].X()
+// SetRange sets the cell or range of cells that the validation should apply to.
+// It can be a single cell (e.g. "A1") or a range of cells (e.g. "A1:B5")
+func (_ece DataValidation) SetRange(cellRange string) { _ece._faa.SqrefAttr = _ege.ST_Sqref{cellRange} }
+func (_gafg *Sheet) setArray(_fabc string, _afe _ce.Result) error {
+	_gafc, _dgad := _ba.ParseCellReference(_fabc)
+	if _dgad != nil {
+		return _dgad
+	}
+	for _dgbb, _eagc := range _afe.ValueArray {
+		_gcce := _gafg.Row(_gafc.RowIdx + uint32(_dgbb))
+		for _bafc, _dcbcg := range _eagc {
+			_aebb := _gcce.Cell(_ba.IndexToColumn(_gafc.ColumnIdx + uint32(_bafc)))
+			if _dcbcg.Type != _ce.ResultTypeEmpty {
+				if _dcbcg.IsBoolean {
+					_aebb.SetBool(_dcbcg.ValueNumber != 0)
+				} else {
+					_aebb.SetCachedFormulaResult(_dcbcg.String())
+				}
+			}
 		}
 	}
 	return nil
 }
 
+// HasFormula returns true if the cell contains formula.
+func (_fabe *evalContext) HasFormula(cellRef string) bool {
+	return _fabe._aac.Cell(cellRef).HasFormula()
+}
+func (_gacfc *Sheet) getAllCellsInFormulaArrays(_dbcfe bool) (map[string]bool, error) {
+	_egbaa := _ce.NewEvaluator()
+	_dgcg := _gacfc.FormulaContext()
+	_gbcec := map[string]bool{}
+	for _, _ggea := range _gacfc.Rows() {
+		for _, _ecba := range _ggea.Cells() {
+			if _ecba.X().F != nil {
+				_fbab := _ecba.X().F.Content
+				if _ecba.X().F.TAttr == _ege.ST_CellFormulaTypeArray {
+					_deaec := _egbaa.Eval(_dgcg, _fbab).AsString()
+					if _deaec.Type == _ce.ResultTypeError {
+						_af.Log.Debug("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073", _fbab, _deaec.ErrorMessage)
+						_ecba.X().V = nil
+					}
+					if _deaec.Type == _ce.ResultTypeArray {
+						_ggbe, _dgedb := _ba.ParseCellReference(_ecba.Reference())
+						if _dgedb != nil {
+							return map[string]bool{}, _dgedb
+						}
+						if (_dbcfe && len(_deaec.ValueArray) == 1) || (!_dbcfe && len(_deaec.ValueArray[0]) == 1) {
+							continue
+						}
+						for _fafd, _fdbfc := range _deaec.ValueArray {
+							_cccd := _ggbe.RowIdx + uint32(_fafd)
+							for _cadb := range _fdbfc {
+								_dbac := _ba.IndexToColumn(_ggbe.ColumnIdx + uint32(_cadb))
+								_gbcec[_eg.Sprintf("\u0025\u0073\u0025\u0064", _dbac, _cccd)] = true
+							}
+						}
+					} else if _deaec.Type == _ce.ResultTypeList {
+						_deba, _gff := _ba.ParseCellReference(_ecba.Reference())
+						if _gff != nil {
+							return map[string]bool{}, _gff
+						}
+						if _dbcfe || len(_deaec.ValueList) == 1 {
+							continue
+						}
+						_dgeg := _deba.RowIdx
+						for _eebe := range _deaec.ValueList {
+							_badff := _ba.IndexToColumn(_deba.ColumnIdx + uint32(_eebe))
+							_gbcec[_eg.Sprintf("\u0025\u0073\u0025\u0064", _badff, _dgeg)] = true
+						}
+					}
+				}
+			}
+		}
+	}
+	return _gbcec, nil
+}
+
+// SetType sets the type of the rule.
+func (_adb ConditionalFormattingRule) SetType(t _ege.ST_CfType) { _adb._cdfd.TypeAttr = t }
+
+// ClearSheetViews clears the list of sheet views.  This will clear the results
+// of AddView() or SetFrozen.
+func (_fadgd *Sheet) ClearSheetViews() { _fadgd._eaa.SheetViews = nil }
+
+// SetYSplit sets the row split point
+func (_gcbc SheetView) SetYSplit(v float64) {
+	_gcbc.ensurePane()
+	_gcbc._cdfa.Pane.YSplitAttr = _e.Float64(v)
+}
+func (_dfg Cell) getRawSortValue() (string, bool) {
+	if _dfg.HasFormula() {
+		_cbf := _dfg.GetCachedFormulaResult()
+		return _cbf, _de.IsNumber(_cbf)
+	}
+	_badb, _ := _dfg.GetRawValue()
+	return _badb, _de.IsNumber(_badb)
+}
+
+// ClearCachedFormulaResults clears any computed formula values that are stored
+// in the sheet. This may be required if you modify cells that are used as a
+// formula input to force the formulas to be recomputed the next time the sheet
+// is opened in Excel.
+func (_ddcb *Workbook) ClearCachedFormulaResults() {
+	for _, _dcff := range _ddcb.Sheets() {
+		_dcff.ClearCachedFormulaResults()
+	}
+}
+
+// SetOperator sets the operator for the rule.
+func (_aaf ConditionalFormattingRule) SetOperator(t _ege.ST_ConditionalFormattingOperator) {
+	_aaf._cdfd.OperatorAttr = t
+}
+func (_fcb Font) SetSize(size float64) { _fcb._eeea.Sz = []*_ege.CT_FontSize{{ValAttr: size}} }
+
+// GetEpoch returns a workbook's time epoch.
+func (_ebeg *evalContext) GetEpoch() _c.Time { return _ebeg._aac._geaf.Epoch() }
+
+// SetFill applies a fill to a cell style. The fill is referenced by its index
+// so modifying the fill afterward will affect all styles that reference it.
+func (_cba CellStyle) SetFill(f Fill) {
+	_cba._ceca.FillIdAttr = _e.Uint32(f.Index())
+	_cba._ceca.ApplyFillAttr = _e.Bool(true)
+}
+
+// SetValues sets the possible values. This is incompatible with SetRange.
+func (_cdca DataValidationList) SetValues(values []string) {
+	_cdca._fae.Formula1 = _e.String("\u0022" + _fca.Join(values, "\u002c") + "\u0022")
+	_cdca._fae.Formula2 = _e.String("\u0030")
+}
+
+// Wrapped returns true if the cell will wrap text.
+func (_aab CellStyle) Wrapped() bool {
+	if _aab._ceca.Alignment == nil {
+		return false
+	}
+	if _aab._ceca.Alignment.WrapTextAttr == nil {
+		return false
+	}
+	return *_aab._ceca.Alignment.WrapTextAttr
+}
+
+// LastRow returns the name of last row which contains data in range of context sheet's given columns.
+func (_egeb *evalContext) LastRow(col string) int {
+	_eedg := _egeb._aac
+	_dfdf := int(_ba.ColumnToIndex(col))
+	_cbfb := 1
+	for _, _dcf := range _eedg._eaa.SheetData.Row {
+		if _dcf.RAttr != nil {
+			_fec := Row{_eedg._geaf, _eedg, _dcf}
+			_ggba := len(_fec.Cells())
+			if _ggba > _dfdf {
+				_cbfb = int(_fec.RowNumber())
+			}
+		}
+	}
+	return _cbfb
+}
+
+// IsError returns true if the cell is an error type cell.
+func (_cbd Cell) IsError() bool { return _cbd._be.TAttr == _ege.ST_CellTypeE }
+
+// IsEmpty returns true if the cell is empty.
+func (_dc Cell) IsEmpty() bool {
+	return _dc._be.TAttr == _ege.ST_CellTypeUnset && _dc._be.V == nil && _dc._be.F == nil
+}
+
+// BottomRight is a no-op.
+func (_ffgd OneCellAnchor) BottomRight() CellMarker { return CellMarker{} }
+
+type Table struct{ _fgea *_ege.Table }
+
+// ClearProtection clears all workbook protections.
+func (_cadece *Workbook) ClearProtection() { _cadece._aadd.WorkbookProtection = nil }
+
+// AddDefinedName adds a name for a cell or range reference that can be used in
+// formulas and charts.
+func (_egac *Workbook) AddDefinedName(name, ref string) DefinedName {
+	if _egac._aadd.DefinedNames == nil {
+		_egac._aadd.DefinedNames = _ege.NewCT_DefinedNames()
+	}
+	_fceb := _ege.NewCT_DefinedName()
+	_fceb.Content = ref
+	_fceb.NameAttr = name
+	_egac._aadd.DefinedNames.DefinedName = append(_egac._aadd.DefinedNames.DefinedName, _fceb)
+	return DefinedName{_fceb}
+}
+
+// SetPriority sets the rule priority
+func (_cfa ConditionalFormattingRule) SetPriority(p int32) { _cfa._cdfd.PriorityAttr = p }
+
+// SetWidth controls the width of a column.
+func (_gga Column) SetWidth(w _ga.Distance) {
+	_gga._ceef.WidthAttr = _e.Float64(float64(w / _ga.Character))
+}
+
+// GetLocked returns true if the cell is locked.
+func (_dcgd *evalContext) GetLocked(cellRef string) bool { return _dcgd._aac.Cell(cellRef).getLocked() }
+
+// Rows returns all of the rows in a sheet.
+func (_affc *Sheet) Rows() []Row {
+	_egea := []Row{}
+	for _, _cbde := range _affc._eaa.SheetData.Row {
+		_egea = append(_egea, Row{_affc._geaf, _affc, _cbde})
+	}
+	return _egea
+}
+
+// SetText sets the text to be displayed.
+func (_eaec RichTextRun) SetText(s string) { _eaec._cebg.T = s }
+
+// SetCachedFormulaResult sets the cached result of a formula. This is normally
+// not needed but is used internally when expanding an array formula.
+func (_fff Cell) SetCachedFormulaResult(s string) { _fff._be.V = &s }
+
+// SetUnderline controls if the run is underlined.
+func (_daga RichTextRun) SetUnderline(u _ege.ST_UnderlineValues) {
+	_daga.ensureRpr()
+	_daga._cebg.RPr.U = _ege.NewCT_UnderlineProperty()
+	_daga._cebg.RPr.U.ValAttr = u
+}
+
 // RemoveCalcChain removes the cached caculation chain. This is sometimes needed
 // as we don't update it when rows are added/removed.
-func (_deff *Workbook) RemoveCalcChain() {
-	var _acag string
-	for _, _dfac := range _deff._bfdc.Relationships() {
-		if _dfac.Type() == "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0063\u0061\u006c\u0063\u0043\u0068\u0061\u0069\u006e" {
-			_acag = "\u0078\u006c\u002f" + _dfac.Target()
-			_deff._bfdc.Remove(_dfac)
+func (_adaf *Workbook) RemoveCalcChain() {
+	var _adab string
+	for _, _bcgbe := range _adaf._ceee.Relationships() {
+		if _bcgbe.Type() == "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0063\u0061\u006c\u0063\u0043\u0068\u0061\u0069\u006e" {
+			_adab = "\u0078\u006c\u002f" + _bcgbe.Target()
+			_adaf._ceee.Remove(_bcgbe)
 			break
 		}
 	}
-	if _acag == "" {
+	if _adab == "" {
 		return
 	}
-	_deff.ContentTypes.RemoveOverride(_acag)
-	for _fcea, _adcdd := range _deff.ExtraFiles {
-		if _adcdd.ZipPath == _acag {
-			_deff.ExtraFiles[_fcea] = _deff.ExtraFiles[len(_deff.ExtraFiles)-1]
-			_deff.ExtraFiles = _deff.ExtraFiles[:len(_deff.ExtraFiles)-1]
+	_adaf.ContentTypes.RemoveOverride(_adab)
+	for _accfa, _gddf := range _adaf.ExtraFiles {
+		if _gddf.ZipPath == _adab {
+			_adaf.ExtraFiles[_accfa] = _adaf.ExtraFiles[len(_adaf.ExtraFiles)-1]
+			_adaf.ExtraFiles = _adaf.ExtraFiles[:len(_adaf.ExtraFiles)-1]
 			return
 		}
 	}
 }
-func (_eaa Fills) X() *_fb.CT_Fills { return _eaa._fdaf }
 
-// GetFilename returns the filename of the context's workbook.
-func (_gbfa *evalContext) GetFilename() string { return _gbfa._beee._gccb.GetFilename() }
-func (_abbd Cell) getRawSortValue() (string, bool) {
-	if _abbd.HasFormula() {
-		_ggc := _abbd.GetCachedFormulaResult()
-		return _ggc, _e.IsNumber(_ggc)
-	}
-	_agg, _ := _abbd.GetRawValue()
-	return _agg, _e.IsNumber(_agg)
-}
-
-// AddBorder creates a new empty border that can be applied to a cell style.
-func (_cfba StyleSheet) AddBorder() Border {
-	_bdee := _fb.NewCT_Border()
-	_cfba._cfdc.Borders.Border = append(_cfba._cfdc.Borders.Border, _bdee)
-	_cfba._cfdc.Borders.CountAttr = _a.Uint32(uint32(len(_cfba._cfdc.Borders.Border)))
-	return Border{_bdee, _cfba._cfdc.Borders}
-}
-
-// Sheet is a single sheet within a workbook.
-type Sheet struct {
-	_gccb *Workbook
-	_ceab *_fb.CT_Sheet
-	_eage *_fb.Worksheet
-}
-
-// AddDataValidation adds a data validation rule to a sheet.
-func (_caa *Sheet) AddDataValidation() DataValidation {
-	if _caa._eage.DataValidations == nil {
-		_caa._eage.DataValidations = _fb.NewCT_DataValidations()
-	}
-	_deaed := _fb.NewCT_DataValidation()
-	_deaed.ShowErrorMessageAttr = _a.Bool(true)
-	_caa._eage.DataValidations.DataValidation = append(_caa._eage.DataValidations.DataValidation, _deaed)
-	_caa._eage.DataValidations.CountAttr = _a.Uint32(uint32(len(_caa._eage.DataValidations.DataValidation)))
-	return DataValidation{_deaed}
-}
-
-// AddConditionalFormatting adds conditional formatting to the sheet.
-func (_dcfae *Sheet) AddConditionalFormatting(cellRanges []string) ConditionalFormatting {
-	_cdda := _fb.NewCT_ConditionalFormatting()
-	_dcfae._eage.ConditionalFormatting = append(_dcfae._eage.ConditionalFormatting, _cdda)
-	_ggb := make(_fb.ST_Sqref, 0, 0)
-	_cdda.SqrefAttr = &_ggb
-	for _, _fgd := range cellRanges {
-		*_cdda.SqrefAttr = append(*_cdda.SqrefAttr, _fgd)
-	}
-	return ConditionalFormatting{_cdda}
-}
-
-// Author returns the author of the comment
-func (_ebc Comment) Author() string {
-	if _ebc._gbbd.AuthorIdAttr < uint32(len(_ebc._bed.Authors.Author)) {
-		return _ebc._bed.Authors.Author[_ebc._gbbd.AuthorIdAttr]
-	}
-	return ""
-}
-
-// SetShowRuler controls the visibility of the ruler
-func (_ggcb SheetView) SetShowRuler(b bool) {
-	if !b {
-		_ggcb._ccfb.ShowRulerAttr = _a.Bool(false)
-	} else {
-		_ggcb._ccfb.ShowRulerAttr = nil
-	}
-}
-func (_gdagc *Sheet) slideCellsLeft(_gabc []*_fb.CT_Cell) []*_fb.CT_Cell {
-	for _, _bebb := range _gabc {
-		_ffeg, _fcab := _db.ParseCellReference(*_bebb.RAttr)
-		if _fcab != nil {
-			return _gabc
-		}
-		_fdfe := _ffeg.ColumnIdx - 1
-		_bfgbe := _db.IndexToColumn(_fdfe) + _bf.Sprintf("\u0025\u0064", _ffeg.RowIdx)
-		_bebb.RAttr = &_bfgbe
-	}
-	return _gabc
-}
-
-// SetWidth controls the width of a column.
-func (_bge Column) SetWidth(w _f.Distance) {
-	_bge._abeb.WidthAttr = _a.Float64(float64(w / _f.Character))
-}
-
-// Reference returns the cell reference (e.g. "A4"). This is not required,
-// however both gooffice and Excel will always set it.
-func (_dc Cell) Reference() string {
-	if _dc._cga.RAttr != nil {
-		return *_dc._cga.RAttr
-	}
-	return ""
-}
-
-// SetHeight sets the row height in points.
-func (_fgf Row) SetHeight(d _f.Distance) {
-	_fgf._cbge.HtAttr = _a.Float64(float64(d))
-	_fgf._cbge.CustomHeightAttr = _a.Bool(true)
-}
-func _bcef() *_fg.CT_TwoCellAnchor {
-	_gdgc := _fg.NewCT_TwoCellAnchor()
-	_gdgc.EditAsAttr = _fg.ST_EditAsOneCell
-	_gdgc.From.Col = 5
-	_gdgc.From.Row = 0
-	_gdgc.From.ColOff.ST_CoordinateUnqualified = _a.Int64(0)
-	_gdgc.From.RowOff.ST_CoordinateUnqualified = _a.Int64(0)
-	_gdgc.To.Col = 10
-	_gdgc.To.Row = 20
-	_gdgc.To.ColOff.ST_CoordinateUnqualified = _a.Int64(0)
-	_gdgc.To.RowOff.ST_CoordinateUnqualified = _a.Int64(0)
-	return _gdgc
-}
-
-// CopySheet copies the existing sheet at index `ind` and puts its copy with the name `copiedSheetName`.
-func (_beba *Workbook) CopySheet(ind int, copiedSheetName string) (Sheet, error) {
-	if _beba.SheetCount() <= ind {
-		return Sheet{}, ErrorNotFound
-	}
-	var _ggcga _bcb.Relationship
-	for _, _gfad := range _beba._bfdc.Relationships() {
-		if _gfad.ID() == _beba._feeg.Sheets.Sheet[ind].IdAttr {
-			var _feaa bool
-			if _ggcga, _feaa = _beba._bfdc.CopyRelationship(_gfad.ID()); !_feaa {
-				return Sheet{}, ErrorNotFound
-			}
-			break
-		}
-	}
-	_beba.ContentTypes.CopyOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.WorksheetContentType, ind+1), _a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.WorksheetContentType, len(_beba.ContentTypes.X().Override)))
-	_cfbb := *_beba._dcfb[ind]
-	_beba._dcfb = append(_beba._dcfb, &_cfbb)
-	var _fbccd uint32 = 0
-	for _, _cbe := range _beba._feeg.Sheets.Sheet {
-		if _cbe.SheetIdAttr > _fbccd {
-			_fbccd = _cbe.SheetIdAttr
-		}
-	}
-	_fbccd++
-	_cdg := *_beba._feeg.Sheets.Sheet[ind]
-	_cdg.IdAttr = _ggcga.ID()
-	_cdg.NameAttr = copiedSheetName
-	_cdg.SheetIdAttr = _fbccd
-	_beba._feeg.Sheets.Sheet = append(_beba._feeg.Sheets.Sheet, &_cdg)
-	_cegd := _bcb.NewRelationshipsCopy(_beba._bbab[ind])
-	_beba._bbab = append(_beba._bbab, _cegd)
-	_cegce := _beba._efcda[ind]
-	if _cegce == nil {
-		_beba._efcda = append(_beba._efcda, nil)
-	} else {
-		_afae := *_cegce
-		_beba._efcda = append(_beba._efcda, &_afae)
-	}
-	_gbbb := Sheet{_beba, &_cdg, &_cfbb}
-	return _gbbb, nil
-}
-
-// AddHyperlink adds a hyperlink to a sheet. Adding the hyperlink to the sheet
-// and setting it on a cell is more efficient than setting hyperlinks directly
-// on a cell.
-func (_befg *Sheet) AddHyperlink(url string) _bcb.Hyperlink {
-	for _bedc, _gbbf := range _befg._gccb._dcfb {
-		if _gbbf == _befg._eage {
-			return _befg._gccb._bbab[_bedc].AddHyperlink(url)
-		}
-	}
-	return _bcb.Hyperlink{}
-}
-func _ebdgc(_dgfc string, _gaec uint32, _dbdcg bool) string {
-	_cacec, _aad, _ccfd := _db.ParseRangeReference(_dgfc)
-	if _ccfd == nil {
-		_adcae, _beffg := _cacec.ColumnIdx, _aad.ColumnIdx
-		if _gaec >= _adcae && _gaec <= _beffg {
-			if _adcae == _beffg {
-				if _dbdcg {
-					return ""
-				} else {
-					return _dgfc
-				}
-			} else {
-				_eafg := _aad.Update(_ce.UpdateActionRemoveColumn)
-				return _bf.Sprintf("\u0025\u0073\u003a%\u0073", _cacec.String(), _eafg.String())
-			}
-		} else if _gaec < _adcae {
-			_fcgc := _cacec.Update(_ce.UpdateActionRemoveColumn)
-			_feebd := _aad.Update(_ce.UpdateActionRemoveColumn)
-			return _bf.Sprintf("\u0025\u0073\u003a%\u0073", _fcgc.String(), _feebd.String())
-		}
-	} else {
-		_cefg, _bbgd, _fcffd := _db.ParseColumnRangeReference(_dgfc)
-		if _fcffd != nil {
-			return ""
-		}
-		_cgeab, _gffdc := _cefg.ColumnIdx, _bbgd.ColumnIdx
-		if _gaec >= _cgeab && _gaec <= _gffdc {
-			if _cgeab == _gffdc {
-				if _dbdcg {
-					return ""
-				} else {
-					return _dgfc
-				}
-			} else {
-				_abgc := _bbgd.Update(_ce.UpdateActionRemoveColumn)
-				return _bf.Sprintf("\u0025\u0073\u003a%\u0073", _cefg.String(), _abgc.String())
-			}
-		} else if _gaec < _cgeab {
-			_acgdg := _cefg.Update(_ce.UpdateActionRemoveColumn)
-			_bfdg := _bbgd.Update(_ce.UpdateActionRemoveColumn)
-			return _bf.Sprintf("\u0025\u0073\u003a%\u0073", _acgdg.String(), _bfdg.String())
-		}
-	}
-	return ""
-}
-func (_dgef Cell) setLocked(_eca bool) {
-	_ggcc := _dgef._cga.SAttr
-	if _ggcc != nil {
-		_dcc := _dgef._ea.StyleSheet.GetCellStyle(*_ggcc)
-		if _dcc._cfc.Protection == nil {
-			_dcc._cfc.Protection = _fb.NewCT_CellProtection()
-		}
-		_dcc._cfc.Protection.LockedAttr = &_eca
-	}
-}
-
-// SetWidthCells is a no-op.
-func (_dcfa OneCellAnchor) SetWidthCells(int32) {}
-
-// AddDifferentialStyle adds a new empty differential cell style to the stylesheet.
-func (_ecac StyleSheet) AddDifferentialStyle() DifferentialStyle {
-	if _ecac._cfdc.Dxfs == nil {
-		_ecac._cfdc.Dxfs = _fb.NewCT_Dxfs()
-	}
-	_egae := _fb.NewCT_Dxf()
-	_ecac._cfdc.Dxfs.Dxf = append(_ecac._cfdc.Dxfs.Dxf, _egae)
-	_ecac._cfdc.Dxfs.CountAttr = _a.Uint32(uint32(len(_ecac._cfdc.Dxfs.Dxf)))
-	return DifferentialStyle{_egae, _ecac._defd, _ecac._cfdc.Dxfs}
-}
-
-// GetFormattedValue returns the formatted cell value as it would appear in
-// Excel. This involves determining the format string to apply, parsing it, and
-// then formatting the value according to the format string.  This should only
-// be used if you care about replicating what Excel would show, otherwise
-// GetValueAsNumber()/GetValueAsTime
-func (_bgcb Cell) GetFormattedValue() string {
-	_dbd := _bgcb.getFormat()
-	switch _bgcb._cga.TAttr {
-	case _fb.ST_CellTypeB:
-		_bcge, _ := _bgcb.GetValueAsBool()
-		if _bcge {
-			return "\u0054\u0052\u0055\u0045"
-		}
-		return "\u0046\u0041\u004cS\u0045"
-	case _fb.ST_CellTypeN:
-		_dgc, _ := _bgcb.GetValueAsNumber()
-		return _e.Number(_dgc, _dbd)
-	case _fb.ST_CellTypeE:
-		if _bgcb._cga.V != nil {
-			return *_bgcb._cga.V
-		}
-		return ""
-	case _fb.ST_CellTypeS, _fb.ST_CellTypeInlineStr:
-		return _e.String(_bgcb.GetString(), _dbd)
-	case _fb.ST_CellTypeStr:
-		_aed := _bgcb.GetString()
-		if _e.IsNumber(_aed) {
-			_feea, _ := _gb.ParseFloat(_aed, 64)
-			return _e.Number(_feea, _dbd)
-		}
-		return _e.String(_aed, _dbd)
-	case _fb.ST_CellTypeUnset:
-		fallthrough
-	default:
-		_dec, _ := _bgcb.GetRawValue()
-		if len(_dec) == 0 {
-			return ""
-		}
-		_afa, _dea := _bgcb.GetValueAsNumber()
-		if _dea == nil {
-			return _e.Number(_afa, _dbd)
-		}
-		return _e.String(_dec, _dbd)
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_eaeb Row) X() *_fb.CT_Row { return _eaeb._cbge }
-
-// SetFrozen removes any existing sheet views and creates a new single view with
-// either the first row, first column or both frozen.
-func (_acb *Sheet) SetFrozen(firstRow, firstCol bool) {
-	_acb._eage.SheetViews = nil
-	_gggg := _acb.AddView()
-	_gggg.SetState(_fb.ST_PaneStateFrozen)
-	switch {
-	case firstRow && firstCol:
-		_gggg.SetYSplit(1)
-		_gggg.SetXSplit(1)
-		_gggg.SetTopLeft("\u0042\u0032")
-	case firstRow:
-		_gggg.SetYSplit(1)
-		_gggg.SetTopLeft("\u0041\u0032")
-	case firstCol:
-		_gggg.SetXSplit(1)
-		_gggg.SetTopLeft("\u0042\u0031")
-	}
-}
-
-// GetValueAsBool retrieves the cell's value as a boolean
-func (_dbc Cell) GetValueAsBool() (bool, error) {
-	if _dbc._cga.TAttr != _fb.ST_CellTypeB {
-		return false, _ad.New("\u0063e\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u006ff\u0020\u0062\u006f\u006f\u006c\u0020\u0074\u0079\u0070\u0065")
-	}
-	if _dbc._cga.V == nil {
-		return false, _ad.New("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065")
-	}
-	return _gb.ParseBool(*_dbc._cga.V)
-}
-
-// AddCell adds a cell to a spreadsheet.
-func (_ffeb Row) AddCell() Cell {
-	_aecd := uint32(len(_ffeb._cbge.C))
-	var _gaae *string
-	if _aecd > 0 {
-		_efcd := _a.Stringf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_aecd-1), _ffeb.RowNumber())
-		if _ffeb._cbge.C[_aecd-1].RAttr != nil && *_ffeb._cbge.C[_aecd-1].RAttr == *_efcd {
-			_gaae = _a.Stringf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_aecd), _ffeb.RowNumber())
-		}
-	}
-	_dgac := _fb.NewCT_Cell()
-	_ffeb._cbge.C = append(_ffeb._cbge.C, _dgac)
-	if _gaae == nil {
-		_aaab := uint32(0)
-		for _, _dbgg := range _ffeb._cbge.C {
-			if _dbgg.RAttr != nil {
-				_bdec, _ := _db.ParseCellReference(*_dbgg.RAttr)
-				if _bdec.ColumnIdx >= _aaab {
-					_aaab = _bdec.ColumnIdx + 1
-				}
+// ClearAutoFilter removes the autofilters from the sheet.
+func (_ebgg *Sheet) ClearAutoFilter() {
+	_ebgg._eaa.AutoFilter = nil
+	_fcbf := "\u0027" + _ebgg.Name() + "\u0027\u0021"
+	for _, _debd := range _ebgg._geaf.DefinedNames() {
+		if _debd.Name() == _ddab {
+			if _fca.HasPrefix(_debd.Content(), _fcbf) {
+				_ebgg._geaf.RemoveDefinedName(_debd)
+				break
 			}
 		}
-		_gaae = _a.Stringf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_aaab), _ffeb.RowNumber())
 	}
-	_dgac.RAttr = _gaae
-	return Cell{_ffeb._abdd, _ffeb._becf, _ffeb._cbge, _dgac}
 }
 
-// SetValue sets the first value to be used in the comparison.  For comparisons
-// that need only one value, this is the only value used.  For comparisons like
-// 'between' that require two values, SetValue2 must also be used.
-func (_eba DataValidationCompare) SetValue(v string) { _eba._gbcb.Formula1 = &v }
+// SetCol set the column of the cell marker.
+func (_cac CellMarker) SetCol(col int32) { _cac._cgf.Col = col }
 
-// SetColOffset sets a column offset in absolute distance.
-func (_eea CellMarker) SetColOffset(m _f.Distance) {
-	_eea._gdg.ColOff.ST_CoordinateUnqualified = _a.Int64(int64(m / _f.EMU))
-}
-func (_ecgbd SortOrder) String() string {
-	if _ecgbd >= SortOrder(len(_aede)-1) {
-		return _bf.Sprintf("\u0053\u006f\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0028\u0025\u0064\u0029", _ecgbd)
-	}
-	return _cced[_aede[_ecgbd]:_aede[_ecgbd+1]]
-}
+// CellMarker represents a cell position
+type CellMarker struct{ _cgf *_dbg.CT_Marker }
 
-// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
-func (_cagc *evalContext) LastColumn(rowFrom, rowTo int) string {
-	_gffd := _cagc._beee
-	_eafa := 1
-	for _cgea := rowFrom; _cgea <= rowTo; _cgea++ {
-		_adcc := len(_gffd.Row(uint32(_cgea)).Cells())
-		if _adcc > _eafa {
-			_eafa = _adcc
+func (_bbb Cell) setLocked(_ffb bool) {
+	_cag := _bbb._be.SAttr
+	if _cag != nil {
+		_bed := _bbb._cdb.StyleSheet.GetCellStyle(*_cag)
+		if _bed._ceca.Protection == nil {
+			_bed._ceca.Protection = _ege.NewCT_CellProtection()
 		}
+		_bed._ceca.Protection.LockedAttr = &_ffb
 	}
-	return _db.IndexToColumn(uint32(_eafa - 1))
 }
 
-// LessRows compares two rows based off of a column. If the column doesn't exist
-// in one row, that row is 'less'.
-func (_dbage Comparer) LessRows(column string, lhs, rhs Row) bool {
-	var _ebb, _cfe Cell
-	for _, _cgg := range lhs.Cells() {
-		_fbc, _ := _db.ParseCellReference(_cgg.Reference())
-		if _fbc.Column == column {
-			_ebb = _cgg
-			break
-		}
-	}
-	for _, _deag := range rhs.Cells() {
-		_ecg, _ := _db.ParseCellReference(_deag.Reference())
-		if _ecg.Column == column {
-			_cfe = _deag
-			break
-		}
-	}
-	return _dbage.LessCells(_ebb, _cfe)
+// DefinedName is a named range, formula, etc.
+type DefinedName struct{ _bgf *_ege.CT_DefinedName }
+
+// NumberFormat is a number formatting string that can be applied to a cell
+// style.
+type NumberFormat struct {
+	_gbg  *Workbook
+	_cecf *_ege.CT_NumFmt
 }
 
-// AddFormatValue adds a format value to be used in determining which icons to display.
-func (_cegg IconScale) AddFormatValue(t _fb.ST_CfvoType, val string) {
-	_bcee := _fb.NewCT_Cfvo()
-	_bcee.TypeAttr = t
-	_bcee.ValAttr = _a.String(val)
-	_cegg._ebag.Cfvo = append(_cegg._ebag.Cfvo, _bcee)
-}
+func (_bbae PatternFill) ClearBgColor() { _bbae._gbec.BgColor = nil }
 
-// ID returns the number format ID.  This is not an index as there are some
-// predefined number formats which can be used in cell styles and don't need a
-// corresponding NumberFormat.
-func (_efgf NumberFormat) ID() uint32 { return _efgf._dab.NumFmtIdAttr }
-func (_dge Border) SetDiagonal(style _fb.ST_BorderStyle, c _dfc.Color, up, down bool) {
-	if _dge._dfd.Diagonal == nil {
-		_dge._dfd.Diagonal = _fb.NewCT_BorderPr()
-	}
-	_dge._dfd.Diagonal.Color = _fb.NewCT_Color()
-	_dge._dfd.Diagonal.Color.RgbAttr = c.AsRGBAString()
-	_dge._dfd.Diagonal.StyleAttr = style
-	if up {
-		_dge._dfd.DiagonalUpAttr = _a.Bool(true)
-	}
-	if down {
-		_dge._dfd.DiagonalDownAttr = _a.Bool(true)
-	}
+// DataBarScale is a colored scale that fills the cell with a background
+// gradeint depending on the value.
+type DataBarScale struct{ _bca *_ege.CT_DataBar }
+
+// SetWidthCells sets the height the anchored object by moving the right hand
+// side. It is not compatible with SetWidth.
+func (_fddc TwoCellAnchor) SetWidthCells(w int32) {
+	_gbda := _fddc.TopLeft()
+	_begc := _fddc.BottomRight()
+	_begc.SetCol(_gbda.Col() + w)
 }
 
 // Cell retrieves or adds a new cell to a row. Col is the column (e.g. 'A', 'B')
-func (_afaa Row) Cell(col string) Cell {
-	_ebd := _bf.Sprintf("\u0025\u0073\u0025\u0064", col, _afaa.RowNumber())
-	for _, _bdcc := range _afaa._cbge.C {
-		if _bdcc.RAttr != nil && *_bdcc.RAttr == _ebd {
-			return Cell{_afaa._abdd, _afaa._becf, _afaa._cbge, _bdcc}
+func (_cdbg Row) Cell(col string) Cell {
+	_egd := _eg.Sprintf("\u0025\u0073\u0025\u0064", col, _cdbg.RowNumber())
+	for _, _fcgf := range _cdbg._bddg.C {
+		if _fcgf.RAttr != nil && *_fcgf.RAttr == _egd {
+			return Cell{_cdbg._cddd, _cdbg._fcge, _cdbg._bddg, _fcgf}
 		}
 	}
-	return _afaa.AddNamedCell(col)
+	return _cdbg.AddNamedCell(col)
 }
 
-// LockSheet controls the locking of the sheet.
-func (_aagb SheetProtection) LockSheet(b bool) {
-	if !b {
-		_aagb._abfb.SheetAttr = nil
-	} else {
-		_aagb._abfb.SheetAttr = _a.Bool(true)
+// Col returns the column of the cell marker.
+func (_eab CellMarker) Col() int32 { return _eab._cgf.Col }
+
+// GetWidth returns a worksheet's column width.
+func (_dca *evalContext) GetWidth(colIdx int) float64 {
+	colIdx++
+	for _, _beg := range _dca._aac.X().Cols[0].Col {
+		if int(_beg.MinAttr) <= colIdx && colIdx <= int(_beg.MaxAttr) {
+			return float64(int(*_beg.WidthAttr))
+		}
 	}
+	return 0
 }
-func (_eaaf Font) SetSize(size float64) { _eaaf._ebgf.Sz = []*_fb.CT_FontSize{{ValAttr: size}} }
+
+// CellText is used for keeping text with references to a cell where it is located.
+type CellText struct {
+	Text string
+	Cell Cell
+}
+
+// DefinedNames returns a slice of all defined names in the workbook.
+func (_gcebg *Workbook) DefinedNames() []DefinedName {
+	if _gcebg._aadd.DefinedNames == nil {
+		return nil
+	}
+	_dgfdb := []DefinedName{}
+	for _, _gdcb := range _gcebg._aadd.DefinedNames.DefinedName {
+		_dgfdb = append(_dgfdb, DefinedName{_gdcb})
+	}
+	return _dgfdb
+}
+
+// SetDrawing sets the worksheet drawing.  A worksheet can have a reference to a
+// single drawing, but the drawing can have many charts.
+func (_ggabe *Sheet) SetDrawing(d Drawing) {
+	var _gcef _egb.Relationships
+	for _gace, _fffb := range _ggabe._geaf._gbed {
+		if _fffb == _ggabe._eaa {
+			_gcef = _ggabe._geaf._abeb[_gace]
+			break
+		}
+	}
+	var _cfgc string
+	for _gebg, _fbfa := range d._gfce._caea {
+		if _fbfa == d._cffa {
+			_gaed := _gcef.AddAutoRelationship(_e.DocTypeSpreadsheet, _e.WorksheetType, _gebg+1, _e.DrawingType)
+			_cfgc = _gaed.ID()
+			break
+		}
+	}
+	_ggabe._eaa.Drawing = _ege.NewCT_Drawing()
+	_ggabe._eaa.Drawing.IdAttr = _cfgc
+}
+
+// SetColOffset sets the column offset of the top-left of the image in fixed units.
+func (_ca AbsoluteAnchor) SetColOffset(m _ga.Distance) {
+	_ca._cgb.Pos.XAttr.ST_CoordinateUnqualified = _e.Int64(int64(m / _ga.EMU))
+}
+
+// SetStyleIndex directly sets a style index to the cell.  This should only be
+// called with an index retrieved from CellStyle.Index()
+func (_fgc Cell) SetStyleIndex(idx uint32) { _fgc._be.SAttr = _e.Uint32(idx) }
+func (_ffdg Font) SetColor(c _afd.Color) {
+	_ebed := _ege.NewCT_Color()
+	_gaaa := "\u0066\u0066" + *c.AsRGBString()
+	_ebed.RgbAttr = &_gaaa
+	_ffdg._eeea.Color = []*_ege.CT_Color{_ebed}
+}
+
+const _ddab = "_\u0078\u006c\u006e\u006d._\u0046i\u006c\u0074\u0065\u0072\u0044a\u0074\u0061\u0062\u0061\u0073\u0065"
+
+var _bcb []string = []string{"\u007a\u0068\u002dH\u004b", "\u007a\u0068\u002dM\u004f", "\u007a\u0068\u002dC\u004e", "\u007a\u0068\u002dS\u0047", "\u007a\u0068\u002dT\u0057", "\u006a\u0061\u002dJ\u0050", "\u006b\u006f\u002dK\u0052"}
 
 const (
 	StandardFormatGeneral     StandardFormat = 0
@@ -3033,714 +1421,870 @@ const (
 	StandardFormat49          StandardFormat = 49
 )
 
+// Cell creates or returns a cell given a cell reference of the form 'A10'
+func (_eaee *Sheet) Cell(cellRef string) Cell {
+	_cegd, _aebcd := _ba.ParseCellReference(cellRef)
+	if _aebcd != nil {
+		_af.Log.Debug("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0063e\u006cl\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u0025\u0073", _aebcd)
+		return _eaee.AddRow().AddCell()
+	}
+	return _eaee.Row(_cegd.RowIdx).Cell(_cegd.Column)
+}
+
+type evalContext struct {
+	_aac          *Sheet
+	_fdeg, _gddea uint32
+	_ccf          map[string]struct{}
+}
+
+// PasswordHash returns the hash of the workbook password.
+func (_defb WorkbookProtection) PasswordHash() string {
+	if _defb._gcge.WorkbookPasswordAttr == nil {
+		return ""
+	}
+	return *_defb._gcge.WorkbookPasswordAttr
+}
+func CreateDefaultNumberFormat(id StandardFormat) NumberFormat {
+	_gac := NumberFormat{_cecf: _ege.NewCT_NumFmt()}
+	_gac._cecf.NumFmtIdAttr = uint32(id)
+	_gac._cecf.FormatCodeAttr = "\u0047e\u006e\u0065\u0072\u0061\u006c"
+	switch id {
+	case StandardFormat0:
+		_gac._cecf.FormatCodeAttr = "\u0047e\u006e\u0065\u0072\u0061\u006c"
+	case StandardFormat1:
+		_gac._cecf.FormatCodeAttr = "\u0030"
+	case StandardFormat2:
+		_gac._cecf.FormatCodeAttr = "\u0030\u002e\u0030\u0030"
+	case StandardFormat3:
+		_gac._cecf.FormatCodeAttr = "\u0023\u002c\u0023#\u0030"
+	case StandardFormat4:
+		_gac._cecf.FormatCodeAttr = "\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030"
+	case StandardFormat9:
+		_gac._cecf.FormatCodeAttr = "\u0030\u0025"
+	case StandardFormat10:
+		_gac._cecf.FormatCodeAttr = "\u0030\u002e\u00300\u0025"
+	case StandardFormat11:
+		_gac._cecf.FormatCodeAttr = "\u0030\u002e\u0030\u0030\u0045\u002b\u0030\u0030"
+	case StandardFormat12:
+		_gac._cecf.FormatCodeAttr = "\u0023\u0020\u003f/\u003f"
+	case StandardFormat13:
+		_gac._cecf.FormatCodeAttr = "\u0023 \u003f\u003f\u002f\u003f\u003f"
+	case StandardFormat14:
+		_gac._cecf.FormatCodeAttr = "\u006d\u002f\u0064\u002f\u0079\u0079"
+	case StandardFormat15:
+		_gac._cecf.FormatCodeAttr = "\u0064\u002d\u006d\u006d\u006d\u002d\u0079\u0079"
+	case StandardFormat16:
+		_gac._cecf.FormatCodeAttr = "\u0064\u002d\u006dm\u006d"
+	case StandardFormat17:
+		_gac._cecf.FormatCodeAttr = "\u006d\u006d\u006d\u002d\u0079\u0079"
+	case StandardFormat18:
+		_gac._cecf.FormatCodeAttr = "\u0068\u003a\u006d\u006d\u0020\u0041\u004d\u002f\u0050\u004d"
+	case StandardFormat19:
+		_gac._cecf.FormatCodeAttr = "\u0068\u003a\u006d\u006d\u003a\u0073\u0073\u0020\u0041\u004d\u002f\u0050\u004d"
+	case StandardFormat20:
+		_gac._cecf.FormatCodeAttr = "\u0068\u003a\u006d\u006d"
+	case StandardFormat21:
+		_gac._cecf.FormatCodeAttr = "\u0068:\u006d\u006d\u003a\u0073\u0073"
+	case StandardFormat22:
+		_gac._cecf.FormatCodeAttr = "m\u002f\u0064\u002f\u0079\u0079\u0020\u0068\u003a\u006d\u006d"
+	case StandardFormat37:
+		_gac._cecf.FormatCodeAttr = "\u0023\u002c\u0023\u0023\u0030\u0020\u003b\u0028\u0023,\u0023\u0023\u0030\u0029"
+	case StandardFormat38:
+		_gac._cecf.FormatCodeAttr = "\u0023\u002c\u0023\u00230 \u003b\u005b\u0052\u0065\u0064\u005d\u0028\u0023\u002c\u0023\u0023\u0030\u0029"
+	case StandardFormat39:
+		_gac._cecf.FormatCodeAttr = "\u0023\u002c\u0023\u00230.\u0030\u0030\u003b\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029"
+	case StandardFormat40:
+		_gac._cecf.FormatCodeAttr = "\u0023,\u0023\u0023\u0030\u002e\u0030\u0030\u003b\u005b\u0052\u0065\u0064]\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029"
+	case StandardFormat45:
+		_gac._cecf.FormatCodeAttr = "\u006d\u006d\u003as\u0073"
+	case StandardFormat46:
+		_gac._cecf.FormatCodeAttr = "\u005bh\u005d\u003a\u006d\u006d\u003a\u0073s"
+	case StandardFormat47:
+		_gac._cecf.FormatCodeAttr = "\u006dm\u003a\u0073\u0073\u002e\u0030"
+	case StandardFormat48:
+		_gac._cecf.FormatCodeAttr = "\u0023\u0023\u0030\u002e\u0030\u0045\u002b\u0030"
+	case StandardFormat49:
+		_gac._cecf.FormatCodeAttr = "\u0040"
+	}
+	return _gac
+}
+
+// Validate validates the sheet, returning an error if it is found to be invalid.
+func (_ddfc Sheet) Validate() error {
+	_bedf := []func() error{_ddfc.validateRowCellNumbers, _ddfc.validateMergedCells, _ddfc.validateSheetNames}
+	for _, _dgbcg := range _bedf {
+		if _cebcc := _dgbcg(); _cebcc != nil {
+			return _cebcc
+		}
+	}
+	if _cddg := _ddfc._eaa.Validate(); _cddg != nil {
+		return _cddg
+	}
+	return _ddfc._eaa.Validate()
+}
+func (_fcca DataValidation) SetList() DataValidationList {
+	_fcca.clear()
+	_fcca._faa.TypeAttr = _ege.ST_DataValidationTypeList
+	_fcca._faa.OperatorAttr = _ege.ST_DataValidationOperatorEqual
+	return DataValidationList{_fcca._faa}
+}
+func _cgce() *_dbg.CT_TwoCellAnchor {
+	_fdef := _dbg.NewCT_TwoCellAnchor()
+	_fdef.EditAsAttr = _dbg.ST_EditAsOneCell
+	_fdef.From.Col = 5
+	_fdef.From.Row = 0
+	_fdef.From.ColOff.ST_CoordinateUnqualified = _e.Int64(0)
+	_fdef.From.RowOff.ST_CoordinateUnqualified = _e.Int64(0)
+	_fdef.To.Col = 10
+	_fdef.To.Row = 20
+	_fdef.To.ColOff.ST_CoordinateUnqualified = _e.Int64(0)
+	_fdef.To.RowOff.ST_CoordinateUnqualified = _e.Int64(0)
+	return _fdef
+}
+
+type ConditionalFormattingRule struct{ _cdfd *_ege.CT_CfRule }
+
 // SetMaxLength sets the maximum bar length in percent.
-func (_cfcc DataBarScale) SetMaxLength(l uint32) { _cfcc._efcf.MaxLengthAttr = _a.Uint32(l) }
+func (_abe DataBarScale) SetMaxLength(l uint32) { _abe._bca.MaxLengthAttr = _e.Uint32(l) }
 
-// RemoveFont removes a font from the style sheet.  It *does not* update styles that refer
-// to this font.
-func (_gdfa StyleSheet) RemoveFont(f Font) error {
-	for _dcedb, _gaadf := range _gdfa._cfdc.Fonts.Font {
-		if _gaadf == f.X() {
-			_gdfa._cfdc.Fonts.Font = append(_gdfa._cfdc.Fonts.Font[:_dcedb], _gdfa._cfdc.Fonts.Font[_dcedb+1:]...)
-			return nil
-		}
-	}
-	return _ad.New("\u0066\u006f\u006e\u0074\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064")
-}
-
-type Table struct{ _bcfd *_fb.Table }
-type ConditionalFormattingRule struct{ _agd *_fb.CT_CfRule }
-
-func (_gfbe *Sheet) updateAfterRemove(_dfca uint32, _aggf _ce.UpdateAction) error {
-	_eecd := _gfbe.Name()
-	_gfdg := &_ce.UpdateQuery{UpdateType: _aggf, ColumnIdx: _dfca, SheetToUpdate: _eecd}
-	for _, _ddf := range _gfbe._gccb.Sheets() {
-		_gfdg.UpdateCurrentSheet = _eecd == _ddf.Name()
-		for _, _ccag := range _ddf.Rows() {
-			for _, _dced := range _ccag.Cells() {
-				if _dced.X().F != nil {
-					_ebfc := _dced.X().F.Content
-					_cgae := _fa.ParseString(_ebfc)
-					if _cgae == nil {
-						_dced.SetError("\u0023\u0052\u0045F\u0021")
-					} else {
-						_cbcf := _cgae.Update(_gfdg)
-						_dced.X().F.Content = _bf.Sprintf("\u003d\u0025\u0073", _cbcf.String())
-					}
-				}
-			}
-		}
+// Close closes the workbook, removing any temporary files that might have been
+// created when opening a document.
+func (_dgag *Workbook) Close() error {
+	if _dgag.TmpPath != "" {
+		return _ef.RemoveAll(_dgag.TmpPath)
 	}
 	return nil
 }
 
-// Type returns the type of anchor
-func (_gcg AbsoluteAnchor) Type() AnchorType { return AnchorTypeAbsolute }
+// Comments is the container for comments for a single sheet.
+type Comments struct {
+	_dgbc *Workbook
+	_abcb *_ege.Comments
+}
 
-// Sheets returns the sheets from the workbook.
-func (_cegef *Workbook) Sheets() []Sheet {
-	_bdac := []Sheet{}
-	for _cega, _dfgb := range _cegef._dcfb {
-		_egbc := _cegef._feeg.Sheets.Sheet[_cega]
-		_aecf := Sheet{_cegef, _egbc, _dfgb}
-		_bdac = append(_bdac, _aecf)
+// IsWindowLocked returns whether the workbook windows are locked.
+func (_agfb WorkbookProtection) IsWindowLocked() bool {
+	return _agfb._gcge.LockWindowsAttr != nil && *_agfb._gcge.LockWindowsAttr
+}
+
+// TopLeft is a no-op.
+func (_bcf AbsoluteAnchor) TopLeft() CellMarker { return CellMarker{} }
+
+// TopLeft returns the CellMaker for the top left corner of the anchor.
+func (_fbbf TwoCellAnchor) TopLeft() CellMarker { return CellMarker{_fbbf._fdab.From} }
+
+// ClearBorder clears any border configuration from the cell style.
+func (_egaf CellStyle) ClearBorder() {
+	_egaf._ceca.BorderIdAttr = nil
+	_egaf._ceca.ApplyBorderAttr = nil
+}
+func (_fac DataValidation) clear() {
+	_fac._faa.Formula1 = _e.String("\u0030")
+	_fac._faa.Formula2 = _e.String("\u0030")
+}
+
+// Comments returns the list of comments for this sheet
+func (_ebe Comments) Comments() []Comment {
+	_gdde := []Comment{}
+	for _, _eabff := range _ebe._abcb.CommentList.Comment {
+		_gdde = append(_gdde, Comment{_ebe._dgbc, _eabff, _ebe._abcb})
 	}
-	return _bdac
+	return _gdde
+}
+func (_fbag Fills) AddFill() Fill {
+	_eea := _ege.NewCT_Fill()
+	_fbag._gdcc.Fill = append(_fbag._gdcc.Fill, _eea)
+	_fbag._gdcc.CountAttr = _e.Uint32(uint32(len(_fbag._gdcc.Fill)))
+	return Fill{_eea, _fbag._gdcc}
 }
 
-// Comment is a single comment within a sheet.
-type Comment struct {
-	_dcf  *Workbook
-	_gbbd *_fb.CT_Comment
-	_bed  *_fb.Comments
-}
-
-// SetStringByID sets the cell type to string, and the value a string in the
-// shared strings table.
-func (_deb Cell) SetStringByID(id int) {
-	_deb._ea.ensureSharedStringsRelationships()
-	_deb.clearValue()
-	_deb._cga.V = _a.String(_gb.Itoa(id))
-	_deb._cga.TAttr = _fb.ST_CellTypeS
-}
-
-// SetAutoFilter creates autofilters on the sheet. These are the automatic
-// filters that are common for a header row.  The RangeRef should be of the form
-// "A1:C5" and cover the entire range of cells to be filtered, not just the
-// header. SetAutoFilter replaces any existing auto filter on the sheet.
-func (_dbbb *Sheet) SetAutoFilter(rangeRef string) {
-	rangeRef = _gg.Replace(rangeRef, "\u0024", "", -1)
-	_dbbb._eage.AutoFilter = _fb.NewCT_AutoFilter()
-	_dbbb._eage.AutoFilter.RefAttr = _a.String(rangeRef)
-	_bdcf := "\u0027" + _dbbb.Name() + "\u0027\u0021"
-	var _agff DefinedName
-	for _, _baeg := range _dbbb._gccb.DefinedNames() {
-		if _baeg.Name() == _gabe {
-			if _gg.HasPrefix(_baeg.Content(), _bdcf) {
-				_agff = _baeg
-				_agff.SetContent(_dbbb.RangeReference(rangeRef))
-				break
-			}
+// Index returns the index of the differential style.
+func (_cdfg DifferentialStyle) Index() uint32 {
+	for _gedg, _begf := range _cdfg._dcae.Dxf {
+		if _cdfg._ccbd == _begf {
+			return uint32(_gedg)
 		}
 	}
-	if _agff.X() == nil {
-		_agff = _dbbb._gccb.AddDefinedName(_gabe, _dbbb.RangeReference(rangeRef))
-	}
-	for _gce, _bacc := range _dbbb._gccb._dcfb {
-		if _bacc == _dbbb._eage {
-			_agff.SetLocalSheetID(uint32(_gce))
-		}
-	}
+	return 0
 }
 
-// SetPriority sets the rule priority
-func (_eda ConditionalFormattingRule) SetPriority(p int32) { _eda._agd.PriorityAttr = p }
+// GetFilename returns the filename of the context's workbook.
+func (_gccb *evalContext) GetFilename() string { return _gccb._aac._geaf.GetFilename() }
 
-// AnchorType is the type of anchor.
-type AnchorType byte
-
-// X returns the inner wrapped XML type.
-func (_ceae RichTextRun) X() *_fb.CT_RElt { return _ceae._dcfc }
-
-// SetBool sets the cell type to boolean and the value to the given boolean
-// value.
-func (_cda Cell) SetBool(v bool) {
-	_cda.clearValue()
-	_cda._cga.V = _a.String(_gb.Itoa(_dce(v)))
-	_cda._cga.TAttr = _fb.ST_CellTypeB
-}
-func (_ac CellStyle) SetNumberFormat(s string) {
-	_cdab := _ac._bcd.StyleSheet.AddNumberFormat()
-	_cdab.SetFormat(s)
-	_ac._cfc.ApplyNumberFormatAttr = _a.Bool(true)
-	_ac._cfc.NumFmtIdAttr = _a.Uint32(_cdab.ID())
-}
-func (_geef Row) renumberAs(_bcdd uint32) {
-	_geef._cbge.RAttr = _a.Uint32(_bcdd)
-	for _, _dda := range _geef.Cells() {
-		_cbbf, _fdbf := _db.ParseCellReference(_dda.Reference())
-		if _fdbf == nil {
-			_cagd := _bf.Sprintf("\u0025\u0073\u0025\u0064", _cbbf.Column, _bcdd)
-			_dda._cga.RAttr = _a.String(_cagd)
-		}
-	}
-}
-func (_gdea Sheet) ExtentsIndex() (string, uint32, string, uint32) {
-	var _dgaa, _afaf, _cfccf, _fedd uint32 = 1, 1, 0, 0
-	for _, _ebbcg := range _gdea.Rows() {
-		if _ebbcg.RowNumber() < _dgaa {
-			_dgaa = _ebbcg.RowNumber()
-		} else if _ebbcg.RowNumber() > _afaf {
-			_afaf = _ebbcg.RowNumber()
-		}
-		for _, _eabg := range _ebbcg.Cells() {
-			_aage, _gfba := _db.ParseCellReference(_eabg.Reference())
-			if _gfba == nil {
-				if _aage.ColumnIdx < _cfccf {
-					_cfccf = _aage.ColumnIdx
-				} else if _aage.ColumnIdx > _fedd {
-					_fedd = _aage.ColumnIdx
-				}
-			}
-		}
-	}
-	return _db.IndexToColumn(_cfccf), _dgaa, _db.IndexToColumn(_fedd), _afaf
-}
-
-// Text returns text from the workbook as one string separated with line breaks.
-func (_bggc *WorkbookText) Text() string {
-	_begb := _aa.NewBuffer([]byte{})
-	for _, _feebb := range _bggc.Sheets {
-		_begb.WriteString(_feebb.Text())
-	}
-	return _begb.String()
-}
-
-// AddDefinedName adds a name for a cell or range reference that can be used in
-// formulas and charts.
-func (_eeecf *Workbook) AddDefinedName(name, ref string) DefinedName {
-	if _eeecf._feeg.DefinedNames == nil {
-		_eeecf._feeg.DefinedNames = _fb.NewCT_DefinedNames()
-	}
-	_eaff := _fb.NewCT_DefinedName()
-	_eaff.Content = ref
-	_eaff.NameAttr = name
-	_eeecf._feeg.DefinedNames.DefinedName = append(_eeecf._feeg.DefinedNames.DefinedName, _eaff)
-	return DefinedName{_eaff}
-}
-
-// AddMergedCells merges cells within a sheet.
-func (_febe *Sheet) AddMergedCells(fromRef, toRef string) MergedCell {
-	if _febe._eage.MergeCells == nil {
-		_febe._eage.MergeCells = _fb.NewCT_MergeCells()
-	}
-	_agga := _fb.NewCT_MergeCell()
-	_agga.RefAttr = _bf.Sprintf("\u0025\u0073\u003a%\u0073", fromRef, toRef)
-	_febe._eage.MergeCells.MergeCell = append(_febe._eage.MergeCells.MergeCell, _agga)
-	_febe._eage.MergeCells.CountAttr = _a.Uint32(uint32(len(_febe._eage.MergeCells.MergeCell)))
-	return MergedCell{_febe._gccb, _febe, _agga}
-}
-
-// SetFormulaRaw sets the cell type to formula, and the raw formula to the given string
-func (_dgb Cell) SetFormulaRaw(s string) {
-	_beed := _fa.ParseString(s)
-	if _beed == nil {
-		return
-	}
-	_dgb.clearValue()
-	_dgb._cga.TAttr = _fb.ST_CellTypeStr
-	_dgb._cga.F = _fb.NewCT_CellFormula()
-	_dgb._cga.F.Content = s
-}
-
-// Protection allows control over the workbook protections.
-func (_fcfed *Workbook) Protection() WorkbookProtection {
-	if _fcfed._feeg.WorkbookProtection == nil {
-		_fcfed._feeg.WorkbookProtection = _fb.NewCT_WorkbookProtection()
-	}
-	return WorkbookProtection{_fcfed._feeg.WorkbookProtection}
-}
-
-// AddCommentWithStyle adds a new comment styled in a default way
-func (_gda Comments) AddCommentWithStyle(cellRef string, author string, comment string) error {
-	_gfa := _gda.AddComment(cellRef, author)
-	_bgcf := _gfa.AddRun()
-	_bgcf.SetBold(true)
-	_bgcf.SetSize(10)
-	_bgcf.SetColor(_dfc.Black)
-	_bgcf.SetFont("\u0043a\u006c\u0069\u0062\u0072\u0069")
-	_bgcf.SetText(author + "\u003a")
-	_bgcf = _gfa.AddRun()
-	_bgcf.SetSize(10)
-	_bgcf.SetFont("\u0043a\u006c\u0069\u0062\u0072\u0069")
-	_bgcf.SetColor(_dfc.Black)
-	_bgcf.SetText("\u000d\u000a" + comment + "\u000d\u000a")
-	_adcd, _ebe := _db.ParseCellReference(cellRef)
-	if _ebe != nil {
-		return _ebe
-	}
-	_gda._ebg._bcag[0].Shape = append(_gda._ebg._bcag[0].Shape, _ff.NewCommentShape(int64(_adcd.ColumnIdx), int64(_adcd.RowIdx-1)))
-	return nil
-}
-func (_deg Fills) AddFill() Fill {
-	_fccf := _fb.NewCT_Fill()
-	_deg._fdaf.Fill = append(_deg._fdaf.Fill, _fccf)
-	_deg._fdaf.CountAttr = _a.Uint32(uint32(len(_deg._fdaf.Fill)))
-	return Fill{_fccf, _deg._fdaf}
-}
-
-// Type returns the type of anchor
-func (_bccf OneCellAnchor) Type() AnchorType { return AnchorTypeOneCell }
-
-// SetFont sets the font name for a rich text run.
-func (_babbe RichTextRun) SetFont(s string) {
-	_babbe.ensureRpr()
-	_babbe._dcfc.RPr.RFont = _fb.NewCT_FontName()
-	_babbe._dcfc.RPr.RFont.ValAttr = s
-}
-func _afgg(_feb *Sheet) *evalContext {
-	return &evalContext{_beee: _feb, _bgce: make(map[string]struct{})}
-}
-
-// GetValueAsNumber retrieves the cell's value as a number
-func (_gccc Cell) GetValueAsNumber() (float64, error) {
-	if _gccc._cga.V == nil && _gccc._cga.Is == nil {
-		return 0, nil
-	}
-	if _gccc._cga.TAttr == _fb.ST_CellTypeS || !_e.IsNumber(*_gccc._cga.V) {
-		return _gbg.NaN(), _ad.New("\u0063\u0065\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020t\u0079\u0070\u0065")
-	}
-	return _gb.ParseFloat(*_gccc._cga.V, 64)
-}
-
-// X returns the inner wrapped XML type.
-func (_cf CellMarker) X() *_fg.CT_Marker { return _cf._gdg }
-
-// Comments returns the comments for a sheet.
-func (_afee *Sheet) Comments() Comments {
-	for _ggg, _gdae := range _afee._gccb._dcfb {
-		if _gdae == _afee._eage {
-			if _afee._gccb._efcda[_ggg] == nil {
-				_afee._gccb._efcda[_ggg] = _fb.NewComments()
-				_afee._gccb._bbab[_ggg].AddAutoRelationship(_a.DocTypeSpreadsheet, _a.WorksheetType, _ggg+1, _a.CommentsType)
-				_afee._gccb.ContentTypes.AddOverride(_a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.CommentsType, _ggg+1), _a.CommentsContentType)
-			}
-			if len(_afee._gccb._bcag) == 0 {
-				_afee._gccb._bcag = append(_afee._gccb._bcag, _ff.NewCommentDrawing())
-				_agaa := _afee._gccb._bbab[_ggg].AddAutoRelationship(_a.DocTypeSpreadsheet, _a.WorksheetType, 1, _a.VMLDrawingType)
-				if _afee._eage.LegacyDrawing == nil {
-					_afee._eage.LegacyDrawing = _fb.NewCT_LegacyDrawing()
-				}
-				_afee._eage.LegacyDrawing.IdAttr = _agaa.ID()
-			}
-			return Comments{_afee._gccb, _afee._gccb._efcda[_ggg]}
-		}
-	}
-	_gbc.Log.Debug("\u0061\u0074\u0074\u0065\u006dp\u0074\u0065\u0064\u0020\u0074\u006f\u0020\u0061\u0063\u0063\u0065\u0073\u0073 \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u006e\u006f\u006e\u002d\u0065\u0078\u0069\u0073\u0074\u0065\u006e\u0074\u0020\u0073\u0068\u0065\u0065t")
-	return Comments{}
-}
-func (_aege *Sheet) addNumberedRowFast(_ebeg uint32) Row {
-	_ggcf := _fb.NewCT_Row()
-	_ggcf.RAttr = _a.Uint32(_ebeg)
-	_aege._eage.SheetData.Row = append(_aege._eage.SheetData.Row, _ggcf)
-	return Row{_aege._gccb, _aege, _ggcf}
-}
-func (_gbef Font) SetItalic(b bool) {
-	if b {
-		_gbef._ebgf.I = []*_fb.CT_BooleanProperty{{}}
+// SetAllowBlank controls if blank values are accepted.
+func (_ecd DataValidation) SetAllowBlank(b bool) {
+	if !b {
+		_ecd._faa.AllowBlankAttr = nil
 	} else {
-		_gbef._ebgf.I = nil
+		_ecd._faa.AllowBlankAttr = _e.Bool(true)
 	}
 }
 
-// CellText is used for keeping text with references to a cell where it is located.
-type CellText struct {
-	Text string
-	Cell Cell
-}
+// Clear clears the cell's value and type.
+func (_gdf Cell) Clear() { _gdf.clearValue(); _gdf._be.TAttr = _ege.ST_CellTypeUnset }
 
-// SetHeight is a nop-op.
-func (_gfedc TwoCellAnchor) SetHeight(h _f.Distance) {}
-func _ccb(_cca _bg.Time) _bg.Time {
-	_cca = _cca.UTC()
-	return _bg.Date(_cca.Year(), _cca.Month(), _cca.Day(), _cca.Hour(), _cca.Minute(), _cca.Second(), _cca.Nanosecond(), _bg.Local)
-}
-
-// StandardFormat is a standard ECMA 376 number format.
-//go:generate stringer -type=StandardFormat
-type StandardFormat uint32
-
-// SaveToFile writes the workbook out to a file.
-func (_afbb *Workbook) SaveToFile(path string) error {
-	_dgbb, _egff := _d.Create(path)
-	if _egff != nil {
-		return _egff
+// Column returns or creates a column that with a given index (1-N).  Columns
+// can span multiple column indices, this method will return the column that
+// applies to a column index if it exists or create a new column that only
+// applies to the index passed in otherwise.
+func (_dbd *Sheet) Column(idx uint32) Column {
+	for _, _ffa := range _dbd._eaa.Cols {
+		for _, _caed := range _ffa.Col {
+			if idx >= _caed.MinAttr && idx <= _caed.MaxAttr {
+				return Column{_caed}
+			}
+		}
 	}
-	defer _dgbb.Close()
-	return _afbb.Save(_dgbb)
-}
-
-// IsBool returns true if the cell boolean value.
-func (_ccccc *evalContext) IsBool(cellRef string) bool { return _ccccc._beee.Cell(cellRef).IsBool() }
-
-// Name returns the name of the table
-func (_ceec Table) Name() string {
-	if _ceec._bcfd.NameAttr != nil {
-		return *_ceec._bcfd.NameAttr
+	var _gagdb *_ege.CT_Cols
+	if len(_dbd._eaa.Cols) == 0 {
+		_gagdb = _ege.NewCT_Cols()
+		_dbd._eaa.Cols = append(_dbd._eaa.Cols, _gagdb)
+	} else {
+		_gagdb = _dbd._eaa.Cols[0]
 	}
-	return ""
+	_ecce := _ege.NewCT_Col()
+	_ecce.MinAttr = idx
+	_ecce.MaxAttr = idx
+	_gagdb.Col = append(_gagdb.Col, _ecce)
+	return Column{_ecce}
 }
 
-// RemoveSheetByName removes the sheet with the given name from the workbook.
-func (_dcgg *Workbook) RemoveSheetByName(name string) error {
-	_geabfd := -1
-	for _bfea, _abbc := range _dcgg.Sheets() {
-		if name == _abbc.Name() {
-			_geabfd = _bfea
+// SetPasswordHash sets the password hash to the input.
+func (_fagbc SheetProtection) SetPasswordHash(pwHash string) {
+	_fagbc._aebf.PasswordAttr = _e.String(pwHash)
+}
+
+// MoveTo repositions the anchor without changing the objects size.
+func (_bgfea TwoCellAnchor) MoveTo(col, row int32) {
+	_accf := _bgfea.TopLeft()
+	_degc := _bgfea.BottomRight()
+	_efccc := _degc.Col() - _accf.Col()
+	_dcfc := _degc.Row() - _accf.Row()
+	_accf.SetCol(col)
+	_accf.SetRow(row)
+	_degc.SetCol(col + _efccc)
+	_degc.SetRow(row + _dcfc)
+}
+
+// LessRows compares two rows based off of a column. If the column doesn't exist
+// in one row, that row is 'less'.
+func (_dcbc Comparer) LessRows(column string, lhs, rhs Row) bool {
+	var _ebee, _ddb Cell
+	for _, _cceg := range lhs.Cells() {
+		_eaf, _ := _ba.ParseCellReference(_cceg.Reference())
+		if _eaf.Column == column {
+			_ebee = _cceg
 			break
 		}
 	}
-	if _geabfd == -1 {
-		return ErrorNotFound
-	}
-	return _dcgg.RemoveSheet(_geabfd)
-}
-
-// BottomRight returns the CellMaker for the bottom right corner of the anchor.
-func (_cgbb TwoCellAnchor) BottomRight() CellMarker { return CellMarker{_cgbb._gfedg.To} }
-
-// RemoveMergedCell removes merging from a cell range within a sheet.  The cells
-// that made up the merged cell remain, but are no lon merged.
-func (_bdag *Sheet) RemoveMergedCell(mc MergedCell) {
-	for _ffcff, _daee := range _bdag._eage.MergeCells.MergeCell {
-		if _daee == mc.X() {
-			copy(_bdag._eage.MergeCells.MergeCell[_ffcff:], _bdag._eage.MergeCells.MergeCell[_ffcff+1:])
-			_bdag._eage.MergeCells.MergeCell[len(_bdag._eage.MergeCells.MergeCell)-1] = nil
-			_bdag._eage.MergeCells.MergeCell = _bdag._eage.MergeCells.MergeCell[:len(_bdag._eage.MergeCells.MergeCell)-1]
+	for _, _deace := range rhs.Cells() {
+		_gbdcd, _ := _ba.ParseCellReference(_deace.Reference())
+		if _gbdcd.Column == column {
+			_ddb = _deace
+			break
 		}
 	}
+	return _dcbc.LessCells(_ebee, _ddb)
 }
-
-// SetAllowBlank controls if blank values are accepted.
-func (_aedb DataValidation) SetAllowBlank(b bool) {
-	if !b {
-		_aedb._def.AllowBlankAttr = nil
-	} else {
-		_aedb._def.AllowBlankAttr = _a.Bool(true)
+func (_fcfge RichTextRun) ensureRpr() {
+	if _fcfge._cebg.RPr == nil {
+		_fcfge._cebg.RPr = _ege.NewCT_RPrElt()
 	}
 }
 
-// LockStructure controls the locking of the workbook structure.
-func (_dcb WorkbookProtection) LockStructure(b bool) {
-	if !b {
-		_dcb._acac.LockStructureAttr = nil
-	} else {
-		_dcb._acac.LockStructureAttr = _a.Bool(true)
+// SetFormulaRaw sets the cell type to formula, and the raw formula to the given string
+func (_bad Cell) SetFormulaRaw(s string) {
+	_daa := _ce.ParseString(s)
+	if _daa == nil {
+		return
 	}
+	_bad.clearValue()
+	_bad._be.TAttr = _ege.ST_CellTypeStr
+	_bad._be.F = _ege.NewCT_CellFormula()
+	_bad._be.F.Content = s
+}
+
+// SetNumberFormatStandard sets the format based off of the ECMA 376 standard formats.  These
+// formats are standardized and don't need to be defined in the styles.
+func (_ed CellStyle) SetNumberFormatStandard(s StandardFormat) {
+	_ed._ceca.NumFmtIdAttr = _e.Uint32(uint32(s))
+	_ed._ceca.ApplyNumberFormatAttr = _e.Bool(true)
+}
+
+// SetRichTextString sets the cell to rich string mode and returns a struct that
+// can be used to add formatted text to the cell.
+func (_cdba Cell) SetRichTextString() RichText {
+	_cdba.clearValue()
+	_cdba._be.Is = _ege.NewCT_Rst()
+	_cdba._be.TAttr = _ege.ST_CellTypeInlineStr
+	return RichText{_cdba._be.Is}
+}
+
+// SetShowValue controls if the cell value is displayed.
+func (_bcbd DataBarScale) SetShowValue(b bool) { _bcbd._bca.ShowValueAttr = _e.Bool(b) }
+
+// NewSharedStrings constructs a new Shared Strings table.
+func NewSharedStrings() SharedStrings {
+	return SharedStrings{_baee: _ege.NewSst(), _fgdd: make(map[string]int)}
+}
+func (_aebc Font) SetName(name string) { _aebc._eeea.Name = []*_ege.CT_FontName{{ValAttr: name}} }
+
+// Type returns the type of anchor
+func (_gbf OneCellAnchor) Type() AnchorType { return AnchorTypeOneCell }
+
+// Tables returns a slice of all defined tables in the workbook.
+func (_abfd *Workbook) Tables() []Table {
+	if _abfd._fcbbc == nil {
+		return nil
+	}
+	_ecbcb := []Table{}
+	for _, _acecb := range _abfd._fcbbc {
+		_ecbcb = append(_ecbcb, Table{_acecb})
+	}
+	return _ecbcb
+}
+
+// AddImage adds an image with a paricular anchor type, returning an anchor to
+// allow adusting the image size/position.
+func (_aafc Drawing) AddImage(img _egb.ImageRef, at AnchorType) Anchor {
+	_ecff := 0
+	for _cdbf, _gaf := range _aafc._gfce.Images {
+		if _gaf == img {
+			_ecff = _cdbf + 1
+			break
+		}
+	}
+	var _eggf string
+	for _acg, _fcae := range _aafc._gfce._caea {
+		if _fcae == _aafc._cffa {
+			_defd := _eg.Sprintf("\u002e\u002e\u002f\u006ded\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", _ecff, img.Format())
+			_fadg := _aafc._gfce._gbbbb[_acg].AddRelationship(_defd, _e.ImageType)
+			_eggf = _fadg.ID()
+			break
+		}
+	}
+	var _dcde Anchor
+	var _fcfg *_dbg.CT_Picture
+	switch at {
+	case AnchorTypeAbsolute:
+		_febb := _cebc()
+		_aafc._cffa.EG_Anchor = append(_aafc._cffa.EG_Anchor, &_dbg.EG_Anchor{AbsoluteAnchor: _febb})
+		_febb.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_febb.Choice.Pic = _dbg.NewCT_Picture()
+		_febb.Pos.XAttr.ST_CoordinateUnqualified = _e.Int64(0)
+		_febb.Pos.YAttr.ST_CoordinateUnqualified = _e.Int64(0)
+		_fcfg = _febb.Choice.Pic
+		_dcde = AbsoluteAnchor{_febb}
+	case AnchorTypeOneCell:
+		_gceb := _dce()
+		_aafc._cffa.EG_Anchor = append(_aafc._cffa.EG_Anchor, &_dbg.EG_Anchor{OneCellAnchor: _gceb})
+		_gceb.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_gceb.Choice.Pic = _dbg.NewCT_Picture()
+		_fcfg = _gceb.Choice.Pic
+		_dcde = OneCellAnchor{_gceb}
+	case AnchorTypeTwoCell:
+		_feac := _cgce()
+		_aafc._cffa.EG_Anchor = append(_aafc._cffa.EG_Anchor, &_dbg.EG_Anchor{TwoCellAnchor: _feac})
+		_feac.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_feac.Choice.Pic = _dbg.NewCT_Picture()
+		_fcfg = _feac.Choice.Pic
+		_dcde = TwoCellAnchor{_feac}
+	}
+	_fcfg.NvPicPr.CNvPr.IdAttr = uint32(len(_aafc._cffa.EG_Anchor))
+	_fcfg.NvPicPr.CNvPr.NameAttr = "\u0049\u006d\u0061g\u0065"
+	_fcfg.BlipFill.Blip = _cg.NewCT_Blip()
+	_fcfg.BlipFill.Blip.EmbedAttr = _e.String(_eggf)
+	_fcfg.BlipFill.Stretch = _cg.NewCT_StretchInfoProperties()
+	_fcfg.SpPr = _cg.NewCT_ShapeProperties()
+	_fcfg.SpPr.Xfrm = _cg.NewCT_Transform2D()
+	_fcfg.SpPr.Xfrm.Off = _cg.NewCT_Point2D()
+	_fcfg.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _e.Int64(0)
+	_fcfg.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _e.Int64(0)
+	_fcfg.SpPr.Xfrm.Ext = _cg.NewCT_PositiveSize2D()
+	_fcfg.SpPr.Xfrm.Ext.CxAttr = int64(float64(img.Size().X*_ga.Pixel72) / _ga.EMU)
+	_fcfg.SpPr.Xfrm.Ext.CyAttr = int64(float64(img.Size().Y*_ga.Pixel72) / _ga.EMU)
+	_fcfg.SpPr.PrstGeom = _cg.NewCT_PresetGeometry2D()
+	_fcfg.SpPr.PrstGeom.PrstAttr = _cg.ST_ShapeTypeRect
+	_fcfg.SpPr.Ln = _cg.NewCT_LineProperties()
+	_fcfg.SpPr.Ln.NoFill = _cg.NewCT_NoFillProperties()
+	return _dcde
+}
+
+// ExtractText returns text from the sheet as a SheetText object.
+func (_acaa *Sheet) ExtractText() *SheetText {
+	_acf := []CellText{}
+	for _, _edee := range _acaa.Rows() {
+		for _, _bgdc := range _edee.Cells() {
+			if !_bgdc.IsEmpty() {
+				if _gfg := _bgdc.GetFormattedValue(); _gfg != "" {
+					_acf = append(_acf, CellText{Text: _gfg, Cell: _bgdc})
+				}
+			}
+		}
+	}
+	return &SheetText{Cells: _acf}
+}
+
+// MergedCells returns the merged cell regions within the sheet.
+func (_fafe *Sheet) MergedCells() []MergedCell {
+	if _fafe._eaa.MergeCells == nil {
+		return nil
+	}
+	_fcba := []MergedCell{}
+	for _, _dcca := range _fafe._eaa.MergeCells.MergeCell {
+		_fcba = append(_fcba, MergedCell{_fafe._geaf, _fafe, _dcca})
+	}
+	return _fcba
+}
+
+// RangeReference converts a range reference of the form 'A1:A5' to 'Sheet
+// 1'!$A$1:$A$5 . Renaming a sheet after calculating a range reference will
+// invalidate the reference.
+func (_bbec Sheet) RangeReference(n string) string {
+	_bdbb := _fca.Split(n, "\u003a")
+	_gbac, _ := _ba.ParseCellReference(_bdbb[0])
+	_agf := _eg.Sprintf("\u0024\u0025\u0073\u0024\u0025\u0064", _gbac.Column, _gbac.RowIdx)
+	if len(_bdbb) == 1 {
+		return _eg.Sprintf("\u0027%\u0073\u0027\u0021\u0025\u0073", _bbec.Name(), _agf)
+	}
+	_fdc, _ := _ba.ParseCellReference(_bdbb[1])
+	_aag := _eg.Sprintf("\u0024\u0025\u0073\u0024\u0025\u0064", _fdc.Column, _fdc.RowIdx)
+	return _eg.Sprintf("\u0027\u0025\u0073\u0027\u0021\u0025\u0073\u003a\u0025\u0073", _bbec.Name(), _agf, _aag)
+}
+
+// ColorScale colors a cell background based off of the cell value.
+type ColorScale struct{ _bada *_ege.CT_ColorScale }
+
+func (_befgd SheetView) ensurePane() {
+	if _befgd._cdfa.Pane == nil {
+		_befgd._cdfa.Pane = _ege.NewCT_Pane()
+		_befgd._cdfa.Pane.ActivePaneAttr = _ege.ST_PaneBottomLeft
+	}
+}
+func (_bdce Sheet) IsValid() bool { return _bdce._eaa != nil }
+
+// SetWidthCells is a no-op.
+func (_gdb AbsoluteAnchor) SetWidthCells(int32) {}
+
+// AddFont adds a new empty font to the stylesheet.
+func (_dgfc StyleSheet) AddFont() Font {
+	_agfc := _ege.NewCT_Font()
+	_dgfc._eebcg.Fonts.Font = append(_dgfc._eebcg.Fonts.Font, _agfc)
+	_dgfc._eebcg.Fonts.CountAttr = _e.Uint32(uint32(len(_dgfc._eebcg.Fonts.Font)))
+	return Font{_agfc, _dgfc._eebcg}
+}
+
+// AddCell adds a cell to a spreadsheet.
+func (_bgcg Row) AddCell() Cell {
+	_eeab := uint32(len(_bgcg._bddg.C))
+	var _ecbf *string
+	if _eeab > 0 {
+		_beeg := _e.Stringf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_eeab-1), _bgcg.RowNumber())
+		if _bgcg._bddg.C[_eeab-1].RAttr != nil && *_bgcg._bddg.C[_eeab-1].RAttr == *_beeg {
+			_ecbf = _e.Stringf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_eeab), _bgcg.RowNumber())
+		}
+	}
+	_edaa := _ege.NewCT_Cell()
+	_bgcg._bddg.C = append(_bgcg._bddg.C, _edaa)
+	if _ecbf == nil {
+		_acff := uint32(0)
+		for _, _baga := range _bgcg._bddg.C {
+			if _baga.RAttr != nil {
+				_efee, _ := _ba.ParseCellReference(*_baga.RAttr)
+				if _efee.ColumnIdx >= _acff {
+					_acff = _efee.ColumnIdx + 1
+				}
+			}
+		}
+		_ecbf = _e.Stringf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_acff), _bgcg.RowNumber())
+	}
+	_edaa.RAttr = _ecbf
+	return Cell{_bgcg._cddd, _bgcg._fcge, _bgcg._bddg, _edaa}
+}
+func _dce() *_dbg.CT_OneCellAnchor { _cfbad := _dbg.NewCT_OneCellAnchor(); return _cfbad }
+
+// SetZoom controls the zoom level of the sheet and is measured in percent. The
+// default value is 100.
+func (_gef SheetView) SetZoom(pct uint32) { _gef._cdfa.ZoomScaleAttr = &pct }
+func (_ggf Border) SetLeft(style _ege.ST_BorderStyle, c _afd.Color) {
+	if _ggf._ac.Left == nil {
+		_ggf._ac.Left = _ege.NewCT_BorderPr()
+	}
+	_ggf._ac.Left.Color = _ege.NewCT_Color()
+	_ggf._ac.Left.Color.RgbAttr = c.AsRGBAString()
+	_ggf._ac.Left.StyleAttr = style
+}
+func (_gdg Font) Index() uint32 {
+	for _ggab, _dbcf := range _gdg._ccgf.Fonts.Font {
+		if _gdg._eeea == _dbcf {
+			return uint32(_ggab)
+		}
+	}
+	return 0
 }
 
 // X returns the inner wrapped XML type.
-func (_adfe Comments) X() *_fb.Comments { return _adfe._bae }
+func (_dbefc SharedStrings) X() *_ege.Sst { return _dbefc._baee }
 
-// IsHidden returns whether the row is hidden or not.
-func (_fcfe Row) IsHidden() bool { return _fcfe._cbge.HiddenAttr != nil && *_fcfe._cbge.HiddenAttr }
-
-// PasswordHash returns the hash of the workbook password.
-func (_dcff WorkbookProtection) PasswordHash() string {
-	if _dcff._acac.WorkbookPasswordAttr == nil {
-		return ""
+// RowNumber returns the row number (1-N), or zero if it is unset.
+func (_gae Row) RowNumber() uint32 {
+	if _gae._bddg.RAttr != nil {
+		return *_gae._bddg.RAttr
 	}
-	return *_dcff._acac.WorkbookPasswordAttr
+	return 0
 }
+
+// GetDrawing return the worksheet drawing and its relationships if exists.
+func (_fddd *Sheet) GetDrawing() (*_dbg.WsDr, _egb.Relationships) {
+	if _bab := _fddd._eaa.Drawing; _bab != nil {
+		_fdaa := 0
+		for _, _bef := range _fddd._geaf._gbed {
+			if _bgbg := _bef.Drawing; _bgbg != nil {
+				if _bef == _fddd._eaa {
+					return _fddd._geaf._caea[_fdaa], _fddd._geaf._gbbbb[_fdaa]
+				}
+				_fdaa++
+			}
+		}
+	}
+	return nil, _egb.Relationships{}
+}
+func (_gbgg Sheet) validateMergedCells() error {
+	_ceba := map[uint64]struct{}{}
+	for _, _ecec := range _gbgg.MergedCells() {
+		_bbe, _daac, _fafc := _ba.ParseRangeReference(_ecec.Reference())
+		if _fafc != nil {
+			return _eg.Errorf("\u0073\u0068e\u0065\u0074\u0020\u006e\u0061m\u0065\u0020\u0027\u0025\u0073'\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073", _gbgg.Name(), _ecec.Reference())
+		}
+		for _ccfg := _bbe.RowIdx; _ccfg <= _daac.RowIdx; _ccfg++ {
+			for _efec := _bbe.ColumnIdx; _efec <= _daac.ColumnIdx; _efec++ {
+				_fagbf := uint64(_ccfg)<<32 | uint64(_efec)
+				if _, _gdbaf := _ceba[_fagbf]; _gdbaf {
+					return _eg.Errorf("\u0073\u0068\u0065\u0065\u0074\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073\u0020\u006f\u0076\u0065\u0072\u006c\u0061\u0070p\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006cl\u0020r\u0061\u006e\u0067\u0065", _gbgg.Name())
+				}
+				_ceba[_fagbf] = struct{}{}
+			}
+		}
+	}
+	return nil
+}
+
+// SetHeightCells sets the height the anchored object by moving the bottom.  It
+// is not compatible with SetHeight.
+func (_bgce TwoCellAnchor) SetHeightCells(h int32) {
+	_bgce.SetHeight(0)
+	_cgedg := _bgce.TopLeft()
+	_bdda := _bgce.BottomRight()
+	_bdda.SetRow(_cgedg.Row() + h)
+}
+
+// Epoch returns the point at which the dates/times in the workbook are relative to.
+func (_bac *Workbook) Epoch() _c.Time {
+	if _bac.Uses1904Dates() {
+		_c.Date(1904, 1, 1, 0, 0, 0, 0, _c.UTC)
+	}
+	return _c.Date(1899, 12, 30, 0, 0, 0, 0, _c.UTC)
+}
+func _dfb(_adf bool) int {
+	if _adf {
+		return 1
+	}
+	return 0
+}
+
+// HasNumberFormat returns true if the cell style has a number format applied.
+func (_bgc CellStyle) HasNumberFormat() bool {
+	return _bgc._ceca.NumFmtIdAttr != nil && _bgc._ceca.ApplyNumberFormatAttr != nil && *_bgc._ceca.ApplyNumberFormatAttr
+}
+
+// WorkbookText is an array of extracted text items which has some methods for representing extracted text from a workbook.
+type WorkbookText struct{ Sheets []*SheetText }
 
 // SetDate sets the cell value to a date. It's stored as the number of days past
 // th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
 // string directly, however that's not allowed with v5 transitional  (even
 // though it works in Excel). The cell is not styled via this method, so it will
 // display as a number. SetDateWithStyle should normally be used instead.
-func (_gaf Cell) SetDate(d _bg.Time) {
-	_gaf.clearValue()
-	d = _gbgd(d)
-	_geab := _gaf._ea.Epoch()
-	if d.Before(_geab) {
-		_gbc.Log.Debug("d\u0061\u0074\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064")
+func (_bbfg Cell) SetDate(d _c.Time) {
+	_bbfg.clearValue()
+	d = _eae(d)
+	_fed := _bbfg._cdb.Epoch()
+	if d.Before(_fed) {
+		_af.Log.Debug("d\u0061\u0074\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064")
 		return
 	}
-	_aabd := d.Sub(_geab)
-	_bbb := new(_df.Float)
-	_feeb := new(_df.Float)
-	_feeb.SetPrec(128)
-	_feeb.SetUint64(uint64(_aabd))
-	_fed := new(_df.Float)
-	_fed.SetUint64(24 * 60 * 60 * 1e9)
-	_bbb.Quo(_feeb, _fed)
-	_egd, _ := _bbb.Uint64()
-	_gaf._cga.V = _a.Stringf("\u0025\u0064", _egd)
+	_dec := d.Sub(_fed)
+	_gce := new(_aa.Float)
+	_ged := new(_aa.Float)
+	_ged.SetPrec(128)
+	_ged.SetUint64(uint64(_dec))
+	_acb := new(_aa.Float)
+	_acb.SetUint64(24 * 60 * 60 * 1e9)
+	_gce.Quo(_ged, _acb)
+	_efd, _ := _gce.Uint64()
+	_bbfg._be.V = _e.Stringf("\u0025\u0064", _efd)
 }
 
-// SetTime sets the cell value to a date. It's stored as the number of days past
-// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
-// string directly, however that's not allowed with v5 transitional  (even
-// though it works in Excel).
-func (_dba Cell) SetTime(d _bg.Time) {
-	_dba.clearValue()
-	d = _gbgd(d)
-	_dedb := _dba._ea.Epoch()
-	if d.Before(_dedb) {
-		_gbc.Log.Debug("t\u0069\u006d\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064")
-		return
-	}
-	_ec := d.Sub(_dedb)
-	_ag := new(_df.Float)
-	_ccc := new(_df.Float)
-	_ccc.SetPrec(128)
-	_ccc.SetUint64(uint64(_ec))
-	_bga := new(_df.Float)
-	_bga.SetUint64(24 * 60 * 60 * 1e9)
-	_ag.Quo(_ccc, _bga)
-	_dba._cga.V = _a.String(_ag.Text('g', 20))
-}
-
-var _beabd = _a.RelativeFilename(_a.DocTypeSpreadsheet, _a.OfficeDocumentType, _a.SharedStringsType, 0)
-
-const _cced = "\u0053\u006fr\u0074\u004f\u0072\u0064e\u0072\u0041s\u0063\u0065\u006e\u0064\u0069\u006e\u0067\u0053o\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0044\u0065\u0073\u0063\u0065n\u0064\u0069\u006e\u0067"
-
-// AddImage adds an image with a paricular anchor type, returning an anchor to
-// allow adusting the image size/position.
-func (_adgc Drawing) AddImage(img _bcb.ImageRef, at AnchorType) Anchor {
-	_cegc := 0
-	for _efe, _dbff := range _adgc._afdc.Images {
-		if _dbff == img {
-			_cegc = _efe + 1
-			break
-		}
-	}
-	var _fegc string
-	for _aabde, _gagd := range _adgc._afdc._dfecb {
-		if _gagd == _adgc._acce {
-			_ccaa := _bf.Sprintf("\u002e\u002e\u002f\u006ded\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0025\u0073", _cegc, img.Format())
-			_defa := _adgc._afdc._adfbe[_aabde].AddRelationship(_ccaa, _a.ImageType)
-			_fegc = _defa.ID()
-			break
-		}
-	}
-	var _ccgc Anchor
-	var _ggcg *_fg.CT_Picture
-	switch at {
-	case AnchorTypeAbsolute:
-		_faea := _aeb()
-		_adgc._acce.EG_Anchor = append(_adgc._acce.EG_Anchor, &_fg.EG_Anchor{AbsoluteAnchor: _faea})
-		_faea.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_faea.Choice.Pic = _fg.NewCT_Picture()
-		_faea.Pos.XAttr.ST_CoordinateUnqualified = _a.Int64(0)
-		_faea.Pos.YAttr.ST_CoordinateUnqualified = _a.Int64(0)
-		_ggcg = _faea.Choice.Pic
-		_ccgc = AbsoluteAnchor{_faea}
-	case AnchorTypeOneCell:
-		_fca := _effc()
-		_adgc._acce.EG_Anchor = append(_adgc._acce.EG_Anchor, &_fg.EG_Anchor{OneCellAnchor: _fca})
-		_fca.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_fca.Choice.Pic = _fg.NewCT_Picture()
-		_ggcg = _fca.Choice.Pic
-		_ccgc = OneCellAnchor{_fca}
-	case AnchorTypeTwoCell:
-		_ade := _bcef()
-		_adgc._acce.EG_Anchor = append(_adgc._acce.EG_Anchor, &_fg.EG_Anchor{TwoCellAnchor: _ade})
-		_ade.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_ade.Choice.Pic = _fg.NewCT_Picture()
-		_ggcg = _ade.Choice.Pic
-		_ccgc = TwoCellAnchor{_ade}
-	}
-	_ggcg.NvPicPr.CNvPr.IdAttr = uint32(len(_adgc._acce.EG_Anchor))
-	_ggcg.NvPicPr.CNvPr.NameAttr = "\u0049\u006d\u0061g\u0065"
-	_ggcg.BlipFill.Blip = _ed.NewCT_Blip()
-	_ggcg.BlipFill.Blip.EmbedAttr = _a.String(_fegc)
-	_ggcg.BlipFill.Stretch = _ed.NewCT_StretchInfoProperties()
-	_ggcg.SpPr = _ed.NewCT_ShapeProperties()
-	_ggcg.SpPr.Xfrm = _ed.NewCT_Transform2D()
-	_ggcg.SpPr.Xfrm.Off = _ed.NewCT_Point2D()
-	_ggcg.SpPr.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _a.Int64(0)
-	_ggcg.SpPr.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _a.Int64(0)
-	_ggcg.SpPr.Xfrm.Ext = _ed.NewCT_PositiveSize2D()
-	_ggcg.SpPr.Xfrm.Ext.CxAttr = int64(float64(img.Size().X*_f.Pixel72) / _f.EMU)
-	_ggcg.SpPr.Xfrm.Ext.CyAttr = int64(float64(img.Size().Y*_f.Pixel72) / _f.EMU)
-	_ggcg.SpPr.PrstGeom = _ed.NewCT_PresetGeometry2D()
-	_ggcg.SpPr.PrstGeom.PrstAttr = _ed.ST_ShapeTypeRect
-	_ggcg.SpPr.Ln = _ed.NewCT_LineProperties()
-	_ggcg.SpPr.Ln.NoFill = _ed.NewCT_NoFillProperties()
-	return _ccgc
-}
-
-// SetWidthCells sets the height the anchored object by moving the right hand
-// side. It is not compatible with SetWidth.
-func (_fcaa TwoCellAnchor) SetWidthCells(w int32) {
-	_fdde := _fcaa.TopLeft()
-	_ebde := _fcaa.BottomRight()
-	_ebde.SetCol(_fdde.Col() + w)
-}
-
-var _becd = false
-
-// SheetCount returns the number of sheets in the workbook.
-func (_gead Workbook) SheetCount() int { return len(_gead._dcfb) }
-
-// SetShowValue controls if the cell value is displayed.
-func (_gbed DataBarScale) SetShowValue(b bool) { _gbed._efcf.ShowValueAttr = _a.Bool(b) }
-
-// HasFormula returns true if the cell has an asoociated formula.
-func (_efg Cell) HasFormula() bool { return _efg._cga.F != nil }
-
-// Tables returns a slice of all defined tables in the workbook.
-func (_agce *Workbook) Tables() []Table {
-	if _agce._cgfcd == nil {
+// SetHeightAuto sets the row height to be automatically determined.
+func (_efa Row) SetHeightAuto() { _efa._bddg.HtAttr = nil; _efa._bddg.CustomHeightAttr = nil }
+func (_gage *Sheet) removeColumnFromMergedCells(_ceac uint32) error {
+	if _gage._eaa.MergeCells == nil || _gage._eaa.MergeCells.MergeCell == nil {
 		return nil
 	}
-	_edbf := []Table{}
-	for _, _aagc := range _agce._cgfcd {
-		_edbf = append(_edbf, Table{_aagc})
-	}
-	return _edbf
-}
-
-// SetHeight sets the height of the anchored object.
-func (_bdfe OneCellAnchor) SetHeight(h _f.Distance) { _bdfe._gadf.Ext.CyAttr = int64(h / _f.EMU) }
-
-// SetRowOffset sets the row offset of the two cell anchor
-func (_eeba TwoCellAnchor) SetRowOffset(m _f.Distance) {
-	_ggbc := m - _eeba.TopLeft().RowOffset()
-	_eeba.TopLeft().SetRowOffset(m)
-	_eeba.BottomRight().SetRowOffset(_eeba.BottomRight().RowOffset() + _ggbc)
-}
-
-// SetFormulaShared sets the cell type to formula shared, and the raw formula to
-// the given string. The range is the range of cells that the formula applies
-// to, and is used to conserve disk space.
-func (_dca Cell) SetFormulaShared(formulaStr string, rows, cols uint32) error {
-	_fe := _fa.ParseString(formulaStr)
-	if _fe == nil {
-		return _ad.New(_bf.Sprintf("\u0043a\u006en\u006f\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0073", formulaStr))
-	}
-	_dca.clearValue()
-	_dca._cga.TAttr = _fb.ST_CellTypeStr
-	_dca._cga.F = _fb.NewCT_CellFormula()
-	_dca._cga.F.TAttr = _fb.ST_CellFormulaTypeShared
-	_dca._cga.F.Content = formulaStr
-	_fef, _gec := _db.ParseCellReference(_dca.Reference())
-	if _gec != nil {
-		return _gec
-	}
-	_cgc := uint32(0)
-	for _, _fda := range _dca._dag.Rows() {
-		for _, _befd := range _fda._cbge.C {
-			if _befd.F != nil && _befd.F.SiAttr != nil && *_befd.F.SiAttr >= _cgc {
-				_cgc = *_befd.F.SiAttr
-			}
+	_fccd := []*_ege.CT_MergeCell{}
+	for _, _egce := range _gage.MergedCells() {
+		_fbae := _acfe(_egce.Reference(), _ceac, true)
+		if _fbae != "" {
+			_egce.SetReference(_fbae)
+			_fccd = append(_fccd, _egce.X())
 		}
 	}
-	_cgc++
-	_bfg := _bf.Sprintf("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d", _fef.Column, _fef.RowIdx, _db.IndexToColumn(_fef.ColumnIdx+cols), _fef.RowIdx+rows)
-	_dca._cga.F.RefAttr = _a.String(_bfg)
-	_dca._cga.F.SiAttr = _a.Uint32(_cgc)
-	_abb := Sheet{_dca._ea, _dca._dag._ceab, _dca._dag._eage}
-	for _afc := _fef.RowIdx; _afc <= _fef.RowIdx+rows; _afc++ {
-		for _bgc := _fef.ColumnIdx; _bgc <= _fef.ColumnIdx+cols; _bgc++ {
-			if _afc == _fef.RowIdx && _bgc == _fef.ColumnIdx {
+	_gage._eaa.MergeCells.MergeCell = _fccd
+	return nil
+}
+
+// X returns the inner wrapped XML type.
+func (_eeef ColorScale) X() *_ege.CT_ColorScale { return _eeef._bada }
+
+// X returns the inner wrapped XML type.
+func (_dbcg Font) X() *_ege.CT_Font { return _dbcg._eeea }
+func NewPatternFill(fills *_ege.CT_Fills) PatternFill {
+	_edeb := _ege.NewCT_Fill()
+	_edeb.PatternFill = _ege.NewCT_PatternFill()
+	return PatternFill{_edeb.PatternFill, _edeb}
+}
+
+// AddDifferentialStyle adds a new empty differential cell style to the stylesheet.
+func (_fgb StyleSheet) AddDifferentialStyle() DifferentialStyle {
+	if _fgb._eebcg.Dxfs == nil {
+		_fgb._eebcg.Dxfs = _ege.NewCT_Dxfs()
+	}
+	_cacgg := _ege.NewCT_Dxf()
+	_fgb._eebcg.Dxfs.Dxf = append(_fgb._eebcg.Dxfs.Dxf, _cacgg)
+	_fgb._eebcg.Dxfs.CountAttr = _e.Uint32(uint32(len(_fgb._eebcg.Dxfs.Dxf)))
+	return DifferentialStyle{_cacgg, _fgb._baea, _fgb._eebcg.Dxfs}
+}
+func _acfe(_bfbd string, _aefa uint32, _aagg bool) string {
+	_eeae, _gdgf, _fecg := _ba.ParseRangeReference(_bfbd)
+	if _fecg == nil {
+		_cdda, _fdbd := _eeae.ColumnIdx, _gdgf.ColumnIdx
+		if _aefa >= _cdda && _aefa <= _fdbd {
+			if _cdda == _fdbd {
+				if _aagg {
+					return ""
+				} else {
+					return _bfbd
+				}
+			} else {
+				_fbfd := _gdgf.Update(_cf.UpdateActionRemoveColumn)
+				return _eg.Sprintf("\u0025\u0073\u003a%\u0073", _eeae.String(), _fbfd.String())
+			}
+		} else if _aefa < _cdda {
+			_eacf := _eeae.Update(_cf.UpdateActionRemoveColumn)
+			_eebb := _gdgf.Update(_cf.UpdateActionRemoveColumn)
+			return _eg.Sprintf("\u0025\u0073\u003a%\u0073", _eacf.String(), _eebb.String())
+		}
+	} else {
+		_effe, _bfcfc, _cbdc := _ba.ParseColumnRangeReference(_bfbd)
+		if _cbdc != nil {
+			return ""
+		}
+		_dagcd, _eba := _effe.ColumnIdx, _bfcfc.ColumnIdx
+		if _aefa >= _dagcd && _aefa <= _eba {
+			if _dagcd == _eba {
+				if _aagg {
+					return ""
+				} else {
+					return _bfbd
+				}
+			} else {
+				_beff := _bfcfc.Update(_cf.UpdateActionRemoveColumn)
+				return _eg.Sprintf("\u0025\u0073\u003a%\u0073", _effe.String(), _beff.String())
+			}
+		} else if _aefa < _dagcd {
+			_abcc := _effe.Update(_cf.UpdateActionRemoveColumn)
+			_agfd := _bfcfc.Update(_cf.UpdateActionRemoveColumn)
+			return _eg.Sprintf("\u0025\u0073\u003a%\u0073", _abcc.String(), _agfd.String())
+		}
+	}
+	return ""
+}
+func (_aadb Sheet) validateRowCellNumbers() error {
+	_ceaa := map[uint32]struct{}{}
+	for _, _cbdb := range _aadb._eaa.SheetData.Row {
+		if _cbdb.RAttr != nil {
+			if _, _gfa := _ceaa[*_cbdb.RAttr]; _gfa {
+				return _eg.Errorf("\u0027%\u0073'\u0020\u0072\u0065\u0075\u0073e\u0064\u0020r\u006f\u0077\u0020\u0025\u0064", _aadb.Name(), *_cbdb.RAttr)
+			}
+			_ceaa[*_cbdb.RAttr] = struct{}{}
+		}
+		_fgff := map[string]struct{}{}
+		for _, _dfdd := range _cbdb.C {
+			if _dfdd.RAttr == nil {
 				continue
 			}
-			_eg := _bf.Sprintf("\u0025\u0073\u0025\u0064", _db.IndexToColumn(_bgc), _afc)
-			_abb.Cell(_eg).Clear()
-			_abb.Cell(_eg).X().F = _fb.NewCT_CellFormula()
-			_abb.Cell(_eg).X().F.TAttr = _fb.ST_CellFormulaTypeShared
-			_abb.Cell(_eg).X().F.SiAttr = _a.Uint32(_cgc)
+			if _, _cadec := _fgff[*_dfdd.RAttr]; _cadec {
+				return _eg.Errorf("\u0027\u0025\u0073\u0027 r\u0065\u0075\u0073\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0025\u0073", _aadb.Name(), *_dfdd.RAttr)
+			}
+			_fgff[*_dfdd.RAttr] = struct{}{}
 		}
 	}
 	return nil
 }
 
-// SetXSplit sets the column split point
-func (_cdcd SheetView) SetXSplit(v float64) {
-	_cdcd.ensurePane()
-	_cdcd._ccfb.Pane.XSplitAttr = _a.Float64(v)
+// X returns the inner wrapped XML type.
+func (_dab DataBarScale) X() *_ege.CT_DataBar { return _dab._bca }
+
+// SetFormat sets the number format code.
+func (_acgb NumberFormat) SetFormat(f string) { _acgb._cecf.FormatCodeAttr = f }
+
+// SetSize sets the text size for a rich text run.
+func (_gafd RichTextRun) SetSize(m _ga.Distance) {
+	_gafd.ensureRpr()
+	_gafd._cebg.RPr.Sz = _ege.NewCT_FontSize()
+	_gafd._cebg.RPr.Sz.ValAttr = float64(m / _ga.Point)
 }
 
-// IsNumber returns true if the cell is a number type cell.
-func (_bcbg Cell) IsNumber() bool {
-	switch _bcbg._cga.TAttr {
-	case _fb.ST_CellTypeN:
-		return true
-	case _fb.ST_CellTypeS, _fb.ST_CellTypeB:
-		return false
-	}
-	return _bcbg._cga.V != nil && _e.IsNumber(*_bcbg._cga.V)
+// IsStructureLocked returns whether the workbook structure is locked.
+func (_deee WorkbookProtection) IsStructureLocked() bool {
+	return _deee._gcge.LockStructureAttr != nil && *_deee._gcge.LockStructureAttr
 }
 
-// SheetViews returns the sheet views defined.  This is where splits and frozen
-// rows/cols are configured.  Multiple sheet views are allowed, but I'm not
-// aware of there being a use for more than a single sheet view.
-func (_dcae *Sheet) SheetViews() []SheetView {
-	if _dcae._eage.SheetViews == nil {
-		return nil
-	}
-	_cdde := []SheetView{}
-	for _, _egcg := range _dcae._eage.SheetViews.SheetView {
-		_cdde = append(_cdde, SheetView{_egcg})
-	}
-	return _cdde
+// SetItalic causes the text to be displayed in italic.
+func (_fagc RichTextRun) SetItalic(b bool) {
+	_fagc.ensureRpr()
+	_fagc._cebg.RPr.I = _ege.NewCT_BooleanProperty()
+	_fagc._cebg.RPr.I.ValAttr = _e.Bool(b)
 }
 
-// ClearFill clears any fill configuration from the cell style.
-func (_ced CellStyle) ClearFill() { _ced._cfc.FillIdAttr = nil; _ced._cfc.ApplyFillAttr = nil }
-func _aag(_bfgb string) bool {
-	_bfgb = _gg.Replace(_bfgb, "\u0024", "", -1)
-	if _cfb := _bedf.FindStringSubmatch(_gg.ToLower(_bfgb)); len(_cfb) > 2 {
-		_gac := _cfb[1]
-		_edf, _gbfc := _gb.Atoi(_cfb[2])
-		if _gbfc != nil {
-			return false
+// SetColOffset sets the column offset of the top-left anchor.
+func (_bage OneCellAnchor) SetColOffset(m _ga.Distance) { _bage.TopLeft().SetColOffset(m) }
+
+var ErrorNotFound = _gb.New("\u006eo\u0074\u0020\u0066\u006f\u0075\u006ed")
+
+// X returns the inner wrapped XML type.
+func (_cdd RichText) X() *_ege.CT_Rst { return _cdd._dbaa }
+
+// StandardFormat is a standard ECMA 376 number format.
+//go:generate stringer -type=StandardFormat
+type StandardFormat uint32
+
+// LockWindow controls the locking of the workbook windows.
+func (_bddag WorkbookProtection) LockWindow(b bool) {
+	if !b {
+		_bddag._gcge.LockWindowsAttr = nil
+	} else {
+		_bddag._gcge.LockWindowsAttr = _e.Bool(true)
+	}
+}
+
+// SetWidthCells is a no-op.
+func (_dba OneCellAnchor) SetWidthCells(int32) {}
+
+var (
+	_gbdfc = [...]uint8{0, 21, 46, 61, 76, 91}
+	_fgdf  = [...]uint8{0, 21, 37, 53, 69, 85, 103, 119, 135, 151, 167, 185, 201, 217, 239}
+	_bbff  = [...]uint8{0, 16, 32, 48, 64}
+	_daggg = [...]uint8{0, 16, 32, 48, 64, 80}
+)
+
+// SetPassword sets the password hash to a hash of the input password.
+func (_cdff SheetProtection) SetPassword(pw string) { _cdff.SetPasswordHash(PasswordHash(pw)) }
+
+// SetPattern sets the pattern of the fill.
+func (_fgf PatternFill) SetPattern(p _ege.ST_PatternType) { _fgf._gbec.PatternTypeAttr = p }
+
+// ClearNumberFormat removes any number formatting from the style.
+func (_abg CellStyle) ClearNumberFormat() {
+	_abg._ceca.NumFmtIdAttr = nil
+	_abg._ceca.ApplyNumberFormatAttr = nil
+}
+
+// CellStyles returns the list of defined cell styles
+func (_adgd StyleSheet) CellStyles() []CellStyle {
+	_ecgg := []CellStyle{}
+	for _, _ecbed := range _adgd._eebcg.CellXfs.Xf {
+		_ecgg = append(_ecgg, CellStyle{_adgd._baea, _ecbed, _adgd._eebcg.CellXfs})
+	}
+	return _ecgg
+}
+
+type DifferentialStyle struct {
+	_ccbd *_ege.CT_Dxf
+	_aba  *Workbook
+	_dcae *_ege.CT_Dxfs
+}
+
+// SetHeightCells is a no-op.
+func (_baa OneCellAnchor) SetHeightCells(int32) {}
+
+// ClearProtection removes any protections applied to teh sheet.
+func (_abbb *Sheet) ClearProtection() { _abbb._eaa.SheetProtection = nil }
+
+// AddChart adds an chart to a drawing, returning the chart and an anchor that
+// can be used to position the chart within the sheet.
+func (_gdfd Drawing) AddChart(at AnchorType) (_dg.Chart, Anchor) {
+	_febc := _ff.NewChartSpace()
+	_gdfd._gfce._fbaf = append(_gdfd._gfce._fbaf, _febc)
+	_cfbf := _e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.ChartContentType, len(_gdfd._gfce._fbaf))
+	_gdfd._gfce.ContentTypes.AddOverride(_cfbf, _e.ChartContentType)
+	var _fbf string
+	for _dgd, _ccg := range _gdfd._gfce._caea {
+		if _ccg == _gdfd._cffa {
+			_bdee := _e.RelativeFilename(_e.DocTypeSpreadsheet, _e.DrawingType, _e.ChartType, len(_gdfd._gfce._fbaf))
+			_cfdg := _gdfd._gfce._gbbbb[_dgd].AddRelationship(_bdee, _e.ChartType)
+			_fbf = _cfdg.ID()
+			break
 		}
-		return _edf <= 1048576 && _gac <= "\u007a\u007a"
 	}
-	return false
-}
-func (_gabca *Sheet) getAllCellsInFormulaArraysForColumn() (map[string]bool, error) {
-	return _gabca.getAllCellsInFormulaArrays(false)
-}
-
-// Name returns the sheet name
-func (_gcbb Sheet) Name() string { return _gcbb._ceab.NameAttr }
-
-// GetFilename returns the name of file from which workbook was opened with full path to it
-func (_befa *Workbook) GetFilename() string { return _befa._adef }
-
-// MergedCells returns the merged cell regions within the sheet.
-func (_ecbc *Sheet) MergedCells() []MergedCell {
-	if _ecbc._eage.MergeCells == nil {
-		return nil
+	var _ddfg Anchor
+	var _addee *_dbg.CT_GraphicalObjectFrame
+	switch at {
+	case AnchorTypeAbsolute:
+		_cca := _cebc()
+		_gdfd._cffa.EG_Anchor = append(_gdfd._cffa.EG_Anchor, &_dbg.EG_Anchor{AbsoluteAnchor: _cca})
+		_cca.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_cca.Choice.GraphicFrame = _dbg.NewCT_GraphicalObjectFrame()
+		_addee = _cca.Choice.GraphicFrame
+		_ddfg = AbsoluteAnchor{_cca}
+	case AnchorTypeOneCell:
+		_gbce := _dce()
+		_gdfd._cffa.EG_Anchor = append(_gdfd._cffa.EG_Anchor, &_dbg.EG_Anchor{OneCellAnchor: _gbce})
+		_gbce.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_gbce.Choice.GraphicFrame = _dbg.NewCT_GraphicalObjectFrame()
+		_addee = _gbce.Choice.GraphicFrame
+		_ddfg = OneCellAnchor{_gbce}
+	case AnchorTypeTwoCell:
+		_geg := _cgce()
+		_gdfd._cffa.EG_Anchor = append(_gdfd._cffa.EG_Anchor, &_dbg.EG_Anchor{TwoCellAnchor: _geg})
+		_geg.Choice = &_dbg.EG_ObjectChoicesChoice{}
+		_geg.Choice.GraphicFrame = _dbg.NewCT_GraphicalObjectFrame()
+		_addee = _geg.Choice.GraphicFrame
+		_ddfg = TwoCellAnchor{_geg}
 	}
-	_bdbg := []MergedCell{}
-	for _, _aaaff := range _ecbc._eage.MergeCells.MergeCell {
-		_bdbg = append(_bdbg, MergedCell{_ecbc._gccb, _ecbc, _aaaff})
-	}
-	return _bdbg
+	_addee.NvGraphicFramePr = _dbg.NewCT_GraphicalObjectFrameNonVisual()
+	_addee.NvGraphicFramePr.CNvPr.IdAttr = uint32(len(_gdfd._cffa.EG_Anchor))
+	_addee.NvGraphicFramePr.CNvPr.NameAttr = "\u0043\u0068\u0061r\u0074"
+	_addee.Graphic = _cg.NewGraphic()
+	_addee.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0063\u0068\u0061\u0072\u0074"
+	_ffd := _ff.NewChart()
+	_ffd.IdAttr = _fbf
+	_addee.Graphic.GraphicData.Any = []_e.Any{_ffd}
+	_adff := _dg.MakeChart(_febc)
+	_adff.Properties().SetSolidFill(_afd.White)
+	_adff.SetDisplayBlanksAs(_ff.ST_DispBlanksAsGap)
+	return _adff, _ddfg
 }
 
-// GetChartByTargetId returns the array of workbook crt.ChartSpace.
-func (_bgagb *Workbook) GetChartByTargetId(targetAttr string) *_bda.ChartSpace {
-	return _bgagb._dcabe[targetAttr]
-}
+// Fills returns a Fills object that can be used to add/create/edit fills.
+func (_gedc StyleSheet) Fills() Fills { return Fills{_gedc._eebcg.Fills} }
 
-// SetRowOffset sets the row offset of the top-left anchor.
-func (_dbfg OneCellAnchor) SetRowOffset(m _f.Distance) { _dbfg.TopLeft().SetRowOffset(m) }
+// X returns the inner wrapped XML type.
+func (_daee ConditionalFormattingRule) X() *_ege.CT_CfRule { return _daee._cdfd }
 
-// Workbook returns sheet's parent workbook.
-func (_ecdg *Sheet) Workbook() *Workbook { return _ecdg._gccb }
-func (_addb Sheet) IsValid() bool        { return _addb._eage != nil }
-
-// AddSheet adds a new sheet to a workbook.
-func (_egcf *Workbook) AddSheet() Sheet {
-	_bbad := _fb.NewCT_Sheet()
-	_bbad.SheetIdAttr = 1
-	for _, _gcec := range _egcf._feeg.Sheets.Sheet {
-		if _bbad.SheetIdAttr <= _gcec.SheetIdAttr {
-			_bbad.SheetIdAttr = _gcec.SheetIdAttr + 1
-		}
-	}
-	_egcf._feeg.Sheets.Sheet = append(_egcf._feeg.Sheets.Sheet, _bbad)
-	_bbad.NameAttr = _bf.Sprintf("\u0053\u0068\u0065\u0065\u0074\u0020\u0025\u0064", _bbad.SheetIdAttr)
-	_edgg := _fb.NewWorksheet()
-	_edgg.Dimension = _fb.NewCT_SheetDimension()
-	_edgg.Dimension.RefAttr = "\u0041\u0031"
-	_egcf._dcfb = append(_egcf._dcfb, _edgg)
-	_ccgd := _bcb.NewRelationships()
-	_egcf._bbab = append(_egcf._bbab, _ccgd)
-	_edgg.SheetData = _fb.NewCT_SheetData()
-	_egcf._efcda = append(_egcf._efcda, nil)
-	_defg := _a.DocTypeSpreadsheet
-	_fecf := _egcf._bfdc.AddAutoRelationship(_defg, _a.OfficeDocumentType, len(_egcf._feeg.Sheets.Sheet), _a.WorksheetType)
-	_bbad.IdAttr = _fecf.ID()
-	_egcf.ContentTypes.AddOverride(_a.AbsoluteFilename(_defg, _a.WorksheetContentType, len(_egcf._feeg.Sheets.Sheet)), _a.WorksheetContentType)
-	return Sheet{_egcf, _bbad, _edgg}
-}
+// FormulaContext returns a formula evaluation context that can be used to
+// evaluate formaulas.
+func (_fcgc *Sheet) FormulaContext() _ce.Context { return _bgb(_fcgc) }
 
 // Anchor is the interface implemented by anchors. It's modeled after the most
 // common anchor (Two cell variant with a from/to position), but will also be
@@ -3756,896 +2300,2352 @@ type Anchor interface {
 	TopLeft() CellMarker
 
 	// MoveTo repositions the anchor without changing the objects size.
-	MoveTo(_cg, _gea int32)
+	MoveTo(_gda, _ea int32)
 
 	// SetWidth sets the width of the anchored object. It is not compatible with
 	// SetWidthCells.
-	SetWidth(_bac _f.Distance)
+	SetWidth(_fg _ga.Distance)
 
 	// SetWidthCells sets the height the anchored object by moving the right
 	// hand side. It is not compatible with SetWidth.
-	SetWidthCells(_edd int32)
+	SetWidthCells(_gc int32)
 
 	// SetHeight sets the height of the anchored object. It is not compatible
 	// with SetHeightCells.
-	SetHeight(_ada _f.Distance)
+	SetHeight(_dgf _ga.Distance)
 
 	// SetHeightCells sets the height the anchored object by moving the bottom.
 	// It is not compatible with SetHeight.
-	SetHeightCells(_bca int32)
+	SetHeightCells(_fdg int32)
 
 	// SetColOffset sets the column offset of the top-left anchor.
-	SetColOffset(_fbg _f.Distance)
+	SetColOffset(_ag _ga.Distance)
 
 	// SetRowOffset sets the row offset of the top-left anchor.
-	SetRowOffset(_cd _f.Distance)
+	SetRowOffset(_egf _ga.Distance)
 
 	// Type returns the type of anchor
 	Type() AnchorType
 }
 
-// Fills returns a Fills object that can be used to add/create/edit fills.
-func (_bbeb StyleSheet) Fills() Fills { return Fills{_bbeb._cfdc.Fills} }
-
-// TwoCellAnchor is an anchor that is attached to a top-left cell with a fixed
-// width/height in cells.
-type TwoCellAnchor struct{ _gfedg *_fg.CT_TwoCellAnchor }
-
-// CellStyles returns the list of defined cell styles
-func (_dee StyleSheet) CellStyles() []CellStyle {
-	_ffaf := []CellStyle{}
-	for _, _ceac := range _dee._cfdc.CellXfs.Xf {
-		_ffaf = append(_ffaf, CellStyle{_dee._defd, _ceac, _dee._cfdc.CellXfs})
-	}
-	return _ffaf
+// Cell is a single cell within a sheet.
+type Cell struct {
+	_cdb *Workbook
+	_bd  *Sheet
+	_gge *_ege.CT_Row
+	_be  *_ege.CT_Cell
 }
 
-// SetStyle sets the cell style for an entire column.
-func (_cef Column) SetStyle(cs CellStyle) { _cef._abeb.StyleAttr = _a.Uint32(cs.Index()) }
-func (_ead Sheet) validateMergedCells() error {
-	_aebb := map[uint64]struct{}{}
-	for _, _bbg := range _ead.MergedCells() {
-		_cffbb, _dbbc, _cbbb := _db.ParseRangeReference(_bbg.Reference())
-		if _cbbb != nil {
-			return _bf.Errorf("\u0073\u0068e\u0065\u0074\u0020\u006e\u0061m\u0065\u0020\u0027\u0025\u0073'\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073", _ead.Name(), _bbg.Reference())
+// GetFormat returns a cell data format.
+func (_dbc *evalContext) GetFormat(cellRef string) string { return _dbc._aac.Cell(cellRef).getFormat() }
+
+// LockObject controls the locking of the sheet objects.
+func (_caaad SheetProtection) LockObject(b bool) {
+	if !b {
+		_caaad._aebf.ObjectsAttr = nil
+	} else {
+		_caaad._aebf.ObjectsAttr = _e.Bool(true)
+	}
+}
+
+// AddHyperlink creates and sets a hyperlink on a cell.
+func (_adde Cell) AddHyperlink(url string) {
+	for _gaa, _gfc := range _adde._cdb._gbed {
+		if _gfc == _adde._bd._eaa {
+			_adde.SetHyperlink(_adde._cdb._abeb[_gaa].AddHyperlink(url))
+			return
 		}
-		for _dgga := _cffbb.RowIdx; _dgga <= _dbbc.RowIdx; _dgga++ {
-			for _gcgeg := _cffbb.ColumnIdx; _gcgeg <= _dbbc.ColumnIdx; _gcgeg++ {
-				_cfa := uint64(_dgga)<<32 | uint64(_gcgeg)
-				if _, _ceag := _aebb[_cfa]; _ceag {
-					return _bf.Errorf("\u0073\u0068\u0065\u0065\u0074\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073\u0020\u006f\u0076\u0065\u0072\u006c\u0061\u0070p\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006cl\u0020r\u0061\u006e\u0067\u0065", _ead.Name())
-				}
-				_aebb[_cfa] = struct{}{}
+	}
+}
+
+// RemoveColumn removes column from the sheet and moves all columns to the right of the removed column one step left.
+func (_efga *Sheet) RemoveColumn(column string) error {
+	_badd, _faad := _efga.getAllCellsInFormulaArraysForColumn()
+	if _faad != nil {
+		return _faad
+	}
+	_gdcd := _ba.ColumnToIndex(column)
+	for _, _bfba := range _efga.Rows() {
+		_dgec := _eg.Sprintf("\u0025\u0073\u0025\u0064", column, *_bfba.X().RAttr)
+		if _, _afce := _badd[_dgec]; _afce {
+			return nil
+		}
+	}
+	for _, _cdcge := range _efga.Rows() {
+		_aea := _cdcge._bddg.C
+		for _cgcf, _badac := range _aea {
+			_fcbb, _egad := _ba.ParseCellReference(*_badac.RAttr)
+			if _egad != nil {
+				return _egad
 			}
+			if _fcbb.ColumnIdx == _gdcd {
+				_cdcge._bddg.C = append(_aea[:_cgcf], _efga.slideCellsLeft(_aea[_cgcf+1:])...)
+				break
+			} else if _fcbb.ColumnIdx > _gdcd {
+				_cdcge._bddg.C = append(_aea[:_cgcf], _efga.slideCellsLeft(_aea[_cgcf:])...)
+				break
+			}
+		}
+	}
+	_faad = _efga.updateAfterRemove(_gdcd, _cf.UpdateActionRemoveColumn)
+	if _faad != nil {
+		return _faad
+	}
+	_faad = _efga.removeColumnFromNamedRanges(_gdcd)
+	if _faad != nil {
+		return _faad
+	}
+	_faad = _efga.removeColumnFromMergedCells(_gdcd)
+	if _faad != nil {
+		return _faad
+	}
+	for _, _dfc := range _efga._geaf.Sheets() {
+		_dfc.RecalculateFormulas()
+	}
+	return nil
+}
+
+var _gefb = _e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.SharedStringsType, 0)
+
+// SetHeight sets the height of the anchored object.
+func (_edg OneCellAnchor) SetHeight(h _ga.Distance) { _edg._bfeef.Ext.CyAttr = int64(h / _ga.EMU) }
+
+// AddCommentWithStyle adds a new comment styled in a default way
+func (_ddf Comments) AddCommentWithStyle(cellRef string, author string, comment string) error {
+	_eged := _ddf.AddComment(cellRef, author)
+	_abcf := _eged.AddRun()
+	_abcf.SetBold(true)
+	_abcf.SetSize(10)
+	_abcf.SetColor(_afd.Black)
+	_abcf.SetFont("\u0043a\u006c\u0069\u0062\u0072\u0069")
+	_abcf.SetText(author + "\u003a")
+	_abcf = _eged.AddRun()
+	_abcf.SetSize(10)
+	_abcf.SetFont("\u0043a\u006c\u0069\u0062\u0072\u0069")
+	_abcf.SetColor(_afd.Black)
+	_abcf.SetText("\u000d\u000a" + comment + "\u000d\u000a")
+	_gbc, _gedf := _ba.ParseCellReference(cellRef)
+	if _gedf != nil {
+		return _gedf
+	}
+	_ddf._dgbc._edbcf[0].Shape = append(_ddf._dgbc._edbcf[0].Shape, _bcc.NewCommentShape(int64(_gbc.ColumnIdx), int64(_gbc.RowIdx-1)))
+	return nil
+}
+
+// Column returns the cell column
+func (_ecaf Cell) Column() (string, error) {
+	_ccd, _ega := _ba.ParseCellReference(_ecaf.Reference())
+	if _ega != nil {
+		return "", _ega
+	}
+	return _ccd.Column, nil
+}
+
+// GetString returns the string in a cell if it's an inline or string table
+// string. Otherwise it returns an empty string.
+func (_ab Cell) GetString() string {
+	switch _ab._be.TAttr {
+	case _ege.ST_CellTypeInlineStr:
+		if _ab._be.Is != nil && _ab._be.Is.T != nil {
+			return *_ab._be.Is.T
+		}
+		if _ab._be.V != nil {
+			return *_ab._be.V
+		}
+	case _ege.ST_CellTypeS:
+		if _ab._be.V == nil {
+			return ""
+		}
+		_bdd, _ebc := _gd.Atoi(*_ab._be.V)
+		if _ebc != nil {
+			return ""
+		}
+		_ccc, _ebc := _ab._cdb.SharedStrings.GetString(_bdd)
+		if _ebc != nil {
+			return ""
+		}
+		return _ccc
+	}
+	if _ab._be.V == nil {
+		return ""
+	}
+	return *_ab._be.V
+}
+func (_bccb DataValidation) SetComparison(t DVCompareType, op DVCompareOp) DataValidationCompare {
+	_bccb.clear()
+	_bccb._faa.TypeAttr = _ege.ST_DataValidationType(t)
+	_bccb._faa.OperatorAttr = _ege.ST_DataValidationOperator(op)
+	return DataValidationCompare{_bccb._faa}
+}
+
+// HasFormula returns true if the cell has an asoociated formula.
+func (_badc Cell) HasFormula() bool { return _badc._be.F != nil }
+
+// Reference returns the region of cells that are merged.
+func (_feaa MergedCell) Reference() string { return _feaa._ggbdc.RefAttr }
+
+// SetAuthor sets the author of the comment. If the comment body contains the
+// author's name (as is the case with Excel and Comments.AddCommentWithStyle, it
+// will not be changed).  This method only changes the metadata author of the
+// comment.
+func (_baf Comment) SetAuthor(author string) {
+	_baf._ecf.AuthorIdAttr = Comments{_baf._fad, _baf._ggb}.getOrCreateAuthor(author)
+}
+
+// Priority returns the rule priority
+func (_fag ConditionalFormattingRule) Priority() int32 { return _fag._cdfd.PriorityAttr }
+
+// AddString adds a string to the shared string cache.
+func (_aeef SharedStrings) AddString(v string) int {
+	if _gbca, _caeb := _aeef._fgdd[v]; _caeb {
+		return _gbca
+	}
+	_ccaa := _ege.NewCT_Rst()
+	_ccaa.T = _e.String(v)
+	_aeef._baee.Si = append(_aeef._baee.Si, _ccaa)
+	_bge := len(_aeef._baee.Si) - 1
+	_aeef._fgdd[v] = _bge
+	_aeef._baee.CountAttr = _e.Uint32(uint32(len(_aeef._baee.Si)))
+	_aeef._baee.UniqueCountAttr = _aeef._baee.CountAttr
+	return _bge
+}
+func (_dee *Sheet) removeColumnFromNamedRanges(_ebfbf uint32) error {
+	for _, _fdcf := range _dee._geaf.DefinedNames() {
+		_bdba := _fdcf.Name()
+		_gbbb := _fdcf.Content()
+		_fagcc := _fca.Split(_gbbb, "\u0021")
+		if len(_fagcc) != 2 {
+			return _gb.New("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u006e\u0061\u006d\u0065\u0064\u0020\u0072\u0061\u006e\u0067e\u003a" + _gbbb)
+		}
+		_afca := _fagcc[0]
+		if _dee.Name() == _afca {
+			_fedgb := _dee._geaf.RemoveDefinedName(_fdcf)
+			if _fedgb != nil {
+				return _fedgb
+			}
+			_gaee := _acfe(_fagcc[1], _ebfbf, true)
+			if _gaee != "" {
+				_ddbb := _afca + "\u0021" + _gaee
+				_dee._geaf.AddDefinedName(_bdba, _ddbb)
+			}
+		}
+	}
+	_cfe := 0
+	if _dee._eaa.TableParts != nil && _dee._eaa.TableParts.TablePart != nil {
+		_cfe = len(_dee._eaa.TableParts.TablePart)
+	}
+	if _cfe != 0 {
+		_cccf := 0
+		for _, _dbad := range _dee._geaf.Sheets() {
+			if _dbad.Name() == _dee.Name() {
+				break
+			} else {
+				if _dbad._eaa.TableParts != nil && _dbad._eaa.TableParts.TablePart != nil {
+					_cccf += len(_dbad._eaa.TableParts.TablePart)
+				}
+			}
+		}
+		_dgda := _dee._geaf._fcbbc[_cccf : _cccf+_cfe]
+		for _dcaf, _faeg := range _dgda {
+			_cffaf := _faeg
+			_cffaf.RefAttr = _acfe(_cffaf.RefAttr, _ebfbf, false)
+			_dee._geaf._fcbbc[_cccf+_dcaf] = _cffaf
 		}
 	}
 	return nil
 }
 
-// AddString adds a string to the shared string cache.
-func (_gfc SharedStrings) AddString(v string) int {
-	if _cege, _geca := _gfc._gcge[v]; _geca {
-		return _cege
-	}
-	_fgec := _fb.NewCT_Rst()
-	_fgec.T = _a.String(v)
-	_gfc._ffed.Si = append(_gfc._ffed.Si, _fgec)
-	_agfg := len(_gfc._ffed.Si) - 1
-	_gfc._gcge[v] = _agfg
-	_gfc._ffed.CountAttr = _a.Uint32(uint32(len(_gfc._ffed.Si)))
-	_gfc._ffed.UniqueCountAttr = _gfc._ffed.CountAttr
-	return _agfg
-}
-func CreateDefaultNumberFormat(id StandardFormat) NumberFormat {
-	_cfec := NumberFormat{_dab: _fb.NewCT_NumFmt()}
-	_cfec._dab.NumFmtIdAttr = uint32(id)
-	_cfec._dab.FormatCodeAttr = "\u0047e\u006e\u0065\u0072\u0061\u006c"
-	switch id {
-	case StandardFormat0:
-		_cfec._dab.FormatCodeAttr = "\u0047e\u006e\u0065\u0072\u0061\u006c"
-	case StandardFormat1:
-		_cfec._dab.FormatCodeAttr = "\u0030"
-	case StandardFormat2:
-		_cfec._dab.FormatCodeAttr = "\u0030\u002e\u0030\u0030"
-	case StandardFormat3:
-		_cfec._dab.FormatCodeAttr = "\u0023\u002c\u0023#\u0030"
-	case StandardFormat4:
-		_cfec._dab.FormatCodeAttr = "\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030"
-	case StandardFormat9:
-		_cfec._dab.FormatCodeAttr = "\u0030\u0025"
-	case StandardFormat10:
-		_cfec._dab.FormatCodeAttr = "\u0030\u002e\u00300\u0025"
-	case StandardFormat11:
-		_cfec._dab.FormatCodeAttr = "\u0030\u002e\u0030\u0030\u0045\u002b\u0030\u0030"
-	case StandardFormat12:
-		_cfec._dab.FormatCodeAttr = "\u0023\u0020\u003f/\u003f"
-	case StandardFormat13:
-		_cfec._dab.FormatCodeAttr = "\u0023 \u003f\u003f\u002f\u003f\u003f"
-	case StandardFormat14:
-		_cfec._dab.FormatCodeAttr = "\u006d\u002f\u0064\u002f\u0079\u0079"
-	case StandardFormat15:
-		_cfec._dab.FormatCodeAttr = "\u0064\u002d\u006d\u006d\u006d\u002d\u0079\u0079"
-	case StandardFormat16:
-		_cfec._dab.FormatCodeAttr = "\u0064\u002d\u006dm\u006d"
-	case StandardFormat17:
-		_cfec._dab.FormatCodeAttr = "\u006d\u006d\u006d\u002d\u0079\u0079"
-	case StandardFormat18:
-		_cfec._dab.FormatCodeAttr = "\u0068\u003a\u006d\u006d\u0020\u0041\u004d\u002f\u0050\u004d"
-	case StandardFormat19:
-		_cfec._dab.FormatCodeAttr = "\u0068\u003a\u006d\u006d\u003a\u0073\u0073\u0020\u0041\u004d\u002f\u0050\u004d"
-	case StandardFormat20:
-		_cfec._dab.FormatCodeAttr = "\u0068\u003a\u006d\u006d"
-	case StandardFormat21:
-		_cfec._dab.FormatCodeAttr = "\u0068:\u006d\u006d\u003a\u0073\u0073"
-	case StandardFormat22:
-		_cfec._dab.FormatCodeAttr = "m\u002f\u0064\u002f\u0079\u0079\u0020\u0068\u003a\u006d\u006d"
-	case StandardFormat37:
-		_cfec._dab.FormatCodeAttr = "\u0023\u002c\u0023\u0023\u0030\u0020\u003b\u0028\u0023,\u0023\u0023\u0030\u0029"
-	case StandardFormat38:
-		_cfec._dab.FormatCodeAttr = "\u0023\u002c\u0023\u00230 \u003b\u005b\u0052\u0065\u0064\u005d\u0028\u0023\u002c\u0023\u0023\u0030\u0029"
-	case StandardFormat39:
-		_cfec._dab.FormatCodeAttr = "\u0023\u002c\u0023\u00230.\u0030\u0030\u003b\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029"
-	case StandardFormat40:
-		_cfec._dab.FormatCodeAttr = "\u0023,\u0023\u0023\u0030\u002e\u0030\u0030\u003b\u005b\u0052\u0065\u0064]\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029"
-	case StandardFormat45:
-		_cfec._dab.FormatCodeAttr = "\u006d\u006d\u003as\u0073"
-	case StandardFormat46:
-		_cfec._dab.FormatCodeAttr = "\u005bh\u005d\u003a\u006d\u006d\u003a\u0073s"
-	case StandardFormat47:
-		_cfec._dab.FormatCodeAttr = "\u006dm\u003a\u0073\u0073\u002e\u0030"
-	case StandardFormat48:
-		_cfec._dab.FormatCodeAttr = "\u0023\u0023\u0030\u002e\u0030\u0045\u002b\u0030"
-	case StandardFormat49:
-		_cfec._dab.FormatCodeAttr = "\u0040"
-	}
-	return _cfec
+// X returns the inner wrapped XML type.
+func (_eeeef Table) X() *_ege.Table { return _eeeef._fgea }
+
+// X returns the inner wrapped XML type.
+func (_edec SheetView) X() *_ege.CT_SheetView { return _edec._cdfa }
+
+type PatternFill struct {
+	_gbec *_ege.CT_PatternFill
+	_beda *_ege.CT_Fill
 }
 
-// Row is a row within a spreadsheet.
-type Row struct {
-	_abdd *Workbook
-	_becf *Sheet
-	_cbge *_fb.CT_Row
-}
-
-// DataValidationCompare is a view on a data validation rule that is oriented
-// towards value comparisons.
-type DataValidationCompare struct{ _gbcb *_fb.CT_DataValidation }
-
-// OneCellAnchor is anchored to a top-left cell with a fixed with/height
-// in distance.
-type OneCellAnchor struct{ _gadf *_fg.CT_OneCellAnchor }
-
-// DefinedName is a named range, formula, etc.
-type DefinedName struct{ _dgeb *_fb.CT_DefinedName }
-
-// SetIcons sets the icon set to use for display.
-func (_acee IconScale) SetIcons(t _fb.ST_IconSetType) { _acee._ebag.IconSetAttr = t }
-func (_egce *Sheet) getAllCellsInFormulaArrays(_beda bool) (map[string]bool, error) {
-	_fabcd := _fa.NewEvaluator()
-	_deage := _egce.FormulaContext()
-	_bedg := map[string]bool{}
-	for _, _efed := range _egce.Rows() {
-		for _, _ccd := range _efed.Cells() {
-			if _ccd.X().F != nil {
-				_aaca := _ccd.X().F.Content
-				if _ccd.X().F.TAttr == _fb.ST_CellFormulaTypeArray {
-					_dfdf := _fabcd.Eval(_deage, _aaca).AsString()
-					if _dfdf.Type == _fa.ResultTypeError {
-						_gbc.Log.Debug("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073", _aaca, _dfdf.ErrorMessage)
-						_ccd.X().V = nil
-					}
-					if _dfdf.Type == _fa.ResultTypeArray {
-						_gcda, _ddb := _db.ParseCellReference(_ccd.Reference())
-						if _ddb != nil {
-							return map[string]bool{}, _ddb
-						}
-						if (_beda && len(_dfdf.ValueArray) == 1) || (!_beda && len(_dfdf.ValueArray[0]) == 1) {
-							continue
-						}
-						for _bdda, _afbd := range _dfdf.ValueArray {
-							_adgee := _gcda.RowIdx + uint32(_bdda)
-							for _cgfa := range _afbd {
-								_gcba := _db.IndexToColumn(_gcda.ColumnIdx + uint32(_cgfa))
-								_bedg[_bf.Sprintf("\u0025\u0073\u0025\u0064", _gcba, _adgee)] = true
-							}
-						}
-					} else if _dfdf.Type == _fa.ResultTypeList {
-						_gdca, _gfce := _db.ParseCellReference(_ccd.Reference())
-						if _gfce != nil {
-							return map[string]bool{}, _gfce
-						}
-						if _beda || len(_dfdf.ValueList) == 1 {
-							continue
-						}
-						_eedc := _gdca.RowIdx
-						for _becgc := range _dfdf.ValueList {
-							_ceef := _db.IndexToColumn(_gdca.ColumnIdx + uint32(_becgc))
-							_bedg[_bf.Sprintf("\u0025\u0073\u0025\u0064", _ceef, _eedc)] = true
-						}
-					}
-				}
-			}
+func (_bae *evalContext) Sheet(name string) _ce.Context {
+	for _, _dcg := range _bae._aac._geaf.Sheets() {
+		if _dcg.Name() == name {
+			return _dcg.FormulaContext()
 		}
 	}
-	return _bedg, nil
+	return _ce.InvalidReferenceContext
 }
 
+// X returns the inner wrapped XML type.
+func (_agbg Row) X() *_ege.CT_Row { return _agbg._bddg }
+
+var _beffg = _e.RelativeFilename(_e.DocTypeSpreadsheet, _e.OfficeDocumentType, _e.SharedStringsType, 0)
+
 // IsDBCS returns if a workbook's default language is among DBCS.
-func (_fefe *evalContext) IsDBCS() bool {
-	_fcc := _fefe._beee._gccb.CoreProperties.X().Language
-	if _fcc == nil {
+func (_dfd *evalContext) IsDBCS() bool {
+	_cfgd := _dfd._aac._geaf.CoreProperties.X().Language
+	if _cfgd == nil {
 		return false
 	}
-	_aece := string(_fcc.Data)
-	for _, _cbg := range _gga {
-		if _aece == _cbg {
+	_ebgf := string(_cfgd.Data)
+	for _, _fdb := range _bcb {
+		if _ebgf == _fdb {
 			return true
 		}
 	}
 	return false
 }
 
-// Validate attempts to validate the structure of a workbook.
-func (_fefg *Workbook) Validate() error {
-	if _fefg == nil || _fefg._feeg == nil {
-		return _ad.New("\u0077o\u0072\u006bb\u006f\u006f\u006b\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065")
-	}
-	_agggb := uint32(0)
-	for _, _cadf := range _fefg._feeg.Sheets.Sheet {
-		if _cadf.SheetIdAttr > _agggb {
-			_agggb = _cadf.SheetIdAttr
+// Comments returns the comments for a sheet.
+func (_cgcb *Sheet) Comments() Comments {
+	for _ffgc, _bfcd := range _cgcb._geaf._gbed {
+		if _bfcd == _cgcb._eaa {
+			if _cgcb._geaf._gafdb[_ffgc] == nil {
+				_cgcb._geaf._gafdb[_ffgc] = _ege.NewComments()
+				_cgcb._geaf._abeb[_ffgc].AddAutoRelationship(_e.DocTypeSpreadsheet, _e.WorksheetType, _ffgc+1, _e.CommentsType)
+				_cgcb._geaf.ContentTypes.AddOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.CommentsType, _ffgc+1), _e.CommentsContentType)
+			}
+			if len(_cgcb._geaf._edbcf) == 0 {
+				_cgcb._geaf._edbcf = append(_cgcb._geaf._edbcf, _bcc.NewCommentDrawing())
+				_gaea := _cgcb._geaf._abeb[_ffgc].AddAutoRelationship(_e.DocTypeSpreadsheet, _e.WorksheetType, 1, _e.VMLDrawingType)
+				if _cgcb._eaa.LegacyDrawing == nil {
+					_cgcb._eaa.LegacyDrawing = _ege.NewCT_LegacyDrawing()
+				}
+				_cgcb._eaa.LegacyDrawing.IdAttr = _gaea.ID()
+			}
+			return Comments{_cgcb._geaf, _cgcb._geaf._gafdb[_ffgc]}
 		}
 	}
-	if _agggb != uint32(len(_fefg._dcfb)) {
-		return _bf.Errorf("\u0066\u006f\u0075\u006e\u0064\u0020%\u0064\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0020\u0064\u0065\u0073\u0063\u0072\u0069\u0070\u0074i\u006f\u006e\u0073\u0020\u0061\u006e\u0064\u0020\u0025\u0064\u0020\u0077\u006f\u0072k\u0073h\u0065\u0065\u0074\u0073", _agggb, len(_fefg._dcfb))
+	_af.Log.Debug("\u0061\u0074\u0074\u0065\u006dp\u0074\u0065\u0064\u0020\u0074\u006f\u0020\u0061\u0063\u0063\u0065\u0073\u0073 \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u006e\u006f\u006e\u002d\u0065\u0078\u0069\u0073\u0074\u0065\u006e\u0074\u0020\u0073\u0068\u0065\u0065t")
+	return Comments{}
+}
+
+// Reference returns the cell reference (e.g. "A4"). This is not required,
+// however both unioffice and Excel will always set it.
+func (_gdc Cell) Reference() string {
+	if _gdc._be.RAttr != nil {
+		return *_gdc._be.RAttr
 	}
-	_bbbbf := map[string]struct{}{}
-	for _cffbbc, _edac := range _fefg._feeg.Sheets.Sheet {
-		_ebgc := Sheet{_fefg, _edac, _fefg._dcfb[_cffbbc]}
-		if _, _faca := _bbbbf[_ebgc.Name()]; _faca {
-			return _bf.Errorf("\u0077\u006f\u0072k\u0062\u006f\u006f\u006b\u002f\u0053\u0068\u0065\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u0068\u0061\u0073\u0020\u0064\u0075\u0070\u006c\u0069\u0063\u0061\u0074\u0065\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027", _cffbbc, _ebgc.Name())
+	return ""
+}
+
+// IsNumber returns true if the cell is a number type cell.
+func (_dad Cell) IsNumber() bool {
+	switch _dad._be.TAttr {
+	case _ege.ST_CellTypeN:
+		return true
+	case _ege.ST_CellTypeS, _ege.ST_CellTypeB:
+		return false
+	}
+	return _dad._be.V != nil && _de.IsNumber(*_dad._be.V)
+}
+
+// DVCompareType is a comparison type for a data validation rule. This restricts
+// the input format of the cell.
+type DVCompareType byte
+
+// AddFormatValue adds a format value (databars require two).
+func (_fgcg DataBarScale) AddFormatValue(t _ege.ST_CfvoType, val string) {
+	_eec := _ege.NewCT_Cfvo()
+	_eec.TypeAttr = t
+	_eec.ValAttr = _e.String(val)
+	_fgcg._bca.Cfvo = append(_fgcg._bca.Cfvo, _eec)
+}
+
+// GetOrCreateStandardNumberFormat gets or creates a cell style with a given
+// standard format. This should only be used when you want to perform
+// number/date/time formatting only.  Manipulating the style returned will cause
+// all cells using style returned from this for a given format to be formatted.
+func (_dcce StyleSheet) GetOrCreateStandardNumberFormat(f StandardFormat) CellStyle {
+	for _, _geaff := range _dcce.CellStyles() {
+		if _geaff.HasNumberFormat() && _geaff.NumberFormat() == uint32(f) {
+			return _geaff
 		}
-		_bbbbf[_ebgc.Name()] = struct{}{}
-		if _faff := _ebgc.ValidateWithPath(_bf.Sprintf("\u0077o\u0072k\u0062\u006f\u006f\u006b\u002fS\u0068\u0065e\u0074\u005b\u0025\u0064\u005d", _cffbbc)); _faff != nil {
-			return _faff
+	}
+	_fddf := _dcce.AddCellStyle()
+	_fddf.SetNumberFormatStandard(f)
+	return _fddf
+}
+
+// SetStyle sets the style to be used for conditional rules
+func (_abge ConditionalFormattingRule) SetStyle(d DifferentialStyle) {
+	_abge._cdfd.DxfIdAttr = _e.Uint32(d.Index())
+}
+func (_bbfd DifferentialStyle) Fill() Fill {
+	if _bbfd._ccbd.Fill == nil {
+		_bbfd._ccbd.Fill = _ege.NewCT_Fill()
+	}
+	return Fill{_bbfd._ccbd.Fill, nil}
+}
+
+// SetNumber sets the cell type to number, and the value to the given number
+func (_ggg Cell) SetNumber(v float64) {
+	_ggg.clearValue()
+	if _cd.IsNaN(v) || _cd.IsInf(v, 0) {
+		_ggg._be.TAttr = _ege.ST_CellTypeE
+		_ggg._be.V = _e.String("\u0023\u004e\u0055M\u0021")
+		return
+	}
+	_ggg._be.TAttr = _ege.ST_CellTypeN
+	_ggg._be.V = _e.String(_gd.FormatFloat(v, 'f', -1, 64))
+}
+
+// X returns the inner wrapped XML type.
+func (_gdag Comment) X() *_ege.CT_Comment { return _gdag._ecf }
+
+// InitializeDefaults initializes a border to its defaulte empty values.
+func (_ge Border) InitializeDefaults() {
+	_ge._ac.Left = _ege.NewCT_BorderPr()
+	_ge._ac.Bottom = _ege.NewCT_BorderPr()
+	_ge._ac.Right = _ege.NewCT_BorderPr()
+	_ge._ac.Top = _ege.NewCT_BorderPr()
+	_ge._ac.Diagonal = _ege.NewCT_BorderPr()
+}
+
+// SetHyperlink sets a hyperlink on a cell.
+func (_cbb Cell) SetHyperlink(hl _egb.Hyperlink) {
+	_fde := _cbb._bd._eaa
+	if _fde.Hyperlinks == nil {
+		_fde.Hyperlinks = _ege.NewCT_Hyperlinks()
+	}
+	_abc := _egb.Relationship(hl)
+	_deac := _ege.NewCT_Hyperlink()
+	_deac.RefAttr = _cbb.Reference()
+	_deac.IdAttr = _e.String(_abc.ID())
+	_fde.Hyperlinks.Hyperlink = append(_fde.Hyperlinks.Hyperlink, _deac)
+}
+
+// SetColOffset sets a column offset in absolute distance.
+func (_cad CellMarker) SetColOffset(m _ga.Distance) {
+	_cad._cgf.ColOff.ST_CoordinateUnqualified = _e.Int64(int64(m / _ga.EMU))
+}
+
+// SetTopLeft sets the top left visible cell after the split.
+func (_bdbc SheetView) SetTopLeft(cellRef string) {
+	_bdbc.ensurePane()
+	_bdbc._cdfa.Pane.TopLeftCellAttr = &cellRef
+}
+
+// AddDataValidation adds a data validation rule to a sheet.
+func (_agfa *Sheet) AddDataValidation() DataValidation {
+	if _agfa._eaa.DataValidations == nil {
+		_agfa._eaa.DataValidations = _ege.NewCT_DataValidations()
+	}
+	_fffbe := _ege.NewCT_DataValidation()
+	_fffbe.ShowErrorMessageAttr = _e.Bool(true)
+	_agfa._eaa.DataValidations.DataValidation = append(_agfa._eaa.DataValidations.DataValidation, _fffbe)
+	_agfa._eaa.DataValidations.CountAttr = _e.Uint32(uint32(len(_agfa._eaa.DataValidations.DataValidation)))
+	return DataValidation{_fffbe}
+}
+
+// MoveTo is a no-op.
+func (_cb AbsoluteAnchor) MoveTo(x, y int32) {}
+
+// Author returns the author of the comment
+func (_dcb Comment) Author() string {
+	if _dcb._ecf.AuthorIdAttr < uint32(len(_dcb._ggb.Authors.Author)) {
+		return _dcb._ggb.Authors.Author[_dcb._ecf.AuthorIdAttr]
+	}
+	return ""
+}
+func (_aeddg Sheet) ExtentsIndex() (string, uint32, string, uint32) {
+	var _bgfe, _ade, _cgd, _eef uint32 = 1, 1, 0, 0
+	for _, _cacg := range _aeddg.Rows() {
+		if _cacg.RowNumber() < _bgfe {
+			_bgfe = _cacg.RowNumber()
+		} else if _cacg.RowNumber() > _ade {
+			_ade = _cacg.RowNumber()
 		}
-		if _gfcc := _ebgc.Validate(); _gfcc != nil {
-			return _gfcc
+		for _, _dafc := range _cacg.Cells() {
+			_caaf, _ffgdd := _ba.ParseCellReference(_dafc.Reference())
+			if _ffgdd == nil {
+				if _caaf.ColumnIdx < _cgd {
+					_cgd = _caaf.ColumnIdx
+				} else if _caaf.ColumnIdx > _eef {
+					_eef = _caaf.ColumnIdx
+				}
+			}
+		}
+	}
+	return _ba.IndexToColumn(_cgd), _bgfe, _ba.IndexToColumn(_eef), _ade
+}
+func (_def CellStyle) SetNumberFormat(s string) {
+	_cdf := _def._ceb.StyleSheet.AddNumberFormat()
+	_cdf.SetFormat(s)
+	_def._ceca.ApplyNumberFormatAttr = _e.Bool(true)
+	_def._ceca.NumFmtIdAttr = _e.Uint32(_cdf.ID())
+}
+
+// IsHidden returns whether the row is hidden or not.
+func (_cdbcf Row) IsHidden() bool { return _cdbcf._bddg.HiddenAttr != nil && *_cdbcf._bddg.HiddenAttr }
+
+// IsEmpty checks if the cell style contains nothing.
+func (_cda CellStyle) IsEmpty() bool {
+	return _cda._ceb == nil || _cda._ceca == nil || _cda._cab == nil || _cda._cab.Xf == nil
+}
+
+// SetValue sets the first value to be used in the comparison.  For comparisons
+// that need only one value, this is the only value used.  For comparisons like
+// 'between' that require two values, SetValue2 must also be used.
+func (_dadd DataValidationCompare) SetValue(v string) { _dadd._aced.Formula1 = &v }
+
+// GetCachedFormulaResult returns the cached formula result if it exists. If the
+// cell type is not a formula cell, the result will be the cell value if it's a
+// string/number/bool cell.
+func (_deab Cell) GetCachedFormulaResult() string {
+	if _deab._be.V != nil {
+		return *_deab._be.V
+	}
+	return ""
+}
+
+// SetBorder is a helper function for creating borders across multiple cells. In
+// the OOXML spreadsheet format, a border applies to a single cell.  To draw a
+// 'boxed' border around multiple cells, you need to apply different styles to
+// the cells on the top,left,right,bottom and four corners.  This function
+// breaks apart a single border into its components and applies it to cells as
+// needed to give the effect of a border applying to multiple cells.
+func (_eeca *Sheet) SetBorder(cellRange string, border Border) error {
+	_begff, _fdgg, _eegb := _ba.ParseRangeReference(cellRange)
+	if _eegb != nil {
+		return _eegb
+	}
+	_eadac := _eeca._geaf.StyleSheet.AddCellStyle()
+	_ffe := _eeca._geaf.StyleSheet.AddBorder()
+	_eadac.SetBorder(_ffe)
+	_ffe._ac.Top = border._ac.Top
+	_ffe._ac.Left = border._ac.Left
+	_eac := _eeca._geaf.StyleSheet.AddCellStyle()
+	_ggd := _eeca._geaf.StyleSheet.AddBorder()
+	_eac.SetBorder(_ggd)
+	_ggd._ac.Top = border._ac.Top
+	_ggd._ac.Right = border._ac.Right
+	_gbebb := _eeca._geaf.StyleSheet.AddCellStyle()
+	_dgga := _eeca._geaf.StyleSheet.AddBorder()
+	_gbebb.SetBorder(_dgga)
+	_dgga._ac.Top = border._ac.Top
+	_gbdb := _eeca._geaf.StyleSheet.AddCellStyle()
+	_fabd := _eeca._geaf.StyleSheet.AddBorder()
+	_gbdb.SetBorder(_fabd)
+	_fabd._ac.Left = border._ac.Left
+	_gbb := _eeca._geaf.StyleSheet.AddCellStyle()
+	_eedeb := _eeca._geaf.StyleSheet.AddBorder()
+	_gbb.SetBorder(_eedeb)
+	_eedeb._ac.Right = border._ac.Right
+	_adec := _eeca._geaf.StyleSheet.AddCellStyle()
+	_cdcd := _eeca._geaf.StyleSheet.AddBorder()
+	_adec.SetBorder(_cdcd)
+	_cdcd._ac.Bottom = border._ac.Bottom
+	_fgae := _eeca._geaf.StyleSheet.AddCellStyle()
+	_dbefg := _eeca._geaf.StyleSheet.AddBorder()
+	_fgae.SetBorder(_dbefg)
+	_dbefg._ac.Bottom = border._ac.Bottom
+	_dbefg._ac.Left = border._ac.Left
+	_gdadf := _eeca._geaf.StyleSheet.AddCellStyle()
+	_agaa := _eeca._geaf.StyleSheet.AddBorder()
+	_gdadf.SetBorder(_agaa)
+	_agaa._ac.Bottom = border._ac.Bottom
+	_agaa._ac.Right = border._ac.Right
+	_fbbg := _begff.RowIdx
+	_fgefb := _begff.ColumnIdx
+	_egc := _fdgg.RowIdx
+	_agaac := _fdgg.ColumnIdx
+	for _cbce := _fbbg; _cbce <= _egc; _cbce++ {
+		for _dbcfc := _fgefb; _dbcfc <= _agaac; _dbcfc++ {
+			_agge := _eg.Sprintf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_dbcfc), _cbce)
+			switch {
+			case _cbce == _fbbg && _dbcfc == _fgefb:
+				_eeca.Cell(_agge).SetStyle(_eadac)
+			case _cbce == _fbbg && _dbcfc == _agaac:
+				_eeca.Cell(_agge).SetStyle(_eac)
+			case _cbce == _egc && _dbcfc == _fgefb:
+				_eeca.Cell(_agge).SetStyle(_fgae)
+			case _cbce == _egc && _dbcfc == _agaac:
+				_eeca.Cell(_agge).SetStyle(_gdadf)
+			case _cbce == _fbbg:
+				_eeca.Cell(_agge).SetStyle(_gbebb)
+			case _cbce == _egc:
+				_eeca.Cell(_agge).SetStyle(_adec)
+			case _dbcfc == _fgefb:
+				_eeca.Cell(_agge).SetStyle(_gbdb)
+			case _dbcfc == _agaac:
+				_eeca.Cell(_agge).SetStyle(_gbb)
+			}
 		}
 	}
 	return nil
 }
 
-// SetHidden marks the defined name as hidden.
-func (_ddef DefinedName) SetHidden(b bool) { _ddef._dgeb.HiddenAttr = _a.Bool(b) }
-
-// MoveTo repositions the anchor without changing the objects size.
-func (_eaba TwoCellAnchor) MoveTo(col, row int32) {
-	_abfa := _eaba.TopLeft()
-	_ffab := _eaba.BottomRight()
-	_adeb := _ffab.Col() - _abfa.Col()
-	_fgb := _ffab.Row() - _abfa.Row()
-	_abfa.SetCol(col)
-	_abfa.SetRow(row)
-	_ffab.SetCol(col + _adeb)
-	_ffab.SetRow(row + _fgb)
+// SetColor sets the text color.
+func (_egaa RichTextRun) SetColor(c _afd.Color) {
+	_egaa.ensureRpr()
+	_egaa._cebg.RPr.Color = _ege.NewCT_Color()
+	_gdaga := "\u0066\u0066" + *c.AsRGBString()
+	_egaa._cebg.RPr.Color.RgbAttr = &_gdaga
 }
 
-// Rows returns all of the rows in a sheet.
-func (_eac *Sheet) Rows() []Row {
-	_bdde := []Row{}
-	for _, _acgc := range _eac._eage.SheetData.Row {
-		_bdde = append(_bdde, Row{_eac._gccb, _eac, _acgc})
+// LessCells returns true if the lhs value is less than the rhs value. If the
+// cells contain numeric values, their value interpreted as a floating point is
+// compared. Otherwise their string contents are compared.
+func (_cfd Comparer) LessCells(lhs, rhs Cell) bool {
+	if _cfd.Order == SortOrderDescending {
+		lhs, rhs = rhs, lhs
 	}
-	return _bdde
-}
-
-// SetHidden controls the visibility of a column.
-func (_ceg Column) SetHidden(b bool) {
-	if !b {
-		_ceg._abeb.HiddenAttr = nil
-	} else {
-		_ceg._abeb.HiddenAttr = _a.Bool(true)
+	if lhs.X() == nil {
+		return rhs.X() != nil
 	}
-}
-
-// GetVerticalAlignment sets the vertical alignment of a cell style.
-func (_cff CellStyle) GetVerticalAlignment() _fb.ST_VerticalAlignment {
-	if _cff._cfc.Alignment == nil {
-		return _fb.ST_VerticalAlignmentUnset
+	if rhs.X() == nil {
+		return false
 	}
-	return _cff._cfc.Alignment.VerticalAttr
+	_cebd, _fda := lhs.getRawSortValue()
+	_abd, _eede := rhs.getRawSortValue()
+	switch {
+	case _fda && _eede:
+		_bgcc, _ := _gd.ParseFloat(_cebd, 64)
+		_bagg, _ := _gd.ParseFloat(_abd, 64)
+		return _bgcc < _bagg
+	case _fda:
+		return true
+	case _eede:
+		return false
+	}
+	_cebd = lhs.GetFormattedValue()
+	_abd = rhs.GetFormattedValue()
+	return _cebd < _abd
 }
 
-// SetWidth is a no-op.
-func (_accc TwoCellAnchor) SetWidth(w _f.Distance) {}
-
-type DifferentialStyle struct {
-	_ccg  *_fb.CT_Dxf
-	_gbdd *Workbook
-	_abg  *_fb.CT_Dxfs
+// GetFill gets a Fill from a cell style.
+func (_ced CellStyle) GetFill() *_ege.CT_Fill {
+	if _agc := _ced._ceca.FillIdAttr; _agc != nil {
+		_cee := _ced._ceb.StyleSheet.Fills().X().Fill
+		if int(*_agc) < len(_cee) {
+			return _cee[int(*_agc)]
+		}
+	}
+	return nil
 }
 
-// TopLeft returns the CellMaker for the top left corner of the anchor.
-func (_faeca TwoCellAnchor) TopLeft() CellMarker { return CellMarker{_faeca._gfedg.From} }
+var _dga *_da.Regexp = _da.MustCompile("\u005e(\u005ba\u002d\u007a\u005d\u002b\u0029(\u005b\u0030-\u0039\u005d\u002b\u0029\u0024")
+
+// SheetText is an array of extracted text items which has some methods for representing extracted text from a sheet.
+type SheetText struct{ Cells []CellText }
 
 const (
-	SortOrderAscending SortOrder = iota
-	SortOrderDescending
+	AnchorTypeAbsolute AnchorType = iota
+	AnchorTypeOneCell
+	AnchorTypeTwoCell
 )
 
-// AddImage adds an image to the workbook package, returning a reference that
-// can be used to add the image to a drawing.
-func (_ceca *Workbook) AddImage(i _bcb.Image) (_bcb.ImageRef, error) {
-	_aedg := _bcb.MakeImageRef(i, &_ceca.DocBase, _ceca._bfdc)
-	if i.Data == nil && i.Path == "" && i.URL == "" {
-		return _aedg, _ad.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
+// ColOffset returns the offset from the row cell.
+func (_aaea CellMarker) ColOffset() _ga.Distance {
+	if _aaea._cgf.RowOff.ST_CoordinateUnqualified == nil {
+		return 0
 	}
-	if i.Format == "" {
-		return _aedg, _ad.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
-	}
-	if i.Size.X == 0 || i.Size.Y == 0 {
-		return _aedg, _ad.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
-	}
-	if i.Path != "" {
-		_eceb := _af.Add(i.Path)
-		if _eceb != nil {
-			return _aedg, _eceb
-		}
-	}
-	_ceca.Images = append(_ceca.Images, _aedg)
-	return _aedg, nil
+	return _ga.Distance(float64(*_aaea._cgf.ColOff.ST_CoordinateUnqualified) * _ga.EMU)
 }
 
-var ErrorNotFound = _ad.New("\u006eo\u0074\u0020\u0066\u006f\u0075\u006ed")
+// OneCellAnchor is anchored to a top-left cell with a fixed with/height
+// in distance.
+type OneCellAnchor struct{ _bfeef *_dbg.CT_OneCellAnchor }
 
-// SetActiveSheet sets the active sheet which will be the tab displayed when the
-// spreadsheet is initially opened.
-func (_gdbe *Workbook) SetActiveSheet(s Sheet) {
-	for _gfdf, _cfcf := range _gdbe._dcfb {
-		if s._eage == _cfcf {
-			_gdbe.SetActiveSheetIndex(uint32(_gfdf))
-		}
-	}
+// SetMinLength sets the minimum bar length in percent.
+func (_fgd DataBarScale) SetMinLength(l uint32) { _fgd._bca.MinLengthAttr = _e.Uint32(l) }
+
+// ClearFill clears any fill configuration from the cell style.
+func (_gbdc CellStyle) ClearFill() { _gbdc._ceca.FillIdAttr = nil; _gbdc._ceca.ApplyFillAttr = nil }
+
+// AddBorder creates a new empty border that can be applied to a cell style.
+func (_cefa StyleSheet) AddBorder() Border {
+	_cgff := _ege.NewCT_Border()
+	_cefa._eebcg.Borders.Border = append(_cefa._eebcg.Borders.Border, _cgff)
+	_cefa._eebcg.Borders.CountAttr = _e.Uint32(uint32(len(_cefa._eebcg.Borders.Border)))
+	return Border{_cgff, _cefa._eebcg.Borders}
 }
 
-// Cells returns a slice of cells.  The cells can be manipulated, but appending
-// to the slice will have no effect.
-func (_gba Row) Cells() []Cell {
-	_becb := []Cell{}
-	_agf := -1
-	_gge := append([]*_fb.CT_Cell{}, _gba._cbge.C...)
-	for _, _bdfg := range _gge {
-		if _bdfg.RAttr == nil {
-			_gbc.Log.Debug("\u0052\u0041\u0074tr\u0020\u0069\u0073\u0020\u006e\u0069\u006c\u0020\u0066o\u0072 \u0061 \u0063e\u006c\u006c\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e")
-			continue
-		}
-		_bbf, _edbg := _db.ParseCellReference(*_bdfg.RAttr)
-		if _edbg != nil {
-			_gbc.Log.Debug("\u0052\u0041\u0074t\u0072\u0020\u0069\u0073 \u0069\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0066\u006f\u0072\u0020\u0061\u0020\u0063\u0065\u006c\u006c\u003a\u0020" + *_bdfg.RAttr + ",\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e")
-			continue
-		}
-		_agbf := int(_bbf.ColumnIdx)
-		if _agbf-_agf > 1 {
-			for _gcfe := _agf + 1; _gcfe < _agbf; _gcfe++ {
-				_becb = append(_becb, _gba.Cell(_db.IndexToColumn(uint32(_gcfe))))
+// GetFormula returns the formula for a cell.
+func (_dbeg Cell) GetFormula() string {
+	if _dbeg._be.F != nil {
+		return _dbeg._be.F.Content
+	}
+	return ""
+}
+func (_bgbc *Workbook) onNewRelationship(_bedbf *_db.DecodeMap, _bffgd, _acdd string, _bffgb []*_bc.File, _efca *_ae.Relationship, _gfge _db.Target) error {
+	_beb := _e.DocTypeSpreadsheet
+	switch _acdd {
+	case _e.OfficeDocumentType:
+		_bgbc._aadd = _ege.NewWorkbook()
+		_bedbf.AddTarget(_bffgd, _bgbc._aadd, _acdd, 0)
+		_bgbc._ceee = _egb.NewRelationships()
+		_bedbf.AddTarget(_db.RelationsPathFor(_bffgd), _bgbc._ceee.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.CorePropertiesType:
+		_bedbf.AddTarget(_bffgd, _bgbc.CoreProperties.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.CustomPropertiesType:
+		_bedbf.AddTarget(_bffgd, _bgbc.CustomProperties.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.ExtendedPropertiesType:
+		_bedbf.AddTarget(_bffgd, _bgbc.AppProperties.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.WorksheetType:
+		_degf := _ege.NewWorksheet()
+		_debb := uint32(len(_bgbc._gbed))
+		_bgbc._gbed = append(_bgbc._gbed, _degf)
+		_bedbf.AddTarget(_bffgd, _degf, _acdd, _debb)
+		_ccecd := _egb.NewRelationships()
+		_bedbf.AddTarget(_db.RelationsPathFor(_bffgd), _ccecd.X(), _acdd, 0)
+		_bgbc._abeb = append(_bgbc._abeb, _ccecd)
+		_bgbc._gafdb = append(_bgbc._gafdb, nil)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._gbed))
+	case _e.StylesType:
+		_bgbc.StyleSheet = NewStyleSheet(_bgbc)
+		_bedbf.AddTarget(_bffgd, _bgbc.StyleSheet.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.ThemeType:
+		_ecggb := _cg.NewTheme()
+		_bgbc._bfag = append(_bgbc._bfag, _ecggb)
+		_bedbf.AddTarget(_bffgd, _ecggb, _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._bfag))
+	case _e.SharedStringsType:
+		_bgbc.SharedStrings = NewSharedStrings()
+		_bedbf.AddTarget(_bffgd, _bgbc.SharedStrings.X(), _acdd, 0)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, 0)
+	case _e.ThumbnailType:
+		for _fgg, _ecbb := range _bffgb {
+			if _ecbb == nil {
+				continue
+			}
+			if _ecbb.Name == _bffgd {
+				_fcdb, _bbeg := _ecbb.Open()
+				if _bbeg != nil {
+					return _eg.Errorf("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073", _bbeg)
+				}
+				_bgbc.Thumbnail, _, _bbeg = _fd.Decode(_fcdb)
+				_fcdb.Close()
+				if _bbeg != nil {
+					return _eg.Errorf("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073", _bbeg)
+				}
+				_bffgb[_fgg] = nil
 			}
 		}
-		_agf = _agbf
-		_becb = append(_becb, Cell{_gba._abdd, _gba._becf, _gba._cbge, _bdfg})
+	case _e.ImageType:
+		for _afcf, _agab := range _bgbc._eece {
+			_ccbc := _b.Clean(_bffgd)
+			if _ccbc == _afcf {
+				_efca.TargetAttr = _agab
+				return nil
+			}
+		}
+		_fgdb := _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc.Images)+1)
+		for _gbee, _cfgcg := range _bffgb {
+			if _cfgcg == nil {
+				continue
+			}
+			if _cfgcg.Name == _b.Clean(_bffgd) {
+				_fgaa, _baggd := _db.ExtractToDiskTmp(_cfgcg, _bgbc.TmpPath)
+				if _baggd != nil {
+					return _baggd
+				}
+				_addbc, _baggd := _egb.ImageFromStorage(_fgaa)
+				if _baggd != nil {
+					return _baggd
+				}
+				_ddfe := _egb.MakeImageRef(_addbc, &_bgbc.DocBase, _bgbc._ceee)
+				_ddfe.SetTarget(_fgdb)
+				_bgbc._eece[_cfgcg.Name] = _fgdb
+				_bgbc.Images = append(_bgbc.Images, _ddfe)
+				_bffgb[_gbee] = nil
+			}
+		}
+		_efca.TargetAttr = _fgdb
+	case _e.DrawingType:
+		_eggc := _dbg.NewWsDr()
+		_afcd := uint32(len(_bgbc._caea))
+		_bedbf.AddTarget(_bffgd, _eggc, _acdd, _afcd)
+		_bgbc._caea = append(_bgbc._caea, _eggc)
+		_geaa := _egb.NewRelationships()
+		_bedbf.AddTarget(_db.RelationsPathFor(_bffgd), _geaa.X(), _acdd, _afcd)
+		_bgbc._gbbbb = append(_bgbc._gbbbb, _geaa)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._caea))
+	case _e.VMLDrawingType:
+		_bbdgf := _bcc.NewContainer()
+		_gdff := uint32(len(_bgbc._edbcf))
+		_bedbf.AddTarget(_bffgd, _bbdgf, _acdd, _gdff)
+		_bgbc._edbcf = append(_bgbc._edbcf, _bbdgf)
+	case _e.CommentsType:
+		_bgbc._gafdb[_gfge.Index] = _ege.NewComments()
+		_bedbf.AddTarget(_bffgd, _bgbc._gafdb[_gfge.Index], _acdd, _gfge.Index)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._gafdb))
+	case _e.ChartType:
+		_fggg := _ff.NewChartSpace()
+		_cdge := uint32(len(_bgbc._fbaf))
+		_bedbf.AddTarget(_bffgd, _fggg, _acdd, _cdge)
+		_bgbc._fbaf = append(_bgbc._fbaf, _fggg)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._fbaf))
+		_bgbc._bgea[_efca.TargetAttr] = _fggg
+	case _e.TableType:
+		_gdab := _ege.NewTable()
+		_dbae := uint32(len(_bgbc._fcbbc))
+		_bedbf.AddTarget(_bffgd, _gdab, _acdd, _dbae)
+		_bgbc._fcbbc = append(_bgbc._fcbbc, _gdab)
+		_efca.TargetAttr = _e.RelativeFilename(_beb, _gfge.Typ, _acdd, len(_bgbc._fcbbc))
+	default:
+		_af.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0072\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068\u0069\u0070\u0020\u0025\u0073\u0020\u0025\u0073", _bffgd, _acdd)
 	}
-	return _becb
+	return nil
+}
+func (_baaf Sheet) validateSheetNames() error {
+	if len(_baaf.Name()) > 31 {
+		return _eg.Errorf("\u0073\u0068\u0065\u0065\u0074 \u006e\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073 \u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0069\u0073\u0020\u00331", _baaf.Name(), len(_baaf.Name()))
+	}
+	return nil
+}
+
+// Name returns the sheet name
+func (_gdae Sheet) Name() string { return _gdae._edab.NameAttr }
+
+// SetDateWithStyle sets a date with the default date style applied.
+func (_fge Cell) SetDateWithStyle(d _c.Time) {
+	_fge.SetDate(d)
+	for _, _bfe := range _fge._cdb.StyleSheet.CellStyles() {
+		if _bfe.HasNumberFormat() && _bfe.NumberFormat() == uint32(StandardFormatDate) {
+			_fge.SetStyle(_bfe)
+			return
+		}
+	}
+	_dae := _fge._cdb.StyleSheet.AddCellStyle()
+	_dae.SetNumberFormatStandard(StandardFormatDate)
+	_fge.SetStyle(_dae)
+}
+
+// Name returns the name of the defined name.
+func (_dffa DefinedName) Name() string { return _dffa._bgf.NameAttr }
+
+// IconScale maps values to icons.
+type IconScale struct{ _aggb *_ege.CT_IconSet }
+
+// DataValidationCompare is a view on a data validation rule that is oriented
+// towards value comparisons.
+type DataValidationCompare struct{ _aced *_ege.CT_DataValidation }
+
+// SetRowOffset sets the row offset of the top-left anchor.
+func (_abged OneCellAnchor) SetRowOffset(m _ga.Distance) { _abged.TopLeft().SetRowOffset(m) }
+
+// SetStyle applies a style to the cell.  This style is referenced in the
+// generated XML via CellStyle.Index().
+func (_ffc Cell) SetStyle(cs CellStyle) { _ffc.SetStyleIndex(cs.Index()) }
+func (_afdb Cell) getLocked() bool {
+	if _afdb._be.SAttr == nil {
+		return false
+	}
+	_fcf := *_afdb._be.SAttr
+	_daf := _afdb._cdb.StyleSheet.GetCellStyle(_fcf)
+	return *_daf._ceca.Protection.LockedAttr
+}
+
+// SetColOffset sets the column offset of the two cell anchor.
+func (_dfbb TwoCellAnchor) SetColOffset(m _ga.Distance) {
+	_cecag := m - _dfbb.TopLeft().ColOffset()
+	_dfbb.TopLeft().SetColOffset(m)
+	_dfbb.BottomRight().SetColOffset(_dfbb.BottomRight().ColOffset() + _cecag)
 }
 
 // ClearCachedFormulaResults clears any computed formula values that are stored
 // in the sheet. This may be required if you modify cells that are used as a
 // formula input to force the formulas to be recomputed the next time the sheet
 // is opened in Excel.
-func (_gdbf *Sheet) ClearCachedFormulaResults() {
-	for _, _dfec := range _gdbf.Rows() {
-		for _, _ceb := range _dfec.Cells() {
-			if _ceb.X().F != nil {
-				_ceb.X().V = nil
+func (_gfdf *Sheet) ClearCachedFormulaResults() {
+	for _, _bbg := range _gfdf.Rows() {
+		for _, _bcd := range _bbg.Cells() {
+			if _bcd.X().F != nil {
+				_bcd.X().V = nil
 			}
 		}
 	}
 }
 
-// GetString returns the string in a cell if it's an inline or string table
-// string. Otherwise it returns an empty string.
-func (_cddg Cell) GetString() string {
-	switch _cddg._cga.TAttr {
-	case _fb.ST_CellTypeInlineStr:
-		if _cddg._cga.Is != nil && _cddg._cga.Is.T != nil {
-			return *_cddg._cga.Is.T
-		}
-		if _cddg._cga.V != nil {
-			return *_cddg._cga.V
-		}
-	case _fb.ST_CellTypeS:
-		if _cddg._cga.V == nil {
-			return ""
-		}
-		_ffcf, _bcc := _gb.Atoi(*_cddg._cga.V)
-		if _bcc != nil {
-			return ""
-		}
-		_ggd, _bcc := _cddg._ea.SharedStrings.GetString(_ffcf)
-		if _bcc != nil {
-			return ""
-		}
-		return _ggd
-	}
-	if _cddg._cga.V == nil {
-		return ""
-	}
-	return *_cddg._cga.V
+// GetChartByTargetId returns the array of workbook crt.ChartSpace.
+func (_eeabc *Workbook) GetChartByTargetId(targetAttr string) *_ff.ChartSpace {
+	return _eeabc._bgea[targetAttr]
 }
 
-// AddChart adds an chart to a drawing, returning the chart and an anchor that
-// can be used to position the chart within the sheet.
-func (_dbdccf Drawing) AddChart(at AnchorType) (_c.Chart, Anchor) {
-	_cgf := _bda.NewChartSpace()
-	_dbdccf._afdc._dcfbf = append(_dbdccf._afdc._dcfbf, _cgf)
-	_gbfb := _a.AbsoluteFilename(_a.DocTypeSpreadsheet, _a.ChartContentType, len(_dbdccf._afdc._dcfbf))
-	_dbdccf._afdc.ContentTypes.AddOverride(_gbfb, _a.ChartContentType)
-	var _dfe string
-	for _bbc, _bggb := range _dbdccf._afdc._dfecb {
-		if _bggb == _dbdccf._acce {
-			_cgfb := _a.RelativeFilename(_a.DocTypeSpreadsheet, _a.DrawingType, _a.ChartType, len(_dbdccf._afdc._dcfbf))
-			_dgce := _dbdccf._afdc._adfbe[_bbc].AddRelationship(_cgfb, _a.ChartType)
-			_dfe = _dgce.ID()
+// SheetViews returns the sheet views defined.  This is where splits and frozen
+// rows/cols are configured.  Multiple sheet views are allowed, but I'm not
+// aware of there being a use for more than a single sheet view.
+func (_fddab *Sheet) SheetViews() []SheetView {
+	if _fddab._eaa.SheetViews == nil {
+		return nil
+	}
+	_daeg := []SheetView{}
+	for _, _cdddd := range _fddab._eaa.SheetViews.SheetView {
+		_daeg = append(_daeg, SheetView{_cdddd})
+	}
+	return _daeg
+}
+
+// AddNumberFormat adds a new blank number format to the stylesheet.
+func (_dadg StyleSheet) AddNumberFormat() NumberFormat {
+	if _dadg._eebcg.NumFmts == nil {
+		_dadg._eebcg.NumFmts = _ege.NewCT_NumFmts()
+	}
+	_cabd := _ege.NewCT_NumFmt()
+	_cabd.NumFmtIdAttr = uint32(200 + len(_dadg._eebcg.NumFmts.NumFmt))
+	_dadg._eebcg.NumFmts.NumFmt = append(_dadg._eebcg.NumFmts.NumFmt, _cabd)
+	_dadg._eebcg.NumFmts.CountAttr = _e.Uint32(uint32(len(_dadg._eebcg.NumFmts.NumFmt)))
+	return NumberFormat{_dadg._baea, _cabd}
+}
+
+// X returns the inner wrapped XML type.
+func (_fedf CellMarker) X() *_dbg.CT_Marker { return _fedf._cgf }
+
+// GetFormattedValue returns the formatted cell value as it would appear in
+// Excel. This involves determining the format string to apply, parsing it, and
+// then formatting the value according to the format string.  This should only
+// be used if you care about replicating what Excel would show, otherwise
+// GetValueAsNumber()/GetValueAsTime
+func (_dbef Cell) GetFormattedValue() string {
+	_agbe := _dbef.getFormat()
+	switch _dbef._be.TAttr {
+	case _ege.ST_CellTypeB:
+		_aff, _ := _dbef.GetValueAsBool()
+		if _aff {
+			return "\u0054\u0052\u0055\u0045"
+		}
+		return "\u0046\u0041\u004cS\u0045"
+	case _ege.ST_CellTypeN:
+		_gec, _ := _dbef.GetValueAsNumber()
+		return _de.Number(_gec, _agbe)
+	case _ege.ST_CellTypeE:
+		if _dbef._be.V != nil {
+			return *_dbef._be.V
+		}
+		return ""
+	case _ege.ST_CellTypeS, _ege.ST_CellTypeInlineStr:
+		return _de.String(_dbef.GetString(), _agbe)
+	case _ege.ST_CellTypeStr:
+		_gee := _dbef.GetString()
+		if _de.IsNumber(_gee) {
+			_cfba, _ := _gd.ParseFloat(_gee, 64)
+			return _de.Number(_cfba, _agbe)
+		}
+		return _de.String(_gee, _agbe)
+	case _ege.ST_CellTypeUnset:
+		fallthrough
+	default:
+		_cde, _ := _dbef.GetRawValue()
+		if len(_cde) == 0 {
+			return ""
+		}
+		_fe, _cef := _dbef.GetValueAsNumber()
+		if _cef == nil {
+			return _de.Number(_fe, _agbe)
+		}
+		return _de.String(_cde, _agbe)
+	}
+}
+
+// AddImage adds an image to the workbook package, returning a reference that
+// can be used to add the image to a drawing.
+func (_fgfa *Workbook) AddImage(i _egb.Image) (_egb.ImageRef, error) {
+	_cdedc := _egb.MakeImageRef(i, &_fgfa.DocBase, _fgfa._ceee)
+	if i.Data == nil && i.Path == "" {
+		return _cdedc, _gb.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068")
+	}
+	if i.Format == "" {
+		return _cdedc, _gb.New("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074")
+	}
+	if i.Size.X == 0 || i.Size.Y == 0 {
+		return _cdedc, _gb.New("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065")
+	}
+	if i.Path != "" {
+		_abec := _ef.Add(i.Path)
+		if _abec != nil {
+			return _cdedc, _abec
+		}
+	}
+	_fgfa.Images = append(_fgfa.Images, _cdedc)
+	return _cdedc, nil
+}
+
+// SetIcons configures the rule as an icon scale, removing existing
+// configuration.
+func (_cebb ConditionalFormattingRule) SetIcons() IconScale {
+	_cebb.clear()
+	_cebb.SetType(_ege.ST_CfTypeIconSet)
+	_cebb._cdfd.IconSet = _ege.NewCT_IconSet()
+	_dff := IconScale{_cebb._cdfd.IconSet}
+	_dff.SetIcons(_ege.ST_IconSetType3TrafficLights1)
+	return _dff
+}
+
+// AddRun adds a new run of text to the cell.
+func (_cgge RichText) AddRun() RichTextRun {
+	_fdda := _ege.NewCT_RElt()
+	_cgge._dbaa.R = append(_cgge._dbaa.R, _fdda)
+	return RichTextRun{_fdda}
+}
+
+// GetValueAsBool retrieves the cell's value as a boolean
+func (_bcg Cell) GetValueAsBool() (bool, error) {
+	if _bcg._be.TAttr != _ege.ST_CellTypeB {
+		return false, _gb.New("\u0063e\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u006ff\u0020\u0062\u006f\u006f\u006c\u0020\u0074\u0079\u0070\u0065")
+	}
+	if _bcg._be.V == nil {
+		return false, _gb.New("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065")
+	}
+	return _gd.ParseBool(*_bcg._be.V)
+}
+func (_fage *Sheet) setShared(_dfae string, _cdcga, _aagf _ba.CellReference, _ffec string) {
+	_bcee := _fage.FormulaContext()
+	_edaaa := _ce.NewEvaluator()
+	for _bgfa := _cdcga.RowIdx; _bgfa <= _aagf.RowIdx; _bgfa++ {
+		for _dbce := _cdcga.ColumnIdx; _dbce <= _aagf.ColumnIdx; _dbce++ {
+			_cacgf := _bgfa - _cdcga.RowIdx
+			_fafed := _dbce - _cdcga.ColumnIdx
+			_bcee.SetOffset(_fafed, _cacgf)
+			_addb := _edaaa.Eval(_bcee, _ffec)
+			_abgfce := _eg.Sprintf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_dbce), _bgfa)
+			_bcef := _fage.Cell(_abgfce)
+			if _addb.Type == _ce.ResultTypeNumber {
+				_bcef.X().TAttr = _ege.ST_CellTypeN
+			} else {
+				_bcef.X().TAttr = _ege.ST_CellTypeInlineStr
+			}
+			_bcef.X().V = _e.String(_addb.Value())
+		}
+	}
+	_ = _edaaa
+	_ = _bcee
+}
+
+// AddNamedCell adds a new named cell to a row and returns it. You should
+// normally prefer Cell() as it will return the existing cell if the cell
+// already exists, while AddNamedCell will duplicate the cell creating an
+// invaild spreadsheet.
+func (_ebb Row) AddNamedCell(col string) Cell {
+	_ebd := _ege.NewCT_Cell()
+	_ebd.RAttr = _e.Stringf("\u0025\u0073\u0025\u0064", col, _ebb.RowNumber())
+	_gbfba := -1
+	_cea := _ba.ColumnToIndex(col)
+	for _afcb, _dafe := range _ebb._bddg.C {
+		_gcb, _fcecb := _ba.ParseCellReference(*_dafe.RAttr)
+		if _fcecb != nil {
+			return Cell{}
+		}
+		if _cea < _gcb.ColumnIdx {
+			_gbfba = _afcb
 			break
 		}
 	}
-	var _bff Anchor
-	var _befdg *_fg.CT_GraphicalObjectFrame
-	switch at {
-	case AnchorTypeAbsolute:
-		_aggg := _aeb()
-		_dbdccf._acce.EG_Anchor = append(_dbdccf._acce.EG_Anchor, &_fg.EG_Anchor{AbsoluteAnchor: _aggg})
-		_aggg.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_aggg.Choice.GraphicFrame = _fg.NewCT_GraphicalObjectFrame()
-		_befdg = _aggg.Choice.GraphicFrame
-		_bff = AbsoluteAnchor{_aggg}
-	case AnchorTypeOneCell:
-		_ace := _effc()
-		_dbdccf._acce.EG_Anchor = append(_dbdccf._acce.EG_Anchor, &_fg.EG_Anchor{OneCellAnchor: _ace})
-		_ace.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_ace.Choice.GraphicFrame = _fg.NewCT_GraphicalObjectFrame()
-		_befdg = _ace.Choice.GraphicFrame
-		_bff = OneCellAnchor{_ace}
-	case AnchorTypeTwoCell:
-		_fecc := _bcef()
-		_dbdccf._acce.EG_Anchor = append(_dbdccf._acce.EG_Anchor, &_fg.EG_Anchor{TwoCellAnchor: _fecc})
-		_fecc.Choice = &_fg.EG_ObjectChoicesChoice{}
-		_fecc.Choice.GraphicFrame = _fg.NewCT_GraphicalObjectFrame()
-		_befdg = _fecc.Choice.GraphicFrame
-		_bff = TwoCellAnchor{_fecc}
+	if _gbfba == -1 {
+		_ebb._bddg.C = append(_ebb._bddg.C, _ebd)
+	} else {
+		_ebb._bddg.C = append(_ebb._bddg.C[:_gbfba], append([]*_ege.CT_Cell{_ebd}, _ebb._bddg.C[_gbfba:]...)...)
 	}
-	_befdg.NvGraphicFramePr = _fg.NewCT_GraphicalObjectFrameNonVisual()
-	_befdg.NvGraphicFramePr.CNvPr.IdAttr = uint32(len(_dbdccf._acce.EG_Anchor))
-	_befdg.NvGraphicFramePr.CNvPr.NameAttr = "\u0043\u0068\u0061r\u0074"
-	_befdg.Graphic = _ed.NewGraphic()
-	_befdg.Graphic.GraphicData.UriAttr = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0063\u0068\u0061\u0072\u0074"
-	_bcca := _bda.NewChart()
-	_bcca.IdAttr = _dfe
-	_befdg.Graphic.GraphicData.Any = []_a.Any{_bcca}
-	_adgd := _c.MakeChart(_cgf)
-	_adgd.Properties().SetSolidFill(_dfc.White)
-	_adgd.SetDisplayBlanksAs(_bda.ST_DispBlanksAsGap)
-	return _adgd, _bff
+	return Cell{_ebb._cddd, _ebb._fcge, _ebb._bddg, _ebd}
 }
 
-// AddFont adds a new empty font to the stylesheet.
-func (_ddaaf StyleSheet) AddFont() Font {
-	_eadee := _fb.NewCT_Font()
-	_ddaaf._cfdc.Fonts.Font = append(_ddaaf._cfdc.Fonts.Font, _eadee)
-	_ddaaf._cfdc.Fonts.CountAttr = _a.Uint32(uint32(len(_ddaaf._cfdc.Fonts.Font)))
-	return Font{_eadee, _ddaaf._cfdc}
-}
-func (_bbgf *Sheet) setList(_bbaa string, _ddcb _fa.Result) error {
-	_gegb, _aaeg := _db.ParseCellReference(_bbaa)
-	if _aaeg != nil {
-		return _aaeg
+// RemoveMergedCell removes merging from a cell range within a sheet.  The cells
+// that made up the merged cell remain, but are no lon merged.
+func (_daaf *Sheet) RemoveMergedCell(mc MergedCell) {
+	for _fcdcf, _ebfb := range _daaf._eaa.MergeCells.MergeCell {
+		if _ebfb == mc.X() {
+			copy(_daaf._eaa.MergeCells.MergeCell[_fcdcf:], _daaf._eaa.MergeCells.MergeCell[_fcdcf+1:])
+			_daaf._eaa.MergeCells.MergeCell[len(_daaf._eaa.MergeCells.MergeCell)-1] = nil
+			_daaf._eaa.MergeCells.MergeCell = _daaf._eaa.MergeCells.MergeCell[:len(_daaf._eaa.MergeCells.MergeCell)-1]
+		}
 	}
-	_cdcbe := _bbgf.Row(_gegb.RowIdx)
-	for _eaed, _dggab := range _ddcb.ValueList {
-		_acf := _cdcbe.Cell(_db.IndexToColumn(_gegb.ColumnIdx + uint32(_eaed)))
-		if _dggab.Type != _fa.ResultTypeEmpty {
-			if _dggab.IsBoolean {
-				_acf.SetBool(_dggab.ValueNumber != 0)
-			} else {
-				_acf.SetCachedFormulaResult(_dggab.String())
+}
+
+// SetPassword sets the password hash to a hash of the input password.
+func (_bdcd WorkbookProtection) SetPassword(pw string) { _bdcd.SetPasswordHash(PasswordHash(pw)) }
+
+// SetString sets the cell type to string, and the value to the given string,
+// returning an ID from the shared strings table. To reuse a string, call
+// SetStringByID with the ID returned.
+func (_ecb Cell) SetString(s string) int {
+	_ecb._cdb.ensureSharedStringsRelationships()
+	_ecb.clearValue()
+	_fcd := _ecb._cdb.SharedStrings.AddString(s)
+	_ecb._be.V = _e.String(_gd.Itoa(_fcd))
+	_ecb._be.TAttr = _ege.ST_CellTypeS
+	return _fcd
+}
+
+// SetFormulaShared sets the cell type to formula shared, and the raw formula to
+// the given string. The range is the range of cells that the formula applies
+// to, and is used to conserve disk space.
+func (_aed Cell) SetFormulaShared(formulaStr string, rows, cols uint32) error {
+	_agg := _ce.ParseString(formulaStr)
+	if _agg == nil {
+		return _eg.Errorf("\u0043a\u006en\u006f\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0073", formulaStr)
+	}
+	_aed.clearValue()
+	_aed._be.TAttr = _ege.ST_CellTypeStr
+	_aed._be.F = _ege.NewCT_CellFormula()
+	_aed._be.F.TAttr = _ege.ST_CellFormulaTypeShared
+	_aed._be.F.Content = formulaStr
+	_age, _cbc := _ba.ParseCellReference(_aed.Reference())
+	if _cbc != nil {
+		return _cbc
+	}
+	_bce := uint32(0)
+	for _, _cc := range _aed._bd.Rows() {
+		for _, _ec := range _cc._bddg.C {
+			if _ec.F != nil && _ec.F.SiAttr != nil && *_ec.F.SiAttr >= _bce {
+				_bce = *_ec.F.SiAttr
 			}
+		}
+	}
+	_bce++
+	_egg := _eg.Sprintf("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d", _age.Column, _age.RowIdx, _ba.IndexToColumn(_age.ColumnIdx+cols), _age.RowIdx+rows)
+	_aed._be.F.RefAttr = _e.String(_egg)
+	_aed._be.F.SiAttr = _e.Uint32(_bce)
+	_eca := Sheet{_aed._cdb, _aed._bd._edab, _aed._bd._eaa}
+	for _dedf := _age.RowIdx; _dedf <= _age.RowIdx+rows; _dedf++ {
+		for _dgb := _age.ColumnIdx; _dgb <= _age.ColumnIdx+cols; _dgb++ {
+			if _dedf == _age.RowIdx && _dgb == _age.ColumnIdx {
+				continue
+			}
+			_df := _eg.Sprintf("\u0025\u0073\u0025\u0064", _ba.IndexToColumn(_dgb), _dedf)
+			_eca.Cell(_df).Clear()
+			_eca.Cell(_df).X().F = _ege.NewCT_CellFormula()
+			_eca.Cell(_df).X().F.TAttr = _ege.ST_CellFormulaTypeShared
+			_eca.Cell(_df).X().F.SiAttr = _e.Uint32(_bce)
 		}
 	}
 	return nil
-}
-func (_edda *evalContext) Sheet(name string) _fa.Context {
-	for _, _bdcb := range _edda._beee._gccb.Sheets() {
-		if _bdcb.Name() == name {
-			return _bdcb.FormulaContext()
-		}
-	}
-	return _fa.InvalidReferenceContext
-}
-func (_gfdd PatternFill) ClearFgColor() { _gfdd._fba.FgColor = nil }
-
-// NumberFormat is a number formatting string that can be applied to a cell
-// style.
-type NumberFormat struct {
-	_ecge *Workbook
-	_dab  *_fb.CT_NumFmt
-}
-
-// X returns the inner wrapped XML type.
-func (_cdca IconScale) X() *_fb.CT_IconSet { return _cdca._ebag }
-
-// GetSheet returns a sheet by name, or an error if a sheet by the given name
-// was not found.
-func (_ddca *Workbook) GetSheet(name string) (Sheet, error) {
-	for _, _ccac := range _ddca.Sheets() {
-		if _ccac.Name() == name {
-			return _ccac, nil
-		}
-	}
-	return Sheet{}, ErrorNotFound
-}
-func (_ffff StyleSheet) GetNumberFormat(id uint32) NumberFormat {
-	if id >= 0 && id < 50 {
-		return CreateDefaultNumberFormat(StandardFormat(id))
-	}
-	for _, _fcfcc := range _ffff._cfdc.NumFmts.NumFmt {
-		if _fcfcc.NumFmtIdAttr == id {
-			return NumberFormat{_ffff._defd, _fcfcc}
-		}
-	}
-	return NumberFormat{}
-}
-
-// SharedStrings is a shared strings table, where string data can be placed
-// outside of the sheet contents and referenced from a sheet.
-type SharedStrings struct {
-	_ffed *_fb.Sst
-	_gcge map[string]int
-}
-
-// RemoveDefinedName removes an existing defined name.
-func (_bgcg *Workbook) RemoveDefinedName(dn DefinedName) error {
-	if dn.X() == nil {
-		return _ad.New("\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0072\u0065\u006d\u006f\u0076\u0065\u0020\u006e\u0069l\u0020\u0044\u0065\u0066\u0069\u006e\u0065d\u004e\u0061\u006d\u0065")
-	}
-	for _agbc, _ffaa := range _bgcg._feeg.DefinedNames.DefinedName {
-		if _ffaa == dn.X() {
-			copy(_bgcg._feeg.DefinedNames.DefinedName[_agbc:], _bgcg._feeg.DefinedNames.DefinedName[_agbc+1:])
-			_bgcg._feeg.DefinedNames.DefinedName[len(_bgcg._feeg.DefinedNames.DefinedName)-1] = nil
-			_bgcg._feeg.DefinedNames.DefinedName = _bgcg._feeg.DefinedNames.DefinedName[:len(_bgcg._feeg.DefinedNames.DefinedName)-1]
-			return nil
-		}
-	}
-	return _ad.New("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064")
-}
-
-// ClearProtection removes any protections applied to teh sheet.
-func (_cgfc *Sheet) ClearProtection() { _cgfc._eage.SheetProtection = nil }
-
-// IsEmpty returns true if the cell is empty.
-func (_ddg Cell) IsEmpty() bool {
-	return _ddg._cga.TAttr == _fb.ST_CellTypeUnset && _ddg._cga.V == nil && _ddg._cga.F == nil
-}
-
-// SetItalic causes the text to be displayed in italic.
-func (_gdac RichTextRun) SetItalic(b bool) {
-	_gdac.ensureRpr()
-	_gdac._dcfc.RPr.I = _fb.NewCT_BooleanProperty()
-	_gdac._dcfc.RPr.I.ValAttr = _a.Bool(b)
-}
-
-const _gabe = "_\u0078\u006c\u006e\u006d._\u0046i\u006c\u0074\u0065\u0072\u0044a\u0074\u0061\u0062\u0061\u0073\u0065"
-
-// SetActiveSheetIndex sets the index of the active sheet (0-n) which will be
-// the tab displayed when the spreadsheet is initially opened.
-func (_daea *Workbook) SetActiveSheetIndex(idx uint32) {
-	if _daea._feeg.BookViews == nil {
-		_daea._feeg.BookViews = _fb.NewCT_BookViews()
-	}
-	if len(_daea._feeg.BookViews.WorkbookView) == 0 {
-		_daea._feeg.BookViews.WorkbookView = append(_daea._feeg.BookViews.WorkbookView, _fb.NewCT_BookView())
-	}
-	_daea._feeg.BookViews.WorkbookView[0].ActiveTabAttr = _a.Uint32(idx)
-}
-
-// LockWindow controls the locking of the workbook windows.
-func (_bgad WorkbookProtection) LockWindow(b bool) {
-	if !b {
-		_bgad._acac.LockWindowsAttr = nil
-	} else {
-		_bgad._acac.LockWindowsAttr = _a.Bool(true)
-	}
-}
-
-// Fonts returns the list of fonts defined in the stylesheet.
-func (_dggf StyleSheet) Fonts() []Font {
-	_bgcbg := []Font{}
-	for _, _egg := range _dggf._cfdc.Fonts.Font {
-		_bgcbg = append(_bgcbg, Font{_egg, _dggf._cfdc})
-	}
-	return _bgcbg
-}
-
-// MaxColumnIdx returns the max used column of the sheet.
-func (_bccde Sheet) MaxColumnIdx() uint32 {
-	_dfad := uint32(0)
-	for _, _adcdg := range _bccde.Rows() {
-		_ffcg := _adcdg._cbge.C
-		if len(_ffcg) > 0 {
-			_afde := _ffcg[len(_ffcg)-1]
-			_bcbb, _ := _db.ParseCellReference(*_afde.RAttr)
-			if _dfad < _bcbb.ColumnIdx {
-				_dfad = _bcbb.ColumnIdx
-			}
-		}
-	}
-	return _dfad
-}
-func (_gdab RichTextRun) ensureRpr() {
-	if _gdab._dcfc.RPr == nil {
-		_gdab._dcfc.RPr = _fb.NewCT_RPrElt()
-	}
-}
-
-// Comments is the container for comments for a single sheet.
-type Comments struct {
-	_ebg *Workbook
-	_bae *_fb.Comments
-}
-
-// RichText is a container for the rich text within a cell. It's similar to a
-// paragaraph for a document, except a cell can only contain one rich text item.
-type RichText struct{ _cde *_fb.CT_Rst }
-
-// SetRange sets the cell or range of cells that the validation should apply to.
-// It can be a single cell (e.g. "A1") or a range of cells (e.g. "A1:B5")
-func (_ege DataValidation) SetRange(cellRange string) { _ege._def.SqrefAttr = _fb.ST_Sqref{cellRange} }
-
-// ClearAutoFilter removes the autofilters from the sheet.
-func (_adca *Sheet) ClearAutoFilter() {
-	_adca._eage.AutoFilter = nil
-	_fbbe := "\u0027" + _adca.Name() + "\u0027\u0021"
-	for _, _ecbaf := range _adca._gccb.DefinedNames() {
-		if _ecbaf.Name() == _gabe {
-			if _gg.HasPrefix(_ecbaf.Content(), _fbbe) {
-				_adca._gccb.RemoveDefinedName(_ecbaf)
-				break
-			}
-		}
-	}
-}
-func (_fcffb *evalContext) Cell(ref string, ev _fa.Evaluator) _fa.Result {
-	if !_aag(ref) {
-		return _fa.MakeErrorResultType(_fa.ErrorTypeName, "")
-	}
-	_aecb := _fcffb._beee.Name() + "\u0021" + ref
-	if _cdcf, _dgec := ev.GetFromCache(_aecb); _dgec {
-		return _cdcf
-	}
-	_ceaa, _fffe := _db.ParseCellReference(ref)
-	if _fffe != nil {
-		return _fa.MakeErrorResult(_bf.Sprintf("e\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", ref, _fffe))
-	}
-	if _fcffb._age != 0 && !_ceaa.AbsoluteColumn {
-		_ceaa.ColumnIdx += _fcffb._age
-		_ceaa.Column = _db.IndexToColumn(_ceaa.ColumnIdx)
-	}
-	if _fcffb._ggf != 0 && !_ceaa.AbsoluteRow {
-		_ceaa.RowIdx += _fcffb._ggf
-	}
-	_bdd := _fcffb._beee.Cell(_ceaa.String())
-	if _bdd.HasFormula() {
-		if _, _ebfe := _fcffb._bgce[ref]; _ebfe {
-			return _fa.MakeErrorResult("r\u0065\u0063\u0075\u0072\u0073\u0069\u006f\u006e\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020d\u0075\u0072\u0069\u006e\u0067\u0020\u0065\u0076\u0061\u006cua\u0074\u0069\u006fn\u0020o\u0066\u0020" + ref)
-		}
-		_fcffb._bgce[ref] = struct{}{}
-		_fffc := ev.Eval(_fcffb, _bdd.GetFormula())
-		delete(_fcffb._bgce, ref)
-		ev.SetCache(_aecb, _fffc)
-		return _fffc
-	}
-	if _bdd.IsEmpty() {
-		_baee := _fa.MakeEmptyResult()
-		ev.SetCache(_aecb, _baee)
-		return _baee
-	} else if _bdd.IsNumber() {
-		_dga, _ := _bdd.GetValueAsNumber()
-		_cge := _fa.MakeNumberResult(_dga)
-		ev.SetCache(_aecb, _cge)
-		return _cge
-	} else if _bdd.IsBool() {
-		_gbd, _ := _bdd.GetValueAsBool()
-		_bea := _fa.MakeBoolResult(_gbd)
-		ev.SetCache(_aecb, _bea)
-		return _bea
-	}
-	_dfge, _ := _bdd.GetRawValue()
-	if _bdd.IsError() {
-		_dbdcc := _fa.MakeErrorResult("")
-		_dbdcc.ValueString = _dfge
-		ev.SetCache(_aecb, _dbdcc)
-		return _dbdcc
-	}
-	_dgg := _fa.MakeStringResult(_dfge)
-	ev.SetCache(_aecb, _dgg)
-	return _dgg
-}
-
-const (
-	_ggagc = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061tGe\u006e\u0065\u0072\u0061\u006cS\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0057\u0068\u006f\u006ce\u004e\u0075\u006d\u0062\u0065\u0072\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0032\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0034"
-	_ebabb = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074P\u0065\u0072\u0063\u0065\u006e\u0074\u0053\u0074\u0061nd\u0061r\u0064F\u006fr\u006d\u0061\u0074\u0031\u0030\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0031\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0031\u0032\u0053\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0033\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061\u0074\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046o\u0072\u006d\u0061\u0074\u00315\u0053\u0074\u0061\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0037S\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0038\u0053\u0074\u0061n\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0054\u0069\u006d\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00320\u0053\u0074a\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0032\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061t\u0065\u0054\u0069\u006d\u0065"
-	_cfea  = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0033\u0037\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0038\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00339\u0053\u0074\u0061\u006e\u0064\u0061r\u0064\u0046o\u0072\u006da\u00744\u0030"
-	_acfe  = "\u0053t\u0061\u006e\u0064a\u0072\u0064\u0046o\u0072ma\u0074\u0034\u0035\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0037\u0053ta\u006ed\u0061\u0072\u0064\u0046\u006f\u0072m\u0061\u0074\u0034\u0038\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0034\u0039"
-)
-
-// X returns the inner wrapped XML type.
-func (_dcca Comment) X() *_fb.CT_Comment { return _dcca._gbbd }
-
-// SetLocked sets cell locked or not.
-func (_afgd *evalContext) SetLocked(cellRef string, locked bool) {
-	_afgd._beee.Cell(cellRef).setLocked(locked)
-}
-
-// Reference returns the region of cells that are merged.
-func (_ggfa MergedCell) Reference() string { return _ggfa._degf.RefAttr }
-func (_dgefc PatternFill) SetBgColor(c _dfc.Color) {
-	_dgefc._fba.BgColor = _fb.NewCT_Color()
-	_dgefc._fba.BgColor.RgbAttr = c.AsRGBAString()
-}
-
-// IsBool returns true if the cell is a boolean type cell.
-func (_ggde Cell) IsBool() bool { return _ggde._cga.TAttr == _fb.ST_CellTypeB }
-func (_eaea Sheet) validateSheetNames() error {
-	if len(_eaea.Name()) > 31 {
-		return _bf.Errorf("\u0073\u0068\u0065\u0065\u0074 \u006e\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073 \u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0069\u0073\u0020\u00331", _eaea.Name(), len(_eaea.Name()))
-	}
-	return nil
-}
-func (_bgec PatternFill) ClearBgColor() { _bgec._fba.BgColor = nil }
-
-var _gga []string = []string{"\u007a\u0068\u002dH\u004b", "\u007a\u0068\u002dM\u004f", "\u007a\u0068\u002dC\u004e", "\u007a\u0068\u002dS\u0047", "\u007a\u0068\u002dT\u0057", "\u006a\u0061\u002dJ\u0050", "\u006b\u006f\u002dK\u0052"}
-
-// Cell returns the actual cell behind the merged region
-func (_acgd MergedCell) Cell() Cell {
-	_bfbd := _acgd.Reference()
-	if _ebbf := _gg.Index(_acgd.Reference(), "\u003a"); _ebbf != -1 {
-		_bfbd = _bfbd[0:_ebbf]
-		return _acgd._dfcc.Cell(_bfbd)
-	}
-	return Cell{}
-}
-
-// SetError sets the cell type to error and the value to the given error message.
-func (_abd Cell) SetError(msg string) {
-	_abd.clearValue()
-	_abd._cga.V = _a.String(msg)
-	_abd._cga.TAttr = _fb.ST_CellTypeE
-}
-
-// FormulaContext returns a formula evaluation context that can be used to
-// evaluate formaulas.
-func (_bfbe *Sheet) FormulaContext() _fa.Context { return _afgg(_bfbe) }
-func (_dgebg Font) SetBold(b bool) {
-	if b {
-		_dgebg._ebgf.B = []*_fb.CT_BooleanProperty{{}}
-	} else {
-		_dgebg._ebgf.B = nil
-	}
 }
 
 // SheetView is a view of a sheet. There is typically one per sheet, though more
 // are supported.
-type SheetView struct{ _ccfb *_fb.CT_SheetView }
+type SheetView struct{ _cdfa *_ege.CT_SheetView }
+
+// X returns the inner wrapped XML type.
+func (_cffc ConditionalFormatting) X() *_ege.CT_ConditionalFormatting { return _cffc._dbegg }
+func _cebc() *_dbg.CT_AbsoluteAnchor                                  { _dcge := _dbg.NewCT_AbsoluteAnchor(); return _dcge }
+func (_eee Cell) clearValue() {
+	_eee._be.F = nil
+	_eee._be.Is = nil
+	_eee._be.V = nil
+	_eee._be.TAttr = _ege.ST_CellTypeUnset
+}
+
+// SetHeight is a nop-op.
+func (_fgab TwoCellAnchor) SetHeight(h _ga.Distance) {}
+
+// AddView adds a sheet view.
+func (_gfbg *Sheet) AddView() SheetView {
+	if _gfbg._eaa.SheetViews == nil {
+		_gfbg._eaa.SheetViews = _ege.NewCT_SheetViews()
+	}
+	_ddcd := _ege.NewCT_SheetView()
+	_gfbg._eaa.SheetViews.SheetView = append(_gfbg._eaa.SheetViews.SheetView, _ddcd)
+	return SheetView{_ddcd}
+}
+
+// SetRange sets the range that contains the possible values. This is incompatible with SetValues.
+func (_edcc DataValidationList) SetRange(cellRange string) {
+	_edcc._fae.Formula1 = _e.String(cellRange)
+	_edcc._fae.Formula2 = _e.String("\u0030")
+}
+
+// SetPasswordHash sets the password hash to the input.
+func (_ffaf WorkbookProtection) SetPasswordHash(pwHash string) {
+	_ffaf._gcge.WorkbookPasswordAttr = _e.String(pwHash)
+}
+
+// SetActiveSheet sets the active sheet which will be the tab displayed when the
+// spreadsheet is initially opened.
+func (_bdbad *Workbook) SetActiveSheet(s Sheet) {
+	for _deec, _fgdbf := range _bdbad._gbed {
+		if s._eaa == _fgdbf {
+			_bdbad.SetActiveSheetIndex(uint32(_deec))
+		}
+	}
+}
+func _bgb(_efc *Sheet) *evalContext { return &evalContext{_aac: _efc, _ccf: make(map[string]struct{})} }
+
+// Protection controls the protection on an individual sheet.
+func (_ggc *Sheet) Protection() SheetProtection {
+	if _ggc._eaa.SheetProtection == nil {
+		_ggc._eaa.SheetProtection = _ege.NewCT_SheetProtection()
+	}
+	return SheetProtection{_ggc._eaa.SheetProtection}
+}
+
+// Name returns the name of the table
+func (_bbbf Table) Name() string {
+	if _bbbf._fgea.NameAttr != nil {
+		return *_bbbf._fgea.NameAttr
+	}
+	return ""
+}
+
+// AddComment adds a new comment and returns a RichText which will contain the
+// styled comment text.
+func (_caa Comments) AddComment(cellRef string, author string) RichText {
+	_efdd := _ege.NewCT_Comment()
+	_caa._abcb.CommentList.Comment = append(_caa._abcb.CommentList.Comment, _efdd)
+	_efdd.RefAttr = cellRef
+	_efdd.AuthorIdAttr = _caa.getOrCreateAuthor(author)
+	_efdd.Text = _ege.NewCT_Rst()
+	return RichText{_efdd.Text}
+}
+func (_beea Fills) X() *_ege.CT_Fills { return _beea._gdcc }
+
+type WorkbookProtection struct{ _gcge *_ege.CT_WorkbookProtection }
+
+// AddMergedCells merges cells within a sheet.
+func (_dgfg *Sheet) AddMergedCells(fromRef, toRef string) MergedCell {
+	if _dgfg._eaa.MergeCells == nil {
+		_dgfg._eaa.MergeCells = _ege.NewCT_MergeCells()
+	}
+	_ecfb := _ege.NewCT_MergeCell()
+	_ecfb.RefAttr = _eg.Sprintf("\u0025\u0073\u003a%\u0073", fromRef, toRef)
+	_dgfg._eaa.MergeCells.MergeCell = append(_dgfg._eaa.MergeCells.MergeCell, _ecfb)
+	_dgfg._eaa.MergeCells.CountAttr = _e.Uint32(uint32(len(_dgfg._eaa.MergeCells.MergeCell)))
+	return MergedCell{_dgfg._geaf, _dgfg, _ecfb}
+}
+
+// SetWidth sets the width of the anchored object.
+func (_bf AbsoluteAnchor) SetWidth(w _ga.Distance) { _bf._cgb.Ext.CxAttr = int64(w / _ga.EMU) }
+
+// SetTime sets the cell value to a date. It's stored as the number of days past
+// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
+// string directly, however that's not allowed with v5 transitional  (even
+// though it works in Excel).
+func (_gf Cell) SetTime(d _c.Time) {
+	_gf.clearValue()
+	d = _eae(d)
+	_eb := _gf._cdb.Epoch()
+	if d.Before(_eb) {
+		_af.Log.Debug("t\u0069\u006d\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064")
+		return
+	}
+	_aefg := d.Sub(_eb)
+	_dbgd := new(_aa.Float)
+	_aae := new(_aa.Float)
+	_aae.SetPrec(128)
+	_aae.SetUint64(uint64(_aefg))
+	_acc := new(_aa.Float)
+	_acc.SetUint64(24 * 60 * 60 * 1e9)
+	_dbgd.Quo(_aae, _acc)
+	_gf._be.V = _e.String(_dbgd.Text('g', 20))
+}
+
+// Workbook returns sheet's parent workbook.
+func (_ggad *Sheet) Workbook() *Workbook { return _ggad._geaf }
+
+// RemoveSheet removes the sheet with the given index from the workbook.
+func (_deea *Workbook) RemoveSheet(ind int) error {
+	if _deea.SheetCount() <= ind {
+		return ErrorNotFound
+	}
+	for _, _bccdd := range _deea._ceee.Relationships() {
+		if _bccdd.ID() == _deea._aadd.Sheets.Sheet[ind].IdAttr {
+			_deea._ceee.Remove(_bccdd)
+			break
+		}
+	}
+	_deea.ContentTypes.RemoveOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.WorksheetContentType, ind+1))
+	copy(_deea._gbed[ind:], _deea._gbed[ind+1:])
+	_deea._gbed = _deea._gbed[:len(_deea._gbed)-1]
+	_gaad := _deea._aadd.Sheets.Sheet[ind]
+	copy(_deea._aadd.Sheets.Sheet[ind:], _deea._aadd.Sheets.Sheet[ind+1:])
+	_deea._aadd.Sheets.Sheet = _deea._aadd.Sheets.Sheet[:len(_deea._aadd.Sheets.Sheet)-1]
+	for _agba := range _deea._aadd.Sheets.Sheet {
+		if _deea._aadd.Sheets.Sheet[_agba].SheetIdAttr > _gaad.SheetIdAttr {
+			_deea._aadd.Sheets.Sheet[_agba].SheetIdAttr--
+		}
+	}
+	copy(_deea._abeb[ind:], _deea._abeb[ind+1:])
+	_deea._abeb = _deea._abeb[:len(_deea._abeb)-1]
+	copy(_deea._gafdb[ind:], _deea._gafdb[ind+1:])
+	_deea._gafdb = _deea._gafdb[:len(_deea._gafdb)-1]
+	return nil
+}
+
+// SetWidth is a no-op.
+func (_aecfg TwoCellAnchor) SetWidth(w _ga.Distance) {}
+
+// IsBool returns true if the cell is a boolean type cell.
+func (_dbb Cell) IsBool() bool { return _dbb._be.TAttr == _ege.ST_CellTypeB }
+
+// SetReference sets the regin of cells that the merged cell applies to.
+func (_dage MergedCell) SetReference(ref string) { _dage._ggbdc.RefAttr = ref }
+
+var _aeaa = [...]uint8{0, 18, 37}
+
+// GetVerticalAlignment sets the vertical alignment of a cell style.
+func (_bdb CellStyle) GetVerticalAlignment() _ege.ST_VerticalAlignment {
+	if _bdb._ceca.Alignment == nil {
+		return _ege.ST_VerticalAlignmentUnset
+	}
+	return _bdb._ceca.Alignment.VerticalAttr
+}
+
+// Type returns the type of anchor
+func (_bb AbsoluteAnchor) Type() AnchorType { return AnchorTypeAbsolute }
+
+// SetFormulaArray sets the cell type to formula array, and the raw formula to
+// the given string. This is equivlent to entering a formula and pressing
+// Ctrl+Shift+Enter in Excel.
+func (_bbc Cell) SetFormulaArray(s string) {
+	_bde := _ce.ParseString(s)
+	if _bde == nil {
+		return
+	}
+	_bbc.clearValue()
+	_bbc._be.TAttr = _ege.ST_CellTypeStr
+	_bbc._be.F = _ege.NewCT_CellFormula()
+	_bbc._be.F.TAttr = _ege.ST_CellFormulaTypeArray
+	_bbc._be.F.Content = s
+}
+
+// SetName sets the sheet name.
+func (_agga *Sheet) SetName(name string) { _agga._edab.NameAttr = name }
+
+// SheetCount returns the number of sheets in the workbook.
+func (_efff Workbook) SheetCount() int { return len(_efff._gbed) }
+
+// CellReference returns the cell reference within a sheet that a comment refers
+// to (e.g. "A1")
+func (_edb Comment) CellReference() string { return _edb._ecf.RefAttr }
+
+// SetCellReference sets the cell reference within a sheet that a comment refers
+// to (e.g. "A1")
+func (_ccb Comment) SetCellReference(cellRef string) { _ccb._ecf.RefAttr = cellRef }
+
+// GetLabelPrefix returns label prefix which depends on the cell's horizontal alignment.
+func (_bba *evalContext) GetLabelPrefix(cellRef string) string {
+	return _bba._aac.Cell(cellRef).getLabelPrefix()
+}
+
+// SetFont applies a font to a cell style. The font is referenced by its
+// index so modifying the font afterward will affect all styles that reference
+// it.
+func (_gdd CellStyle) SetFont(f Font) {
+	_gdd._ceca.FontIdAttr = _e.Uint32(f.Index())
+	_gdd._ceca.ApplyFontAttr = _e.Bool(true)
+}
+
+// AddConditionalFormatting adds conditional formatting to the sheet.
+func (_cfbc *Sheet) AddConditionalFormatting(cellRanges []string) ConditionalFormatting {
+	_ebcf := _ege.NewCT_ConditionalFormatting()
+	_cfbc._eaa.ConditionalFormatting = append(_cfbc._eaa.ConditionalFormatting, _ebcf)
+	_eafed := make(_ege.ST_Sqref, 0)
+	_ebcf.SqrefAttr = &_eafed
+	for _, _begb := range cellRanges {
+		*_ebcf.SqrefAttr = append(*_ebcf.SqrefAttr, _begb)
+	}
+	return ConditionalFormatting{_ebcf}
+}
+func (_adcg *evalContext) NamedRange(ref string) _ce.Reference {
+	for _, _dbfc := range _adcg._aac._geaf.DefinedNames() {
+		if _dbfc.Name() == ref {
+			return _ce.MakeRangeReference(_dbfc.Content())
+		}
+	}
+	for _, _eff := range _adcg._aac._geaf.Tables() {
+		if _eff.Name() == ref {
+			return _ce.MakeRangeReference(_eg.Sprintf("\u0025\u0073\u0021%\u0073", _adcg._aac.Name(), _eff.Reference()))
+		}
+	}
+	return _ce.ReferenceInvalid
+}
+
+// GetBorder gets a Border from a cell style.
+func (_dfgg CellStyle) GetBorder() *_ege.CT_Border {
+	if _afg := _dfgg._ceca.BorderIdAttr; _afg != nil {
+		_feaf := _dfgg._ceb.StyleSheet.Borders()
+		if int(*_afg) < len(_feaf) {
+			return _feaf[int(*_afg)].X()
+		}
+	}
+	return nil
+}
+
+// CopySheet copies the existing sheet at index `ind` and puts its copy with the name `copiedSheetName`.
+func (_bgbe *Workbook) CopySheet(ind int, copiedSheetName string) (Sheet, error) {
+	if _bgbe.SheetCount() <= ind {
+		return Sheet{}, ErrorNotFound
+	}
+	var _bea _egb.Relationship
+	for _, _gbggg := range _bgbe._ceee.Relationships() {
+		if _gbggg.ID() == _bgbe._aadd.Sheets.Sheet[ind].IdAttr {
+			var _dddfc bool
+			if _bea, _dddfc = _bgbe._ceee.CopyRelationship(_gbggg.ID()); !_dddfc {
+				return Sheet{}, ErrorNotFound
+			}
+			break
+		}
+	}
+	_bgbe.ContentTypes.CopyOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.WorksheetContentType, ind+1), _e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.WorksheetContentType, len(_bgbe.ContentTypes.X().Override)))
+	_ecgb := *_bgbe._gbed[ind]
+	_bgbe._gbed = append(_bgbe._gbed, &_ecgb)
+	var _cbgg uint32 = 0
+	for _, _gcf := range _bgbe._aadd.Sheets.Sheet {
+		if _gcf.SheetIdAttr > _cbgg {
+			_cbgg = _gcf.SheetIdAttr
+		}
+	}
+	_cbgg++
+	_aaac := *_bgbe._aadd.Sheets.Sheet[ind]
+	_aaac.IdAttr = _bea.ID()
+	_aaac.NameAttr = copiedSheetName
+	_aaac.SheetIdAttr = _cbgg
+	_bgbe._aadd.Sheets.Sheet = append(_bgbe._aadd.Sheets.Sheet, &_aaac)
+	_gffb := _egb.NewRelationshipsCopy(_bgbe._abeb[ind])
+	_bgbe._abeb = append(_bgbe._abeb, _gffb)
+	_dcec := _bgbe._gafdb[ind]
+	if _dcec == nil {
+		_bgbe._gafdb = append(_bgbe._gafdb, nil)
+	} else {
+		_abea := *_dcec
+		_bgbe._gafdb = append(_bgbe._gafdb, &_abea)
+	}
+	_cegb := Sheet{_bgbe, &_aaac, &_ecgb}
+	return _cegb, nil
+}
+
+// RecalculateFormulas re-computes any computed formula values that are stored
+// in the sheet. As unioffice formula support is still new and not all functins are
+// supported, if formula execution fails either due to a parse error or missing
+// function, or erorr in the result (even if expected) the cached value will be
+// left empty allowing Excel to recompute it on load.
+func (_ddgd *Workbook) RecalculateFormulas() {
+	for _, _dagf := range _ddgd.Sheets() {
+		_dagf.RecalculateFormulas()
+	}
+}
+
+// AddCellStyle adds a new empty cell style to the stylesheet.
+func (_dbdf StyleSheet) AddCellStyle() CellStyle {
+	_cbgf := _ege.NewCT_Xf()
+	_dbdf._eebcg.CellXfs.Xf = append(_dbdf._eebcg.CellXfs.Xf, _cbgf)
+	_dbdf._eebcg.CellXfs.CountAttr = _e.Uint32(uint32(len(_dbdf._eebcg.CellXfs.Xf)))
+	return CellStyle{_dbdf._baea, _cbgf, _dbdf._eebcg.CellXfs}
+}
+
+const (
+	_agcd = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061tGe\u006e\u0065\u0072\u0061\u006cS\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0057\u0068\u006f\u006ce\u004e\u0075\u006d\u0062\u0065\u0072\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0032\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0034"
+	_bda  = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074P\u0065\u0072\u0063\u0065\u006e\u0074\u0053\u0074\u0061nd\u0061r\u0064F\u006fr\u006d\u0061\u0074\u0031\u0030\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0031\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0031\u0032\u0053\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0033\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061\u0074\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046o\u0072\u006d\u0061\u0074\u00315\u0053\u0074\u0061\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0037S\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0038\u0053\u0074\u0061n\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0054\u0069\u006d\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00320\u0053\u0074a\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0032\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061t\u0065\u0054\u0069\u006d\u0065"
+	_ebfc = "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0033\u0037\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0038\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00339\u0053\u0074\u0061\u006e\u0064\u0061r\u0064\u0046o\u0072\u006da\u00744\u0030"
+	_gdeb = "\u0053t\u0061\u006e\u0064a\u0072\u0064\u0046o\u0072ma\u0074\u0034\u0035\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0037\u0053ta\u006ed\u0061\u0072\u0064\u0046\u006f\u0072m\u0061\u0074\u0034\u0038\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0034\u0039"
+)
+
+// SharedStrings is a shared strings table, where string data can be placed
+// outside of the sheet contents and referenced from a sheet.
+type SharedStrings struct {
+	_baee *_ege.Sst
+	_fgdd map[string]int
+}
+
+// Read reads a workbook from an io.Reader(.xlsx).
+func Read(r _bg.ReaderAt, size int64) (*Workbook, error) {
+	_eaff := New()
+	_bfcf, _gega := _ef.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0078\u006c\u0073\u0078")
+	if _gega != nil {
+		return nil, _gega
+	}
+	_eaff.TmpPath = _bfcf
+	_fdad, _gega := _bc.NewReader(r, size)
+	if _gega != nil {
+		return nil, _eg.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _gega)
+	}
+	_dbec := []*_bc.File{}
+	_dbec = append(_dbec, _fdad.File...)
+	_edbb := false
+	for _, _cdcgf := range _dbec {
+		if _cdcgf.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+			_edbb = true
+			break
+		}
+	}
+	if _edbb {
+		_eaff.CreateCustomProperties()
+	}
+	_caee := _db.DecodeMap{}
+	_caee.SetOnNewRelationshipFunc(_eaff.onNewRelationship)
+	_caee.AddTarget(_e.ContentTypesFilename, _eaff.ContentTypes.X(), "", 0)
+	_caee.AddTarget(_e.BaseRelsFilename, _eaff.Rels.X(), "", 0)
+	if _gea := _caee.Decode(_dbec); _gea != nil {
+		return nil, _gea
+	}
+	for _, _dedb := range _dbec {
+		if _dedb == nil {
+			continue
+		}
+		if _ddg := _eaff.AddExtraFileFromZip(_dedb); _ddg != nil {
+			return nil, _ddg
+		}
+	}
+	if _edbb {
+		_eabg := false
+		for _, _bccd := range _eaff.Rels.X().Relationship {
+			if _bccd.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
+				_eabg = true
+				break
+			}
+		}
+		if !_eabg {
+			_eaff.AddCustomRelationships()
+		}
+	}
+	return _eaff, nil
+}
+
+// Border is a cell border configuraton.
+type Border struct {
+	_ac  *_ege.CT_Border
+	_gbd *_ege.CT_Borders
+}
+
+func (_gfgg *Workbook) ensureSharedStringsRelationships() {
+	_feceea := false
+	for _, _afcg := range _gfgg.ContentTypes.X().Override {
+		if _afcg.ContentTypeAttr == _e.SharedStringsContentType {
+			_feceea = true
+			break
+		}
+	}
+	if !_feceea {
+		_gfgg.ContentTypes.AddOverride(_gefb, _e.SharedStringsContentType)
+	}
+	_aecb := false
+	for _, _ffdd := range _gfgg._ceee.Relationships() {
+		if _ffdd.X().TargetAttr == _beffg {
+			_aecb = true
+			break
+		}
+	}
+	if !_aecb {
+		_gfgg._ceee.AddRelationship(_beffg, _e.SharedStringsType)
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_cabe MergedCell) X() *_ege.CT_MergeCell { return _cabe._ggbdc }
+
+type SheetProtection struct{ _aebf *_ege.CT_SheetProtection }
+
+// AddNumberedRow adds a row with a given row number.  If you reuse a row number
+// the resulting file will fail validation and fail to open in Office programs. Use
+// Row instead which creates a new row or returns an existing row.
+func (_aebcf *Sheet) AddNumberedRow(rowNum uint32) Row {
+	_dgc := _ege.NewCT_Row()
+	_dgc.RAttr = _e.Uint32(rowNum)
+	_aebcf._eaa.SheetData.Row = append(_aebcf._eaa.SheetData.Row, _dgc)
+	_d.Slice(_aebcf._eaa.SheetData.Row, func(_fabee, _adbd int) bool {
+		_bfgc := _aebcf._eaa.SheetData.Row[_fabee].RAttr
+		_cadee := _aebcf._eaa.SheetData.Row[_adbd].RAttr
+		if _bfgc == nil {
+			return true
+		}
+		if _cadee == nil {
+			return true
+		}
+		return *_bfgc < *_cadee
+	})
+	return Row{_aebcf._geaf, _aebcf, _dgc}
+}
+
+// IsSheetLocked returns whether the sheet is locked.
+func (_eade SheetProtection) IsSheetLocked() bool {
+	return _eade._aebf.SheetAttr != nil && *_eade._aebf.SheetAttr
+}
 
 // ClearFont clears any font configuration from the cell style.
-func (_acg CellStyle) ClearFont() { _acg._cfc.FontIdAttr = nil; _acg._cfc.ApplyFontAttr = nil }
+func (_fba CellStyle) ClearFont() { _fba._ceca.FontIdAttr = nil; _fba._ceca.ApplyFontAttr = nil }
+
+// PasswordHash returns the hash of the workbook password.
+func (_eaded SheetProtection) PasswordHash() string {
+	if _eaded._aebf.PasswordAttr == nil {
+		return ""
+	}
+	return *_eaded._aebf.PasswordAttr
+}
+
+// RemoveSheetByName removes the sheet with the given name from the workbook.
+func (_acge *Workbook) RemoveSheetByName(name string) error {
+	_cede := -1
+	for _cbfg, _eebf := range _acge.Sheets() {
+		if name == _eebf.Name() {
+			_cede = _cbfg
+			break
+		}
+	}
+	if _cede == -1 {
+		return ErrorNotFound
+	}
+	return _acge.RemoveSheet(_cede)
+}
+
+// Row will return a row with a given row number, creating a new row if
+// necessary.
+func (_gfea *Sheet) Row(rowNum uint32) Row {
+	for _, _egba := range _gfea._eaa.SheetData.Row {
+		if _egba.RAttr != nil && *_egba.RAttr == rowNum {
+			return Row{_gfea._geaf, _gfea, _egba}
+		}
+	}
+	return _gfea.AddNumberedRow(rowNum)
+}
+
+// InsertRow inserts a new row into a spreadsheet at a particular row number.  This
+// row will now be the row number specified, and any rows after it will be renumbed.
+func (_acffe *Sheet) InsertRow(rowNum int) Row {
+	_bbbb := uint32(rowNum)
+	for _, _deddd := range _acffe.Rows() {
+		if _deddd._bddg.RAttr != nil && *_deddd._bddg.RAttr >= _bbbb {
+			*_deddd._bddg.RAttr++
+			for _, _dagg := range _deddd.Cells() {
+				_beef, _gddce := _ba.ParseCellReference(_dagg.Reference())
+				if _gddce != nil {
+					continue
+				}
+				_beef.RowIdx++
+				_dagg._be.RAttr = _e.String(_beef.String())
+			}
+		}
+	}
+	for _, _edea := range _acffe.MergedCells() {
+		_gag, _edf, _ecbd := _ba.ParseRangeReference(_edea.Reference())
+		if _ecbd != nil {
+			continue
+		}
+		if int(_gag.RowIdx) >= rowNum {
+			_gag.RowIdx++
+		}
+		if int(_edf.RowIdx) >= rowNum {
+			_edf.RowIdx++
+		}
+		_cded := _eg.Sprintf("\u0025\u0073\u003a%\u0073", _gag, _edf)
+		_edea.SetReference(_cded)
+	}
+	return _acffe.AddNumberedRow(_bbbb)
+}
+
+// GetSheet returns a sheet by name, or an error if a sheet by the given name
+// was not found.
+func (_fgfc *Workbook) GetSheet(name string) (Sheet, error) {
+	for _, _bbbd := range _fgfc.Sheets() {
+		if _bbbd.Name() == name {
+			return _bbbd, nil
+		}
+	}
+	return Sheet{}, ErrorNotFound
+}
+
+// GetFont gets a Font from a cell style.
+func (_adc CellStyle) GetFont() *_ege.CT_Font {
+	if _dge := _adc._ceca.FontIdAttr; _dge != nil {
+		_cgg := _adc._ceb.StyleSheet.Fonts()
+		if int(*_dge) < len(_cgg) {
+			return _cgg[int(*_dge)].X()
+		}
+	}
+	return nil
+}
+func (_bgde CellStyle) SetShrinkToFit(b bool) {
+	if _bgde._ceca.Alignment == nil {
+		_bgde._ceca.Alignment = _ege.NewCT_CellAlignment()
+	}
+	_bgde._ceca.ApplyAlignmentAttr = _e.Bool(true)
+	if !b {
+		_bgde._ceca.Alignment.ShrinkToFitAttr = nil
+	} else {
+		_bgde._ceca.Alignment.ShrinkToFitAttr = _e.Bool(b)
+	}
+}
+
+// SetBool sets the cell type to boolean and the value to the given boolean
+// value.
+func (_ccde Cell) SetBool(v bool) {
+	_ccde.clearValue()
+	_ccde._be.V = _e.String(_gd.Itoa(_dfb(v)))
+	_ccde._be.TAttr = _ege.ST_CellTypeB
+}
+
+// X returns the inner wrapped XML type.
+func (_badf Column) X() *_ege.CT_Col { return _badf._ceef }
+
+// GetHorizontalAlignment sets the horizontal alignment of a cell style.
+func (_fbd CellStyle) GetHorizontalAlignment() _ege.ST_HorizontalAlignment {
+	if _fbd._ceca.Alignment == nil {
+		return _ege.ST_HorizontalAlignmentUnset
+	}
+	return _fbd._ceca.Alignment.HorizontalAttr
+}
+
+// Themes returns the array of workbook dml.Theme.
+func (_bbad *Workbook) Themes() []*_cg.Theme { return _bbad._bfag }
+
+// SetConditionValue sets the condition value to be used for style applicaton.
+func (_fbb ConditionalFormattingRule) SetConditionValue(v string) { _fbb._cdfd.Formula = []string{v} }
+
+// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
+func (_dagb *evalContext) LastColumn(rowFrom, rowTo int) string {
+	_ebfe := _dagb._aac
+	_dddf := 1
+	for _afc := rowFrom; _afc <= rowTo; _afc++ {
+		_eda := len(_ebfe.Row(uint32(_afc)).Cells())
+		if _eda > _dddf {
+			_dddf = _eda
+		}
+	}
+	return _ba.IndexToColumn(uint32(_dddf - 1))
+}
+
+// AbsoluteAnchor has a fixed top-left corner in distance units as well as a
+// fixed height/width.
+type AbsoluteAnchor struct{ _cgb *_dbg.CT_AbsoluteAnchor }
+
+// TopLeft returns the top-left corner of the anchored object.
+func (_eaga OneCellAnchor) TopLeft() CellMarker { return CellMarker{_eaga._bfeef.From} }
+func (_fdbf Font) SetItalic(b bool) {
+	if b {
+		_fdbf._eeea.I = []*_ege.CT_BooleanProperty{{}}
+	} else {
+		_fdbf._eeea.I = nil
+	}
+}
+
+// Type returns the type of the rule
+func (_gdfg ConditionalFormattingRule) Type() _ege.ST_CfType { return _gdfg._cdfd.TypeAttr }
+
+// New constructs a new workbook.
+func New() *Workbook {
+	_dged := &Workbook{}
+	_dged._aadd = _ege.NewWorkbook()
+	_dged.AppProperties = _egb.NewAppProperties()
+	_dged.CoreProperties = _egb.NewCoreProperties()
+	_dged.StyleSheet = NewStyleSheet(_dged)
+	_dged.Rels = _egb.NewRelationships()
+	_dged._ceee = _egb.NewRelationships()
+	_dged.Rels.AddRelationship(_e.RelativeFilename(_e.DocTypeSpreadsheet, "", _e.ExtendedPropertiesType, 0), _e.ExtendedPropertiesType)
+	_dged.Rels.AddRelationship(_e.RelativeFilename(_e.DocTypeSpreadsheet, "", _e.CorePropertiesType, 0), _e.CorePropertiesType)
+	_dged.Rels.AddRelationship(_e.RelativeFilename(_e.DocTypeSpreadsheet, "", _e.OfficeDocumentType, 0), _e.OfficeDocumentType)
+	_dged._ceee.AddRelationship(_e.RelativeFilename(_e.DocTypeSpreadsheet, _e.OfficeDocumentType, _e.StylesType, 0), _e.StylesType)
+	_dged.ContentTypes = _egb.NewContentTypes()
+	_dged.ContentTypes.AddDefault("\u0076\u006d\u006c", _e.VMLDrawingContentType)
+	_dged.ContentTypes.AddOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.OfficeDocumentType, 0), "\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066\u0069\u0063e\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068e\u0065\u0074\u006d\u006c\u002e\u0073\u0068\u0065\u0065\u0074\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c")
+	_dged.ContentTypes.AddOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.StylesType, 0), _e.SMLStyleSheetContentType)
+	_dged.SharedStrings = NewSharedStrings()
+	_dged.ContentTypes.AddOverride(_e.AbsoluteFilename(_e.DocTypeSpreadsheet, _e.SharedStringsType, 0), _e.SharedStringsContentType)
+	_dged._ceee.AddRelationship(_e.RelativeFilename(_e.DocTypeSpreadsheet, _e.OfficeDocumentType, _e.SharedStringsType, 0), _e.SharedStringsType)
+	_dged._eece = map[string]string{}
+	return _dged
+}
+func (_dbbf *evalContext) SetOffset(col, row uint32) { _dbbf._fdeg = col; _dbbf._gddea = row }
+
+// MaxColumnIdx returns the max used column of the sheet.
+func (_bcbg Sheet) MaxColumnIdx() uint32 {
+	_aeec := uint32(0)
+	for _, _aabd := range _bcbg.Rows() {
+		_cdee := _aabd._bddg.C
+		if len(_cdee) > 0 {
+			_ccaf := _cdee[len(_cdee)-1]
+			_abce, _ := _ba.ParseCellReference(*_ccaf.RAttr)
+			if _aeec < _abce.ColumnIdx {
+				_aeec = _abce.ColumnIdx
+			}
+		}
+	}
+	return _aeec
+}
+
+// SetLocked sets cell locked or not.
+func (_eafaf *evalContext) SetLocked(cellRef string, locked bool) {
+	_eafaf._aac.Cell(cellRef).setLocked(locked)
+}
+
+// SaveToFile writes the workbook out to a file.
+func (_gecc *Workbook) SaveToFile(path string) error {
+	_fgfd, _eeff := _ee.Create(path)
+	if _eeff != nil {
+		return _eeff
+	}
+	defer _fgfd.Close()
+	return _gecc.Save(_fgfd)
+}
+
+// RemoveDefinedName removes an existing defined name.
+func (_fcag *Workbook) RemoveDefinedName(dn DefinedName) error {
+	if dn.X() == nil {
+		return _gb.New("\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0072\u0065\u006d\u006f\u0076\u0065\u0020\u006e\u0069l\u0020\u0044\u0065\u0066\u0069\u006e\u0065d\u004e\u0061\u006d\u0065")
+	}
+	for _gccgg, _bcdc := range _fcag._aadd.DefinedNames.DefinedName {
+		if _bcdc == dn.X() {
+			copy(_fcag._aadd.DefinedNames.DefinedName[_gccgg:], _fcag._aadd.DefinedNames.DefinedName[_gccgg+1:])
+			_fcag._aadd.DefinedNames.DefinedName[len(_fcag._aadd.DefinedNames.DefinedName)-1] = nil
+			_fcag._aadd.DefinedNames.DefinedName = _fcag._aadd.DefinedNames.DefinedName[:len(_fcag._aadd.DefinedNames.DefinedName)-1]
+			return nil
+		}
+	}
+	return _gb.New("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064")
+}
+func _eeb(_daab string) bool {
+	_daab = _fca.Replace(_daab, "\u0024", "", -1)
+	if _gddc := _dga.FindStringSubmatch(_fca.ToLower(_daab)); len(_gddc) > 2 {
+		_fcc := _gddc[1]
+		_gfd, _bcge := _gd.Atoi(_gddc[2])
+		if _bcge != nil {
+			return false
+		}
+		return _gfd <= 1048576 && _fcc <= "\u007a\u007a"
+	}
+	return false
+}
+
+// SetDataBar configures the rule as a data bar, removing existing
+// configuration.
+func (_gad ConditionalFormattingRule) SetDataBar() DataBarScale {
+	_gad.clear()
+	_gad.SetType(_ege.ST_CfTypeDataBar)
+	_gad._cdfd.DataBar = _ege.NewCT_DataBar()
+	_aca := DataBarScale{_gad._cdfd.DataBar}
+	_aca.SetShowValue(true)
+	_aca.SetMinLength(10)
+	_aca.SetMaxLength(90)
+	return _aca
+}
+func (_cgfg *evalContext) Cell(ref string, ev _ce.Evaluator) _ce.Result {
+	if !_eeb(ref) {
+		return _ce.MakeErrorResultType(_ce.ErrorTypeName, "")
+	}
+	_faf := _cgfg._aac.Name() + "\u0021" + ref
+	if _cgcc, _dbf := ev.GetFromCache(_faf); _dbf {
+		return _cgcc
+	}
+	_adgc, _ebf := _ba.ParseCellReference(ref)
+	if _ebf != nil {
+		return _ce.MakeErrorResult(_eg.Sprintf("e\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", ref, _ebf))
+	}
+	if _cgfg._fdeg != 0 && !_adgc.AbsoluteColumn {
+		_adgc.ColumnIdx += _cgfg._fdeg
+		_adgc.Column = _ba.IndexToColumn(_adgc.ColumnIdx)
+	}
+	if _cgfg._gddea != 0 && !_adgc.AbsoluteRow {
+		_adgc.RowIdx += _cgfg._gddea
+	}
+	_agea := _cgfg._aac.Cell(_adgc.String())
+	if _agea.HasFormula() {
+		if _, _addf := _cgfg._ccf[ref]; _addf {
+			return _ce.MakeErrorResult("r\u0065\u0063\u0075\u0072\u0073\u0069\u006f\u006e\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020d\u0075\u0072\u0069\u006e\u0067\u0020\u0065\u0076\u0061\u006cua\u0074\u0069\u006fn\u0020o\u0066\u0020" + ref)
+		}
+		_cgfg._ccf[ref] = struct{}{}
+		_aad := ev.Eval(_cgfg, _agea.GetFormula())
+		delete(_cgfg._ccf, ref)
+		ev.SetCache(_faf, _aad)
+		return _aad
+	}
+	if _agea.IsEmpty() {
+		_cafe := _ce.MakeEmptyResult()
+		ev.SetCache(_faf, _cafe)
+		return _cafe
+	} else if _agea.IsNumber() {
+		_bfee, _ := _agea.GetValueAsNumber()
+		_ffgf := _ce.MakeNumberResult(_bfee)
+		ev.SetCache(_faf, _ffgf)
+		return _ffgf
+	} else if _agea.IsBool() {
+		_dda, _ := _agea.GetValueAsBool()
+		_fab := _ce.MakeBoolResult(_dda)
+		ev.SetCache(_faf, _fab)
+		return _fab
+	}
+	_addd, _ := _agea.GetRawValue()
+	if _agea.IsError() {
+		_abdf := _ce.MakeErrorResult("")
+		_abdf.ValueString = _addd
+		ev.SetCache(_faf, _abdf)
+		return _abdf
+	}
+	_edc := _ce.MakeStringResult(_addd)
+	ev.SetCache(_faf, _edc)
+	return _edc
+}
+
+// SetHeight sets the height of the anchored object.
+func (_bag AbsoluteAnchor) SetHeight(h _ga.Distance) { _bag._cgb.Ext.CyAttr = int64(h / _ga.EMU) }
+
+// Borders returns the list of borders defined in the stylesheet.
+func (_aacf StyleSheet) Borders() []Border {
+	_agcc := []Border{}
+	for _, _beegb := range _aacf._eebcg.Borders.Border {
+		_agcc = append(_agcc, Border{_ac: _beegb})
+	}
+	return _agcc
+}
+
+// Text returns text from the sheet as one string separated with line breaks.
+func (_ggag *SheetText) Text() string {
+	_bbaf := _fc.NewBuffer([]byte{})
+	for _, _bdc := range _ggag.Cells {
+		if _bdc.Text != "" {
+			_bbaf.WriteString(_bdc.Text)
+			_bbaf.WriteString("\u000a")
+		}
+	}
+	return _bbaf.String()
+}
+
+// IsSheetLocked returns whether the sheet objects are locked.
+func (_daed SheetProtection) IsObjectLocked() bool {
+	return _daed._aebf.ObjectsAttr != nil && *_daed._aebf.ObjectsAttr
+}
+
+// Font allows editing fonts within a spreadsheet stylesheet.
+type Font struct {
+	_eeea *_ege.CT_Font
+	_ccgf *_ege.StyleSheet
+}
+
+// CellStyle is a formatting style for a cell. CellStyles are spreadsheet global
+// and can be applied to cells across sheets.
+type CellStyle struct {
+	_ceb  *Workbook
+	_ceca *_ege.CT_Xf
+	_cab  *_ege.CT_CellXfs
+}
+
+// SetContent sets the defined name content.
+func (_fce DefinedName) SetContent(s string) { _fce._bgf.Content = s }
+
+// LockSheet controls the locking of the sheet.
+func (_aedf SheetProtection) LockSheet(b bool) {
+	if !b {
+		_aedf._aebf.SheetAttr = nil
+	} else {
+		_aedf._aebf.SheetAttr = _e.Bool(true)
+	}
+}
+
+// SetVerticalAlignment sets the vertical alignment of a cell style.
+func (_gba CellStyle) SetVerticalAlignment(a _ege.ST_VerticalAlignment) {
+	if _gba._ceca.Alignment == nil {
+		_gba._ceca.Alignment = _ege.NewCT_CellAlignment()
+	}
+	_gba._ceca.ApplyAlignmentAttr = _e.Bool(true)
+	_gba._ceca.Alignment.VerticalAttr = a
+}
+func (_aef Border) SetBottom(style _ege.ST_BorderStyle, c _afd.Color) {
+	if _aef._ac.Bottom == nil {
+		_aef._ac.Bottom = _ege.NewCT_BorderPr()
+	}
+	_aef._ac.Bottom.Color = _ege.NewCT_Color()
+	_aef._ac.Bottom.Color.RgbAttr = c.AsRGBAString()
+	_aef._ac.Bottom.StyleAttr = style
+}
+func (_efg ConditionalFormattingRule) InitializeDefaults() {
+	_efg.SetType(_ege.ST_CfTypeCellIs)
+	_efg.SetOperator(_ege.ST_ConditionalFormattingOperatorGreaterThan)
+	_efg.SetPriority(1)
+}
+
+// SetRowOffset sets the row offset of the top-left of the image in fixed units.
+func (_bgd AbsoluteAnchor) SetRowOffset(m _ga.Distance) {
+	_bgd._cgb.Pos.YAttr.ST_CoordinateUnqualified = _e.Int64(int64(m / _ga.EMU))
+}
+func (_dgeb StyleSheet) GetCellStyle(id uint32) CellStyle {
+	for _bcdf, _ddcg := range _dgeb._eebcg.CellXfs.Xf {
+		if uint32(_bcdf) == id {
+			return CellStyle{_dgeb._baea, _ddcg, _dgeb._eebcg.CellXfs}
+		}
+	}
+	return CellStyle{}
+}
+
+// Sort sorts all of the rows within a sheet by the contents of a column. As the
+// file format doesn't suppot indicating that a column should be sorted by the
+// viewing/editing program, we actually need to reorder rows and change cell
+// references during a sort. If the sheet contains formulas, you should call
+// RecalculateFormulas() prior to sorting.  The column is in the form "C" and
+// specifies the column to sort by. The firstRow is a 1-based index and
+// specifies the firstRow to include in the sort, allowing skipping over a
+// header row.
+func (_bcgbf *Sheet) Sort(column string, firstRow uint32, order SortOrder) {
+	_eagg := _bcgbf._eaa.SheetData.Row
+	_gca := _bcgbf.Rows()
+	for _acfa, _deae := range _gca {
+		if _deae.RowNumber() == firstRow {
+			_eagg = _bcgbf._eaa.SheetData.Row[_acfa:]
+			break
+		}
+	}
+	_bccf := Comparer{Order: order}
+	_d.Slice(_eagg, func(_dbfga, _cabbb int) bool {
+		return _bccf.LessRows(column, Row{_bcgbf._geaf, _bcgbf, _eagg[_dbfga]}, Row{_bcgbf._geaf, _bcgbf, _eagg[_cabbb]})
+	})
+	for _gfcba, _cagg := range _bcgbf.Rows() {
+		_gfcd := uint32(_gfcba + 1)
+		if _cagg.RowNumber() != _gfcd {
+			_cagg.renumberAs(_gfcd)
+		}
+	}
+}
+func (_gdad Font) SetBold(b bool) {
+	if b {
+		_gdad._eeea.B = []*_ege.CT_BooleanProperty{{}}
+	} else {
+		_gdad._eeea.B = nil
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_deb Border) X() *_ege.CT_Border { return _deb._ac }
+
+const _dbe = "\u00320\u0030\u0036\u002d\u00301\u002d\u0030\u0032\u0054\u00315\u003a0\u0034:\u0030\u0035\u005a\u0030\u0037\u003a\u00300"
+
+// MoveTo moves the top-left of the anchored object.
+func (_ffbg OneCellAnchor) MoveTo(col, row int32) {
+	_ffbg.TopLeft().SetCol(col)
+	_ffbg.TopLeft().SetRow(row)
+}
+func (_fef *Sheet) addNumberedRowFast(_gcbd uint32) Row {
+	_dfa := _ege.NewCT_Row()
+	_dfa.RAttr = _e.Uint32(_gcbd)
+	_fef._eaa.SheetData.Row = append(_fef._eaa.SheetData.Row, _dfa)
+	return Row{_fef._geaf, _fef, _dfa}
+}
+
+// Cells returns a slice of cells.  The cells can be manipulated, but appending
+// to the slice will have no effect.
+func (_fdfd Row) Cells() []Cell {
+	_afa := []Cell{}
+	_bcgd := -1
+	_cacd := append([]*_ege.CT_Cell{}, _fdfd._bddg.C...)
+	for _, _gbffb := range _cacd {
+		if _gbffb.RAttr == nil {
+			_af.Log.Debug("\u0052\u0041\u0074tr\u0020\u0069\u0073\u0020\u006e\u0069\u006c\u0020\u0066o\u0072 \u0061 \u0063e\u006c\u006c\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e")
+			continue
+		}
+		_bedg, _eada := _ba.ParseCellReference(*_gbffb.RAttr)
+		if _eada != nil {
+			_af.Log.Debug("\u0052\u0041\u0074t\u0072\u0020\u0069\u0073 \u0069\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0066\u006f\u0072\u0020\u0061\u0020\u0063\u0065\u006c\u006c\u003a\u0020" + *_gbffb.RAttr + ",\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e")
+			continue
+		}
+		_ccef := int(_bedg.ColumnIdx)
+		if _ccef-_bcgd > 1 {
+			for _bffdb := _bcgd + 1; _bffdb < _ccef; _bffdb++ {
+				_afa = append(_afa, _fdfd.Cell(_ba.IndexToColumn(uint32(_bffdb))))
+			}
+		}
+		_bcgd = _ccef
+		_afa = append(_afa, Cell{_fdfd._cddd, _fdfd._fcge, _fdfd._bddg, _gbffb})
+	}
+	return _afa
+}
+
+// Validate attempts to validate the structure of a workbook.
+func (_bbdg *Workbook) Validate() error {
+	if _bbdg == nil || _bbdg._aadd == nil {
+		return _gb.New("\u0077o\u0072\u006bb\u006f\u006f\u006b\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065")
+	}
+	_gdea := uint32(0)
+	for _, _abf := range _bbdg._aadd.Sheets.Sheet {
+		if _abf.SheetIdAttr > _gdea {
+			_gdea = _abf.SheetIdAttr
+		}
+	}
+	if _gdea != uint32(len(_bbdg._gbed)) {
+		return _eg.Errorf("\u0066\u006f\u0075\u006e\u0064\u0020%\u0064\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0020\u0064\u0065\u0073\u0063\u0072\u0069\u0070\u0074i\u006f\u006e\u0073\u0020\u0061\u006e\u0064\u0020\u0025\u0064\u0020\u0077\u006f\u0072k\u0073h\u0065\u0065\u0074\u0073", _gdea, len(_bbdg._gbed))
+	}
+	_dgbbe := map[string]struct{}{}
+	for _gacc, _ddfbc := range _bbdg._aadd.Sheets.Sheet {
+		_abeaf := Sheet{_bbdg, _ddfbc, _bbdg._gbed[_gacc]}
+		if _, _abbe := _dgbbe[_abeaf.Name()]; _abbe {
+			return _eg.Errorf("\u0077\u006f\u0072k\u0062\u006f\u006f\u006b\u002f\u0053\u0068\u0065\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u0068\u0061\u0073\u0020\u0064\u0075\u0070\u006c\u0069\u0063\u0061\u0074\u0065\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027", _gacc, _abeaf.Name())
+		}
+		_dgbbe[_abeaf.Name()] = struct{}{}
+		if _bedb := _abeaf.ValidateWithPath(_eg.Sprintf("\u0077o\u0072k\u0062\u006f\u006f\u006b\u002fS\u0068\u0065e\u0074\u005b\u0025\u0064\u005d", _gacc)); _bedb != nil {
+			return _bedb
+		}
+		if _fbdb := _abeaf.Validate(); _fbdb != nil {
+			return _fbdb
+		}
+	}
+	return nil
+}
+func (_aeed SortOrder) String() string {
+	if _aeed >= SortOrder(len(_aeaa)-1) {
+		return _eg.Sprintf("\u0053\u006f\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0028\u0025\u0064\u0029", _aeed)
+	}
+	return _eaad[_aeaa[_aeed]:_aeaa[_aeed+1]]
+}
+
+// SetError sets the cell type to error and the value to the given error message.
+func (_feb Cell) SetError(msg string) {
+	_feb.clearValue()
+	_feb._be.V = _e.String(msg)
+	_feb._be.TAttr = _ege.ST_CellTypeE
+}
+
+// SetInlineString adds a string inline instead of in the shared strings table.
+func (_fa Cell) SetInlineString(s string) {
+	_fa.clearValue()
+	_fa._be.Is = _ege.NewCT_Rst()
+	_fa._be.Is.T = _e.String(s)
+	_fa._be.TAttr = _ege.ST_CellTypeInlineStr
+}
+
+const (
+	DVCompareTypeWholeNumber = DVCompareType(_ege.ST_DataValidationTypeWhole)
+	DVCompareTypeDecimal     = DVCompareType(_ege.ST_DataValidationTypeDecimal)
+	DVCompareTypeDate        = DVCompareType(_ege.ST_DataValidationTypeDate)
+	DVCompareTypeTime        = DVCompareType(_ege.ST_DataValidationTypeTime)
+	DVompareTypeTextLength   = DVCompareType(_ege.ST_DataValidationTypeTextLength)
+)
+
+// SetStringByID sets the cell type to string, and the value a string in the
+// shared strings table.
+func (_cdg Cell) SetStringByID(id int) {
+	_cdg._cdb.ensureSharedStringsRelationships()
+	_cdg.clearValue()
+	_cdg._be.V = _e.String(_gd.Itoa(id))
+	_cdg._be.TAttr = _ege.ST_CellTypeS
+}
+func NewFills() Fills { return Fills{_ege.NewCT_Fills()} }
+
+const (
+	SortOrderAscending SortOrder = iota
+	SortOrderDescending
+)
+
+// Row is a row within a spreadsheet.
+type Row struct {
+	_cddd *Workbook
+	_fcge *Sheet
+	_bddg *_ege.CT_Row
+}
+
+// ExtractText returns text from the workbook as a WorkbookText object.
+func (_ddad *Workbook) ExtractText() *WorkbookText {
+	_eebc := []*SheetText{}
+	for _, _bbfe := range _ddad.Sheets() {
+		_eebc = append(_eebc, &SheetText{Cells: _bbfe.ExtractText().Cells})
+	}
+	return &WorkbookText{Sheets: _eebc}
+}
+func (_gbbc StandardFormat) String() string {
+	switch {
+	case 0 <= _gbbc && _gbbc <= 4:
+		return _agcd[_gbdfc[_gbbc]:_gbdfc[_gbbc+1]]
+	case 9 <= _gbbc && _gbbc <= 22:
+		_gbbc -= 9
+		return _bda[_fgdf[_gbbc]:_fgdf[_gbbc+1]]
+	case 37 <= _gbbc && _gbbc <= 40:
+		_gbbc -= 37
+		return _ebfc[_bbff[_gbbc]:_bbff[_gbbc+1]]
+	case 45 <= _gbbc && _gbbc <= 49:
+		_gbbc -= 45
+		return _gdeb[_daggg[_gbbc]:_daggg[_gbbc+1]]
+	default:
+		return _eg.Sprintf("\u0053t\u0061n\u0064\u0061\u0072\u0064\u0046o\u0072\u006da\u0074\u0028\u0025\u0064\u0029", _gbbc)
+	}
+}
+
+// Open opens and reads a workbook from a file (.xlsx).
+func Open(filename string) (*Workbook, error) {
+	_eabc, _aggca := _ee.Open(filename)
+	if _aggca != nil {
+		return nil, _eg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _aggca)
+	}
+	defer _eabc.Close()
+	_bbfdf, _aggca := _ee.Stat(filename)
+	if _aggca != nil {
+		return nil, _eg.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", filename, _aggca)
+	}
+	_eeg, _aggca := Read(_eabc, _bbfdf.Size())
+	if _aggca != nil {
+		return nil, _aggca
+	}
+	_bcbf, _ := _a.Abs(_a.Dir(filename))
+	_eeg._aaa = _a.Join(_bcbf, filename)
+	return _eeg, nil
+}
+
+// SetFgColor sets the *fill* foreground color.  As an example, the solid pattern foreground color becomes the
+// background color of the cell when applied.
+func (_ccfb PatternFill) SetFgColor(c _afd.Color) {
+	_ccfb._gbec.FgColor = _ege.NewCT_Color()
+	_ccfb._gbec.FgColor.RgbAttr = c.AsRGBAString()
+}
+
+// SetHidden marks the defined name as hidden.
+func (_edd DefinedName) SetLocalSheetID(id uint32) { _edd._bgf.LocalSheetIdAttr = _e.Uint32(id) }
+
+// Reference returns the table reference (the cells within the table)
+func (_dcad Table) Reference() string { return _dcad._fgea.RefAttr }
+
+// SetWidth sets the width of the anchored object.
+func (_gfe OneCellAnchor) SetWidth(w _ga.Distance) { _gfe._bfeef.Ext.CxAttr = int64(w / _ga.EMU) }
+
+// Cell returns the actual cell behind the merged region
+func (_fcg MergedCell) Cell() Cell {
+	_gacf := _fcg.Reference()
+	if _bede := _fca.Index(_fcg.Reference(), "\u003a"); _bede != -1 {
+		_gacf = _gacf[0:_bede]
+		return _fcg._dbfg.Cell(_gacf)
+	}
+	return Cell{}
+}
+
+// X returns the inner wrapped XML type.
+func (_ecdb WorkbookProtection) X() *_ege.CT_WorkbookProtection { return _ecdb._gcge }
+func (_add Border) SetRight(style _ege.ST_BorderStyle, c _afd.Color) {
+	if _add._ac.Right == nil {
+		_add._ac.Right = _ege.NewCT_BorderPr()
+	}
+	_add._ac.Right.Color = _ege.NewCT_Color()
+	_add._ac.Right.Color.RgbAttr = c.AsRGBAString()
+	_add._ac.Right.StyleAttr = style
+}
+
+// X returns the inner XML entity for a stylesheet.
+func (_ececf StyleSheet) X() *_ege.StyleSheet { return _ececf._eebcg }
+
+// BottomRight is a no-op.
+func (_ad AbsoluteAnchor) BottomRight() CellMarker { return CellMarker{} }
+
+// ConditionalFormatting controls the formatting styles and rules for a range of
+// cells with the same conditional formatting.
+type ConditionalFormatting struct {
+	_dbegg *_ege.CT_ConditionalFormatting
+}
+
+// SetHidden hides or unhides the row
+func (_aafcg Row) SetHidden(hidden bool) {
+	if !hidden {
+		_aafcg._bddg.HiddenAttr = nil
+	} else {
+		_aafcg._bddg.HiddenAttr = _e.Bool(true)
+	}
+}
+
+// DataValidationList is just a view on a DataValidation configured as a list.
+// It presents a drop-down combo box for spreadsheet users to select values. The
+// contents of the dropdown can either pull from a rang eof cells (SetRange) or
+// specified directly (SetValues).
+type DataValidationList struct{ _fae *_ege.CT_DataValidation }
+
+// StyleSheet is a document style sheet.
+type StyleSheet struct {
+	_baea  *Workbook
+	_eebcg *_ege.StyleSheet
+}
+
+// SetIcons sets the icon set to use for display.
+func (_gdba IconScale) SetIcons(t _ege.ST_IconSetType) { _gdba._aggb.IconSetAttr = t }
+
+// X returns the inner wrapped XML type.
+func (_gde SheetProtection) X() *_ege.CT_SheetProtection { return _gde._aebf }
 
 // SetBorder applies a border to a cell style. The border is referenced by its
 // index so modifying the border afterward will affect all styles that reference
 // it.
-func (_geb CellStyle) SetBorder(b Border) {
-	_geb._cfc.BorderIdAttr = _a.Uint32(b.Index())
-	_geb._cfc.ApplyBorderAttr = _a.Bool(true)
+func (_abgf CellStyle) SetBorder(b Border) {
+	_abgf._ceca.BorderIdAttr = _e.Uint32(b.Index())
+	_abgf._ceca.ApplyBorderAttr = _e.Bool(true)
 }
 
-// SetYSplit sets the row split point
-func (_abed SheetView) SetYSplit(v float64) {
-	_abed.ensurePane()
-	_abed._ccfb.Pane.YSplitAttr = _a.Float64(v)
+// AddHyperlink adds a hyperlink to a sheet. Adding the hyperlink to the sheet
+// and setting it on a cell is more efficient than setting hyperlinks directly
+// on a cell.
+func (_fdff *Sheet) AddHyperlink(url string) _egb.Hyperlink {
+	for _eafc, _gagd := range _fdff._geaf._gbed {
+		if _gagd == _fdff._eaa {
+			return _fdff._geaf._abeb[_eafc].AddHyperlink(url)
+		}
+	}
+	return _egb.Hyperlink{}
 }
 
-// GetString retrieves a string from the shared strings table by index.
-func (_geefc SharedStrings) GetString(id int) (string, error) {
-	if id < 0 {
-		return "", _bf.Errorf("\u0069\u006eva\u006c\u0069\u0064 \u0073\u0074\u0072\u0069ng \u0069nd\u0065\u0078\u0020\u0025\u0064\u002c\u0020mu\u0073\u0074\u0020\u0062\u0065\u0020\u003e \u0030", id)
-	}
-	if id > len(_geefc._ffed.Si) {
-		return "", _bf.Errorf("\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0025\u0064\u002c\u0020\u0074\u0061b\u006c\u0065\u0020\u006f\u006e\u006c\u0079\u0020\u0068\u0061\u0073\u0020\u0025\u0064 \u0076a\u006c\u0075\u0065\u0073", id, len(_geefc._ffed.Si))
-	}
-	_gcb := _geefc._ffed.Si[id]
-	if _gcb.T != nil {
-		return *_gcb.T, nil
-	}
-	return "", nil
-}
-
-// Col returns the column of the cell marker.
-func (_cbc CellMarker) Col() int32 { return _cbc._gdg.Col }
-
-// Read reads a workbook from an io.Reader(.xlsx).
-func Read(r _de.ReaderAt, size int64) (*Workbook, error) {
-	_efa := New()
-	_gedg, _gebd := _af.TempDir("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0078\u006c\u0073\u0078")
-	if _gebd != nil {
-		return nil, _gebd
-	}
-	_efa.TmpPath = _gedg
-	_gcgf, _gebd := _ba.NewReader(r, size)
-	if _gebd != nil {
-		return nil, _bf.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073", _gebd)
-	}
-	_fdc := []*_ba.File{}
-	_fdc = append(_fdc, _gcgf.File...)
-	_aga := false
-	for _, _fcac := range _fdc {
-		if _fcac.FileHeader.Name == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-			_aga = true
-			break
+// RemoveFont removes a font from the style sheet.  It *does not* update styles that refer
+// to this font.
+func (_cefe StyleSheet) RemoveFont(f Font) error {
+	for _gbdcc, _dagbf := range _cefe._eebcg.Fonts.Font {
+		if _dagbf == f.X() {
+			_cefe._eebcg.Fonts.Font = append(_cefe._eebcg.Fonts.Font[:_gbdcc], _cefe._eebcg.Fonts.Font[_gbdcc+1:]...)
+			return nil
 		}
 	}
-	if _aga {
-		_efa.CreateCustomProperties()
-	}
-	_bcgec := _gd.DecodeMap{}
-	_bcgec.SetOnNewRelationshipFunc(_efa.onNewRelationship)
-	_bcgec.AddTarget(_a.ContentTypesFilename, _efa.ContentTypes.X(), "", 0)
-	_bcgec.AddTarget(_a.BaseRelsFilename, _efa.Rels.X(), "", 0)
-	if _gaad := _bcgec.Decode(_fdc); _gaad != nil {
-		return nil, _gaad
-	}
-	for _, _gdad := range _fdc {
-		if _gdad == nil {
-			continue
-		}
-		if _aaag := _efa.AddExtraFileFromZip(_gdad); _aaag != nil {
-			return nil, _aaag
-		}
-	}
-	if _aga {
-		_cfce := false
-		for _, _dfcb := range _efa.Rels.X().Relationship {
-			if _dfcb.TargetAttr == "\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c" {
-				_cfce = true
-				break
-			}
-		}
-		if !_cfce {
-			_efa.AddCustomRelationships()
-		}
-	}
-	return _efa, nil
-}
-func (_ecfc DataValidation) SetComparison(t DVCompareType, op DVCompareOp) DataValidationCompare {
-	_ecfc.clear()
-	_ecfc._def.TypeAttr = _fb.ST_DataValidationType(t)
-	_ecfc._def.OperatorAttr = _fb.ST_DataValidationOperator(op)
-	return DataValidationCompare{_ecfc._def}
-}
-
-// SetState sets the sheet view state (frozen/split/frozen-split)
-func (_dfdfb SheetView) SetState(st _fb.ST_PaneState) {
-	_dfdfb.ensurePane()
-	_dfdfb._ccfb.Pane.StateAttr = st
+	return _gb.New("\u0066\u006f\u006e\u0074\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064")
 }
 
 // X returns the inner wrapped XML type.
-func (_fdbc SharedStrings) X() *_fb.Sst { return _fdbc._ffed }
+func (_abgd Sheet) X() *_ege.Worksheet { return _abgd._eaa }
+
+// ID returns the number format ID.  This is not an index as there are some
+// predefined number formats which can be used in cell styles and don't need a
+// corresponding NumberFormat.
+func (_addea NumberFormat) ID() uint32 { return _addea._cecf.NumFmtIdAttr }
+
+// DataValidation controls cell validation
+type DataValidation struct{ _faa *_ege.CT_DataValidation }
+
+// InitialView returns the first defined sheet view. If there are no views, one
+// is created and returned.
+func (_abbd *Sheet) InitialView() SheetView {
+	if _abbd._eaa.SheetViews == nil || len(_abbd._eaa.SheetViews.SheetView) == 0 {
+		return _abbd.AddView()
+	}
+	return SheetView{_abbd._eaa.SheetViews.SheetView[0]}
+}
+
+// Extents returns the sheet extents in the form "A1:B15". This requires
+// scanning the entire sheet.
+func (_egfc Sheet) Extents() string {
+	_aec, _abgfc, _ggeg, _aagc := _egfc.ExtentsIndex()
+	return _eg.Sprintf("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d", _aec, _abgfc, _ggeg, _aagc)
+}
+
+// X returns the inner wrapped XML type.
+func (_agb Cell) X() *_ege.CT_Cell { return _agb._be }
+
+// AddRule adds and returns a new rule that can be configured.
+func (_adg ConditionalFormatting) AddRule() ConditionalFormattingRule {
+	_eafa := _ege.NewCT_CfRule()
+	_adg._dbegg.CfRule = append(_adg._dbegg.CfRule, _eafa)
+	_ada := ConditionalFormattingRule{_eafa}
+	_ada.InitializeDefaults()
+	_ada.SetPriority(int32(len(_adg._dbegg.CfRule) + 1))
+	return _ada
+}
+
+// SetHorizontalAlignment sets the horizontal alignment of a cell style.
+func (_cce CellStyle) SetHorizontalAlignment(a _ege.ST_HorizontalAlignment) {
+	if _cce._ceca.Alignment == nil {
+		_cce._ceca.Alignment = _ege.NewCT_CellAlignment()
+	}
+	_cce._ceca.Alignment.HorizontalAttr = a
+	_cce._ceca.ApplyAlignmentAttr = _e.Bool(true)
+}
+
+// Comparer is used to compare rows based off a column and cells based off of
+// their value.
+type Comparer struct{ Order SortOrder }
+
+// GetValueAsTime retrieves the cell's value as a time.  There is no difference
+// in SpreadsheetML between a time/date cell other than formatting, and that
+// typically a date cell won't have a fractional component. GetValueAsTime will
+// work for date cells as well.
+func (_aee Cell) GetValueAsTime() (_c.Time, error) {
+	if _aee._be.TAttr != _ege.ST_CellTypeUnset {
+		return _c.Time{}, _gb.New("\u0063e\u006c\u006c\u0020\u0074y\u0070\u0065\u0020\u0073\u0068o\u0075l\u0064 \u0062\u0065\u0020\u0075\u006e\u0073\u0065t")
+	}
+	if _aee._be.V == nil {
+		return _c.Time{}, _gb.New("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065")
+	}
+	_gfb, _, _ebg := _aa.ParseFloat(*_aee._be.V, 10, 128, _aa.ToNearestEven)
+	if _ebg != nil {
+		return _c.Time{}, _ebg
+	}
+	_cfg := new(_aa.Float)
+	_cfg.SetUint64(uint64(24 * _c.Hour))
+	_gfb.Mul(_gfb, _cfg)
+	_geb, _ := _gfb.Uint64()
+	_debc := _aee._cdb.Epoch().Add(_c.Duration(_geb))
+	return _fb(_debc), nil
+}

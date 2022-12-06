@@ -2,55 +2,55 @@ package algo
 
 import _g "strconv"
 
-func _a(_d byte) bool { return _d >= '0' && _d <= '9' }
+func _cb(_gc byte) bool { return _gc >= '0' && _gc <= '9' }
+
+// NaturalLess compares two strings in a human manner so rId2 sorts less than rId10
+func NaturalLess(lhs, rhs string) bool {
+	_e, _d := 0, 0
+	for _e < len(lhs) && _d < len(rhs) {
+		_ge := lhs[_e]
+		_cg := rhs[_d]
+		_f := _cb(_ge)
+		_ee := _cb(_cg)
+		switch {
+		case _f && !_ee:
+			return true
+		case !_f && _ee:
+			return false
+		case !_f && !_ee:
+			if _ge != _cg {
+				return _ge < _cg
+			}
+			_e++
+			_d++
+		default:
+			_a := _e + 1
+			_eg := _d + 1
+			for _a < len(lhs) && _cb(lhs[_a]) {
+				_a++
+			}
+			for _eg < len(rhs) && _cb(rhs[_eg]) {
+				_eg++
+			}
+			_cf, _ := _g.ParseUint(lhs[_e:_a], 10, 64)
+			_dg, _ := _g.ParseUint(rhs[_e:_eg], 10, 64)
+			if _cf != _dg {
+				return _cf < _dg
+			}
+			_e = _a
+			_d = _eg
+		}
+	}
+	return len(lhs) < len(rhs)
+}
 func RepeatString(s string, cnt int) string {
 	if cnt <= 0 {
 		return ""
 	}
-	_ac := make([]byte, len(s)*cnt)
-	_gf := []byte(s)
-	for _gd := 0; _gd < cnt; _gd++ {
-		copy(_ac[_gd:], _gf)
+	_df := make([]byte, len(s)*cnt)
+	_aa := []byte(s)
+	for _dd := 0; _dd < cnt; _dd++ {
+		copy(_df[_dd:], _aa)
 	}
-	return string(_ac)
-}
-
-// NaturalLess compares two strings in a human manner so rId2 sorts less than rId10
-func NaturalLess(lhs, rhs string) bool {
-	_c, _ad := 0, 0
-	for _c < len(lhs) && _ad < len(rhs) {
-		_e := lhs[_c]
-		_b := rhs[_ad]
-		_ef := _a(_e)
-		_cb := _a(_b)
-		switch {
-		case _ef && !_cb:
-			return true
-		case !_ef && _cb:
-			return false
-		case !_ef && !_cb:
-			if _e != _b {
-				return _e < _b
-			}
-			_c++
-			_ad++
-		default:
-			_fb := _c + 1
-			_be := _ad + 1
-			for _fb < len(lhs) && _a(lhs[_fb]) {
-				_fb++
-			}
-			for _be < len(rhs) && _a(rhs[_be]) {
-				_be++
-			}
-			_bb, _ := _g.ParseUint(lhs[_c:_fb], 10, 64)
-			_cbe, _ := _g.ParseUint(rhs[_c:_be], 10, 64)
-			if _bb != _cbe {
-				return _bb < _cbe
-			}
-			_c = _fb
-			_ad = _be
-		}
-	}
-	return len(lhs) < len(rhs)
+	return string(_df)
 }

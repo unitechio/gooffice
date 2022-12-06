@@ -1,436 +1,103 @@
 package axcontrol
 
 import (
-	_fg "bytes"
-	_e "encoding/binary"
-	_df "errors"
-	_ff "fmt"
-	_d "io"
+	_f "bytes"
+	_c "encoding/binary"
+	_db "errors"
+	_a "fmt"
+	_g "io"
 
-	_g "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_ba "bitbucket.org/shenghui0779/gooffice/internal/mscfb"
-	_c "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
-	_b "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
+	_b "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_gc "bitbucket.org/shenghui0779/gooffice/internal/mscfb"
+	_e "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
+	_bb "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
 )
 
-func (_gedc *LabelControl) export(_gac *_c.Writer) error {
-	if _aac := _gedc.writePropMask(_gac); _aac != nil {
-		return _aac
-	}
-	if _edca := _gedc.writeDataBlock(_gac); _edca != nil {
-		return _edca
-	}
-	if _aaefee := _gedc.writeExtraDataBlock(_gac); _aaefee != nil {
-		return _aaefee
-	}
-	_gedc._edcb = uint16(_gac.Len() - 4)
-	if _cdb := _gedc.writeStreamDataPM(_gac); _cdb != nil {
-		return _cdb
-	}
-	return _gedc.writeTheRest(_gac)
-}
-func (_eab *ImageControl) writePropMask(_bgc *_c.Writer) error {
-	_cfd := uint32(0)
-	_cfd >>= 2
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._bce)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._cad)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._edf)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._cd)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._eaa)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._befc)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._gcda)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._fbcd)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._fcfd)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._abdg)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._befg)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._bcce)
-	_cfd = _c.PushLeftUI32(_cfd, _eab._fad._eeea)
-	_cfd >>= 17
-	return _e.Write(_bgc, _e.LittleEndian, _cfd)
-}
-
-type scrollBarPropMask struct {
-	_fafg  bool
-	_abbaa bool
-	_ggaf  bool
-	_bdeg  bool
-	_befb  bool
-	_ffab  bool
-	_fff   bool
-	_bgdc  bool
-	_aaecf bool
-	_cbcc  bool
-	_bgcd  bool
-	_gbd   bool
-	_dca   bool
-	_cgbd  bool
-	_ddg   bool
-	_dfgf  bool
-}
-
-const _eegb = 2
-
-type morphDataPropMask struct {
-	_bbf    bool
-	_fea    bool
-	_efbc   bool
-	_gcb    bool
-	_gee    bool
-	_ggf    bool
-	_aecb   bool
-	_adfdc  bool
-	_bfce   bool
-	_eefga  bool
-	_gfc    bool
-	_bgd    bool
-	_ceed   bool
-	_gcaef  bool
-	_dfeg   bool
-	_gdab   bool
-	_eaba   bool
-	_cab    bool
-	_bede   bool
-	_aea    bool
-	_ededb  bool
-	_dfac   bool
-	_ggfg   bool
-	_bgg    bool
-	_dae    bool
-	_faf    bool
-	_ebef   bool
-	_gdcbb  bool
-	_acdgbg bool
-	_beae   bool
-}
-
-// GetBackColor gets a button text color value for a system palette from a label control.
-func (_bafe *LabelControl) GetBackColor() uint32 { return _bafe._dcdf._bdf }
-
-// GetHeight returns height of the morphDataControl in HIMETRIC (0.01mm)
-func (_dbdc *morphDataControl) GetHeight() uint32 { return _dbdc._bcgg._cfbb }
-
-// GetCaption gets a caption string from a morph control.
-func (_ebgg *morphDataControl) GetCaption() string {
-	if _ebgg._eecg && _ebgg._ceeg._ggfg {
-		return _ebgg._bcgg._gbad
-	}
-	return ""
-}
-func (_fcd *LabelControl) readExtraDataBlock(_efg *_c.Reader) error {
-	_fcd._eefb = &labelExtraDataBlock{}
-	if _fcd._dcdf._acdgb > 0 {
-		_bgf, _fbca := _efg.ReadStringProperty(_fcd._dcdf._acdgb)
-		if _fbca != nil {
-			return _fbca
+func (_ggbe *controlBase) readStreamDataMP(_dead *_e.Reader, _aaeb, _aaad bool) error {
+	_ggbe._fff = &streamData{}
+	if _aaeb {
+		_ggbe._fff._gab = &guidAndPicture{}
+		if _gdea := _ggbe._fff._gab.importFromReader(_dead); _gdea != nil {
+			return _gdea
 		}
-		_fcd._eefb._fag = _bgf
 	}
-	if _fcd._gdcb._dgcf {
-		var _afc uint64
-		if _fagf := _efg.ReadPairProperty(&_afc); _fagf != nil {
-			return _fagf
+	if _aaad {
+		_ggbe._fff._aaga = &guidAndPicture{}
+		if _acgg := _ggbe._fff._aaga.importFromReader(_dead); _acgg != nil {
+			return _acgg
 		}
-		_fcd._eefb._fada = uint32(_afc)
-		_fcd._eefb._gbfb = uint32(_afc >> 32)
 	}
 	return nil
 }
-
-type labelExtraDataBlock struct {
-	_gbfb uint32
-	_fada uint32
-	_fag  string
-}
-type labelDataBlock struct {
-	_bfa   uint32
-	_bdf   uint32
-	_adde  uint32
-	_acdgb uint32
-	_eeab  bool
-	_bcd   uint32
-	_efce  uint8
-	_bagb  uint32
-	_bfc   uint16
-	_edd   uint16
-	_gcgd  uint16
-	_fbgg  rune
-	_aab   uint16
-}
-
-var _caf = []byte{0x04, 0x52, 0xE3, 0x0B, 0x91, 0x8F, 0xCE, 0x11, 0x9D, 0xE3, 0, 0xAA, 0, 0x4B, 0xB8, 0x51}
-
-func _accc(_ega *_c.Reader) (*ScrollBarControl, error) {
-	_aagg := &ScrollBarControl{}
-	if _fedg := _aagg.readPropMask(_ega); _fedg != nil {
-		return nil, _fedg
-	}
-	if _efge := _aagg.readDataBlock(_ega); _efge != nil {
-		return nil, _efge
-	}
-	if _cac := _aagg.readExtraDataBlock(_ega); _cac != nil {
-		return nil, _cac
-	}
-	if _eefa := _aagg.readStreamDataM(_ega, _aagg._cdbg._dfgf); _eefa != nil {
-		return nil, _eefa
-	}
-	if _efga := _aagg.readTheRest(_ega); _efga != nil {
-		return nil, _efga
-	}
-	return _aagg, nil
-}
-
-// SetWidth sets width of the morphDataControl in HIMETRIC (0.01mm)
-func (_acb *morphDataControl) SetWidth(width uint32) {
-	_acb._ceeg._bfce = true
-	_acb._bcgg._efcde = width
-}
-func (_eeb *CommandButtonControl) writePropMask(_def *_c.Writer) error {
-	_dab := uint32(0)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._gda)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._dfb)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._fgg)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._ebc)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._ece)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._fgb)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._bcfa)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._ceb)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._gae)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._fge)
-	_dab = _c.PushLeftUI32(_dab, _eeb._ead._gfea)
-	_dab >>= 21
-	return _e.Write(_def, _e.LittleEndian, _dab)
-}
-
-// LabelControl is a representation of a label ActiveX form.
-type LabelControl struct {
-	controlBase
-	_gdcb *labelPropMask
-	_dcdf *labelDataBlock
-	_eefb *labelExtraDataBlock
-	_ffb  *streamData
-}
-
-func (_cda *morphDataControl) getValueString() string {
-	if _cda._ceeg._dfac {
-		return _cda._bcgg._ada
-	}
-	return ""
-}
-
-// SetWidth sets width of the Label in HIMETRIC (0.01mm)
-func (_dddf *LabelControl) SetWidth(width uint32) {
-	_dddf._gdcb._dgcf = true
-	_dddf._eefb._gbfb = width
-}
-
-// SetCaption sets a caption string for a commandButton control.
-func (_ab *CommandButtonControl) SetCaption(caption string) {
-	_ab._ead._ebc = true
-	_ab._cf._dgc = uint32(len(caption))
-	_ab._bga._ace = caption
-}
-func (_debg *LabelControl) writePropMask(_dgdg *_c.Writer) error {
-	_gec := uint32(0)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._dga)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._dcg)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._adf)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._acc)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._ffdb)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._dgcf)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._bfg)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._bafed)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._eac)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._accb)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._dgd)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._defc)
-	_gec = _c.PushLeftUI32(_gec, _debg._gdcb._eege)
-	_gec >>= 19
-	return _e.Write(_dgdg, _e.LittleEndian, _gec)
-}
-
-// FmPictureAlignment represents one of the five picture aignments according to MS-OFORMS document.
-type FmPictureAlignment byte
-type spinButtonDataBlock struct {
-	_fgegd uint32
-	_acfed uint32
-	_dad   uint32
-	_fbeb  int32
-	_ccab  int32
-	_gdfe  int32
-	_ffabe int32
-	_acbc  int32
-	_gcbc  int32
-	_fadc  uint32
-	_gbcbc uint32
-	_bbfc  uint16
-	_gcaa  uint8
-}
-
-var _baec = len(_caf)
-
-func _fa(_fe *_c.Reader) (*CommandButtonControl, error) {
-	_cgc := &CommandButtonControl{}
-	if _abb := _cgc.readPropMask(_fe); _abb != nil {
-		return nil, _abb
-	}
-	if _cegb := _cgc.readDataBlock(_fe); _cegb != nil {
-		return nil, _cegb
-	}
-	if _gfe := _cgc.readExtraDataBlock(_fe); _gfe != nil {
-		return nil, _gfe
-	}
-	if _gga := _cgc.readStreamDataPM(_fe, _cgc._ead._ceb, _cgc._ead._gfea); _gga != nil {
-		return nil, _gga
-	}
-	if _eefd := _cgc.readTheRest(_fe); _eefd != nil {
-		return nil, _eefd
-	}
-	return _cgc, nil
-}
-
-// GetMax gets a button max value.
-func (_cafc *ScrollBarControl) GetMax() int32 { return _cafc._adbc._ecab }
 
 // SetBackColor sets a button text color value from a system palette for a commandButton control.
-func (_db *CommandButtonControl) SetBackColor(backColor uint32) {
-	_db._ead._dfb = true
-	_db._cf._egfe = backColor
+func (_fad *CommandButtonControl) SetBackColor(backColor uint32) {
+	_fad._bcd._cb = true
+	_fad._ec._daca = backColor
 }
-
-// SetForeColor sets a button text color value from a system palette for a spinButton control.
-func (_gafd *SpinButtonControl) SetForeColor(foreColor uint32) {
-	_gafd._bfea._gcbb = true
-	_gafd._bdca._fgegd = foreColor
-}
-
-// SpinButtonControl is a representation of a spinButton ActiveX form.
-type SpinButtonControl struct {
-	controlBase
-	_bfea *spinButtonPropMask
-	_bdca *spinButtonDataBlock
-	_geeb *spinButtonExtraDataBlock
-	_ebde *streamData
-}
-
-// GetBackColor gets a button text color value for a system palette from a commandButton control.
-func (_fbc *CommandButtonControl) GetBackColor() uint32 { return _fbc._cf._egfe }
-
-// SetForeColor sets a button text color value from a system palette for a label control.
-func (_fef *LabelControl) SetForeColor(foreColor uint32) {
-	_fef._gdcb._dga = true
-	_fef._dcdf._bfa = foreColor
-}
-
-// GetMin gets a button min value.
-func (_cgda *SpinButtonControl) GetMin() int32 { return _cgda._bdca._fbeb }
-
-type morphDataExtraDataBlock struct {
-	_efcde uint32
-	_cfbb  uint32
-	_ada   string
-	_gbad  string
-	_gded  string
-}
-
-func (_ecea *ScrollBarControl) writeDataBlock(_gadf *_c.Writer) error {
-	if _ecea._cdbg._fafg {
-		if _decf := _gadf.WriteProperty(_ecea._adbc._baafd); _decf != nil {
-			return _decf
+func (_bfge *LabelControl) writeDataBlock(_ecde *_e.Writer) error {
+	if _bfge._cgd._eda {
+		if _abd := _ecde.WriteProperty(_bfge._bfg._bee); _abd != nil {
+			return _abd
 		}
 	}
-	if _ecea._cdbg._abbaa {
-		if _efbg := _gadf.WriteProperty(_ecea._adbc._bgbe); _efbg != nil {
-			return _efbg
+	if _bfge._cgd._cfdea {
+		if _gada := _ecde.WriteProperty(_bfge._bfg._fgcf); _gada != nil {
+			return _gada
 		}
 	}
-	if _ecea._cdbg._ggaf {
-		if _cgbgf := _gadf.WriteProperty(_ecea._adbc._aadg); _cgbgf != nil {
-			return _cgbgf
+	if _bfge._cgd._abfc {
+		if _bfa := _ecde.WriteProperty(_bfge._bfg._bff); _bfa != nil {
+			return _bfa
 		}
 	}
-	if _ecea._cdbg._bdeg {
-		if _ffff := _gadf.WriteProperty(_ecea._adbc._bgcab); _ffff != nil {
-			return _ffff
+	if _bfge._cgd._eeb {
+		_gbe := _ee(_bfge._bfg._edaf, _bfge._bfg._ceg)
+		if _gggd := _ecde.WriteProperty(_gbe); _gggd != nil {
+			return _gggd
 		}
 	}
-	if _ecea._cdbg._ffab {
-		if _affb := _gadf.WriteProperty(_ecea._adbc._bfae); _affb != nil {
-			return _affb
+	if _bfge._cgd._aaaf {
+		if _ebgb := _ecde.WriteProperty(_bfge._bfg._acb); _ebgb != nil {
+			return _ebgb
 		}
 	}
-	if _ecea._cdbg._fff {
-		if _fcaed := _gadf.WriteProperty(_ecea._adbc._ecab); _fcaed != nil {
-			return _fcaed
+	if _bfge._cgd._dga {
+		if _gdag := _ecde.WriteProperty(_bfge._bfg._ceaa); _gdag != nil {
+			return _gdag
 		}
 	}
-	if _ecea._cdbg._bgdc {
-		if _eaac := _gadf.WriteProperty(_ecea._adbc._dfbc); _eaac != nil {
-			return _eaac
+	if _bfge._cgd._ggc {
+		if _gag := _ecde.WriteProperty(_bfge._bfg._ced); _gag != nil {
+			return _gag
 		}
 	}
-	if _ecea._cdbg._aaecf {
-		if _cgcg := _gadf.WriteProperty(_ecea._adbc._ffbb); _cgcg != nil {
-			return _cgcg
+	if _bfge._cgd._ddb {
+		if _abba := _ecde.WriteProperty(_bfge._bfg._fafb); _abba != nil {
+			return _abba
 		}
 	}
-	if _ecea._cdbg._cbcc {
-		if _bccef := _gadf.WriteProperty(_ecea._adbc._fgec); _bccef != nil {
-			return _bccef
+	if _bfge._cgd._faaf {
+		if _cae := _ecde.WriteProperty(_bfge._bfg._ega); _cae != nil {
+			return _cae
 		}
 	}
-	if _ecea._cdbg._bgcd {
-		if _ffbd := _gadf.WriteProperty(_ecea._adbc._cbcd); _ffbd != nil {
-			return _ffbd
+	if _bfge._cgd._gfdb {
+		if _bgef := _ecde.WriteProperty(_bfge._bfg._bae); _bgef != nil {
+			return _bgef
 		}
 	}
-	if _ecea._cdbg._gbd {
-		if _bfed := _gadf.WriteProperty(_ecea._adbc._debd); _bfed != nil {
-			return _bfed
+	if _bfge._cgd._adc {
+		if _ggebb := _ecde.WriteProperty(_bfge._bfg._ggebf); _ggebb != nil {
+			return _ggebb
 		}
 	}
-	if _ecea._cdbg._dca {
-		if _beff := _gadf.WriteProperty(_ecea._adbc._bafeb); _beff != nil {
-			return _beff
+	if _bfge._cgd._fbe {
+		if _bbaa := _ecde.WriteProperty(_bfge._bfg._fgb); _bbaa != nil {
+			return _bbaa
 		}
 	}
-	if _ecea._cdbg._cgbd {
-		if _eadff := _gadf.WriteProperty(_ecea._adbc._dcc); _eadff != nil {
-			return _eadff
-		}
-	}
-	if _ecea._cdbg._ddg {
-		if _cega := _gadf.WriteProperty(_ecea._adbc._ecg); _cega != nil {
-			return _cega
-		}
-	}
-	if _ecea._cdbg._dfgf {
-		if _dccd := _gadf.WriteProperty(_ecea._adbc._fee); _dccd != nil {
-			return _dccd
-		}
-	}
-	return _gadf.AlignLength(4)
-}
-
-const _cag = 5
-
-func (_cga *CommandButtonControl) readPropMask(_edc *_c.Reader) error {
-	var _aad uint32
-	if _cgcb := _e.Read(_edc, _e.LittleEndian, &_aad); _cgcb != nil {
-		return _cgcb
-	}
-	_cga._ead = &commandButtonPropMask{}
-	_cga._ead._gda, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._dfb, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._fgg, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._ebc, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._ece, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._fgb, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._bcfa, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._ceb, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._gae, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._fge, _aad = _c.PopRightUI32(_aad)
-	_cga._ead._gfea, _aad = _c.PopRightUI32(_aad)
-	return nil
+	return _ecde.AlignLength(4)
 }
 
 const (
@@ -441,875 +108,1283 @@ const (
 	FmPictureAlignmentBottomRight
 )
 
-// SetValue sets a value for a control which value can be represented as a string.
-func (_bafg *morphDataControlStringValue) SetValue(value string) { _bafg.setValueString(value) }
-
-type guidAndPicture struct {
-	_egb []byte
-	_aed *stdPicture
-}
-
-func (_bffa *morphDataControl) writeColumnInfoPropMask(_ebcc *_c.Writer) error { return nil }
-func (_ceff *ScrollBarControl) readPropMask(_bbce *_c.Reader) error {
-	var _ebggd uint32
-	if _dde := _e.Read(_bbce, _e.LittleEndian, &_ebggd); _dde != nil {
-		return _dde
+func (_fef *guidAndPicture) getStdPictureBytes() []byte {
+	if _fef != nil && _fef._eac != nil && _fef._eac._dbfd != nil {
+		return _fef._eac._dbfd.Bytes()
 	}
-	_ceff._cdbg = &scrollBarPropMask{}
-	_ceff._cdbg._fafg, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._abbaa, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._ggaf, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._befb, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._bdeg, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._ffab, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._fff, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._bgdc, _ebggd = _c.PopRightUI32(_ebggd)
-	_ebggd >>= 1
-	_ceff._cdbg._aaecf, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._cbcc, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._bgcd, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._gbd, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._dca, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._cgbd, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._ddg, _ebggd = _c.PopRightUI32(_ebggd)
-	_ceff._cdbg._dfgf, _ebggd = _c.PopRightUI32(_ebggd)
+	return nil
+}
+func (_bfcc *ImageControl) writePropMask(_dff *_e.Writer) error {
+	_ebb := uint32(0)
+	_ebb >>= 2
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._gce)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._abfb)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._gbac)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._gcdb)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._efb)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._fdc)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._eee)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._dbe)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._aed)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._fded)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._gfc)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._ada)
+	_ebb = _e.PushLeftUI32(_ebb, _bfcc._ggb._bbe)
+	_ebb >>= 17
+	return _c.Write(_dff, _c.LittleEndian, _ebb)
+}
+func (_gbg *guidAndPicture) setStdPictureBytes(_add []byte) {
+	if _add == nil {
+		return
+	}
+	if _gbg._fbfd == nil {
+		_gbg._fbfd = _dcb
+	}
+	if _gbg._eac == nil {
+		_gbg._eac = &stdPicture{_dcf: _cfc}
+	}
+	_gbg._eac._gbb = uint32(len(_add))
+	_gbg._eac._dbfd = _f.NewBuffer(_add)
+}
+func (_ddfe *morphDataControl) readDataBlock(_eebe *_e.Reader) error {
+	_ddfe._adgb = &morphDataDataBlock{}
+	if _ddfe._dbfa._cbc {
+		if _cedg := _eebe.ReadProperty(&_ddfe._adgb._fgcb); _cedg != nil {
+			return _cedg
+		}
+	}
+	if _ddfe._dbfa._daf {
+		if _fafa := _eebe.ReadProperty(&_ddfe._adgb._eedf); _fafa != nil {
+			return _fafa
+		}
+	}
+	if _ddfe._dbfa._gga {
+		if _gbf := _eebe.ReadProperty(&_ddfe._adgb._ece); _gbf != nil {
+			return _gbf
+		}
+	}
+	if _ddfe._dbfa._cfag {
+		if _aeec := _eebe.ReadProperty(&_ddfe._adgb._aadd); _aeec != nil {
+			return _aeec
+		}
+	}
+	if _ddfe._dbfa._cad {
+		if _eebda := _eebe.ReadProperty(&_ddfe._adgb._cced); _eebda != nil {
+			return _eebda
+		}
+	}
+	if _ddfe._dbfa._bcbe {
+		if _cdbc := _eebe.ReadProperty(&_ddfe._adgb._dda); _cdbc != nil {
+			return _cdbc
+		}
+	}
+	if _ddfe._dbfa._dbfc {
+		if _faae := _eebe.ReadProperty(&_ddfe._adgb._feg); _faae != nil {
+			return _faae
+		}
+	}
+	if _ddfe._dbfa._cbf {
+		if _bbf := _eebe.ReadProperty(&_ddfe._adgb._fcba); _bbf != nil {
+			return _bbf
+		}
+	}
+	if _ddfe._dbfa._ecfc {
+		if _cfbd := _eebe.ReadProperty(&_ddfe._adgb._fae); _cfbd != nil {
+			return _cfbd
+		}
+	}
+	if _ddfe._dbfa._gaag {
+		if _bcce := _eebe.ReadProperty(&_ddfe._adgb._acg); _bcce != nil {
+			return _bcce
+		}
+	}
+	if _ddfe._dbfa._cfcc {
+		if _cfgf := _eebe.ReadProperty(&_ddfe._adgb._efagb); _cfgf != nil {
+			return _cfgf
+		}
+	}
+	if _ddfe._dbfa._eebd {
+		if _gdeb := _eebe.ReadProperty(&_ddfe._adgb._fag); _gdeb != nil {
+			return _gdeb
+		}
+	}
+	if _ddfe._dbfa._eabc {
+		if _fbae := _eebe.ReadProperty(&_ddfe._adgb._edafc); _fbae != nil {
+			return _fbae
+		}
+	}
+	if _ddfe._dbfa._dgcb {
+		if _acf := _eebe.ReadProperty(&_ddfe._adgb._adfa); _acf != nil {
+			return _acf
+		}
+	}
+	if _ddfe._dbfa._bbg {
+		if _fgdg := _eebe.ReadProperty(&_ddfe._adgb._cdaf); _fgdg != nil {
+			return _fgdg
+		}
+	}
+	if _ddfe._dbfa._bdg {
+		if _adgbg := _eebe.ReadProperty(&_ddfe._adgb._gea); _adgbg != nil {
+			return _adgbg
+		}
+	}
+	if _ddfe._dbfa._dcgg {
+		if _dcge := _eebe.ReadProperty(&_ddfe._adgb._agbe); _dcge != nil {
+			return _dcge
+		}
+	}
+	if _ddfe._dbfa._aecd {
+		if _bbff := _eebe.ReadProperty(&_ddfe._adgb._ggeg); _bbff != nil {
+			return _bbff
+		}
+	}
+	if _ddfe._dbfa._dfdg {
+		if _cbg := _eebe.ReadProperty(&_ddfe._adgb._ccee); _cbg != nil {
+			return _cbg
+		}
+	}
+	if _ddfe._dbfa._bcbb {
+		if _fgbe := _eebe.ReadProperty(&_ddfe._adgb._bcfa); _fgbe != nil {
+			return _fgbe
+		}
+	}
+	if _ddfe._dbfa._eed {
+		var _cca uint32
+		if _abfbc := _eebe.ReadProperty(&_cca); _abfbc != nil {
+			return _abfbc
+		}
+		_ddfe._adgb._ccfg, _ddfe._adgb._gdgc = _be(_cca)
+	}
+	if _ddfe._dbfa._bdgg {
+		var _baaae uint32
+		if _afec := _eebe.ReadProperty(&_baaae); _afec != nil {
+			return _afec
+		}
+		_ddfe._adgb._aef, _ddfe._adgb._adae = _be(_baaae)
+	}
+	if _ddfe._dbfa._adcf {
+		if _gfa := _eebe.ReadProperty(&_ddfe._adgb._ggab); _gfa != nil {
+			return _gfa
+		}
+	}
+	if _ddfe._dbfa._aaafd {
+		if _ggca := _eebe.ReadProperty(&_ddfe._adgb._baaa); _ggca != nil {
+			return _ggca
+		}
+	}
+	if _ddfe._dbfa._cdge {
+		if _daea := _eebe.ReadProperty(&_ddfe._adgb._dgd); _daea != nil {
+			return _daea
+		}
+	}
+	if _ddfe._dbfa._aadg {
+		if _fgba := _eebe.ReadProperty(&_ddfe._adgb._fbcg); _fgba != nil {
+			return _fgba
+		}
+	}
+	if _ddfe._dbfa._cgag {
+		if _dgdg := _eebe.ReadProperty(&_ddfe._adgb._gcbd); _dgdg != nil {
+			return _dgdg
+		}
+	}
+	if _ddfe._dbfa._gceg {
+		if _fegf := _eebe.ReadProperty(&_ddfe._adgb._gbd); _fegf != nil {
+			return _fegf
+		}
+	}
+	if _ddfe._dbfa._fgeg {
+		var _fdeg uint32
+		if _gbcg := _eebe.ReadProperty(&_fdeg); _gbcg != nil {
+			return _gbcg
+		}
+		_ddfe._adgb._afbe, _ddfe._adgb._afc = _be(_fdeg)
+	}
 	return nil
 }
 
-// OptionButtonDataControl is a representation of an option button ActiveX form.
-type OptionButtonDataControl struct{ *morphDataControlBoolValue }
+// GetBackColor gets a button text color value for a system palette from a spinButton control.
+func (_cdga *SpinButtonControl) GetBackColor() uint32 { return _cdga._dgag._gfda }
 
-func (_egff *CommandButtonControl) readDataBlock(_abd *_c.Reader) error {
-	_egff._cf = &commandButtonDataBlock{}
-	if _egff._ead._gda {
-		if _aae := _abd.ReadProperty(&_egff._cf._gdg); _aae != nil {
-			return _aae
+// SetHeight sets height of the morphDataControl in HIMETRIC (0.01mm)
+func (_bfbf *morphDataControl) SetHeight(height uint32) {
+	_bfbf._dbfa._egec = true
+	_bfbf._cfe._bbae = height
+}
+func (_beg *CommandButtonControl) readExtraDataBlock(_dfdd *_e.Reader) error {
+	_beg._bfc = &commandButtonExtraDataBlock{}
+	if _beg._ec._adf > 0 {
+		_egd, _bec := _dfdd.ReadStringProperty(_beg._ec._adf)
+		if _bec != nil {
+			return _bec
+		}
+		_beg._bfc._gged = _egd
+	}
+	if _beg._bcd._gec {
+		var _bea uint64
+		if _fca := _dfdd.ReadPairProperty(&_bea); _fca != nil {
+			return _fca
+		}
+		_beg._bfc._edb = uint32(_bea)
+		_beg._bfc._dgf = uint32(_bea >> 32)
+	}
+	return nil
+}
+func (_dbdg *ScrollBarControl) writePropMask(_faaa *_e.Writer) error {
+	_eddg := uint32(0)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._gddc)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._cff)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._ccda)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._bfae)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._gfae)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._eefc)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._ggfe)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._dddb)
+	_eddg >>= 1
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._bdd)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._gbdc)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._cfef)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._agg)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._egad)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._dfgf)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._cegf)
+	_eddg = _e.PushLeftUI32(_eddg, _dbdg._gbea._eeg)
+	_eddg >>= 15
+	return _c.Write(_faaa, _c.LittleEndian, _eddg)
+}
+
+// Control represents an ActiveX control wrapper.
+type Control struct {
+	TargetAttr string
+	Ocx        *_bb.Ocx
+	Choice     *ControlChoice
+	_ba        string
+	_cg        uint8
+	_fg        uint8
+	_fga       uint16
+}
+
+// SetMin sets a button min value.
+func (_bcec *SpinButtonControl) SetMin(min int32) { _bcec._gagc._fcd = true; _bcec._dgag._bbag = min }
+func _beca(_gbgd *_e.Reader) (*ImageControl, error) {
+	_eab := &ImageControl{}
+	if _feeg := _eab.readPropMask(_gbgd); _feeg != nil {
+		return nil, _feeg
+	}
+	if _ebg := _eab.readDataBlock(_gbgd); _ebg != nil {
+		return nil, _ebg
+	}
+	if _cfga := _eab.readExtraDataBlock(_gbgd); _cfga != nil {
+		return nil, _cfga
+	}
+	if _dcg := _eab.readStreamDataPM(_gbgd, _eab._ggb._aed, _eab._ggb._bbe); _dcg != nil {
+		return nil, _dcg
+	}
+	if _eabe := _eab.readTheRest(_gbgd); _eabe != nil {
+		return nil, _eabe
+	}
+	return _eab, nil
+}
+func _dadd(_bbab *_e.Reader) (*ScrollBarControl, error) {
+	_gbcc := &ScrollBarControl{}
+	if _gdac := _gbcc.readPropMask(_bbab); _gdac != nil {
+		return nil, _gdac
+	}
+	if _ggge := _gbcc.readDataBlock(_bbab); _ggge != nil {
+		return nil, _ggge
+	}
+	if _gdbe := _gbcc.readExtraDataBlock(_bbab); _gdbe != nil {
+		return nil, _gdbe
+	}
+	if _cedge := _gbcc.readStreamDataM(_bbab, _gbcc._gbea._eeg); _cedge != nil {
+		return nil, _cedge
+	}
+	if _cfee := _gbcc.readTheRest(_bbab); _cfee != nil {
+		return nil, _cfee
+	}
+	return _gbcc, nil
+}
+
+// SetWidth sets width of the CommandButton in HIMETRIC (0.01mm)
+func (_dg *CommandButtonControl) SetWidth(width uint32) { _dg._bcd._gec = true; _dg._bfc._dgf = width }
+func (_agd *morphDataControl) getValueString() string {
+	if _agd._dbfa._eed {
+		return _agd._cfe._fcbd
+	}
+	return ""
+}
+
+// GetForeColor gets a button text color value for a system palette from a label control.
+func (_adg *LabelControl) GetForeColor() uint32 { return _adg._bfg._bee }
+
+// ScrollBarControl is a representation of a scrollBar ActiveX form.
+type ScrollBarControl struct {
+	controlBase
+	_gbea  *scrollBarPropMask
+	_dbfaa *scrollBarDataBlock
+	_cgaa  *scrollBarExtraDataBlock
+	_bda   *streamData
+}
+
+func (_bed *ImageControl) writeDataBlock(_gdfg *_e.Writer) error {
+	if _bed._ggb._abfb {
+		if _aad := _gdfg.WriteProperty(_bed._bag._gbgf); _aad != nil {
+			return _aad
 		}
 	}
-	if _egff._ead._dfb {
-		if _bff := _abd.ReadProperty(&_egff._cf._egfe); _bff != nil {
-			return _bff
+	if _bed._ggb._gbac {
+		if _aag := _gdfg.WriteProperty(_bed._bag._ddf); _aag != nil {
+			return _aag
 		}
 	}
-	if _egff._ead._fgg {
-		if _ecc := _abd.ReadProperty(&_egff._cf._acg); _ecc != nil {
-			return _ecc
+	if _bed._ggb._gcdb {
+		if _fbb := _gdfg.WriteProperty(_bed._bag._fgae); _fbb != nil {
+			return _fbb
 		}
 	}
-	if _egff._ead._ebc {
-		var _fac uint32
-		if _bae := _abd.ReadProperty(&_fac); _bae != nil {
-			return _bae
-		}
-		_egff._cf._aba, _egff._cf._dgc = _gd(_fac)
-	}
-	if _egff._ead._ece {
-		if _bag := _abd.ReadProperty(&_egff._cf._cgac); _bag != nil {
-			return _bag
+	if _bed._ggb._efb {
+		if _gcba := _gdfg.WriteProperty(_bed._bag._dedc); _gcba != nil {
+			return _gcba
 		}
 	}
-	if _egff._ead._bcfa {
-		if _gaa := _abd.ReadProperty(&_egff._cf._deb); _gaa != nil {
+	if _bed._ggb._fdc {
+		if _fggb := _gdfg.WriteProperty(_bed._bag._ffg); _fggb != nil {
+			return _fggb
+		}
+	}
+	if _bed._ggb._eee {
+		if _dae := _gdfg.WriteProperty(_bed._bag._ged); _dae != nil {
+			return _dae
+		}
+	}
+	if _bed._ggb._aed {
+		if _dcdf := _gdfg.WriteProperty(_bed._bag._fbgg); _dcdf != nil {
+			return _dcdf
+		}
+	}
+	if _bed._ggb._fded {
+		if _geg := _gdfg.WriteProperty(_bed._bag._cfab); _geg != nil {
+			return _geg
+		}
+	}
+	if _bed._ggb._ada {
+		if _eabd := _gdfg.WriteProperty(_bed._bag._fedf); _eabd != nil {
+			return _eabd
+		}
+	}
+	if _bed._ggb._bbe {
+		if _gaa := _gdfg.WriteProperty(_bed._bag._acc); _gaa != nil {
 			return _gaa
 		}
 	}
-	if _egff._ead._ceb {
-		if _gcd := _abd.ReadProperty(&_egff._cf._gffg); _gcd != nil {
-			return _gcd
+	return _gdfg.AlignLength(4)
+}
+func _dbc(_edc *_e.Reader) (*CommandButtonControl, error) {
+	_daa := &CommandButtonControl{}
+	if _ad := _daa.readPropMask(_edc); _ad != nil {
+		return nil, _ad
+	}
+	if _dfa := _daa.readDataBlock(_edc); _dfa != nil {
+		return nil, _dfa
+	}
+	if _cfa := _daa.readExtraDataBlock(_edc); _cfa != nil {
+		return nil, _cfa
+	}
+	if _ceaf := _daa.readStreamDataPM(_edc, _daa._bcd._afa, _daa._bcd._bde); _ceaf != nil {
+		return nil, _ceaf
+	}
+	if _edcd := _daa.readTheRest(_edc); _edcd != nil {
+		return nil, _edcd
+	}
+	return _daa, nil
+}
+
+// SetCaption sets a caption string for a commandButton control.
+func (_cd *CommandButtonControl) SetCaption(caption string) {
+	_cd._bcd._dfd = true
+	_cd._ec._adf = uint32(len(caption))
+	_cd._bfc._gged = caption
+}
+
+// GetCaption gets a caption string from a morph control.
+func (_cfb *morphDataControl) GetCaption() string {
+	if _cfb._eeff && _cfb._dbfa._bdgg {
+		return _cfb._cfe._efd
+	}
+	return ""
+}
+func (_baga *controlBase) readStreamDataM(_eeeg *_e.Reader, _bagd bool) error {
+	_baga._fff = &streamData{}
+	if _bagd {
+		_baga._fff._gab = &guidAndPicture{}
+		if _dadf := _baga._fff._gab.importFromReader(_eeeg); _dadf != nil {
+			return _dadf
 		}
 	}
-	if _egff._ead._gae {
-		if _fdb := _abd.ReadProperty(&_egff._cf._gbfd); _fdb != nil {
-			return _fdb
+	return nil
+}
+func (_dgbe *controlBase) readStreamDataPM(_bbaab *_e.Reader, _deec, _eagg bool) error {
+	_dgbe._fff = &streamData{}
+	if _deec {
+		_dgbe._fff._aaga = &guidAndPicture{}
+		if _cdfe := _dgbe._fff._aaga.importFromReader(_bbaab); _cdfe != nil {
+			return _cdfe
 		}
 	}
-	if _egff._ead._gfea {
-		if _dgg := _abd.ReadProperty(&_egff._cf._bcc); _dgg != nil {
-			return _dgg
+	if _eagg {
+		_dgbe._fff._gab = &guidAndPicture{}
+		if _ecfe := _dgbe._fff._gab.importFromReader(_bbaab); _ecfe != nil {
+			return _ecfe
+		}
+	}
+	return nil
+}
+
+// SetWidth sets width of the Label in HIMETRIC (0.01mm)
+func (_ffe *LabelControl) SetWidth(width uint32) { _ffe._cgd._ceef = true; _ffe._dgc._fgef = width }
+func (_bcca *CommandButtonControl) export(_gb *_e.Writer) error {
+	if _bgca := _bcca.writePropMask(_gb); _bgca != nil {
+		return _bgca
+	}
+	if _ffd := _bcca.writeDataBlock(_gb); _ffd != nil {
+		return _ffd
+	}
+	if _gfd := _bcca.writeExtraDataBlock(_gb); _gfd != nil {
+		return _gfd
+	}
+	_bcca._gffb = uint16(_gb.Len() - 4)
+	if _abb := _bcca.writeStreamDataPM(_gb); _abb != nil {
+		return _abb
+	}
+	return _bcca.writeTheRest(_gb)
+}
+
+// GetHeight returns height of the morphDataControl in HIMETRIC (0.01mm)
+func (_febc *morphDataControl) GetHeight() uint32 { return _febc._cfe._bbae }
+func (_edg *controlBase) getPictureBytes() []byte { return _edg._fff._aaga.getStdPictureBytes() }
+func (_dac *CommandButtonControl) readPropMask(_cbe *_e.Reader) error {
+	var _gba uint32
+	if _gfe := _c.Read(_cbe, _c.LittleEndian, &_gba); _gfe != nil {
+		return _gfe
+	}
+	_dac._bcd = &commandButtonPropMask{}
+	_dac._bcd._cdf, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._cb, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._gdg, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._dfd, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._gdde, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._gec, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._ege, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._afa, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._dcd, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._cfg, _gba = _e.PopRightUI32(_gba)
+	_dac._bcd._bde, _gba = _e.PopRightUI32(_gba)
+	return nil
+}
+
+const _bbeb = 6
+
+// GetForeColor gets a button text color value for a system palette from a commandButton control.
+func (_cf *CommandButtonControl) GetForeColor() uint32 { return _cf._ec._ggef }
+
+type scrollBarPropMask struct {
+	_gddc bool
+	_cff  bool
+	_ccda bool
+	_gfae bool
+	_bfae bool
+	_eefc bool
+	_ggfe bool
+	_dddb bool
+	_bdd  bool
+	_gbdc bool
+	_cfef bool
+	_agg  bool
+	_egad bool
+	_dfgf bool
+	_cegf bool
+	_eeg  bool
+}
+
+func _gcg(_ccg *_e.Reader) (*LabelControl, error) {
+	_cdc := &LabelControl{}
+	if _def := _cdc.readPropMask(_ccg); _def != nil {
+		return nil, _def
+	}
+	if _gdgf := _cdc.readDataBlock(_ccg); _gdgf != nil {
+		return nil, _gdgf
+	}
+	if _fcb := _cdc.readExtraDataBlock(_ccg); _fcb != nil {
+		return nil, _fcb
+	}
+	if _dbg := _cdc.readStreamDataPM(_ccg, _cdc._cgd._gfdb, _cdc._cgd._fbe); _dbg != nil {
+		return nil, _dbg
+	}
+	if _aea := _cdc.readTheRest(_ccg); _aea != nil {
+		return nil, _aea
+	}
+	return _cdc, nil
+}
+func (_fcf *morphDataControl) readColumnInfo(_gdda *_e.Reader) error { return nil }
+func (_cdb *controlBase) readTheRest(_abf *_e.Reader) error {
+	_deg := _f.NewBuffer([]byte{})
+	_, _fde := _g.Copy(_deg, _abf)
+	if _fde != nil {
+		return _fde
+	}
+	_cdb._egc = _deg.Bytes()
+	return nil
+}
+
+type morphDataControlBoolValue struct{ *morphDataControl }
+
+func (_fcag *LabelControl) readPropMask(_fgge *_e.Reader) error {
+	var _fac uint32
+	if _eged := _c.Read(_fgge, _c.LittleEndian, &_fac); _eged != nil {
+		return _eged
+	}
+	_fcag._cgd = &labelPropMask{}
+	_fcag._cgd._eda, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._cfdea, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._abfc, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._eeb, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._aaaf, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._ceef, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._dga, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._ggc, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._ddb, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._faaf, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._gfdb, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._adc, _fac = _e.PopRightUI32(_fac)
+	_fcag._cgd._fbe, _fac = _e.PopRightUI32(_fac)
+	return nil
+}
+
+// ImageControl is a representation of an image ActiveX form.
+type ImageControl struct {
+	controlBase
+	_ggb  *imagePropMask
+	_bag  *imageDataBlock
+	_gcc  *imageExtraDataBlock
+	_gdff *streamData
+}
+
+// SetForeColor sets a button text color value from a system palette for a spinButton control.
+func (_eag *SpinButtonControl) SetForeColor(foreColor uint32) {
+	_eag._gagc._facf = true
+	_eag._dgag._feab = foreColor
+}
+
+type controlBase struct {
+	_gffb uint16
+	_eeff bool
+	_fff  *streamData
+	_egc  []byte
+}
+
+func (_bdgf *SpinButtonControl) writeExtraDataBlock(_bddb *_e.Writer) error {
+	if _bdgf._gagc._abfbg {
+		_afbeb := uint64(_bdgf._ddec._cedc)<<32 | uint64(_bdgf._ddec._aeaa)
+		if _dbcc := _bddb.WritePropertyNoAlign(_afbeb); _dbcc != nil {
+			return _dbcc
+		}
+	}
+	return nil
+}
+func (_afe *controlBase) writeTheRest(_ade *_e.Writer) error {
+	_, _ccd := _ade.Write(_afe._egc)
+	return _ccd
+}
+func (_baea *ScrollBarControl) writeExtraDataBlock(_ebbb *_e.Writer) error {
+	if _baea._gbea._bfae {
+		_ddg := uint64(_baea._cgaa._cdbag)<<32 | uint64(_baea._cgaa._bfac)
+		if _dgde := _ebbb.WritePropertyNoAlign(_ddg); _dgde != nil {
+			return _dgde
+		}
+	}
+	return nil
+}
+func (_bacg *morphDataControl) setValueBool(_dea bool) {
+	_bacg._dbfa._eed = true
+	_bacg._adgb._gdgc = 1
+	_bacg._adgb._ccfg = true
+	_dddg := "\u0030"
+	if _dea {
+		_dddg = "\u0031"
+	}
+	_bacg._cfe._fcbd = _dddg
+}
+func (_bdb *morphDataControl) readExtraDataBlock(_abeb *_e.Reader) error {
+	_bdb._cfe = &morphDataExtraDataBlock{}
+	if _bdb._dbfa._egec {
+		var _bgag uint64
+		if _gfcg := _abeb.ReadPairProperty(&_bgag); _gfcg != nil {
+			return _gfcg
+		}
+		_bdb._cfe._bbae = uint32(_bgag)
+		_bdb._cfe._aff = uint32(_bgag >> 32)
+	}
+	if _bdb._adgb._gdgc > 0 {
+		_ggd, _cgga := _abeb.ReadStringProperty(_bdb._adgb._gdgc)
+		if _cgga != nil {
+			return _cgga
+		}
+		_bdb._cfe._fcbd = _ggd
+	}
+	if _bdb._adgb._adae > 0 {
+		_feec, _eec := _abeb.ReadStringProperty(_bdb._adgb._adae)
+		if _eec != nil {
+			return _eec
+		}
+		_bdb._cfe._efd = _feec
+	}
+	if _bdb._adgb._afc > 0 {
+		_agab, _dbef := _abeb.ReadStringProperty(_bdb._adgb._afc)
+		if _dbef != nil {
+			return _dbef
+		}
+		_bdb._cfe._dafg = _agab
+	}
+	return nil
+}
+
+type stdPicture struct {
+	_dcf  uint32
+	_gbb  uint32
+	_dbfd *_f.Buffer
+}
+
+// GetHeight returns height of the CommandButton in HIMETRIC (0.01mm)
+func (_gde *CommandButtonControl) GetHeight() uint32 { return _gde._bfc._edb }
+
+type morphDataDataBlock struct {
+	_fgcb  uint32
+	_eedf  uint32
+	_ece   uint32
+	_aadd  uint32
+	_cced  byte
+	_dda   byte
+	_feg   byte
+	_fcba  byte
+	_fae   rune
+	_acg   uint32
+	_efagb uint16
+	_fag   int16
+	_edafc int16
+	_adfa  uint16
+	_cdaf  uint16
+	_gea   uint8
+	_agbe  uint8
+	_ggeg  uint8
+	_ccee  uint8
+	_bcfa  uint8
+	_gdgc  uint32
+	_ccfg  bool
+	_adae  uint32
+	_aef   bool
+	_ggab  uint32
+	_baaa  uint32
+	_dgd   uint32
+	_fbcg  uint16
+	_gcbd  uint16
+	_gbd   rune
+	_afc   uint32
+	_afbe  bool
+}
+type imageExtraDataBlock struct {
+	_eacf  uint32
+	_cfabb uint32
+}
+type morphDataPropMask struct {
+	_cbc   bool
+	_daf   bool
+	_gga   bool
+	_cfag  bool
+	_cad   bool
+	_bcbe  bool
+	_dbfc  bool
+	_cbf   bool
+	_egec  bool
+	_ecfc  bool
+	_gaag  bool
+	_cfcc  bool
+	_eebd  bool
+	_eabc  bool
+	_dgcb  bool
+	_bbg   bool
+	_bdg   bool
+	_dcgg  bool
+	_aecd  bool
+	_dfdg  bool
+	_bcbb  bool
+	_eed   bool
+	_bdgg  bool
+	_adcf  bool
+	_aaafd bool
+	_cdge  bool
+	_aadg  bool
+	_cgag  bool
+	_gceg  bool
+	_fgeg  bool
+}
+
+func (_bef *morphDataControl) export(_gddd *_e.Writer) error {
+	if _dgg := _bef.writePropMask(_gddd); _dgg != nil {
+		return _dgg
+	}
+	if _cde := _bef.writeDataBlock(_gddd); _cde != nil {
+		return _cde
+	}
+	if _efag := _bef.writeExtraDataBlock(_gddd); _efag != nil {
+		return _efag
+	}
+	_bef._gffb = uint16(_gddd.Len() - 4)
+	if _ebc := _bef.writeStreamDataMP(_gddd); _ebc != nil {
+		return _ebc
+	}
+	return _bef.writeTheRest(_gddd)
+}
+
+// CheckBoxDataControl is a representation of a check box ActiveX form.
+type CheckBoxDataControl struct{ *morphDataControlBoolValue }
+
+func (_fab *morphDataControl) writeColumnInfoPropMask(_fbfcb *_e.Writer) error { return nil }
+
+// SetHeight sets height of the ScrollBar in HIMETRIC (0.01mm)
+func (_aecb *ScrollBarControl) SetHeight(height uint32) {
+	_aecb._gbea._bfae = true
+	_aecb._cgaa._bfac = height
+}
+func (_ceab *guidAndPicture) export(_eace *_e.Writer) error {
+	if _, _begb := _g.Copy(_eace, _f.NewBuffer(_ceab._fbfd)); _begb != nil {
+		return _begb
+	}
+	if _gad := _eace.WriteProperty(_ceab._eac._dcf); _gad != nil {
+		return _gad
+	}
+	if _gebc := _eace.WriteProperty(_ceab._eac._gbb); _gebc != nil {
+		return _gebc
+	}
+	_, _ded := _g.Copy(_eace, _ceab._eac._dbfd)
+	if _ded != nil {
+		return _ded
+	}
+	return nil
+}
+
+const _gccd = 4
+
+func (_cdfb *guidAndPicture) importFromReader(_bdca *_e.Reader) error {
+	_faf := _f.NewBuffer([]byte{})
+	if _, _bcb := _g.CopyN(_faf, _bdca, int64(_egeg)); _bcb != nil {
+		return _bcb
+	}
+	_bge := _faf.Bytes()
+	for _eaf := 0; _eaf < _egeg; _eaf++ {
+		if _bge[_eaf] != _dcb[_eaf] {
+			return _a.Errorf("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0047\u0055\u0049\u0044\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0025v\u0020\u0061\u0074\u0020\u0069\u006e\u0064e\u0078\u0020\u0025\u0076", _bge[_eaf], _eaf)
+		}
+	}
+	_cdfb._fbfd = _bge
+	_cdfb._eac = &stdPicture{}
+	if _dced := _bdca.ReadProperty(&_cdfb._eac._dcf); _dced != nil {
+		return _dced
+	}
+	if _cdfb._eac._dcf != _cfc {
+		return _a.Errorf("\u0049\u006e\u0076\u0061li\u0064\u0020\u0070\u0072\u0065\u0061\u006d\u0062\u006c\u0065\u0020\u0025\u0076", _cdfb._eac._dcf)
+	}
+	if _gdgb := _bdca.ReadProperty(&_cdfb._eac._gbb); _gdgb != nil {
+		return _gdgb
+	}
+	if _cdfb._eac._gbb != 0 {
+		_cgg := _f.NewBuffer([]byte{})
+		if _, _bdee := _g.Copy(_cgg, _bdca); _bdee != nil {
+			return _bdee
+		}
+		_cdfb._eac._dbfd = _cgg
+	}
+	return nil
+}
+
+// SetPosition sets a button position value.
+func (_baf *ScrollBarControl) SetPosition(position int32) {
+	_baf._gbea._dddb = true
+	_baf._dbfaa._feea = position
+}
+func (_dfdf *ImageControl) export(_abe *_e.Writer) error {
+	if _ebgd := _dfdf.writePropMask(_abe); _ebgd != nil {
+		return _ebgd
+	}
+	if _gee := _dfdf.writeDataBlock(_abe); _gee != nil {
+		return _gee
+	}
+	if _ca := _dfdf.writeExtraDataBlock(_abe); _ca != nil {
+		return _ca
+	}
+	_dfdf._gffb = uint16(_abe.Len() - 4)
+	if _dcdb := _dfdf.writeStreamDataPM(_abe); _dcdb != nil {
+		return _dcdb
+	}
+	return _dfdf.writeTheRest(_abe)
+}
+
+// GetBackColor gets a button text color value for a system palette from a label control.
+func (_beaf *LabelControl) GetBackColor() uint32 { return _beaf._bfg._fgcf }
+
+// ExportToByteArray makes a byte array from a control as it is stored in .bin files.
+func (_cecf *Control) ExportToByteArray() ([]byte, error) {
+	_gff, _gcde := _b.Open(_cecf._ba)
+	if _gcde != nil {
+		return nil, _gcde
+	}
+	defer _gff.Close()
+	_fccf, _gcde := _gc.New(_gff)
+	if _gcde != nil {
+		return nil, _gcde
+	}
+	_gge := _e.NewWriter()
+	if _cce := _c.Write(_gge, _c.LittleEndian, &_cecf._cg); _cce != nil {
+		return nil, _cce
+	}
+	if _ge := _c.Write(_gge, _c.LittleEndian, &_cecf._fg); _ge != nil {
+		return nil, _ge
+	}
+	if _fgd := _c.Write(_gge, _c.LittleEndian, uint16(0)); _fgd != nil {
+		return nil, _fgd
+	}
+	var _ddc error
+	if _dbf := _cecf.Choice; _dbf != nil {
+		if _dbf.CheckBox != nil {
+			_ddc = _dbf.CheckBox.export(_gge)
+		} else if _dbf.TextBox != nil {
+			_ddc = _dbf.TextBox.export(_gge)
+		} else if _dbf.ComboBox != nil {
+			_ddc = _dbf.ComboBox.export(_gge)
+		} else if _dbf.ListBox != nil {
+			_ddc = _dbf.ListBox.export(_gge)
+		} else if _dbf.OptionButton != nil {
+			_ddc = _dbf.OptionButton.export(_gge)
+		} else if _dbf.ToggleButton != nil {
+			_ddc = _dbf.ToggleButton.export(_gge)
+		} else if _dbf.Label != nil {
+			_ddc = _dbf.Label.export(_gge)
+		} else if _dbf.SpinButton != nil {
+			_ddc = _dbf.SpinButton.export(_gge)
+		} else if _dbf.CommandButton != nil {
+			_ddc = _dbf.CommandButton.export(_gge)
+		} else if _dbf.ScrollBar != nil {
+			_ddc = _dbf.ScrollBar.export(_gge)
+		} else {
+			_ddc = _dbf._df.writeTheRest(_gge)
+		}
+	}
+	if _ddc != nil {
+		return nil, _ddc
+	}
+	if _dc := _gge.WriteByteAt(byte(_cecf._fga), 2); _dc != nil {
+		return nil, _dc
+	}
+	if _bc := _gge.WriteByteAt(byte(_cecf._fga>>8), 3); _bc != nil {
+		return nil, _bc
+	}
+	_bfd, _gcde := _fccf.GetEntry("\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073")
+	if _gcde != nil {
+		return nil, _gcde
+	}
+	if _fce := _bfd.SetEntryContent(_gge.Bytes()); _fce != nil {
+		return nil, _fce
+	}
+	return _fccf.Export()
+}
+
+// SetForeColor sets a button text color value from a system palette for a commandButton control.
+func (_cea *CommandButtonControl) SetForeColor(foreColor uint32) {
+	_cea._bcd._cdf = true
+	_cea._ec._ggef = foreColor
+}
+
+// GetHeight returns height of the ScrollBar in HIMETRIC (0.01mm)
+func (_ebca *ScrollBarControl) GetHeight() uint32 { return _ebca._cgaa._bfac }
+
+// GetPosition gets a button position value.
+func (_dfge *ScrollBarControl) GetPosition() int32 { return _dfge._dbfaa._feea }
+
+// GetHeight returns height of the Label in HIMETRIC (0.01mm)
+func (_dcab *LabelControl) GetHeight() uint32 { return _dcab._dgc._dbaa }
+func _agb(_becf *_e.Reader) (*morphDataControl, error) {
+	_bcf := &morphDataControl{}
+	if _bgg := _bcf.readPropMask(_becf); _bgg != nil {
+		return nil, _bgg
+	}
+	if _cega := _bcf.readDataBlock(_becf); _cega != nil {
+		return nil, _cega
+	}
+	if _agde := _bcf.readExtraDataBlock(_becf); _agde != nil {
+		return nil, _agde
+	}
+	if _dgcf := _bcf.readStreamDataMP(_becf, _bcf._dbfa._aadg, _bcf._dbfa._cgag); _dgcf != nil {
+		return nil, _dgcf
+	}
+	switch _bcf._adgb._feg {
+	case _fec, _cgf:
+		if _agfe := _bcf.readColumnInfo(_becf); _agfe != nil {
+			return nil, _agfe
+		}
+		if _abbf := _bcf.readColumnInfoPropMask(_becf); _abbf != nil {
+			return nil, _abbf
+		}
+		if _feda := _bcf.readColumnInfoDataBlock(_becf); _feda != nil {
+			return nil, _feda
+		}
+	}
+	if _adfc := _bcf.readTheRest(_becf); _adfc != nil {
+		return nil, _adfc
+	}
+	return _bcf, nil
+}
+func (_feeb *morphDataControl) readColumnInfoPropMask(_dbge *_e.Reader) error { return nil }
+
+const _fec = 2
+
+func (_ead *ImageControl) readPropMask(_egdc *_e.Reader) error {
+	var _gfb uint32
+	if _egcg := _c.Read(_egdc, _c.LittleEndian, &_gfb); _egcg != nil {
+		return _egcg
+	}
+	_ead._ggb = &imagePropMask{}
+	_gfb >>= 2
+	_ead._ggb._gce, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._abfb, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._gbac, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._gcdb, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._efb, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._fdc, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._eee, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._dbe, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._aed, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._fded, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._gfc, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._ada, _gfb = _e.PopRightUI32(_gfb)
+	_ead._ggb._bbe, _gfb = _e.PopRightUI32(_gfb)
+	return nil
+}
+
+type spinButtonExtraDataBlock struct {
+	_cedc uint32
+	_aeaa uint32
+}
+
+func (_afbb *LabelControl) writeExtraDataBlock(_bfag *_e.Writer) error {
+	if _afbb._bfg._edaf > 0 {
+		if _ecf := _bfag.WriteStringProperty(_afbb._dgc._edd); _ecf != nil {
+			return _ecf
+		}
+	}
+	if _afbb._cgd._ceef {
+		_ebgbg := uint64(_afbb._dgc._fgef)<<32 | uint64(_afbb._dgc._dbaa)
+		if _fdfg := _bfag.WritePropertyNoAlign(_ebgbg); _fdfg != nil {
+			return _fdfg
+		}
+	}
+	return nil
+}
+func (_eaff *LabelControl) writePropMask(_cfgad *_e.Writer) error {
+	_fdg := uint32(0)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._eda)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._cfdea)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._abfc)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._eeb)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._aaaf)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._ceef)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._dga)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._ggc)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._ddb)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._faaf)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._gfdb)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._adc)
+	_fdg = _e.PushLeftUI32(_fdg, _eaff._cgd._fbe)
+	_fdg >>= 19
+	return _c.Write(_cfgad, _c.LittleEndian, _fdg)
+}
+
+type scrollBarExtraDataBlock struct {
+	_cdbag uint32
+	_bfac  uint32
+}
+
+// SetBackColor sets a button text color value from a system palette for a label control.
+func (_ecg *LabelControl) SetBackColor(backColor uint32) {
+	_ecg._cgd._cfdea = true
+	_ecg._bfg._fgcf = backColor
+}
+
+// TextBoxDataControl is a representation of a text box ActiveX form.
+type TextBoxDataControl struct{ *morphDataControlStringValue }
+
+// CommandButtonControl is a representation of a commandButton ActiveX form.
+type CommandButtonControl struct {
+	controlBase
+	_bcd *commandButtonPropMask
+	_ec  *commandButtonDataBlock
+	_bfc *commandButtonExtraDataBlock
+	_fee *streamData
+}
+
+// GetWidth returns width of the CommandButton in HIMETRIC (0.01mm)
+func (_aaag *CommandButtonControl) GetWidth() uint32 { return _aaag._bfc._dgf }
+
+type commandButtonPropMask struct {
+	_cdf  bool
+	_cb   bool
+	_gdg  bool
+	_dfd  bool
+	_gdde bool
+	_gec  bool
+	_ege  bool
+	_afa  bool
+	_dcd  bool
+	_cfg  bool
+	_bde  bool
+}
+
+// ToggleButtonDataControl is a representation of a toggle button ActiveX form.
+type ToggleButtonDataControl struct{ *morphDataControlBoolValue }
+type morphDataColumnInfoPropMask struct{}
+
+// GetMax gets a button max value.
+func (_dbbc *ScrollBarControl) GetMax() int32 { return _dbbc._dbfaa._dcca }
+func (_eef *CommandButtonControl) writePropMask(_fgc *_e.Writer) error {
+	_gcf := uint32(0)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._cdf)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._cb)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._gdg)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._dfd)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._gdde)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._gec)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._ege)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._afa)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._dcd)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._cfg)
+	_gcf = _e.PushLeftUI32(_gcf, _eef._bcd._bde)
+	_gcf >>= 21
+	return _c.Write(_fgc, _c.LittleEndian, _gcf)
+}
+
+type morphDataControl struct {
+	controlBase
+	_dbfa *morphDataPropMask
+	_adgb *morphDataDataBlock
+	_cfe  *morphDataExtraDataBlock
+	_gfgc *streamData
+	_aegc *morphDataColumnInfo
+	_dge  *morphDataColumnInfoPropMask
+	_dfg  *morphDataColumnInfoDataBlock
+}
+
+func (_cfced *ScrollBarControl) readExtraDataBlock(_adfe *_e.Reader) error {
+	_cfced._cgaa = &scrollBarExtraDataBlock{}
+	if _cfced._gbea._bfae {
+		var _dbce uint64
+		if _bcfad := _adfe.ReadPairProperty(&_dbce); _bcfad != nil {
+			return _bcfad
+		}
+		_cfced._cgaa._bfac = uint32(_dbce)
+		_cfced._cgaa._cdbag = uint32(_dbce >> 32)
+	}
+	return nil
+}
+
+const _gaga = 1
+
+func (_cbb *ScrollBarControl) export(_gegb *_e.Writer) error {
+	if _eecb := _cbb.writePropMask(_gegb); _eecb != nil {
+		return _eecb
+	}
+	if _ggfa := _cbb.writeDataBlock(_gegb); _ggfa != nil {
+		return _ggfa
+	}
+	if _fbaa := _cbb.writeExtraDataBlock(_gegb); _fbaa != nil {
+		return _fbaa
+	}
+	_cbb._gffb = uint16(_gegb.Len() - 4)
+	if _becd := _cbb.writeStreamDataM(_gegb); _becd != nil {
+		return _becd
+	}
+	return _cbb.writeTheRest(_gegb)
+}
+func (_bccc *controlBase) getMouseIconBytes() []byte { return _bccc._fff._gab.getStdPictureBytes() }
+func _bdc(_gd *_gc.Reader) (string, error) {
+	_dcc, _ac := _gd.GetEntry("\u0043o\u006d\u0070\u004f\u0062\u006a")
+	if _ac != nil {
+		return "", _ac
+	}
+	_gdd := make([]byte, _dcc.Size)
+	_, _ac = _dcc.Read(_gdd)
+	if _ac != nil {
+		return "", _ac
+	}
+	_ff := _f.Split(_gdd, []byte("\u002e"))
+	if len(_ff) < 2 {
+		return "", _db.New("\u0055\u006e\u006bn\u006f\u0077\u006e\u0020\u0066\u006f\u0072\u006d")
+	}
+	return string(_ff[len(_ff)-2]), nil
+}
+
+// SetWidth sets width of the morphDataControl in HIMETRIC (0.01mm)
+func (_gdb *morphDataControl) SetWidth(width uint32) { _gdb._dbfa._egec = true; _gdb._cfe._aff = width }
+
+// SetHeight sets height of the CommandButton in HIMETRIC (0.01mm)
+func (_gafb *CommandButtonControl) SetHeight(height uint32) {
+	_gafb._bcd._gec = true
+	_gafb._bfc._edb = height
+}
+
+// SetWidth sets width of the SpinButton in HIMETRIC (0.01mm)
+func (_agbg *SpinButtonControl) SetWidth(width uint32) {
+	_agbg._gagc._abfbg = true
+	_agbg._ddec._cedc = width
+}
+
+type labelDataBlock struct {
+	_bee   uint32
+	_fgcf  uint32
+	_bff   uint32
+	_edaf  uint32
+	_ceg   bool
+	_acb   uint32
+	_ceaa  uint8
+	_ced   uint32
+	_fafb  uint16
+	_ega   uint16
+	_bae   uint16
+	_ggebf rune
+	_fgb   uint16
+}
+
+// SetCaption sets a caption string for a morph control.
+func (_daeg *morphDataControl) SetCaption(caption string) {
+	if _daeg._eeff {
+		_daeg._dbfa._bdgg = true
+		_daeg._adgb._adae = uint32(len(caption))
+		_daeg._cfe._efd = caption
+	}
+}
+func _acdc(_beafg *_e.Reader) (*SpinButtonControl, error) {
+	_baee := &SpinButtonControl{}
+	if _bccg := _baee.readPropMask(_beafg); _bccg != nil {
+		return nil, _bccg
+	}
+	if _gbdbf := _baee.readDataBlock(_beafg); _gbdbf != nil {
+		return nil, _gbdbf
+	}
+	if _dfde := _baee.readExtraDataBlock(_beafg); _dfde != nil {
+		return nil, _dfde
+	}
+	if _bdcc := _baee.readStreamDataM(_beafg, _baee._gagc._edgd); _bdcc != nil {
+		return nil, _bdcc
+	}
+	if _gbfc := _baee.readTheRest(_beafg); _gbfc != nil {
+		return nil, _gbfc
+	}
+	return _baee, nil
+}
+
+type scrollBarDataBlock struct {
+	_aacf  uint32
+	_bggd  uint32
+	_ceca  uint32
+	_cfagd uint8
+	_ebdd  int32
+	_dcca  int32
+	_feea  int32
+	_ccc   int32
+	_gafab int32
+	_fagc  int32
+	_gfeb  int32
+	_gggdb uint32
+	_ddabe uint32
+	_egg   uint32
+	_deab  uint16
+}
+
+// SetPosition sets a button position value.
+func (_aaaff *SpinButtonControl) SetPosition(position int32) {
+	_aaaff._gagc._fbec = true
+	_aaaff._dgag._cdfa = position
+}
+
+// SetForeColor sets a button text color value from a system palette for a label control.
+func (_fbbf *LabelControl) SetForeColor(foreColor uint32) {
+	_fbbf._cgd._eda = true
+	_fbbf._bfg._bee = foreColor
+}
+func (_bgd *morphDataControl) writeColumnInfoDataBlock(_agda *_e.Writer) error { return nil }
+
+const (
+	FmPictureSizeModeClip FmPictureSizeMode = iota
+	FmPictureSizeModeStretch
+	_
+	FmPictureSizeModeZoom
+)
+
+func (_fba *CommandButtonControl) readDataBlock(_faa *_e.Reader) error {
+	_fba._ec = &commandButtonDataBlock{}
+	if _fba._bcd._cdf {
+		if _aee := _faa.ReadProperty(&_fba._ec._ggef); _aee != nil {
+			return _aee
+		}
+	}
+	if _fba._bcd._cb {
+		if _ggeb := _faa.ReadProperty(&_fba._ec._daca); _ggeb != nil {
+			return _ggeb
+		}
+	}
+	if _fba._bcd._gdg {
+		if _fbg := _faa.ReadProperty(&_fba._ec._aaagc); _fbg != nil {
+			return _fbg
+		}
+	}
+	if _fba._bcd._dfd {
+		var _dca uint32
+		if _dbb := _faa.ReadProperty(&_dca); _dbb != nil {
+			return _dbb
+		}
+		_fba._ec._fccb, _fba._ec._adf = _be(_dca)
+	}
+	if _fba._bcd._gdde {
+		if _dadc := _faa.ReadProperty(&_fba._ec._bgcd); _dadc != nil {
+			return _dadc
+		}
+	}
+	if _fba._bcd._ege {
+		if _dcae := _faa.ReadProperty(&_fba._ec._ggg); _dcae != nil {
+			return _dcae
+		}
+	}
+	if _fba._bcd._afa {
+		if _geb := _faa.ReadProperty(&_fba._ec._agad); _geb != nil {
+			return _geb
+		}
+	}
+	if _fba._bcd._dcd {
+		if _bbc := _faa.ReadProperty(&_fba._ec._aegb); _bbc != nil {
+			return _bbc
+		}
+	}
+	if _fba._bcd._bde {
+		if _aae := _faa.ReadProperty(&_fba._ec._de); _aae != nil {
+			return _aae
 		}
 	}
 	return nil
 }
 
 // GetValue gets a value from a control which value can be represented as a string.
-func (_cdba *morphDataControlStringValue) GetValue() string { return _cdba.getValueString() }
-
-type spinButtonPropMask struct {
-	_gcbb  bool
-	_baee  bool
-	_gafc  bool
-	_dcdgd bool
-	_fgc   bool
-	_bgec  bool
-	_bfff  bool
-	_eefc  bool
-	_egbc  bool
-	_bfcc  bool
-	_ecce  bool
-	_dgag  bool
-	_ffaf  bool
-	_bafa  bool
-}
-
-func (_cfbfc *SpinButtonControl) writeExtraDataBlock(_fae *_c.Writer) error {
-	if _cfbfc._bfea._dcdgd {
-		_bbged := uint64(_cfbfc._geeb._fgac)<<32 | uint64(_cfbfc._geeb._acdc)
-		if _age := _fae.WritePropertyNoAlign(_bbged); _age != nil {
-			return _age
-		}
-	}
-	return nil
-}
-func (_ccb *ImageControl) readExtraDataBlock(_ebcd *_c.Reader) error {
-	_ccb._fecc = &imageExtraDataBlock{}
-	if _ccb._fad._fbcd {
-		var _ccbb uint64
-		if _eded := _ebcd.ReadPairProperty(&_ccbb); _eded != nil {
-			return _eded
-		}
-		_ccb._fecc._gcdb = uint32(_ccbb)
-		_ccb._fecc._dgcg = uint32(_ccbb >> 32)
-	}
-	return nil
-}
-
-type streamData struct {
-	_gbb *guidAndPicture
-	_ggd *guidAndPicture
-}
-
-func (_egbcb *controlBase) writeStreamDataM(_ccdg *_c.Writer) error {
-	if _egbcb._bef != nil {
-		if _egbcb._bef._gbb != nil {
-			if _dcffb := _egbcb._bef._gbb.export(_ccdg); _dcffb != nil {
-				return _dcffb
-			}
-		}
-	}
-	return nil
-}
-
-// GetWidth returns width of the ScrollBar in HIMETRIC (0.01mm)
-func (_dcbcb *ScrollBarControl) GetWidth() uint32 { return _dcbcb._ggc._ddgd }
-func (_fcdg *morphDataControl) writeExtraDataBlock(_gafe *_c.Writer) error {
-	if _fcdg._ceeg._bfce {
-		_eegea := uint64(_fcdg._bcgg._efcde)<<32 | uint64(_fcdg._bcgg._cfbb)
-		if _afeg := _gafe.WritePropertyNoAlign(_eegea); _afeg != nil {
-			return _afeg
-		}
-	}
-	if _fcdg._gba._cfbf > 0 {
-		if _bfeb := _gafe.WriteStringProperty(_fcdg._bcgg._ada); _bfeb != nil {
-			return _bfeb
-		}
-	}
-	if _fcdg._gba._fcab > 0 {
-		if _edge := _gafe.WriteStringProperty(_fcdg._bcgg._gbad); _edge != nil {
-			return _edge
-		}
-	}
-	if _fcdg._gba._cde > 0 {
-		if _eabg := _gafe.WriteStringProperty(_fcdg._bcgg._gded); _eabg != nil {
-			return _eabg
-		}
-	}
-	return nil
-}
-
-type morphDataDataBlock struct {
-	_bbge uint32
-	_fegf uint32
-	_cbb  uint32
-	_aebg uint32
-	_agdc byte
-	_bgb  byte
-	_cff  byte
-	_eeca byte
-	_fdcb rune
-	_fgdc uint32
-	_eedg uint16
-	_daae int16
-	_gafb int16
-	_fcfc uint16
-	_aggb uint16
-	_dfda uint8
-	_cgad uint8
-	_cafa uint8
-	_abc  uint8
-	_adcb uint8
-	_cfbf uint32
-	_faff bool
-	_fcab uint32
-	_dbcd bool
-	_gecc uint32
-	_baaf uint32
-	_fgf  uint32
-	_dgfb uint16
-	_acfg uint16
-	_dfaf rune
-	_cde  uint32
-	_deg  bool
-}
-
-func (_dcd *ImageControl) writeExtraDataBlock(_aaa *_c.Writer) error {
-	if _dcd._fad._fbcd {
-		_effg := uint64(_dcd._fecc._dgcg)<<32 | uint64(_dcd._fecc._gcdb)
-		if _ged := _aaa.WritePropertyNoAlign(_effg); _ged != nil {
-			return _ged
-		}
-	}
-	return nil
-}
-
-// GetWidth returns width of the Label in HIMETRIC (0.01mm)
-func (_ffgf *LabelControl) GetWidth() uint32 { return _ffgf._eefb._gbfb }
-func (_eda *ImageControl) export(_acf *_c.Writer) error {
-	if _eff := _eda.writePropMask(_acf); _eff != nil {
-		return _eff
-	}
-	if _beba := _eda.writeDataBlock(_acf); _beba != nil {
-		return _beba
-	}
-	if _gdd := _eda.writeExtraDataBlock(_acf); _gdd != nil {
-		return _gdd
-	}
-	_eda._edcb = uint16(_acf.Len() - 4)
-	if _aaefe := _eda.writeStreamDataPM(_acf); _aaefe != nil {
-		return _aaefe
-	}
-	return _eda.writeTheRest(_acf)
-}
-
-// SetPosition sets a button position value.
-func (_eedgg *ScrollBarControl) SetPosition(position int32) {
-	_eedgg._cdbg._bgdc = true
-	_eedgg._adbc._dfbc = position
-}
-func (_ccad *morphDataControl) writeColumnInfo(_baga *_c.Writer) error { return nil }
-
-// SetMin sets a button min value.
-func (_gdcc *ScrollBarControl) SetMin(min int32) { _gdcc._cdbg._ffab = true; _gdcc._adbc._bfae = min }
-func (_faa *morphDataControl) writeDataBlock(_bgee *_c.Writer) error {
-	if _faa._ceeg._bbf {
-		if _cadeg := _bgee.WriteProperty(_faa._gba._bbge); _cadeg != nil {
-			return _cadeg
-		}
-	}
-	if _faa._ceeg._fea {
-		if _fcdf := _bgee.WriteProperty(_faa._gba._fegf); _fcdf != nil {
-			return _fcdf
-		}
-	}
-	if _faa._ceeg._efbc {
-		if _agb := _bgee.WriteProperty(_faa._gba._cbb); _agb != nil {
-			return _agb
-		}
-	}
-	if _faa._ceeg._gcb {
-		if _fgaa := _bgee.WriteProperty(_faa._gba._aebg); _fgaa != nil {
-			return _fgaa
-		}
-	}
-	if _faa._ceeg._gee {
-		if _cdc := _bgee.WriteProperty(_faa._gba._agdc); _cdc != nil {
-			return _cdc
-		}
-	}
-	if _faa._ceeg._ggf {
-		if _gebd := _bgee.WriteProperty(_faa._gba._bgb); _gebd != nil {
-			return _gebd
-		}
-	}
-	if _faa._ceeg._aecb {
-		if _bfd := _bgee.WriteProperty(_faa._gba._cff); _bfd != nil {
-			return _bfd
-		}
-	}
-	if _faa._ceeg._adfdc {
-		if _cbbf := _bgee.WriteProperty(_faa._gba._eeca); _cbbf != nil {
-			return _cbbf
-		}
-	}
-	if _faa._ceeg._eefga {
-		if _cgf := _bgee.WriteProperty(_faa._gba._fdcb); _cgf != nil {
-			return _cgf
-		}
-	}
-	if _faa._ceeg._gfc {
-		if _dbdd := _bgee.WriteProperty(_faa._gba._fgdc); _dbdd != nil {
-			return _dbdd
-		}
-	}
-	if _faa._ceeg._bgd {
-		if _fgaab := _bgee.WriteProperty(_faa._gba._eedg); _fgaab != nil {
-			return _fgaab
-		}
-	}
-	if _faa._ceeg._ceed {
-		if _fadd := _bgee.WriteProperty(_faa._gba._daae); _fadd != nil {
-			return _fadd
-		}
-	}
-	if _faa._ceeg._gcaef {
-		if _facb := _bgee.WriteProperty(_faa._gba._gafb); _facb != nil {
-			return _facb
-		}
-	}
-	if _faa._ceeg._dfeg {
-		if _gbec := _bgee.WriteProperty(_faa._gba._fcfc); _gbec != nil {
-			return _gbec
-		}
-	}
-	if _faa._ceeg._gdab {
-		if _fgfe := _bgee.WriteProperty(_faa._gba._aggb); _fgfe != nil {
-			return _fgfe
-		}
-	}
-	if _faa._ceeg._eaba {
-		if _fceg := _bgee.WriteProperty(_faa._gba._dfda); _fceg != nil {
-			return _fceg
-		}
-	}
-	if _faa._ceeg._cab {
-		if _cfbc := _bgee.WriteProperty(_faa._gba._cgad); _cfbc != nil {
-			return _cfbc
-		}
-	}
-	if _faa._ceeg._bede {
-		if _bfef := _bgee.WriteProperty(_faa._gba._cafa); _bfef != nil {
-			return _bfef
-		}
-	}
-	if _faa._ceeg._aea {
-		if _cgcc := _bgee.WriteProperty(_faa._gba._abc); _cgcc != nil {
-			return _cgcc
-		}
-	}
-	if _faa._ceeg._ededb {
-		if _aeaa := _bgee.WriteProperty(_faa._gba._adcb); _aeaa != nil {
-			return _aeaa
-		}
-	}
-	if _faa._ceeg._dfac {
-		_afd := _fdf(_faa._gba._cfbf, _faa._gba._faff)
-		if _aeca := _bgee.WriteProperty(_afd); _aeca != nil {
-			return _aeca
-		}
-	}
-	if _faa._ceeg._ggfg {
-		_dfbf := _fdf(_faa._gba._fcab, _faa._gba._dbcd)
-		if _cgacb := _bgee.WriteProperty(_dfbf); _cgacb != nil {
-			return _cgacb
-		}
-	}
-	if _faa._ceeg._bgg {
-		if _efbb := _bgee.WriteProperty(_faa._gba._gecc); _efbb != nil {
-			return _efbb
-		}
-	}
-	if _faa._ceeg._dae {
-		if _eca := _bgee.WriteProperty(_faa._gba._baaf); _eca != nil {
-			return _eca
-		}
-	}
-	if _faa._ceeg._faf {
-		if _cfed := _bgee.WriteProperty(_faa._gba._fgf); _cfed != nil {
-			return _cfed
-		}
-	}
-	if _faa._ceeg._ebef {
-		if _ceaab := _bgee.WriteProperty(_faa._gba._dgfb); _ceaab != nil {
-			return _ceaab
-		}
-	}
-	if _faa._ceeg._gdcbb {
-		if _cdab := _bgee.WriteProperty(_faa._gba._acfg); _cdab != nil {
-			return _cdab
-		}
-	}
-	if _faa._ceeg._acdgbg {
-		if _eaae := _bgee.WriteProperty(_faa._gba._dfaf); _eaae != nil {
-			return _eaae
-		}
-	}
-	if _faa._ceeg._beae {
-		_dcfgc := _fdf(_faa._gba._cde, _faa._gba._deg)
-		if _gdae := _bgee.WriteProperty(_dcfgc); _gdae != nil {
-			return _gdae
-		}
-	}
-	return _bgee.AlignLength(4)
-}
-func (_dgf *controlBase) writeTheRest(_dbe *_c.Writer) error {
-	_, _fdg := _dbe.Write(_dgf._gaeg)
-	return _fdg
-}
-
-type imageDataBlock struct {
-	_abag uint32
-	_cfg  uint32
-	_aega byte
-	_dfe  uint8
-	_cbd  byte
-	_dba  byte
-	_bgca uint16
-	_ccd  byte
-	_dbae uint32
-	_ffg  uint16
-}
-
-// SetMin sets a button min value.
-func (_bffc *SpinButtonControl) SetMin(min int32)                    { _bffc._bfea._fgc = true; _bffc._bdca._fbeb = min }
-func (_fcfb *morphDataControl) readColumnInfo(_dfg *_c.Reader) error { return nil }
-
-// SetCaption sets a caption string for a morph control.
-func (_aabe *morphDataControl) SetCaption(caption string) {
-	if _aabe._eecg {
-		_aabe._ceeg._ggfg = true
-		_aabe._gba._fcab = uint32(len(caption))
-		_aabe._bcgg._gbad = caption
-	}
-}
-func (_ggcc *controlBase) writeStreamDataMP(_dcgc *_c.Writer) error {
-	if _ggcc._bef != nil {
-		if _ggcc._bef._gbb != nil {
-			if _gebg := _ggcc._bef._gbb.export(_dcgc); _gebg != nil {
-				return _gebg
-			}
-		}
-		if _ggcc._bef._ggd != nil {
-			if _bcbf := _ggcc._bef._ggd.export(_dcgc); _bcbf != nil {
-				return _bcbf
-			}
-		}
-	}
-	return nil
-}
-func (_cdf *ImageControl) readDataBlock(_dag *_c.Reader) error {
-	_cdf._dcf = &imageDataBlock{}
-	if _cdf._fad._cad {
-		if _efc := _dag.ReadProperty(&_cdf._dcf._abag); _efc != nil {
-			return _efc
-		}
-	}
-	if _cdf._fad._edf {
-		if _dcfg := _dag.ReadProperty(&_cdf._dcf._cfg); _dcfg != nil {
-			return _dcfg
-		}
-	}
-	if _cdf._fad._cd {
-		if _cgag := _dag.ReadProperty(&_cdf._dcf._aega); _cgag != nil {
-			return _cgag
-		}
-	}
-	if _cdf._fad._eaa {
-		if _aag := _dag.ReadProperty(&_cdf._dcf._dfe); _aag != nil {
-			return _aag
-		}
-	}
-	if _cdf._fad._befc {
-		if _eced := _dag.ReadProperty(&_cdf._dcf._cbd); _eced != nil {
-			return _eced
-		}
-	}
-	if _cdf._fad._gcda {
-		if _cfgd := _dag.ReadProperty(&_cdf._dcf._dba); _cfgd != nil {
-			return _cfgd
-		}
-	}
-	if _cdf._fad._fcfd {
-		if _baad := _dag.ReadProperty(&_cdf._dcf._bgca); _baad != nil {
-			return _baad
-		}
-	}
-	if _cdf._fad._abdg {
-		if _afef := _dag.ReadProperty(&_cdf._dcf._ccd); _afef != nil {
-			return _afef
-		}
-	}
-	if _cdf._fad._bcce {
-		if _gaf := _dag.ReadProperty(&_cdf._dcf._dbae); _gaf != nil {
-			return _gaf
-		}
-	}
-	if _cdf._fad._eeea {
-		if _dbfg := _dag.ReadProperty(&_cdf._dcf._ffg); _dbfg != nil {
-			return _dbfg
-		}
-	}
-	return nil
-}
-
-// GetHeight returns height of the Label in HIMETRIC (0.01mm)
-func (_gaegf *LabelControl) GetHeight() uint32 { return _gaegf._eefb._fada }
-func _fdf(_ea uint32, _agg bool) uint32 {
-	if _ea == 0 {
-		return 0
-	}
-	if _agg {
-		_ea |= 1 << 31
-	}
-	return _ea
-}
-
-// GetWidth returns width of the CommandButton in HIMETRIC (0.01mm)
-func (_af *CommandButtonControl) GetWidth() uint32 { return _af._bga._fda }
-
-// SetHeight sets height of the SpinButton in HIMETRIC (0.01mm)
-func (_cabd *SpinButtonControl) SetHeight(height uint32) {
-	_cabd._bfea._dcdgd = true
-	_cabd._geeb._acdc = height
-}
-
-// SetForeColor sets a button text color value from a system palette for a scrollBar control.
-func (_adbf *ScrollBarControl) SetForeColor(foreColor uint32) {
-	_adbf._cdbg._fafg = true
-	_adbf._adbc._baafd = foreColor
-}
-
-// ListBoxDataControl is a representation of a list box ActiveX form.
-type ListBoxDataControl struct{ *morphDataControlStringValue }
-type scrollBarExtraDataBlock struct {
-	_ddgd uint32
-	_edgb uint32
-}
-
-// CommandButtonControl is a representation of a commandButton ActiveX form.
-type CommandButtonControl struct {
-	controlBase
-	_ead *commandButtonPropMask
-	_cf  *commandButtonDataBlock
-	_bga *commandButtonExtraDataBlock
-	_eee *streamData
-}
-
-func _gd(_ffd uint32) (bool, uint32) {
-	if _ffd == 0 {
-		return false, 0
-	}
-	_bcb := _ffd >= 1<<31
-	if _bcb {
-		_ffd -= 1 << 31
-	}
-	return _bcb, _ffd
-}
-func (_ebg *controlBase) getMouseIconBytes() []byte { return _ebg._bef._gbb.getStdPictureBytes() }
-
-// ExportToByteArray makes a byte array from a control as it is stored in .bin files.
-func (_fbe *Control) ExportToByteArray() ([]byte, error) {
-	_gg, _ecd := _g.Open(_fbe._gc)
-	if _ecd != nil {
-		return nil, _ecd
-	}
-	defer _gg.Close()
-	_dfd, _ecd := _ba.New(_gg)
-	if _ecd != nil {
-		return nil, _ecd
-	}
-	_eef := _c.NewWriter()
-	if _eec := _e.Write(_eef, _e.LittleEndian, &_fbe._a); _eec != nil {
-		return nil, _eec
-	}
-	if _dc := _e.Write(_eef, _e.LittleEndian, &_fbe._ge); _dc != nil {
-		return nil, _dc
-	}
-	if _bge := _e.Write(_eef, _e.LittleEndian, uint16(0)); _bge != nil {
-		return nil, _bge
-	}
-	var _bbe error
-	if _bdb := _fbe.Choice; _bdb != nil {
-		if _bdb.CheckBox != nil {
-			_bbe = _bdb.CheckBox.export(_eef)
-		} else if _bdb.TextBox != nil {
-			_bbe = _bdb.TextBox.export(_eef)
-		} else if _bdb.ComboBox != nil {
-			_bbe = _bdb.ComboBox.export(_eef)
-		} else if _bdb.ListBox != nil {
-			_bbe = _bdb.ListBox.export(_eef)
-		} else if _bdb.OptionButton != nil {
-			_bbe = _bdb.OptionButton.export(_eef)
-		} else if _bdb.ToggleButton != nil {
-			_bbe = _bdb.ToggleButton.export(_eef)
-		} else if _bdb.Label != nil {
-			_bbe = _bdb.Label.export(_eef)
-		} else if _bdb.SpinButton != nil {
-			_bbe = _bdb.SpinButton.export(_eef)
-		} else if _bdb.CommandButton != nil {
-			_bbe = _bdb.CommandButton.export(_eef)
-		} else if _bdb.ScrollBar != nil {
-			_bbe = _bdb.ScrollBar.export(_eef)
-		} else {
-			_bbe = _bdb._fc.writeTheRest(_eef)
-		}
-	}
-	if _bbe != nil {
-		return nil, _bbe
-	}
-	if _cae := _eef.WriteByteAt(byte(_fbe._fb), 2); _cae != nil {
-		return nil, _cae
-	}
-	if _ecb := _eef.WriteByteAt(byte(_fbe._fb>>8), 3); _ecb != nil {
-		return nil, _ecb
-	}
-	_dg, _ecd := _dfd.GetEntry("\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073")
-	if _ecd != nil {
-		return nil, _ecd
-	}
-	if _fd := _dg.SetEntryContent(_eef.Bytes()); _fd != nil {
-		return nil, _fd
-	}
-	return _dfd.Export()
-}
-
-type morphDataControl struct {
-	controlBase
-	_ceeg *morphDataPropMask
-	_gba  *morphDataDataBlock
-	_bcgg *morphDataExtraDataBlock
-	_efb  *streamData
-	_agab *morphDataColumnInfo
-	_cade *morphDataColumnInfoPropMask
-	_geb  *morphDataColumnInfoDataBlock
-}
-
-func (_dcec *morphDataControl) writeColumnInfoDataBlock(_cdae *_c.Writer) error { return nil }
-func (_eedf *ScrollBarControl) readDataBlock(_eebae *_c.Reader) error {
-	_eedf._adbc = &scrollBarDataBlock{}
-	if _eedf._cdbg._fafg {
-		if _bceg := _eebae.ReadProperty(&_eedf._adbc._baafd); _bceg != nil {
-			return _bceg
-		}
-	}
-	if _eedf._cdbg._abbaa {
-		if _eceg := _eebae.ReadProperty(&_eedf._adbc._bgbe); _eceg != nil {
-			return _eceg
-		}
-	}
-	if _eedf._cdbg._ggaf {
-		if _effac := _eebae.ReadProperty(&_eedf._adbc._aadg); _effac != nil {
-			return _effac
-		}
-	}
-	if _eedf._cdbg._bdeg {
-		if _fgee := _eebae.ReadProperty(&_eedf._adbc._bgcab); _fgee != nil {
-			return _fgee
-		}
-	}
-	if _eedf._cdbg._ffab {
-		if _bba := _eebae.ReadProperty(&_eedf._adbc._bfae); _bba != nil {
-			return _bba
-		}
-	}
-	if _eedf._cdbg._fff {
-		if _addba := _eebae.ReadProperty(&_eedf._adbc._ecab); _addba != nil {
-			return _addba
-		}
-	}
-	if _eedf._cdbg._bgdc {
-		if _aaea := _eebae.ReadProperty(&_eedf._adbc._dfbc); _aaea != nil {
-			return _aaea
-		}
-	}
-	if _eedf._cdbg._aaecf {
-		if _bcdg := _eebae.ReadProperty(&_eedf._adbc._ffbb); _bcdg != nil {
-			return _bcdg
-		}
-	}
-	if _eedf._cdbg._cbcc {
-		if _fgag := _eebae.ReadProperty(&_eedf._adbc._fgec); _fgag != nil {
-			return _fgag
-		}
-	}
-	if _eedf._cdbg._bgcd {
-		if _bgbf := _eebae.ReadProperty(&_eedf._adbc._cbcd); _bgbf != nil {
-			return _bgbf
-		}
-	}
-	if _eedf._cdbg._gbd {
-		if _cabg := _eebae.ReadProperty(&_eedf._adbc._debd); _cabg != nil {
-			return _cabg
-		}
-	}
-	if _eedf._cdbg._dca {
-		if _gdff := _eebae.ReadProperty(&_eedf._adbc._bafeb); _gdff != nil {
-			return _gdff
-		}
-	}
-	if _eedf._cdbg._cgbd {
-		if _bec := _eebae.ReadProperty(&_eedf._adbc._dcc); _bec != nil {
-			return _bec
-		}
-	}
-	if _eedf._cdbg._ddg {
-		if _aafg := _eebae.ReadProperty(&_eedf._adbc._ecg); _aafg != nil {
-			return _aafg
-		}
-	}
-	if _eedf._cdbg._dfgf {
-		if _ceef := _eebae.ReadProperty(&_eedf._adbc._fee); _ceef != nil {
-			return _ceef
-		}
-	}
-	return nil
-}
-func (_eedb *ScrollBarControl) writeExtraDataBlock(_cbf *_c.Writer) error {
-	if _eedb._cdbg._befb {
-		_fcda := uint64(_eedb._ggc._ddgd)<<32 | uint64(_eedb._ggc._edgb)
-		if _gddc := _cbf.WritePropertyNoAlign(_fcda); _gddc != nil {
-			return _gddc
-		}
-	}
-	return nil
-}
-func (_fdc *morphDataControl) readPropMask(_fdce *_c.Reader) error {
-	var _ffc uint64
-	if _gceb := _e.Read(_fdce, _e.LittleEndian, &_ffc); _gceb != nil {
-		return _gceb
-	}
-	_fdc._ceeg = &morphDataPropMask{}
-	_fdc._ceeg._bbf, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._fea, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._efbc, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gcb, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gee, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._ggf, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._aecb, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._adfdc, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._bfce, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._eefga, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gfc, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._bgd, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._ceed, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gcaef, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._dfeg, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gdab, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._eaba, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._cab, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._bede, _ffc = _c.PopRightUI64(_ffc)
-	_ffc >>= 1
-	_fdc._ceeg._aea, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._ededb, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._dfac, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._ggfg, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._bgg, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._dae, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._faf, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._ebef, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._gdcbb, _ffc = _c.PopRightUI64(_ffc)
-	_fdc._ceeg._acdgbg, _ffc = _c.PopRightUI64(_ffc)
-	_ffc >>= 1
-	_ffc >>= 1
-	_fdc._ceeg._beae, _ffc = _c.PopRightUI64(_ffc)
-	return nil
-}
-func (_cfedd *SpinButtonControl) readDataBlock(_beaf *_c.Reader) error {
-	_cfedd._bdca = &spinButtonDataBlock{}
-	if _cfedd._bfea._gcbb {
-		if _ecaa := _beaf.ReadProperty(&_cfedd._bdca._fgegd); _ecaa != nil {
-			return _ecaa
-		}
-	}
-	if _cfedd._bfea._baee {
-		if _afg := _beaf.ReadProperty(&_cfedd._bdca._acfed); _afg != nil {
-			return _afg
-		}
-	}
-	if _cfedd._bfea._gafc {
-		if _cfbcf := _beaf.ReadProperty(&_cfedd._bdca._dad); _cfbcf != nil {
-			return _cfbcf
-		}
-	}
-	if _cfedd._bfea._fgc {
-		if _gbde := _beaf.ReadProperty(&_cfedd._bdca._fbeb); _gbde != nil {
-			return _gbde
-		}
-	}
-	if _cfedd._bfea._bgec {
-		if _eeaf := _beaf.ReadProperty(&_cfedd._bdca._ccab); _eeaf != nil {
-			return _eeaf
-		}
-	}
-	if _cfedd._bfea._bfff {
-		if _bcbg := _beaf.ReadProperty(&_cfedd._bdca._gdfe); _bcbg != nil {
-			return _bcbg
-		}
-	}
-	if _cfedd._bfea._eefc {
-		if _dfdc := _beaf.ReadProperty(&_cfedd._bdca._ffabe); _dfdc != nil {
-			return _dfdc
-		}
-	}
-	if _cfedd._bfea._egbc {
-		if _fdbd := _beaf.ReadProperty(&_cfedd._bdca._acbc); _fdbd != nil {
-			return _fdbd
-		}
-	}
-	if _cfedd._bfea._bfcc {
-		if _fdeb := _beaf.ReadProperty(&_cfedd._bdca._gcbc); _fdeb != nil {
-			return _fdeb
-		}
-	}
-	if _cfedd._bfea._ecce {
-		if _beca := _beaf.ReadProperty(&_cfedd._bdca._fadc); _beca != nil {
-			return _beca
-		}
-	}
-	if _cfedd._bfea._dgag {
-		if _edb := _beaf.ReadProperty(&_cfedd._bdca._gbcbc); _edb != nil {
-			return _edb
-		}
-	}
-	if _cfedd._bfea._ffaf {
-		if _ceedg := _beaf.ReadProperty(&_cfedd._bdca._bbfc); _ceedg != nil {
-			return _ceedg
-		}
-	}
-	if _cfedd._bfea._bafa {
-		if _cefe := _beaf.ReadProperty(&_cfedd._bdca._gcaa); _cefe != nil {
-			return _cefe
-		}
-	}
-	return nil
-}
-
-type controlBase struct {
-	_edcb uint16
-	_eecg bool
-	_bef  *streamData
-	_gaeg []byte
-}
-
-func (_ecf *CommandButtonControl) readExtraDataBlock(_cbab *_c.Reader) error {
-	_ecf._bga = &commandButtonExtraDataBlock{}
-	if _ecf._cf._dgc > 0 {
-		_ede, _gca := _cbab.ReadStringProperty(_ecf._cf._dgc)
-		if _gca != nil {
-			return _gca
-		}
-		_ecf._bga._ace = _ede
-	}
-	if _ecf._ead._fgb {
-		var _aeg uint64
-		if _fed := _cbab.ReadPairProperty(&_aeg); _fed != nil {
-			return _fed
-		}
-		_ecf._bga._beag = uint32(_aeg)
-		_ecf._bga._fda = uint32(_aeg >> 32)
-	}
-	return nil
-}
-func (_ggafc *controlBase) readStreamDataMP(_ebf *_c.Reader, _bbgf, _eecae bool) error {
-	_ggafc._bef = &streamData{}
-	if _bbgf {
-		_ggafc._bef._gbb = &guidAndPicture{}
-		if _ceafb := _ggafc._bef._gbb.importFromReader(_ebf); _ceafb != nil {
-			return _ceafb
-		}
-	}
-	if _eecae {
-		_ggafc._bef._ggd = &guidAndPicture{}
-		if _dccb := _ggafc._bef._ggd.importFromReader(_ebf); _dccb != nil {
-			return _dccb
+func (_dgaf *morphDataControlStringValue) GetValue() string { return _dgaf.getValueString() }
+func (_fdf *ImageControl) writeExtraDataBlock(_faad *_e.Writer) error {
+	if _fdf._ggb._dbe {
+		_cggg := uint64(_fdf._gcc._eacf)<<32 | uint64(_fdf._gcc._cfabb)
+		if _abc := _faad.WritePropertyNoAlign(_cggg); _abc != nil {
+			return _abc
 		}
 	}
 	return nil
@@ -1317,1403 +1392,153 @@ func (_ggafc *controlBase) readStreamDataMP(_ebf *_c.Reader, _bbgf, _eecae bool)
 
 type morphDataColumnInfoDataBlock struct{}
 
-func (_dec *guidAndPicture) setStdPictureBytes(_agd []byte) {
-	if _agd == nil {
-		return
-	}
-	if _dec._egb == nil {
-		_dec._egb = _caf
-	}
-	if _dec._aed == nil {
-		_dec._aed = &stdPicture{_ddd: _bab}
-	}
-	_dec._aed._fcf = uint32(len(_agd))
-	_dec._aed._fgeg = _fg.NewBuffer(_agd)
+// SetForeColor sets a button text color value from a system palette for a scrollBar control.
+func (_dcag *ScrollBarControl) SetForeColor(foreColor uint32) {
+	_dcag._gbea._gddc = true
+	_dcag._dbfaa._aacf = foreColor
 }
-func (_acd *CommandButtonControl) writeDataBlock(_fbec *_c.Writer) error {
-	if _acd._ead._gda {
-		if _dbf := _fbec.WriteProperty(_acd._cf._gdg); _dbf != nil {
-			return _dbf
+
+// SetMax sets a button max value.
+func (_baaaea *SpinButtonControl) SetMax(max int32) {
+	_baaaea._gagc._fgfd = true
+	_baaaea._dgag._bcg = max
+}
+
+// SetWidth sets width of the ScrollBar in HIMETRIC (0.01mm)
+func (_dade *ScrollBarControl) SetWidth(width uint32) {
+	_dade._gbea._bfae = true
+	_dade._cgaa._cdbag = width
+}
+
+// GetBackColor gets a button text color value for a system palette from a commandButton control.
+func (_bgc *CommandButtonControl) GetBackColor() uint32 { return _bgc._ec._daca }
+
+// GetPosition gets a button position value.
+func (_ddgc *SpinButtonControl) GetPosition() int32 { return _ddgc._dgag._cdfa }
+func (_fecf *ScrollBarControl) readDataBlock(_bagb *_e.Reader) error {
+	_fecf._dbfaa = &scrollBarDataBlock{}
+	if _fecf._gbea._gddc {
+		if _gdbd := _bagb.ReadProperty(&_fecf._dbfaa._aacf); _gdbd != nil {
+			return _gdbd
 		}
 	}
-	if _acd._ead._dfb {
-		if _bca := _fbec.WriteProperty(_acd._cf._egfe); _bca != nil {
-			return _bca
+	if _fecf._gbea._cff {
+		if _dada := _bagb.ReadProperty(&_fecf._dbfaa._bggd); _dada != nil {
+			return _dada
 		}
 	}
-	if _acd._ead._fgg {
-		if _bcfd := _fbec.WriteProperty(_acd._cf._acg); _bcfd != nil {
-			return _bcfd
-		}
-	}
-	if _acd._ead._ebc {
-		_fdbb := _fdf(_acd._cf._dgc, _acd._cf._aba)
-		if _fbg := _fbec.WriteProperty(_fdbb); _fbg != nil {
-			return _fbg
-		}
-	}
-	if _acd._ead._ece {
-		if _gbff := _fbec.WriteProperty(_acd._cf._cgac); _gbff != nil {
-			return _gbff
-		}
-	}
-	if _acd._ead._bcfa {
-		if _caed := _fbec.WriteProperty(_acd._cf._deb); _caed != nil {
-			return _caed
-		}
-	}
-	if _acd._ead._ceb {
-		if _bbb := _fbec.WriteProperty(_acd._cf._gffg); _bbb != nil {
-			return _bbb
-		}
-	}
-	if _acd._ead._gae {
-		if _dbdb := _fbec.WriteProperty(_acd._cf._gbfd); _dbdb != nil {
-			return _dbdb
-		}
-	}
-	if _acd._ead._gfea {
-		if _eba := _fbec.WriteProperty(_acd._cf._bcc); _eba != nil {
+	if _fecf._gbea._ccda {
+		if _eba := _bagb.ReadProperty(&_fecf._dbfaa._ceca); _eba != nil {
 			return _eba
 		}
 	}
-	return _fbec.AlignLength(4)
-}
-
-type spinButtonExtraDataBlock struct {
-	_fgac uint32
-	_acdc uint32
-}
-
-func (_dea *morphDataControl) setValueBool(_debb bool) {
-	_dea._ceeg._dfac = true
-	_dea._gba._cfbf = 1
-	_dea._gba._faff = true
-	_gdbe := "\u0030"
-	if _debb {
-		_gdbe = "\u0031"
-	}
-	_dea._bcgg._ada = _gdbe
-}
-
-type stdPicture struct {
-	_ddd  uint32
-	_fcf  uint32
-	_fgeg *_fg.Buffer
-}
-type morphDataColumnInfo struct{}
-
-func (_egg *morphDataControl) getValueBool() bool {
-	return _egg._ceeg._dfac && _egg._bcgg._ada == "\u0031"
-}
-func (_aaec *controlBase) readTheRest(_ffa *_c.Reader) error {
-	_ggb := _fg.NewBuffer([]byte{})
-	_, _bbbg := _d.Copy(_ggb, _ffa)
-	if _bbbg != nil {
-		return _bbbg
-	}
-	_aaec._gaeg = _ggb.Bytes()
-	return nil
-}
-
-// TextBoxDataControl is a representation of a text box ActiveX form.
-type TextBoxDataControl struct{ *morphDataControlStringValue }
-
-func (_fade *ImageControl) readPropMask(_cfe *_c.Reader) error {
-	var _gbc uint32
-	if _bed := _e.Read(_cfe, _e.LittleEndian, &_gbc); _bed != nil {
-		return _bed
-	}
-	_fade._fad = &imagePropMask{}
-	_gbc >>= 2
-	_fade._fad._bce, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._cad, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._edf, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._cd, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._eaa, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._befc, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._gcda, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._fbcd, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._fcfd, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._abdg, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._befg, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._bcce, _gbc = _c.PopRightUI32(_gbc)
-	_fade._fad._eeea, _gbc = _c.PopRightUI32(_gbc)
-	return nil
-}
-func (_aef *morphDataControl) readDataBlock(_gfcf *_c.Reader) error {
-	_aef._gba = &morphDataDataBlock{}
-	if _aef._ceeg._bbf {
-		if _bgbd := _gfcf.ReadProperty(&_aef._gba._bbge); _bgbd != nil {
-			return _bgbd
+	if _fecf._gbea._gfae {
+		if _bedd := _bagb.ReadProperty(&_fecf._dbfaa._cfagd); _bedd != nil {
+			return _bedd
 		}
 	}
-	if _aef._ceeg._fea {
-		if _dfaa := _gfcf.ReadProperty(&_aef._gba._fegf); _dfaa != nil {
-			return _dfaa
+	if _fecf._gbea._eefc {
+		if _cbaf := _bagb.ReadProperty(&_fecf._dbfaa._ebdd); _cbaf != nil {
+			return _cbaf
 		}
 	}
-	if _aef._ceeg._efbc {
-		if _afca := _gfcf.ReadProperty(&_aef._gba._cbb); _afca != nil {
-			return _afca
+	if _fecf._gbea._ggfe {
+		if _dde := _bagb.ReadProperty(&_fecf._dbfaa._dcca); _dde != nil {
+			return _dde
 		}
 	}
-	if _aef._ceeg._gcb {
-		if _bddfc := _gfcf.ReadProperty(&_aef._gba._aebg); _bddfc != nil {
-			return _bddfc
+	if _fecf._gbea._dddb {
+		if _cdbeb := _bagb.ReadProperty(&_fecf._dbfaa._feea); _cdbeb != nil {
+			return _cdbeb
 		}
 	}
-	if _aef._ceeg._gee {
-		if _agf := _gfcf.ReadProperty(&_aef._gba._agdc); _agf != nil {
-			return _agf
+	if _fecf._gbea._bdd {
+		if _acca := _bagb.ReadProperty(&_fecf._dbfaa._ccc); _acca != nil {
+			return _acca
 		}
 	}
-	if _aef._ceeg._ggf {
-		if _efa := _gfcf.ReadProperty(&_aef._gba._bgb); _efa != nil {
-			return _efa
+	if _fecf._gbea._gbdc {
+		if _efcg := _bagb.ReadProperty(&_fecf._dbfaa._gafab); _efcg != nil {
+			return _efcg
 		}
 	}
-	if _aef._ceeg._aecb {
-		if _gacg := _gfcf.ReadProperty(&_aef._gba._cff); _gacg != nil {
-			return _gacg
+	if _fecf._gbea._cfef {
+		if _cgb := _bagb.ReadProperty(&_fecf._dbfaa._fagc); _cgb != nil {
+			return _cgb
 		}
 	}
-	if _aef._ceeg._adfdc {
-		if _eecad := _gfcf.ReadProperty(&_aef._gba._eeca); _eecad != nil {
-			return _eecad
+	if _fecf._gbea._agg {
+		if _eegg := _bagb.ReadProperty(&_fecf._dbfaa._gfeb); _eegg != nil {
+			return _eegg
 		}
 	}
-	if _aef._ceeg._eefga {
-		if _gcdef := _gfcf.ReadProperty(&_aef._gba._fdcb); _gcdef != nil {
-			return _gcdef
+	if _fecf._gbea._egad {
+		if _fbbc := _bagb.ReadProperty(&_fecf._dbfaa._gggdb); _fbbc != nil {
+			return _fbbc
 		}
 	}
-	if _aef._ceeg._gfc {
-		if _eggd := _gfcf.ReadProperty(&_aef._gba._fgdc); _eggd != nil {
-			return _eggd
+	if _fecf._gbea._dfgf {
+		if _fecb := _bagb.ReadProperty(&_fecf._dbfaa._ddabe); _fecb != nil {
+			return _fecb
 		}
 	}
-	if _aef._ceeg._bgd {
-		if _daaa := _gfcf.ReadProperty(&_aef._gba._eedg); _daaa != nil {
-			return _daaa
+	if _fecf._gbea._cegf {
+		if _ecee := _bagb.ReadProperty(&_fecf._dbfaa._egg); _ecee != nil {
+			return _ecee
 		}
 	}
-	if _aef._ceeg._ceed {
-		if _ccg := _gfcf.ReadProperty(&_aef._gba._daae); _ccg != nil {
-			return _ccg
-		}
-	}
-	if _aef._ceeg._gcaef {
-		if _ffcc := _gfcf.ReadProperty(&_aef._gba._gafb); _ffcc != nil {
-			return _ffcc
-		}
-	}
-	if _aef._ceeg._dfeg {
-		if _caaf := _gfcf.ReadProperty(&_aef._gba._fcfc); _caaf != nil {
-			return _caaf
-		}
-	}
-	if _aef._ceeg._gdab {
-		if _ecef := _gfcf.ReadProperty(&_aef._gba._aggb); _ecef != nil {
-			return _ecef
-		}
-	}
-	if _aef._ceeg._eaba {
-		if _ced := _gfcf.ReadProperty(&_aef._gba._dfda); _ced != nil {
-			return _ced
-		}
-	}
-	if _aef._ceeg._cab {
-		if _dfab := _gfcf.ReadProperty(&_aef._gba._cgad); _dfab != nil {
-			return _dfab
-		}
-	}
-	if _aef._ceeg._bede {
-		if _cbag := _gfcf.ReadProperty(&_aef._gba._cafa); _cbag != nil {
-			return _cbag
-		}
-	}
-	if _aef._ceeg._aea {
-		if _gaeb := _gfcf.ReadProperty(&_aef._gba._abc); _gaeb != nil {
-			return _gaeb
-		}
-	}
-	if _aef._ceeg._ededb {
-		if _dcfa := _gfcf.ReadProperty(&_aef._gba._adcb); _dcfa != nil {
-			return _dcfa
-		}
-	}
-	if _aef._ceeg._dfac {
-		var _cfdf uint32
-		if _eaad := _gfcf.ReadProperty(&_cfdf); _eaad != nil {
-			return _eaad
-		}
-		_aef._gba._faff, _aef._gba._cfbf = _gd(_cfdf)
-	}
-	if _aef._ceeg._ggfg {
-		var _feag uint32
-		if _gdeb := _gfcf.ReadProperty(&_feag); _gdeb != nil {
-			return _gdeb
-		}
-		_aef._gba._dbcd, _aef._gba._fcab = _gd(_feag)
-	}
-	if _aef._ceeg._bgg {
-		if _bafga := _gfcf.ReadProperty(&_aef._gba._gecc); _bafga != nil {
-			return _bafga
-		}
-	}
-	if _aef._ceeg._dae {
-		if _bbfa := _gfcf.ReadProperty(&_aef._gba._baaf); _bbfa != nil {
-			return _bbfa
-		}
-	}
-	if _aef._ceeg._faf {
-		if _egbg := _gfcf.ReadProperty(&_aef._gba._fgf); _egbg != nil {
-			return _egbg
-		}
-	}
-	if _aef._ceeg._ebef {
-		if _ebbb := _gfcf.ReadProperty(&_aef._gba._dgfb); _ebbb != nil {
-			return _ebbb
-		}
-	}
-	if _aef._ceeg._gdcbb {
-		if _fgfg := _gfcf.ReadProperty(&_aef._gba._acfg); _fgfg != nil {
-			return _fgfg
-		}
-	}
-	if _aef._ceeg._acdgbg {
-		if _gad := _gfcf.ReadProperty(&_aef._gba._dfaf); _gad != nil {
-			return _gad
-		}
-	}
-	if _aef._ceeg._beae {
-		var _gdgc uint32
-		if _fga := _gfcf.ReadProperty(&_gdgc); _fga != nil {
-			return _fga
-		}
-		_aef._gba._deg, _aef._gba._cde = _gd(_gdgc)
-	}
-	return nil
-}
-
-type morphDataColumnInfoPropMask struct{}
-
-// GetHeight returns height of the CommandButton in HIMETRIC (0.01mm)
-func (_cbc *CommandButtonControl) GetHeight() uint32 { return _cbc._bga._beag }
-func (_bde *CommandButtonControl) export(_bcg *_c.Writer) error {
-	if _daa := _bde.writePropMask(_bcg); _daa != nil {
-		return _daa
-	}
-	if _dcb := _bde.writeDataBlock(_bcg); _dcb != nil {
-		return _dcb
-	}
-	if _dbd := _bde.writeExtraDataBlock(_bcg); _dbd != nil {
-		return _dbd
-	}
-	_bde._edcb = uint16(_bcg.Len() - 4)
-	if _cc := _bde.writeStreamDataPM(_bcg); _cc != nil {
-		return _cc
-	}
-	return _bde.writeTheRest(_bcg)
-}
-
-// GetCaption gets a caption string from a label control.
-func (_ebe *LabelControl) GetCaption() string { return _ebe._eefb._fag }
-func (_bdc *morphDataControl) setValueString(_eadf string) {
-	_bdc._ceeg._dfac = true
-	_bdc._gba._cfbf = uint32(len(_eadf))
-	_bdc._bcgg._ada = _eadf
-}
-
-// SetHeight sets height of the morphDataControl in HIMETRIC (0.01mm)
-func (_gbcb *morphDataControl) SetHeight(height uint32) {
-	_gbcb._ceeg._bfce = true
-	_gbcb._bcgg._cfbb = height
-}
-
-type scrollBarDataBlock struct {
-	_baafd uint32
-	_bgbe  uint32
-	_aadg  uint32
-	_bgcab uint8
-	_bfae  int32
-	_ecab  int32
-	_dfbc  int32
-	_ffbb  int32
-	_fgec  int32
-	_cbcd  int32
-	_debd  int32
-	_bafeb uint32
-	_dcc   uint32
-	_ecg   uint32
-	_fee   uint16
-}
-
-func (_fdab *ScrollBarControl) readExtraDataBlock(_egcb *_c.Reader) error {
-	_fdab._ggc = &scrollBarExtraDataBlock{}
-	if _fdab._cdbg._befb {
-		var _ddgg uint64
-		if _cgccf := _egcb.ReadPairProperty(&_ddgg); _cgccf != nil {
-			return _cgccf
-		}
-		_fdab._ggc._edgb = uint32(_ddgg)
-		_fdab._ggc._ddgd = uint32(_ddgg >> 32)
-	}
-	return nil
-}
-
-// SetMax sets a button max value.
-func (_bgea *ScrollBarControl) SetMax(max int32) { _bgea._cdbg._fff = true; _bgea._adbc._ecab = max }
-
-// GetValue gets a value from a control which value can be represented as boolean (on/off).
-func (_abba *morphDataControlBoolValue) GetValue() bool { return _abba.getValueBool() }
-func (_afag *SpinButtonControl) readPropMask(_dcac *_c.Reader) error {
-	var _cafac uint32
-	if _gecg := _e.Read(_dcac, _e.LittleEndian, &_cafac); _gecg != nil {
-		return _gecg
-	}
-	_afag._bfea = &spinButtonPropMask{}
-	_afag._bfea._gcbb, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._baee, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._gafc, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._dcdgd, _cafac = _c.PopRightUI32(_cafac)
-	_cafac >>= 1
-	_afag._bfea._fgc, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._bgec, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._bfff, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._eefc, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._egbc, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._bfcc, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._ecce, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._dgag, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._ffaf, _cafac = _c.PopRightUI32(_cafac)
-	_afag._bfea._bafa, _cafac = _c.PopRightUI32(_cafac)
-	return nil
-}
-
-// SetWidth sets width of the CommandButton in HIMETRIC (0.01mm)
-func (_de *CommandButtonControl) SetWidth(width uint32) { _de._ead._fgb = true; _de._bga._fda = width }
-
-const _cca = 3
-
-func _caff(_ded *_c.Reader) (*morphDataControl, error) {
-	_addc := &morphDataControl{}
-	if _agcf := _addc.readPropMask(_ded); _agcf != nil {
-		return nil, _agcf
-	}
-	if _fce := _addc.readDataBlock(_ded); _fce != nil {
-		return nil, _fce
-	}
-	if _bfcf := _addc.readExtraDataBlock(_ded); _bfcf != nil {
-		return nil, _bfcf
-	}
-	if _acfe := _addc.readStreamDataMP(_ded, _addc._ceeg._ebef, _addc._ceeg._gdcbb); _acfe != nil {
-		return nil, _acfe
-	}
-	switch _addc._gba._cff {
-	case _eegb, _cca:
-		if _cdg := _addc.readColumnInfo(_ded); _cdg != nil {
-			return nil, _cdg
-		}
-		if _bafd := _addc.readColumnInfoPropMask(_ded); _bafd != nil {
-			return nil, _bafd
-		}
-		if _dabg := _addc.readColumnInfoDataBlock(_ded); _dabg != nil {
-			return nil, _dabg
-		}
-	}
-	if _gdf := _addc.readTheRest(_ded); _gdf != nil {
-		return nil, _gdf
-	}
-	return _addc, nil
-}
-func (_baf *CommandButtonControl) writeExtraDataBlock(_debc *_c.Writer) error {
-	if _baf._cf._dgc > 0 {
-		if _bbc := _debc.WriteStringProperty(_baf._bga._ace); _bbc != nil {
-			return _bbc
-		}
-	}
-	if _baf._ead._fgb {
-		_eeba := uint64(_baf._bga._fda)<<32 | uint64(_baf._bga._beag)
-		if _gce := _debc.WritePropertyNoAlign(_eeba); _gce != nil {
-			return _gce
+	if _fecf._gbea._eeg {
+		if _geff := _bagb.ReadProperty(&_fecf._dbfaa._deab); _geff != nil {
+			return _geff
 		}
 	}
 	return nil
 }
-func (_eaed *morphDataControl) readColumnInfoDataBlock(_eddb *_c.Reader) error { return nil }
 
-// SetBackColor sets a button text color value from a system palette for a scrollBar control.
-func (_aeac *ScrollBarControl) SetBackColor(backColor uint32) {
-	_aeac._cdbg._abbaa = true
-	_aeac._adbc._bgbe = backColor
-}
+// GetWidth returns width of the ScrollBar in HIMETRIC (0.01mm)
+func (_ccbc *ScrollBarControl) GetWidth() uint32 { return _ccbc._cgaa._cdbag }
 
-// ImageControl is a representation of an image ActiveX form.
-type ImageControl struct {
-	controlBase
-	_fad  *imagePropMask
-	_dcf  *imageDataBlock
-	_fecc *imageExtraDataBlock
-	_aedc *streamData
+// FmPictureAlignment represents one of the five picture aignments according to MS-OFORMS document.
+type FmPictureAlignment byte
+type commandButtonExtraDataBlock struct {
+	_dgf  uint32
+	_edb  uint32
+	_gged string
 }
-
-// GetForeColor gets a button text color value for a system palette from a label control.
-func (_efcd *LabelControl) GetForeColor() uint32 { return _efcd._dcdf._bfa }
-
-// GetHeight returns height of the ScrollBar in HIMETRIC (0.01mm)
-func (_ccga *ScrollBarControl) GetHeight() uint32 { return _ccga._ggc._edgb }
-func (_fcdc *morphDataControl) export(_dedg *_c.Writer) error {
-	if _gcee := _fcdc.writePropMask(_dedg); _gcee != nil {
-		return _gcee
-	}
-	if _bddc := _fcdc.writeDataBlock(_dedg); _bddc != nil {
-		return _bddc
-	}
-	if _cfce := _fcdc.writeExtraDataBlock(_dedg); _cfce != nil {
-		return _cfce
-	}
-	_fcdc._edcb = uint16(_dedg.Len() - 4)
-	if _ecfg := _fcdc.writeStreamDataMP(_dedg); _ecfg != nil {
-		return _ecfg
-	}
-	return _fcdc.writeTheRest(_dedg)
-}
-func (_aeb *controlBase) setMouseIconBytes(_ege []byte) {
-	if _aeb._bef._gbb == nil {
-		_aeb._bef._gbb = &guidAndPicture{}
-	}
-	_aeb._bef._gbb.setStdPictureBytes(_ege)
-}
-func _gbea(_eefaf *_c.Reader) (*SpinButtonControl, error) {
-	_fagff := &SpinButtonControl{}
-	if _egeg := _fagff.readPropMask(_eefaf); _egeg != nil {
-		return nil, _egeg
-	}
-	if _bcde := _fagff.readDataBlock(_eefaf); _bcde != nil {
-		return nil, _bcde
-	}
-	if _bcegd := _fagff.readExtraDataBlock(_eefaf); _bcegd != nil {
-		return nil, _bcegd
-	}
-	if _aaece := _fagff.readStreamDataM(_eefaf, _fagff._bfea._ffaf); _aaece != nil {
-		return nil, _aaece
-	}
-	if _eaea := _fagff.readTheRest(_eefaf); _eaea != nil {
-		return nil, _eaea
-	}
-	return _fagff, nil
-}
-func (_ecbb *morphDataControl) readColumnInfoPropMask(_daga *_c.Reader) error { return nil }
 
 // GetMin gets a button min value.
-func (_eag *ScrollBarControl) GetMin() int32 { return _eag._adbc._bfae }
-
-// SetHeight sets height of the ScrollBar in HIMETRIC (0.01mm)
-func (_cgbg *ScrollBarControl) SetHeight(height uint32) {
-	_cgbg._cdbg._befb = true
-	_cgbg._ggc._edgb = height
-}
-func (_gdea *morphDataControl) writePropMask(_cec *_c.Writer) error {
-	_eae := uint64(0)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._bbf)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._fea)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._efbc)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gcb)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gee)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._ggf)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._aecb)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._adfdc)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._bfce)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._eefga)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gfc)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._bgd)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._ceed)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gcaef)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._dfeg)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gdab)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._eaba)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._cab)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._bede)
-	_eae >>= 1
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._aea)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._ededb)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._dfac)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._ggfg)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._bgg)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._dae)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._faf)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._ebef)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._gdcbb)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._acdgbg)
-	_eae >>= 1
-	_eae = _c.PushLeftUI64(_eae, true)
-	_eae = _c.PushLeftUI64(_eae, _gdea._ceeg._beae)
-	_eae >>= 31
-	return _e.Write(_cec, _e.LittleEndian, _eae)
-}
-func (_afaf *controlBase) readStreamDataM(_gfbc *_c.Reader, _cdfa bool) error {
-	_afaf._bef = &streamData{}
-	if _cdfa {
-		_afaf._bef._gbb = &guidAndPicture{}
-		if _gbae := _afaf._bef._gbb.importFromReader(_gfbc); _gbae != nil {
-			return _gbae
+func (_eacd *SpinButtonControl) GetMin() int32 { return _eacd._dgag._bbag }
+func (_dbcf *morphDataControl) writeExtraDataBlock(_cdeg *_e.Writer) error {
+	if _dbcf._dbfa._egec {
+		_cgggb := uint64(_dbcf._cfe._aff)<<32 | uint64(_dbcf._cfe._bbae)
+		if _aeeg := _cdeg.WritePropertyNoAlign(_cgggb); _aeeg != nil {
+			return _aeeg
+		}
+	}
+	if _dbcf._adgb._gdgc > 0 {
+		if _ddfb := _cdeg.WriteStringProperty(_dbcf._cfe._fcbd); _ddfb != nil {
+			return _ddfb
+		}
+	}
+	if _dbcf._adgb._adae > 0 {
+		if _acfc := _cdeg.WriteStringProperty(_dbcf._cfe._efd); _acfc != nil {
+			return _acfc
+		}
+	}
+	if _dbcf._adgb._afc > 0 {
+		if _bca := _cdeg.WriteStringProperty(_dbcf._cfe._dafg); _bca != nil {
+			return _bca
 		}
 	}
 	return nil
 }
 
-// GetForeColor gets a button text color value for a system palette from a spinButton control.
-func (_dbg *SpinButtonControl) GetForeColor() uint32 { return _dbg._bdca._fgegd }
-func (_eed *ImageControl) writeDataBlock(_add *_c.Writer) error {
-	if _eed._fad._cad {
-		if _abbd := _add.WriteProperty(_eed._dcf._abag); _abbd != nil {
-			return _abbd
-		}
-	}
-	if _eed._fad._edf {
-		if _cgdf := _add.WriteProperty(_eed._dcf._cfg); _cgdf != nil {
-			return _cgdf
-		}
-	}
-	if _eed._fad._cd {
-		if _gdc := _add.WriteProperty(_eed._dcf._aega); _gdc != nil {
-			return _gdc
-		}
-	}
-	if _eed._fad._eaa {
-		if _aga := _add.WriteProperty(_eed._dcf._dfe); _aga != nil {
-			return _aga
-		}
-	}
-	if _eed._fad._befc {
-		if _eea := _add.WriteProperty(_eed._dcf._cbd); _eea != nil {
-			return _eea
-		}
-	}
-	if _eed._fad._gcda {
-		if _cgbf := _add.WriteProperty(_eed._dcf._dba); _cgbf != nil {
-			return _cgbf
-		}
-	}
-	if _eed._fad._fcfd {
-		if _bebb := _add.WriteProperty(_eed._dcf._bgca); _bebb != nil {
-			return _bebb
-		}
-	}
-	if _eed._fad._abdg {
-		if _fgeb := _add.WriteProperty(_eed._dcf._ccd); _fgeb != nil {
-			return _fgeb
-		}
-	}
-	if _eed._fad._bcce {
-		if _bead := _add.WriteProperty(_eed._dcf._dbae); _bead != nil {
-			return _bead
-		}
-	}
-	if _eed._fad._eeea {
-		if _dfcb := _add.WriteProperty(_eed._dcf._ffg); _dfcb != nil {
-			return _dfcb
-		}
-	}
-	return _add.AlignLength(4)
+type labelExtraDataBlock struct {
+	_fgef uint32
+	_dbaa uint32
+	_edd  string
 }
-func (_aebd *SpinButtonControl) writeDataBlock(_ebac *_c.Writer) error {
-	if _aebd._bfea._gcbb {
-		if _fgbf := _ebac.WriteProperty(_aebd._bdca._fgegd); _fgbf != nil {
-			return _fgbf
-		}
-	}
-	if _aebd._bfea._baee {
-		if _bdg := _ebac.WriteProperty(_aebd._bdca._acfed); _bdg != nil {
-			return _bdg
-		}
-	}
-	if _aebd._bfea._gafc {
-		if _gada := _ebac.WriteProperty(_aebd._bdca._dad); _gada != nil {
-			return _gada
-		}
-	}
-	if _aebd._bfea._fgc {
-		if _abbb := _ebac.WriteProperty(_aebd._bdca._fbeb); _abbb != nil {
-			return _abbb
-		}
-	}
-	if _aebd._bfea._bgec {
-		if _dcca := _ebac.WriteProperty(_aebd._bdca._ccab); _dcca != nil {
-			return _dcca
-		}
-	}
-	if _aebd._bfea._bfff {
-		if _aafc := _ebac.WriteProperty(_aebd._bdca._gdfe); _aafc != nil {
-			return _aafc
-		}
-	}
-	if _aebd._bfea._eefc {
-		if _bgae := _ebac.WriteProperty(_aebd._bdca._ffabe); _bgae != nil {
-			return _bgae
-		}
-	}
-	if _aebd._bfea._egbc {
-		if _gcfa := _ebac.WriteProperty(_aebd._bdca._acbc); _gcfa != nil {
-			return _gcfa
-		}
-	}
-	if _aebd._bfea._bfcc {
-		if _baae := _ebac.WriteProperty(_aebd._bdca._gcbc); _baae != nil {
-			return _baae
-		}
-	}
-	if _aebd._bfea._ecce {
-		if _egbb := _ebac.WriteProperty(_aebd._bdca._fadc); _egbb != nil {
-			return _egbb
-		}
-	}
-	if _aebd._bfea._dgag {
-		if _fgad := _ebac.WriteProperty(_aebd._bdca._gbcbc); _fgad != nil {
-			return _fgad
-		}
-	}
-	if _aebd._bfea._ffaf {
-		if _abgd := _ebac.WriteProperty(_aebd._bdca._bbfc); _abgd != nil {
-			return _abgd
-		}
-	}
-	if _aebd._bfea._bafa {
-		if _egd := _ebac.WriteProperty(_aebd._bdca._gcaa); _egd != nil {
-			return _egd
-		}
-	}
-	return _ebac.AlignLength(4)
-}
-func (_aacf *LabelControl) writeExtraDataBlock(_gfbb *_c.Writer) error {
-	if _aacf._dcdf._acdgb > 0 {
-		if _addb := _gfbb.WriteStringProperty(_aacf._eefb._fag); _addb != nil {
-			return _addb
-		}
-	}
-	if _aacf._gdcb._dgcf {
-		_dfa := uint64(_aacf._eefb._gbfb)<<32 | uint64(_aacf._eefb._fada)
-		if _ebae := _gfbb.WritePropertyNoAlign(_dfa); _ebae != nil {
-			return _ebae
-		}
-	}
-	return nil
-}
-func (_afb *controlBase) getPictureBytes() []byte { return _afb._bef._ggd.getStdPictureBytes() }
-
-// ComboBoxDataControl is a representation of a combo box ActiveX form.
-type ComboBoxDataControl struct{ *morphDataControlStringValue }
-
-// SetWidth sets width of the SpinButton in HIMETRIC (0.01mm)
-func (_eagf *SpinButtonControl) SetWidth(width uint32) {
-	_eagf._bfea._dcdgd = true
-	_eagf._geeb._fgac = width
-}
-
-// GetMax gets a button max value.
-func (_fead *SpinButtonControl) GetMax() int32 { return _fead._bdca._ccab }
-
-const _dce = 1
-
-// GetBackColor gets a button text color value for a system palette from a scrollBar control.
-func (_ebd *ScrollBarControl) GetBackColor() uint32 { return _ebd._adbc._bgbe }
-
-type labelPropMask struct {
-	_dga   bool
-	_dcg   bool
-	_adf   bool
-	_acc   bool
-	_ffdb  bool
-	_dgcf  bool
-	_bfg   bool
-	_bafed bool
-	_eac   bool
-	_accb  bool
-	_dgd   bool
-	_defc  bool
-	_eege  bool
-}
-
-func (_bgaef *controlBase) writeStreamDataPM(_babb *_c.Writer) error {
-	if _bgaef._bef != nil {
-		if _bgaef._bef._ggd != nil {
-			if _gbfe := _bgaef._bef._ggd.export(_babb); _gbfe != nil {
-				return _gbfe
-			}
-		}
-		if _bgaef._bef._gbb != nil {
-			if _bbbf := _bgaef._bef._gbb.export(_babb); _bbbf != nil {
-				return _bbbf
-			}
-		}
-	}
-	return nil
-}
-func (_acdb *ScrollBarControl) writePropMask(_fde *_c.Writer) error {
-	_dcff := uint32(0)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._fafg)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._abbaa)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._ggaf)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._befb)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._bdeg)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._ffab)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._fff)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._bgdc)
-	_dcff >>= 1
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._aaecf)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._cbcc)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._bgcd)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._gbd)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._dca)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._cgbd)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._ddg)
-	_dcff = _c.PushLeftUI32(_dcff, _acdb._cdbg._dfgf)
-	_dcff >>= 15
-	return _e.Write(_fde, _e.LittleEndian, _dcff)
-}
-
-// SetBackColor sets a button text color value from a system palette for a label control.
-func (_befe *LabelControl) SetBackColor(backColor uint32) {
-	_befe._gdcb._dcg = true
-	_befe._dcdf._bdf = backColor
-}
-func (_dcdg *ScrollBarControl) export(_effa *_c.Writer) error {
-	if _afa := _dcdg.writePropMask(_effa); _afa != nil {
-		return _afa
-	}
-	if _cdgd := _dcdg.writeDataBlock(_effa); _cdgd != nil {
-		return _cdgd
-	}
-	if _cbabb := _dcdg.writeExtraDataBlock(_effa); _cbabb != nil {
-		return _cbabb
-	}
-	_dcdg._edcb = uint16(_effa.Len() - 4)
-	if _ggcg := _dcdg.writeStreamDataM(_effa); _ggcg != nil {
-		return _ggcg
-	}
-	return _dcdg.writeTheRest(_effa)
-}
-
-// GetPosition gets a button position value.
-func (_dfbcf *SpinButtonControl) GetPosition() int32 { return _dfbcf._bdca._gdfe }
-func (_agae *LabelControl) readDataBlock(_adfd *_c.Reader) error {
-	_agae._dcdf = &labelDataBlock{}
-	if _agae._gdcb._dga {
-		if _aaf := _adfd.ReadProperty(&_agae._dcdf._bfa); _aaf != nil {
-			return _aaf
-		}
-	}
-	if _agae._gdcb._dcg {
-		if _caa := _adfd.ReadProperty(&_agae._dcdf._bdf); _caa != nil {
-			return _caa
-		}
-	}
-	if _agae._gdcb._adf {
-		if _gcde := _adfd.ReadProperty(&_agae._dcdf._adde); _gcde != nil {
-			return _gcde
-		}
-	}
-	if _agae._gdcb._acc {
-		var _cfc uint32
-		if _dfcc := _adfd.ReadProperty(&_cfc); _dfcc != nil {
-			return _dfcc
-		}
-		_agae._dcdf._eeab, _agae._dcdf._acdgb = _gd(_cfc)
-	}
-	if _agae._gdcb._ffdb {
-		if _bafb := _adfd.ReadProperty(&_agae._dcdf._bcd); _bafb != nil {
-			return _bafb
-		}
-	}
-	if _agae._gdcb._bfg {
-		if _dcfe := _adfd.ReadProperty(&_agae._dcdf._efce); _dcfe != nil {
-			return _dcfe
-		}
-	}
-	if _agae._gdcb._bafed {
-		if _gbe := _adfd.ReadProperty(&_agae._dcdf._bagb); _gbe != nil {
-			return _gbe
-		}
-	}
-	if _agae._gdcb._eac {
-		if _gdad := _adfd.ReadProperty(&_agae._dcdf._bfc); _gdad != nil {
-			return _gdad
-		}
-	}
-	if _agae._gdcb._accb {
-		if _cef := _adfd.ReadProperty(&_agae._dcdf._edd); _cef != nil {
-			return _cef
-		}
-	}
-	if _agae._gdcb._dgd {
-		if _bcga := _adfd.ReadProperty(&_agae._dcdf._gcgd); _bcga != nil {
-			return _bcga
-		}
-	}
-	if _agae._gdcb._defc {
-		if _adb := _adfd.ReadProperty(&_agae._dcdf._fbgg); _adb != nil {
-			return _adb
-		}
-	}
-	if _agae._gdcb._eege {
-		if _bee := _adfd.ReadProperty(&_agae._dcdf._aab); _bee != nil {
-			return _bee
-		}
-	}
-	return nil
-}
-
-type imageExtraDataBlock struct {
-	_dgcg uint32
-	_gcdb uint32
-}
-type commandButtonPropMask struct {
-	_gda  bool
-	_dfb  bool
-	_fgg  bool
-	_ebc  bool
-	_ece  bool
-	_fgb  bool
-	_bcfa bool
-	_ceb  bool
-	_gae  bool
-	_fge  bool
-	_gfea bool
-}
-
-// Control represents an ActiveX control wrapper.
-type Control struct {
-	TargetAttr string
-	Ocx        *_b.Ocx
-	Choice     *ControlChoice
-	_gc        string
-	_a         uint8
-	_ge        uint8
-	_fb        uint16
-}
-
-// GetForeColor gets a button text color value for a system palette from a scrollBar control.
-func (_bcgac *ScrollBarControl) GetForeColor() uint32 { return _bcgac._adbc._baafd }
-
-// SetHeight sets height of the CommandButton in HIMETRIC (0.01mm)
-func (_gcc *CommandButtonControl) SetHeight(height uint32) {
-	_gcc._ead._fgb = true
-	_gcc._bga._beag = height
-}
-
-type commandButtonDataBlock struct {
-	_gdg  uint32
-	_egfe uint32
-	_acg  uint32
-	_dgc  uint32
-	_aba  bool
-	_cgac uint32
-	_deb  uint8
-	_gffg uint16
-	_gbfd rune
-	_bcc  uint16
-}
-
-const _bab uint32 = 0x0000746C
-
-func _cebd(_dfc *_c.Reader) (*ImageControl, error) {
-	_ef := &ImageControl{}
-	if _eefg := _ef.readPropMask(_dfc); _eefg != nil {
-		return nil, _eefg
-	}
-	if _gcg := _ef.readDataBlock(_dfc); _gcg != nil {
-		return nil, _gcg
-	}
-	if _gea := _ef.readExtraDataBlock(_dfc); _gea != nil {
-		return nil, _gea
-	}
-	if _eegc := _ef.readStreamDataPM(_dfc, _ef._fad._fcfd, _ef._fad._eeea); _eegc != nil {
-		return nil, _eegc
-	}
-	if _gef := _ef.readTheRest(_dfc); _gef != nil {
-		return nil, _gef
-	}
-	return _ef, nil
-}
-
-// SetHeight sets height of the Label in HIMETRIC (0.01mm)
-func (_dbc *LabelControl) SetHeight(height uint32) {
-	_dbc._gdcb._dgcf = true
-	_dbc._eefb._fada = height
-}
-
-const _fbcac = 6
-const (
-	FmPictureSizeModeClip FmPictureSizeMode = iota
-	FmPictureSizeModeStretch
-	_
-	FmPictureSizeModeZoom
-)
-const _bcfge = 4
-
-// CheckBoxDataControl is a representation of a check box ActiveX form.
-type CheckBoxDataControl struct{ *morphDataControlBoolValue }
-
-func (_fbbc *SpinButtonControl) readExtraDataBlock(_geda *_c.Reader) error {
-	_fbbc._geeb = &spinButtonExtraDataBlock{}
-	if _fbbc._bfea._dcdgd {
-		var _adbcf uint64
-		if _baea := _geda.ReadPairProperty(&_adbcf); _baea != nil {
-			return _baea
-		}
-		_fbbc._geeb._acdc = uint32(_adbcf)
-		_fbbc._geeb._fgac = uint32(_adbcf >> 32)
-	}
-	return nil
-}
-
-// SetBackColor sets a button text color value from a system palette for a spinButton control.
-func (_fcc *SpinButtonControl) SetBackColor(backColor uint32) {
-	_fcc._bfea._baee = true
-	_fcc._bdca._acfed = backColor
-}
-func (_bbbc *SpinButtonControl) export(_addd *_c.Writer) error {
-	if _gcf := _bbbc.writePropMask(_addd); _gcf != nil {
-		return _gcf
-	}
-	if _gfd := _bbbc.writeDataBlock(_addd); _gfd != nil {
-		return _gfd
-	}
-	if _ccfb := _bbbc.writeExtraDataBlock(_addd); _ccfb != nil {
-		return _ccfb
-	}
-	_bbbc._edcb = uint16(_addd.Len() - 4)
-	if _gaee := _bbbc.writeStreamDataM(_addd); _gaee != nil {
-		return _gaee
-	}
-	return _bbbc.writeTheRest(_addd)
-}
-
-// ImportFromFile makes a Control from a file in a storage.
-func ImportFromFile(storagePath string) (*Control, error) {
-	_ce, _gf := _g.Open(storagePath)
-	if _gf != nil {
-		return nil, _gf
-	}
-	defer _ce.Close()
-	_gfb, _gf := _ba.New(_ce)
-	if _gf != nil {
-		return nil, _gf
-	}
-	_ac, _gf := _ceg(_gfb)
-	if _gf != nil {
-		return nil, _gf
-	}
-	_ae, _gf := _gfb.GetEntry("\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073")
-	if _gf != nil {
-		return nil, _gf
-	}
-	_dd := make([]byte, _ae.Size)
-	_, _gf = _ae.Read(_dd)
-	if _gf != nil {
-		return nil, _gf
-	}
-	_ca := &Control{_gc: storagePath}
-	_eg, _gf := _c.NewReader(_dd)
-	if _gf != nil {
-		return nil, _gf
-	}
-	if _aa := _e.Read(_eg, _e.LittleEndian, &_ca._a); _aa != nil {
-		return nil, _aa
-	}
-	if _cb := _e.Read(_eg, _e.LittleEndian, &_ca._ge); _cb != nil {
-		return nil, _cb
-	}
-	if _cg := _e.Read(_eg, _e.LittleEndian, &_ca._fb); _cg != nil {
-		return nil, _cg
-	}
-	switch _ac {
-	case "\u0043\u0068\u0065\u0063\u006b\u0042\u006f\u0078":
-		_cea, _ag := _caff(_eg)
-		if _ag != nil {
-			return nil, _ag
-		}
-		_cea._eecg = true
-		_ca.Choice = &ControlChoice{CheckBox: &CheckBoxDataControl{&morphDataControlBoolValue{_cea}}}
-	case "\u0054e\u0078\u0074\u0042\u006f\u0078":
-		_bb, _aec := _caff(_eg)
-		if _aec != nil {
-			return nil, _aec
-		}
-		_bb._eecg = true
-		_ca.Choice = &ControlChoice{TextBox: &TextBoxDataControl{&morphDataControlStringValue{_bb}}}
-	case "\u0043\u006f\u006d\u0062\u006f\u0042\u006f\u0078":
-		_egf, _ec := _caff(_eg)
-		if _ec != nil {
-			return nil, _ec
-		}
-		_egf._eecg = true
-		_ca.Choice = &ControlChoice{ComboBox: &ComboBoxDataControl{&morphDataControlStringValue{_egf}}}
-	case "\u004ci\u0073\u0074\u0042\u006f\u0078":
-		_gfa, _ga := _caff(_eg)
-		if _ga != nil {
-			return nil, _ga
-		}
-		_gfa._eecg = true
-		_ca.Choice = &ControlChoice{ListBox: &ListBoxDataControl{&morphDataControlStringValue{_gfa}}}
-	case "\u004f\u0070\u0074i\u006f\u006e\u0042\u0075\u0074\u0074\u006f\u006e":
-		_ceaa, _da := _caff(_eg)
-		if _da != nil {
-			return nil, _da
-		}
-		_ceaa._eecg = true
-		_ca.Choice = &ControlChoice{OptionButton: &OptionButtonDataControl{&morphDataControlBoolValue{_ceaa}}}
-	case "\u0054\u006f\u0067g\u006c\u0065\u0042\u0075\u0074\u0074\u006f\u006e":
-		_eb, _bc := _caff(_eg)
-		if _bc != nil {
-			return nil, _bc
-		}
-		_eb._eecg = true
-		_ca.Choice = &ControlChoice{ToggleButton: &ToggleButtonDataControl{&morphDataControlBoolValue{_eb}}}
-	case "\u004c\u0061\u0062e\u006c":
-		_geg, _be := _afbf(_eg)
-		if _be != nil {
-			return nil, _be
-		}
-		_ca.Choice = &ControlChoice{Label: _geg}
-	case "\u0053\u0070\u0069\u006e\u0042\u0075\u0074\u0074\u006f\u006e":
-		_bd, _ffe := _gbea(_eg)
-		if _ffe != nil {
-			return nil, _ffe
-		}
-		_ca.Choice = &ControlChoice{SpinButton: _bd}
-	case "\u0043\u006f\u006d\u006d\u0061\u006e\u0064\u0042\u0075\u0074\u0074\u006f\u006e":
-		_bg, _bcf := _fa(_eg)
-		if _bcf != nil {
-			return nil, _bcf
-		}
-		_ca.Choice = &ControlChoice{CommandButton: _bg}
-	case "\u0053c\u0072\u006f\u006c\u006c\u0042\u0061r":
-		_bea, _ee := _accc(_eg)
-		if _ee != nil {
-			return nil, _ee
-		}
-		_ca.Choice = &ControlChoice{ScrollBar: _bea}
-	default:
-		_cgd := &controlBase{}
-		if _bad := _cgd.readTheRest(_eg); _bad != nil {
-			return nil, _bad
-		}
-		_ca.Choice = &ControlChoice{_fc: _cgd}
-	}
-	return _ca, nil
-}
-
-type morphDataControlBoolValue struct{ *morphDataControl }
-
-// SetValue sets a value for a control which value can be represented as boolean (on/off).
-func (_edef *morphDataControlBoolValue) SetValue(value bool) { _edef.setValueBool(value) }
-
-type commandButtonExtraDataBlock struct {
-	_fda  uint32
-	_beag uint32
-	_ace  string
-}
-
-// GetWidth returns width of the SpinButton in HIMETRIC (0.01mm)
-func (_afee *SpinButtonControl) GetWidth() uint32 { return _afee._geeb._fgac }
-func (_effe *SpinButtonControl) writePropMask(_fbb *_c.Writer) error {
-	_abg := uint32(0)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._gcbb)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._baee)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._gafc)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._dcdgd)
-	_abg >>= 1
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._fgc)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._bgec)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._bfff)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._eefc)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._egbc)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._bfcc)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._ecce)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._dgag)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._ffaf)
-	_abg = _c.PushLeftUI32(_abg, _effe._bfea._bafa)
-	_abg >>= 17
-	return _e.Write(_fbb, _e.LittleEndian, _abg)
-}
-func (_fbf *controlBase) setPictureBytes(_fgbg []byte) {
-	if _fbf._bef._ggd == nil {
-		_fbf._bef._ggd = &guidAndPicture{}
-	}
-	_fbf._bef._ggd.setStdPictureBytes(_fgbg)
-}
-
-// ScrollBarControl is a representation of a scrollBar ActiveX form.
-type ScrollBarControl struct {
-	controlBase
-	_cdbg *scrollBarPropMask
-	_adbc *scrollBarDataBlock
-	_ggc  *scrollBarExtraDataBlock
-	_ccf  *streamData
-}
-
-// SetCaption sets a caption string for a label control.
-func (_cbg *LabelControl) SetCaption(caption string) {
-	_cbg._gdcb._acc = true
-	_cbg._dcdf._acdgb = uint32(len(caption))
-	_cbg._eefb._fag = caption
-}
-
-// SetMax sets a button max value.
-func (_fadb *SpinButtonControl) SetMax(max int32) { _fadb._bfea._bgec = true; _fadb._bdca._ccab = max }
-
-// GetHeight returns height of the SpinButton in HIMETRIC (0.01mm)
-func (_caeb *SpinButtonControl) GetHeight() uint32 { return _caeb._geeb._acdc }
-
 type morphDataControlStringValue struct{ *morphDataControl }
-
-func (_baa *guidAndPicture) importFromReader(_gcae *_c.Reader) error {
-	_cgb := _fg.NewBuffer([]byte{})
-	if _, _acdg := _d.CopyN(_cgb, _gcae, int64(_baec)); _acdg != nil {
-		return _acdg
-	}
-	_ad := _cgb.Bytes()
-	for _cbcg := 0; _cbcg < _baec; _cbcg++ {
-		if _ad[_cbcg] != _caf[_cbcg] {
-			return _ff.Errorf("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0047\u0055\u0049\u0044\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0025v\u0020\u0061\u0074\u0020\u0069\u006e\u0064e\u0078\u0020\u0025\u0076", _ad[_cbcg], _cbcg)
-		}
-	}
-	_baa._egb = _ad
-	_baa._aed = &stdPicture{}
-	if _bdd := _gcae.ReadProperty(&_baa._aed._ddd); _bdd != nil {
-		return _bdd
-	}
-	if _baa._aed._ddd != _bab {
-		return _ff.Errorf("\u0049\u006e\u0076\u0061li\u0064\u0020\u0070\u0072\u0065\u0061\u006d\u0062\u006c\u0065\u0020\u0025\u0076", _baa._aed._ddd)
-	}
-	if _feg := _gcae.ReadProperty(&_baa._aed._fcf); _feg != nil {
-		return _feg
-	}
-	if _baa._aed._fcf != 0 {
-		_fec := _fg.NewBuffer([]byte{})
-		if _, _bcfg := _d.Copy(_fec, _gcae); _bcfg != nil {
-			return _bcfg
-		}
-		_baa._aed._fgeg = _fec
-	}
-	return nil
-}
-
-// SetForeColor sets a button text color value from a system palette for a commandButton control.
-func (_bf *CommandButtonControl) SetForeColor(foreColor uint32) {
-	_bf._ead._gda = true
-	_bf._cf._gdg = foreColor
-}
-func (_eeaa *morphDataControl) readExtraDataBlock(_ddf *_c.Reader) error {
-	_eeaa._bcgg = &morphDataExtraDataBlock{}
-	if _eeaa._ceeg._bfce {
-		var _cecg uint64
-		if _cgg := _ddf.ReadPairProperty(&_cecg); _cgg != nil {
-			return _cgg
-		}
-		_eeaa._bcgg._cfbb = uint32(_cecg)
-		_eeaa._bcgg._efcde = uint32(_cecg >> 32)
-	}
-	if _eeaa._gba._cfbf > 0 {
-		_gegd, _dcbc := _ddf.ReadStringProperty(_eeaa._gba._cfbf)
-		if _dcbc != nil {
-			return _dcbc
-		}
-		_eeaa._bcgg._ada = _gegd
-	}
-	if _eeaa._gba._fcab > 0 {
-		_ccaa, _cgab := _ddf.ReadStringProperty(_eeaa._gba._fcab)
-		if _cgab != nil {
-			return _cgab
-		}
-		_eeaa._bcgg._gbad = _ccaa
-	}
-	if _eeaa._gba._cde > 0 {
-		_eaddf, _eebd := _ddf.ReadStringProperty(_eeaa._gba._cde)
-		if _eebd != nil {
-			return _eebd
-		}
-		_eeaa._bcgg._gded = _eaddf
-	}
-	return nil
-}
-func (_bbg *guidAndPicture) getStdPictureBytes() []byte {
-	if _bbg != nil && _bbg._aed != nil && _bbg._aed._fgeg != nil {
-		return _bbg._aed._fgeg.Bytes()
-	}
-	return nil
-}
-func (_egfg *LabelControl) readPropMask(_egc *_c.Reader) error {
-	var _dage uint32
-	if _aff := _e.Read(_egc, _e.LittleEndian, &_dage); _aff != nil {
-		return _aff
-	}
-	_egfg._gdcb = &labelPropMask{}
-	_egfg._gdcb._dga, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._dcg, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._adf, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._acc, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._ffdb, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._dgcf, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._bfg, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._bafed, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._eac, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._accb, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._dgd, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._defc, _dage = _c.PopRightUI32(_dage)
-	_egfg._gdcb._eege, _dage = _c.PopRightUI32(_dage)
-	return nil
-}
-
-// GetCaption gets a caption string from a commandButton control.
-func (_cba *CommandButtonControl) GetCaption() string { return _cba._bga._ace }
-
-// SetPosition sets a button position value.
-func (_ddgga *SpinButtonControl) SetPosition(position int32) {
-	_ddgga._bfea._bfff = true
-	_ddgga._bdca._gdfe = position
-}
-func (_fcg *LabelControl) writeDataBlock(_afec *_c.Writer) error {
-	if _fcg._gdcb._dga {
-		if _bda := _afec.WriteProperty(_fcg._dcdf._bfa); _bda != nil {
-			return _bda
-		}
-	}
-	if _fcg._gdcb._dcg {
-		if _acgb := _afec.WriteProperty(_fcg._dcdf._bdf); _acgb != nil {
-			return _acgb
-		}
-	}
-	if _fcg._gdcb._adf {
-		if _eadd := _afec.WriteProperty(_fcg._dcdf._adde); _eadd != nil {
-			return _eadd
-		}
-	}
-	if _fcg._gdcb._acc {
-		_bacb := _fdf(_fcg._dcdf._acdgb, _fcg._dcdf._eeab)
-		if _gde := _afec.WriteProperty(_bacb); _gde != nil {
-			return _gde
-		}
-	}
-	if _fcg._gdcb._ffdb {
-		if _ebb := _afec.WriteProperty(_fcg._dcdf._bcd); _ebb != nil {
-			return _ebb
-		}
-	}
-	if _fcg._gdcb._bfg {
-		if _acde := _afec.WriteProperty(_fcg._dcdf._efce); _acde != nil {
-			return _acde
-		}
-	}
-	if _fcg._gdcb._bafed {
-		if _cbgg := _afec.WriteProperty(_fcg._dcdf._bagb); _cbgg != nil {
-			return _cbgg
-		}
-	}
-	if _fcg._gdcb._eac {
-		if _eecf := _afec.WriteProperty(_fcg._dcdf._bfc); _eecf != nil {
-			return _eecf
-		}
-	}
-	if _fcg._gdcb._accb {
-		if _dbab := _afec.WriteProperty(_fcg._dcdf._edd); _dbab != nil {
-			return _dbab
-		}
-	}
-	if _fcg._gdcb._dgd {
-		if _bfe := _afec.WriteProperty(_fcg._dcdf._gcgd); _bfe != nil {
-			return _bfe
-		}
-	}
-	if _fcg._gdcb._defc {
-		if _aca := _afec.WriteProperty(_fcg._dcdf._fbgg); _aca != nil {
-			return _aca
-		}
-	}
-	if _fcg._gdcb._eege {
-		if _edg := _afec.WriteProperty(_fcg._dcdf._aab); _edg != nil {
-			return _edg
-		}
-	}
-	return _afec.AlignLength(4)
-}
-
-// ToggleButtonDataControl is a representation of a toggle button ActiveX form.
-type ToggleButtonDataControl struct{ *morphDataControlBoolValue }
-
-func (_ccc *guidAndPicture) export(_afba *_c.Writer) error {
-	if _, _fca := _d.Copy(_afba, _fg.NewBuffer(_ccc._egb)); _fca != nil {
-		return _fca
-	}
-	if _adc := _afba.WriteProperty(_ccc._aed._ddd); _adc != nil {
-		return _adc
-	}
-	if _befd := _afba.WriteProperty(_ccc._aed._fcf); _befd != nil {
-		return _befd
-	}
-	_, _fgd := _d.Copy(_afba, _ccc._aed._fgeg)
-	if _fgd != nil {
-		return _fgd
-	}
-	return nil
-}
-func _ceg(_gfbe *_ba.Reader) (string, error) {
-	_bac, _bgeg := _gfbe.GetEntry("\u0043o\u006d\u0070\u004f\u0062\u006a")
-	if _bgeg != nil {
-		return "", _bgeg
-	}
-	_gb := make([]byte, _bac.Size)
-	_, _bgeg = _bac.Read(_gb)
-	if _bgeg != nil {
-		return "", _bgeg
-	}
-	_gbf := _fg.Split(_gb, []byte("\u002e"))
-	if len(_gbf) < 2 {
-		return "", _df.New("\u0055\u006e\u006bn\u006f\u0077\u006e\u0020\u0066\u006f\u0072\u006d")
-	}
-	return string(_gbf[len(_gbf)-2]), nil
-}
-func (_eefe *controlBase) readStreamDataPM(_deag *_c.Reader, _abbf, _feb bool) error {
-	_eefe._bef = &streamData{}
-	if _abbf {
-		_eefe._bef._ggd = &guidAndPicture{}
-		if _dfdaf := _eefe._bef._ggd.importFromReader(_deag); _dfdaf != nil {
-			return _dfdaf
-		}
-	}
-	if _feb {
-		_eefe._bef._gbb = &guidAndPicture{}
-		if _ffec := _eefe._bef._gbb.importFromReader(_deag); _ffec != nil {
-			return _ffec
-		}
-	}
-	return nil
-}
-
-// GetPosition gets a button position value.
-func (_ccgb *ScrollBarControl) GetPosition() int32 { return _ccgb._adbc._dfbc }
-
-// GetWidth returns width of the morphDataControl in HIMETRIC (0.01mm)
-func (_bddf *morphDataControl) GetWidth() uint32 { return _bddf._bcgg._efcde }
-
-type imagePropMask struct {
-	_bce  bool
-	_cad  bool
-	_edf  bool
-	_cd   bool
-	_eaa  bool
-	_befc bool
-	_gcda bool
-	_fbcd bool
-	_fcfd bool
-	_abdg bool
-	_befg bool
-	_bcce bool
-	_eeea bool
-}
 
 // ControlChoice represents an ActiveX control inside a wrapper.
 type ControlChoice struct {
@@ -2728,39 +1553,1205 @@ type ControlChoice struct {
 	SpinButton    *SpinButtonControl
 	CommandButton *CommandButtonControl
 	ScrollBar     *ScrollBarControl
-	_fc           *controlBase
+	_df           *controlBase
+}
+
+// ListBoxDataControl is a representation of a list box ActiveX form.
+type ListBoxDataControl struct{ *morphDataControlStringValue }
+type morphDataExtraDataBlock struct {
+	_aff  uint32
+	_bbae uint32
+	_fcbd string
+	_efd  string
+	_dafg string
+}
+
+func (_dadca *SpinButtonControl) readPropMask(_bead *_e.Reader) error {
+	var _bggde uint32
+	if _gbdcb := _c.Read(_bead, _c.LittleEndian, &_bggde); _gbdcb != nil {
+		return _gbdcb
+	}
+	_dadca._gagc = &spinButtonPropMask{}
+	_dadca._gagc._facf, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._gcbdf, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._bfga, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._abfbg, _bggde = _e.PopRightUI32(_bggde)
+	_bggde >>= 1
+	_dadca._gagc._fcd, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._fgfd, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._fbec, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._ccdf, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._dgfe, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._cdca, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._afcb, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._bcba, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._edgd, _bggde = _e.PopRightUI32(_bggde)
+	_dadca._gagc._gadc, _bggde = _e.PopRightUI32(_bggde)
+	return nil
+}
+func (_ecac *morphDataControl) writePropMask(_caa *_e.Writer) error {
+	_fbcb := uint64(0)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cbc)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._daf)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._gga)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cfag)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cad)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._bcbe)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._dbfc)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cbf)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._egec)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._ecfc)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._gaag)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cfcc)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._eebd)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._eabc)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._dgcb)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._bbg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._bdg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._dcgg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._aecd)
+	_fbcb >>= 1
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._dfdg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._bcbb)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._eed)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._bdgg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._adcf)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._aaafd)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cdge)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._aadg)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._cgag)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._gceg)
+	_fbcb >>= 1
+	_fbcb = _e.PushLeftUI64(_fbcb, true)
+	_fbcb = _e.PushLeftUI64(_fbcb, _ecac._dbfa._fgeg)
+	_fbcb >>= 31
+	return _c.Write(_caa, _c.LittleEndian, _fbcb)
+}
+func (_bab *LabelControl) readExtraDataBlock(_dgfc *_e.Reader) error {
+	_bab._dgc = &labelExtraDataBlock{}
+	if _bab._bfg._edaf > 0 {
+		_efbf, _efgg := _dgfc.ReadStringProperty(_bab._bfg._edaf)
+		if _efgg != nil {
+			return _efgg
+		}
+		_bab._dgc._edd = _efbf
+	}
+	if _bab._cgd._ceef {
+		var _afb uint64
+		if _eca := _dgfc.ReadPairProperty(&_afb); _eca != nil {
+			return _eca
+		}
+		_bab._dgc._dbaa = uint32(_afb)
+		_bab._dgc._fgef = uint32(_afb >> 32)
+	}
+	return nil
+}
+
+// ImportFromFile makes a Control from a file in a storage.
+func ImportFromFile(storagePath string) (*Control, error) {
+	_bf, _eg := _b.Open(storagePath)
+	if _eg != nil {
+		return nil, _eg
+	}
+	defer _bf.Close()
+	_fd, _eg := _gc.New(_bf)
+	if _eg != nil {
+		return nil, _eg
+	}
+	_ga, _eg := _bdc(_fd)
+	if _eg != nil {
+		return nil, _eg
+	}
+	_af, _eg := _fd.GetEntry("\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0073")
+	if _eg != nil {
+		return nil, _eg
+	}
+	_ae := make([]byte, _af.Size)
+	_, _eg = _af.Read(_ae)
+	if _eg != nil {
+		return nil, _eg
+	}
+	_ce := &Control{_ba: storagePath}
+	_ag, _eg := _e.NewReader(_ae)
+	if _eg != nil {
+		return nil, _eg
+	}
+	if _gg := _c.Read(_ag, _c.LittleEndian, &_ce._cg); _gg != nil {
+		return nil, _gg
+	}
+	if _fc := _c.Read(_ag, _c.LittleEndian, &_ce._fg); _fc != nil {
+		return nil, _fc
+	}
+	if _aga := _c.Read(_ag, _c.LittleEndian, &_ce._fga); _aga != nil {
+		return nil, _aga
+	}
+	switch _ga {
+	case "\u0043\u0068\u0065\u0063\u006b\u0042\u006f\u0078":
+		_fgg, _egb := _agb(_ag)
+		if _egb != nil {
+			return nil, _egb
+		}
+		_fgg._eeff = true
+		_ce.Choice = &ControlChoice{CheckBox: &CheckBoxDataControl{&morphDataControlBoolValue{_fgg}}}
+	case "\u0054e\u0078\u0074\u0042\u006f\u0078":
+		_aa, _dd := _agb(_ag)
+		if _dd != nil {
+			return nil, _dd
+		}
+		_aa._eeff = true
+		_ce.Choice = &ControlChoice{TextBox: &TextBoxDataControl{&morphDataControlStringValue{_aa}}}
+	case "\u0043\u006f\u006d\u0062\u006f\u0042\u006f\u0078":
+		_fe, _gf := _agb(_ag)
+		if _gf != nil {
+			return nil, _gf
+		}
+		_fe._eeff = true
+		_ce.Choice = &ControlChoice{ComboBox: &ComboBoxDataControl{&morphDataControlStringValue{_fe}}}
+	case "\u004ci\u0073\u0074\u0042\u006f\u0078":
+		_ab, _fed := _agb(_ag)
+		if _fed != nil {
+			return nil, _fed
+		}
+		_ab._eeff = true
+		_ce.Choice = &ControlChoice{ListBox: &ListBoxDataControl{&morphDataControlStringValue{_ab}}}
+	case "\u004f\u0070\u0074i\u006f\u006e\u0042\u0075\u0074\u0074\u006f\u006e":
+		_afg, _aaa := _agb(_ag)
+		if _aaa != nil {
+			return nil, _aaa
+		}
+		_afg._eeff = true
+		_ce.Choice = &ControlChoice{OptionButton: &OptionButtonDataControl{&morphDataControlBoolValue{_afg}}}
+	case "\u0054\u006f\u0067g\u006c\u0065\u0042\u0075\u0074\u0074\u006f\u006e":
+		_gaf, _cec := _agb(_ag)
+		if _cec != nil {
+			return nil, _cec
+		}
+		_gaf._eeff = true
+		_ce.Choice = &ControlChoice{ToggleButton: &ToggleButtonDataControl{&morphDataControlBoolValue{_gaf}}}
+	case "\u004c\u0061\u0062e\u006c":
+		_bg, _fb := _gcg(_ag)
+		if _fb != nil {
+			return nil, _fb
+		}
+		_ce.Choice = &ControlChoice{Label: _bg}
+	case "\u0053\u0070\u0069\u006e\u0042\u0075\u0074\u0074\u006f\u006e":
+		_gcd, _fbf := _acdc(_ag)
+		if _fbf != nil {
+			return nil, _fbf
+		}
+		_ce.Choice = &ControlChoice{SpinButton: _gcd}
+	case "\u0043\u006f\u006d\u006d\u0061\u006e\u0064\u0042\u0075\u0074\u0074\u006f\u006e":
+		_da, _cc := _dbc(_ag)
+		if _cc != nil {
+			return nil, _cc
+		}
+		_ce.Choice = &ControlChoice{CommandButton: _da}
+	case "\u0053c\u0072\u006f\u006c\u006c\u0042\u0061r":
+		_bfb, _fa := _dadd(_ag)
+		if _fa != nil {
+			return nil, _fa
+		}
+		_ce.Choice = &ControlChoice{ScrollBar: _bfb}
+	default:
+		_fcc := &controlBase{}
+		if _fbfc := _fcc.readTheRest(_ag); _fbfc != nil {
+			return nil, _fbfc
+		}
+		_ce.Choice = &ControlChoice{_df: _fcc}
+	}
+	return _ce, nil
+}
+
+type labelPropMask struct {
+	_eda   bool
+	_cfdea bool
+	_abfc  bool
+	_eeb   bool
+	_aaaf  bool
+	_ceef  bool
+	_dga   bool
+	_ggc   bool
+	_ddb   bool
+	_faaf  bool
+	_gfdb  bool
+	_adc   bool
+	_fbe   bool
+}
+
+// GetMin gets a button min value.
+func (_fefg *ScrollBarControl) GetMin() int32 { return _fefg._dbfaa._ebdd }
+
+var _egeg = len(_dcb)
+
+// OptionButtonDataControl is a representation of an option button ActiveX form.
+type OptionButtonDataControl struct{ *morphDataControlBoolValue }
+
+// GetValue gets a value from a control which value can be represented as boolean (on/off).
+func (_ebf *morphDataControlBoolValue) GetValue() bool { return _ebf.getValueBool() }
+
+// SetCaption sets a caption string for a label control.
+func (_cgce *LabelControl) SetCaption(caption string) {
+	_cgce._cgd._eeb = true
+	_cgce._bfg._edaf = uint32(len(caption))
+	_cgce._dgc._edd = caption
+}
+
+type imagePropMask struct {
+	_gce  bool
+	_abfb bool
+	_gbac bool
+	_gcdb bool
+	_efb  bool
+	_fdc  bool
+	_eee  bool
+	_dbe  bool
+	_aed  bool
+	_fded bool
+	_gfc  bool
+	_ada  bool
+	_bbe  bool
+}
+
+// GetCaption gets a caption string from a label control.
+func (_gafa *LabelControl) GetCaption() string { return _gafa._dgc._edd }
+func (_faeb *controlBase) writeStreamDataPM(_faeg *_e.Writer) error {
+	if _faeb._fff != nil {
+		if _faeb._fff._aaga != nil {
+			if _eafg := _faeb._fff._aaga.export(_faeg); _eafg != nil {
+				return _eafg
+			}
+		}
+		if _faeb._fff._gab != nil {
+			if _acda := _faeb._fff._gab.export(_faeg); _acda != nil {
+				return _acda
+			}
+		}
+	}
+	return nil
+}
+
+type morphDataColumnInfo struct{}
+
+// GetHeight returns height of the SpinButton in HIMETRIC (0.01mm)
+func (_dcbf *SpinButtonControl) GetHeight() uint32 { return _dcbf._ddec._aeaa }
+
+// SetHeight sets height of the Label in HIMETRIC (0.01mm)
+func (_gcdf *LabelControl) SetHeight(height uint32) {
+	_gcdf._cgd._ceef = true
+	_gcdf._dgc._dbaa = height
+}
+
+// SpinButtonControl is a representation of a spinButton ActiveX form.
+type SpinButtonControl struct {
+	controlBase
+	_gagc *spinButtonPropMask
+	_dgag *spinButtonDataBlock
+	_ddec *spinButtonExtraDataBlock
+	_gagb *streamData
+}
+
+func (_afab *SpinButtonControl) readExtraDataBlock(_cceb *_e.Reader) error {
+	_afab._ddec = &spinButtonExtraDataBlock{}
+	if _afab._gagc._abfbg {
+		var _agfg uint64
+		if _caga := _cceb.ReadPairProperty(&_agfg); _caga != nil {
+			return _caga
+		}
+		_afab._ddec._aeaa = uint32(_agfg)
+		_afab._ddec._cedc = uint32(_agfg >> 32)
+	}
+	return nil
+}
+func (_eff *LabelControl) readDataBlock(_aec *_e.Reader) error {
+	_eff._bfg = &labelDataBlock{}
+	if _eff._cgd._eda {
+		if _ddd := _aec.ReadProperty(&_eff._bfg._bee); _ddd != nil {
+			return _ddd
+		}
+	}
+	if _eff._cgd._cfdea {
+		if _agf := _aec.ReadProperty(&_eff._bfg._fgcf); _agf != nil {
+			return _agf
+		}
+	}
+	if _eff._cgd._abfc {
+		if _baa := _aec.ReadProperty(&_eff._bfg._bff); _baa != nil {
+			return _baa
+		}
+	}
+	if _eff._cgd._eeb {
+		var _bgad uint32
+		if _cef := _aec.ReadProperty(&_bgad); _cef != nil {
+			return _cef
+		}
+		_eff._bfg._ceg, _eff._bfg._edaf = _be(_bgad)
+	}
+	if _eff._cgd._aaaf {
+		if _feb := _aec.ReadProperty(&_eff._bfg._acb); _feb != nil {
+			return _feb
+		}
+	}
+	if _eff._cgd._dga {
+		if _febd := _aec.ReadProperty(&_eff._bfg._ceaa); _febd != nil {
+			return _febd
+		}
+	}
+	if _eff._cgd._ggc {
+		if _adgd := _aec.ReadProperty(&_eff._bfg._ced); _adgd != nil {
+			return _adgd
+		}
+	}
+	if _eff._cgd._ddb {
+		if _cda := _aec.ReadProperty(&_eff._bfg._fafb); _cda != nil {
+			return _cda
+		}
+	}
+	if _eff._cgd._faaf {
+		if _eeed := _aec.ReadProperty(&_eff._bfg._ega); _eeed != nil {
+			return _eeed
+		}
+	}
+	if _eff._cgd._gfdb {
+		if _dee := _aec.ReadProperty(&_eff._bfg._bae); _dee != nil {
+			return _dee
+		}
+	}
+	if _eff._cgd._adc {
+		if _ffgc := _aec.ReadProperty(&_eff._bfg._ggebf); _ffgc != nil {
+			return _ffgc
+		}
+	}
+	if _eff._cgd._fbe {
+		if _facc := _aec.ReadProperty(&_eff._bfg._fgb); _facc != nil {
+			return _facc
+		}
+	}
+	return nil
+}
+func (_ea *controlBase) setMouseIconBytes(_dba []byte) {
+	if _ea._fff._gab == nil {
+		_ea._fff._gab = &guidAndPicture{}
+	}
+	_ea._fff._gab.setStdPictureBytes(_dba)
+}
+
+type spinButtonPropMask struct {
+	_facf  bool
+	_gcbdf bool
+	_bfga  bool
+	_abfbg bool
+	_fcd   bool
+	_fgfd  bool
+	_fbec  bool
+	_ccdf  bool
+	_dgfe  bool
+	_cdca  bool
+	_afcb  bool
+	_bcba  bool
+	_edgd  bool
+	_gadc  bool
+}
+
+func (_ccf *morphDataControl) readPropMask(_eebb *_e.Reader) error {
+	var _gfce uint64
+	if _bdf := _c.Read(_eebb, _c.LittleEndian, &_gfce); _bdf != nil {
+		return _bdf
+	}
+	_ccf._dbfa = &morphDataPropMask{}
+	_ccf._dbfa._cbc, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._daf, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._gga, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cfag, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cad, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._bcbe, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._dbfc, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cbf, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._egec, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._ecfc, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._gaag, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cfcc, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._eebd, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._eabc, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._dgcb, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._bbg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._bdg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._dcgg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._aecd, _gfce = _e.PopRightUI64(_gfce)
+	_gfce >>= 1
+	_ccf._dbfa._dfdg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._bcbb, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._eed, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._bdgg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._adcf, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._aaafd, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cdge, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._aadg, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._cgag, _gfce = _e.PopRightUI64(_gfce)
+	_ccf._dbfa._gceg, _gfce = _e.PopRightUI64(_gfce)
+	_gfce >>= 1
+	_gfce >>= 1
+	_ccf._dbfa._fgeg, _gfce = _e.PopRightUI64(_gfce)
+	return nil
+}
+func (_gded *controlBase) setPictureBytes(_aeea []byte) {
+	if _gded._fff._aaga == nil {
+		_gded._fff._aaga = &guidAndPicture{}
+	}
+	_gded._fff._aaga.setStdPictureBytes(_aeea)
+}
+
+// GetCaption gets a caption string from a commandButton control.
+func (_dce *CommandButtonControl) GetCaption() string { return _dce._bfc._gged }
+func _ee(_bcc uint32, _bga bool) uint32 {
+	if _bcc == 0 {
+		return 0
+	}
+	if _bga {
+		_bcc |= 1 << 31
+	}
+	return _bcc
+}
+func (_gbc *CommandButtonControl) writeExtraDataBlock(_gfg *_e.Writer) error {
+	if _gbc._ec._adf > 0 {
+		if _cdg := _gfg.WriteStringProperty(_gbc._bfc._gged); _cdg != nil {
+			return _cdg
+		}
+	}
+	if _gbc._bcd._gec {
+		_dbd := uint64(_gbc._bfc._dgf)<<32 | uint64(_gbc._bfc._edb)
+		if _bba := _gfg.WritePropertyNoAlign(_dbd); _bba != nil {
+			return _bba
+		}
+	}
+	return nil
+}
+
+const _cgf = 3
+
+type commandButtonDataBlock struct {
+	_ggef  uint32
+	_daca  uint32
+	_aaagc uint32
+	_adf   uint32
+	_fccb  bool
+	_bgcd  uint32
+	_ggg   uint8
+	_agad  uint16
+	_aegb  rune
+	_de    uint16
+}
+
+// SetMax sets a button max value.
+func (_fea *ScrollBarControl) SetMax(max int32) { _fea._gbea._ggfe = true; _fea._dbfaa._dcca = max }
+func (_cgcg *morphDataControl) getValueBool() bool {
+	return _cgcg._dbfa._eed && _cgcg._cfe._fcbd == "\u0031"
+}
+func (_fbd *ScrollBarControl) writeDataBlock(_dbgef *_e.Writer) error {
+	if _fbd._gbea._gddc {
+		if _fccg := _dbgef.WriteProperty(_fbd._dbfaa._aacf); _fccg != nil {
+			return _fccg
+		}
+	}
+	if _fbd._gbea._cff {
+		if _fgff := _dbgef.WriteProperty(_fbd._dbfaa._bggd); _fgff != nil {
+			return _fgff
+		}
+	}
+	if _fbd._gbea._ccda {
+		if _eea := _dbgef.WriteProperty(_fbd._dbfaa._ceca); _eea != nil {
+			return _eea
+		}
+	}
+	if _fbd._gbea._gfae {
+		if _gdc := _dbgef.WriteProperty(_fbd._dbfaa._cfagd); _gdc != nil {
+			return _gdc
+		}
+	}
+	if _fbd._gbea._eefc {
+		if _caac := _dbgef.WriteProperty(_fbd._dbfaa._ebdd); _caac != nil {
+			return _caac
+		}
+	}
+	if _fbd._gbea._ggfe {
+		if _egdg := _dbgef.WriteProperty(_fbd._dbfaa._dcca); _egdg != nil {
+			return _egdg
+		}
+	}
+	if _fbd._gbea._dddb {
+		if _bfe := _dbgef.WriteProperty(_fbd._dbfaa._feea); _bfe != nil {
+			return _bfe
+		}
+	}
+	if _fbd._gbea._bdd {
+		if _gcgd := _dbgef.WriteProperty(_fbd._dbfaa._ccc); _gcgd != nil {
+			return _gcgd
+		}
+	}
+	if _fbd._gbea._gbdc {
+		if _bcef := _dbgef.WriteProperty(_fbd._dbfaa._gafab); _bcef != nil {
+			return _bcef
+		}
+	}
+	if _fbd._gbea._cfef {
+		if _dfc := _dbgef.WriteProperty(_fbd._dbfaa._fagc); _dfc != nil {
+			return _dfc
+		}
+	}
+	if _fbd._gbea._agg {
+		if _cdba := _dbgef.WriteProperty(_fbd._dbfaa._gfeb); _cdba != nil {
+			return _cdba
+		}
+	}
+	if _fbd._gbea._egad {
+		if _aaeg := _dbgef.WriteProperty(_fbd._dbfaa._gggdb); _aaeg != nil {
+			return _aaeg
+		}
+	}
+	if _fbd._gbea._dfgf {
+		if _ddbf := _dbgef.WriteProperty(_fbd._dbfaa._ddabe); _ddbf != nil {
+			return _ddbf
+		}
+	}
+	if _fbd._gbea._cegf {
+		if _bdfa := _dbgef.WriteProperty(_fbd._dbfaa._egg); _bdfa != nil {
+			return _bdfa
+		}
+	}
+	if _fbd._gbea._eeg {
+		if _adcc := _dbgef.WriteProperty(_fbd._dbfaa._deab); _adcc != nil {
+			return _adcc
+		}
+	}
+	return _dbgef.AlignLength(4)
+}
+
+// SetValue sets a value for a control which value can be represented as boolean (on/off).
+func (_gcdg *morphDataControlBoolValue) SetValue(value bool) { _gcdg.setValueBool(value) }
+
+// GetWidth returns width of the morphDataControl in HIMETRIC (0.01mm)
+func (_gdgd *morphDataControl) GetWidth() uint32 { return _gdgd._cfe._aff }
+func (_gfgd *morphDataControl) setValueString(_cdab string) {
+	_gfgd._dbfa._eed = true
+	_gfgd._adgb._gdgc = uint32(len(_cdab))
+	_gfgd._cfe._fcbd = _cdab
+}
+
+const _bgf = 5
+
+type imageDataBlock struct {
+	_gbgf uint32
+	_ddf  uint32
+	_fgae byte
+	_dedc uint8
+	_ffg  byte
+	_ged  byte
+	_fbgg uint16
+	_cfab byte
+	_fedf uint32
+	_acc  uint16
+}
+
+// SetHeight sets height of the SpinButton in HIMETRIC (0.01mm)
+func (_agba *SpinButtonControl) SetHeight(height uint32) {
+	_agba._gagc._abfbg = true
+	_agba._ddec._aeaa = height
+}
+func (_ebdb *controlBase) writeStreamDataMP(_aab *_e.Writer) error {
+	if _ebdb._fff != nil {
+		if _ebdb._fff._gab != nil {
+			if _cdbg := _ebdb._fff._gab.export(_aab); _cdbg != nil {
+				return _cdbg
+			}
+		}
+		if _ebdb._fff._aaga != nil {
+			if _acba := _ebdb._fff._aaga.export(_aab); _acba != nil {
+				return _acba
+			}
+		}
+	}
+	return nil
+}
+func (_ffec *ScrollBarControl) readPropMask(_cbgbf *_e.Reader) error {
+	var _cdbf uint32
+	if _aefa := _c.Read(_cbgbf, _c.LittleEndian, &_cdbf); _aefa != nil {
+		return _aefa
+	}
+	_ffec._gbea = &scrollBarPropMask{}
+	_ffec._gbea._gddc, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._cff, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._ccda, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._bfae, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._gfae, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._eefc, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._ggfe, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._dddb, _cdbf = _e.PopRightUI32(_cdbf)
+	_cdbf >>= 1
+	_ffec._gbea._bdd, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._gbdc, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._cfef, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._agg, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._egad, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._dfgf, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._cegf, _cdbf = _e.PopRightUI32(_cdbf)
+	_ffec._gbea._eeg, _cdbf = _e.PopRightUI32(_cdbf)
+	return nil
+}
+func (_efa *LabelControl) export(_bac *_e.Writer) error {
+	if _cdbe := _efa.writePropMask(_bac); _cdbe != nil {
+		return _cdbe
+	}
+	if _abg := _efa.writeDataBlock(_bac); _abg != nil {
+		return _abg
+	}
+	if _cfce := _efa.writeExtraDataBlock(_bac); _cfce != nil {
+		return _cfce
+	}
+	_efa._gffb = uint16(_bac.Len() - 4)
+	if _bad := _efa.writeStreamDataPM(_bac); _bad != nil {
+		return _bad
+	}
+	return _efa.writeTheRest(_bac)
+}
+func (_dfff *ImageControl) readDataBlock(_gcb *_e.Reader) error {
+	_dfff._bag = &imageDataBlock{}
+	if _dfff._ggb._abfb {
+		if _dadce := _gcb.ReadProperty(&_dfff._bag._gbgf); _dadce != nil {
+			return _dadce
+		}
+	}
+	if _dfff._ggb._gbac {
+		if _cfd := _gcb.ReadProperty(&_dfff._bag._ddf); _cfd != nil {
+			return _cfd
+		}
+	}
+	if _dfff._ggb._gcdb {
+		if _gcef := _gcb.ReadProperty(&_dfff._bag._fgae); _gcef != nil {
+			return _gcef
+		}
+	}
+	if _dfff._ggb._efb {
+		if _bbb := _gcb.ReadProperty(&_dfff._bag._dedc); _bbb != nil {
+			return _bbb
+		}
+	}
+	if _dfff._ggb._fdc {
+		if _cgc := _gcb.ReadProperty(&_dfff._bag._ffg); _cgc != nil {
+			return _cgc
+		}
+	}
+	if _dfff._ggb._eee {
+		if _cfde := _gcb.ReadProperty(&_dfff._bag._ged); _cfde != nil {
+			return _cfde
+		}
+	}
+	if _dfff._ggb._aed {
+		if _gda := _gcb.ReadProperty(&_dfff._bag._fbgg); _gda != nil {
+			return _gda
+		}
+	}
+	if _dfff._ggb._fded {
+		if _cga := _gcb.ReadProperty(&_dfff._bag._cfab); _cga != nil {
+			return _cga
+		}
+	}
+	if _dfff._ggb._ada {
+		if _abbb := _gcb.ReadProperty(&_dfff._bag._fedf); _abbb != nil {
+			return _abbb
+		}
+	}
+	if _dfff._ggb._bbe {
+		if _afgb := _gcb.ReadProperty(&_dfff._bag._acc); _afgb != nil {
+			return _afgb
+		}
+	}
+	return nil
+}
+
+// GetForeColor gets a button text color value for a system palette from a spinButton control.
+func (_dfb *SpinButtonControl) GetForeColor() uint32 { return _dfb._dgag._feab }
+func (_cdbcc *SpinButtonControl) writePropMask(_bcbg *_e.Writer) error {
+	_fcfd := uint32(0)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._facf)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._gcbdf)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._bfga)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._abfbg)
+	_fcfd >>= 1
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._fcd)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._fgfd)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._fbec)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._ccdf)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._dgfe)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._cdca)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._afcb)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._bcba)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._edgd)
+	_fcfd = _e.PushLeftUI32(_fcfd, _cdbcc._gagc._gadc)
+	_fcfd >>= 17
+	return _c.Write(_bcbg, _c.LittleEndian, _fcfd)
+}
+
+type streamData struct {
+	_gab  *guidAndPicture
+	_aaga *guidAndPicture
+}
+type guidAndPicture struct {
+	_fbfd []byte
+	_eac  *stdPicture
+}
+
+var _dcb = []byte{0x04, 0x52, 0xE3, 0x0B, 0x91, 0x8F, 0xCE, 0x11, 0x9D, 0xE3, 0, 0xAA, 0, 0x4B, 0xB8, 0x51}
+
+// SetMin sets a button min value.
+func (_baac *ScrollBarControl) SetMin(min int32) { _baac._gbea._eefc = true; _baac._dbfaa._ebdd = min }
+
+// GetBackColor gets a button text color value for a system palette from a scrollBar control.
+func (_dab *ScrollBarControl) GetBackColor() uint32 { return _dab._dbfaa._bggd }
+
+// SetValue sets a value for a control which value can be represented as a string.
+func (_aeb *morphDataControlStringValue) SetValue(value string) { _aeb.setValueString(value) }
+
+// SetBackColor sets a button text color value from a system palette for a scrollBar control.
+func (_dgac *ScrollBarControl) SetBackColor(backColor uint32) {
+	_dgac._gbea._cff = true
+	_dgac._dbfaa._bggd = backColor
+}
+
+// GetForeColor gets a button text color value for a system palette from a scrollBar control.
+func (_daff *ScrollBarControl) GetForeColor() uint32 { return _daff._dbfaa._aacf }
+
+const _cfc uint32 = 0x0000746C
+
+// SetBackColor sets a button text color value from a system palette for a spinButton control.
+func (_ggda *SpinButtonControl) SetBackColor(backColor uint32) {
+	_ggda._gagc._gcbdf = true
+	_ggda._dgag._gfda = backColor
+}
+
+// GetMax gets a button max value.
+func (_ddgg *SpinButtonControl) GetMax() int32 { return _ddgg._dgag._bcg }
+
+// GetWidth returns width of the Label in HIMETRIC (0.01mm)
+func (_ccb *LabelControl) GetWidth() uint32 { return _ccb._dgc._fgef }
+func _be(_dad uint32) (bool, uint32) {
+	if _dad == 0 {
+		return false, 0
+	}
+	_bd := _dad >= 1<<31
+	if _bd {
+		_dad -= 1 << 31
+	}
+	return _bd, _dad
+}
+
+// ComboBoxDataControl is a representation of a combo box ActiveX form.
+type ComboBoxDataControl struct{ *morphDataControlStringValue }
+
+func (_gfad *SpinButtonControl) readDataBlock(_efgge *_e.Reader) error {
+	_gfad._dgag = &spinButtonDataBlock{}
+	if _gfad._gagc._facf {
+		if _accd := _efgge.ReadProperty(&_gfad._dgag._feab); _accd != nil {
+			return _accd
+		}
+	}
+	if _gfad._gagc._gcbdf {
+		if _gdcb := _efgge.ReadProperty(&_gfad._dgag._gfda); _gdcb != nil {
+			return _gdcb
+		}
+	}
+	if _gfad._gagc._bfga {
+		if _eae := _efgge.ReadProperty(&_gfad._dgag._ceefc); _eae != nil {
+			return _eae
+		}
+	}
+	if _gfad._gagc._fcd {
+		if _eaga := _efgge.ReadProperty(&_gfad._dgag._bbag); _eaga != nil {
+			return _eaga
+		}
+	}
+	if _gfad._gagc._fgfd {
+		if _faec := _efgge.ReadProperty(&_gfad._dgag._bcg); _faec != nil {
+			return _faec
+		}
+	}
+	if _gfad._gagc._fbec {
+		if _ffb := _efgge.ReadProperty(&_gfad._dgag._cdfa); _ffb != nil {
+			return _ffb
+		}
+	}
+	if _gfad._gagc._ccdf {
+		if _cgef := _efgge.ReadProperty(&_gfad._dgag._fbdd); _cgef != nil {
+			return _cgef
+		}
+	}
+	if _gfad._gagc._dgfe {
+		if _abee := _efgge.ReadProperty(&_gfad._dgag._fdee); _abee != nil {
+			return _abee
+		}
+	}
+	if _gfad._gagc._cdca {
+		if _ffba := _efgge.ReadProperty(&_gfad._dgag._dgcd); _ffba != nil {
+			return _ffba
+		}
+	}
+	if _gfad._gagc._afcb {
+		if _cgdb := _efgge.ReadProperty(&_gfad._dgag._fecg); _cgdb != nil {
+			return _cgdb
+		}
+	}
+	if _gfad._gagc._bcba {
+		if _ceea := _efgge.ReadProperty(&_gfad._dgag._agbf); _ceea != nil {
+			return _ceea
+		}
+	}
+	if _gfad._gagc._edgd {
+		if _cab := _efgge.ReadProperty(&_gfad._dgag._ddfeb); _cab != nil {
+			return _cab
+		}
+	}
+	if _gfad._gagc._gadc {
+		if _adeb := _efgge.ReadProperty(&_gfad._dgag._ccbd); _adeb != nil {
+			return _adeb
+		}
+	}
+	return nil
+}
+func (_dege *SpinButtonControl) writeDataBlock(_dfbg *_e.Writer) error {
+	if _dege._gagc._facf {
+		if _beeg := _dfbg.WriteProperty(_dege._dgag._feab); _beeg != nil {
+			return _beeg
+		}
+	}
+	if _dege._gagc._gcbdf {
+		if _cbdd := _dfbg.WriteProperty(_dege._dgag._gfda); _cbdd != nil {
+			return _cbdd
+		}
+	}
+	if _dege._gagc._bfga {
+		if _gbag := _dfbg.WriteProperty(_dege._dgag._ceefc); _gbag != nil {
+			return _gbag
+		}
+	}
+	if _dege._gagc._fcd {
+		if _daab := _dfbg.WriteProperty(_dege._dgag._bbag); _daab != nil {
+			return _daab
+		}
+	}
+	if _dege._gagc._fgfd {
+		if _gcag := _dfbg.WriteProperty(_dege._dgag._bcg); _gcag != nil {
+			return _gcag
+		}
+	}
+	if _dege._gagc._fbec {
+		if _bfgb := _dfbg.WriteProperty(_dege._dgag._cdfa); _bfgb != nil {
+			return _bfgb
+		}
+	}
+	if _dege._gagc._ccdf {
+		if _bace := _dfbg.WriteProperty(_dege._dgag._fbdd); _bace != nil {
+			return _bace
+		}
+	}
+	if _dege._gagc._dgfe {
+		if _cbga := _dfbg.WriteProperty(_dege._dgag._fdee); _cbga != nil {
+			return _cbga
+		}
+	}
+	if _dege._gagc._cdca {
+		if _fece := _dfbg.WriteProperty(_dege._dgag._dgcd); _fece != nil {
+			return _fece
+		}
+	}
+	if _dege._gagc._afcb {
+		if _cbdg := _dfbg.WriteProperty(_dege._dgag._fecg); _cbdg != nil {
+			return _cbdg
+		}
+	}
+	if _dege._gagc._bcba {
+		if _gfaa := _dfbg.WriteProperty(_dege._dgag._agbf); _gfaa != nil {
+			return _gfaa
+		}
+	}
+	if _dege._gagc._edgd {
+		if _bgge := _dfbg.WriteProperty(_dege._dgag._ddfeb); _bgge != nil {
+			return _bgge
+		}
+	}
+	if _dege._gagc._gadc {
+		if _dgb := _dfbg.WriteProperty(_dege._dgag._ccbd); _dgb != nil {
+			return _dgb
+		}
+	}
+	return _dfbg.AlignLength(4)
+}
+
+type spinButtonDataBlock struct {
+	_feab  uint32
+	_gfda  uint32
+	_ceefc uint32
+	_bbag  int32
+	_bcg   int32
+	_cdfa  int32
+	_fbdd  int32
+	_fdee  int32
+	_dgcd  int32
+	_fecg  uint32
+	_agbf  uint32
+	_ddfeb uint16
+	_ccbd  uint8
+}
+
+// GetWidth returns width of the SpinButton in HIMETRIC (0.01mm)
+func (_cffe *SpinButtonControl) GetWidth() uint32 { return _cffe._ddec._cedc }
+func (_bacc *controlBase) writeStreamDataM(_daad *_e.Writer) error {
+	if _bacc._fff != nil {
+		if _bacc._fff._gab != nil {
+			if _ffbg := _bacc._fff._gab.export(_daad); _ffbg != nil {
+				return _ffbg
+			}
+		}
+	}
+	return nil
+}
+func (_eefg *SpinButtonControl) export(_cfcf *_e.Writer) error {
+	if _gdedb := _eefg.writePropMask(_cfcf); _gdedb != nil {
+		return _gdedb
+	}
+	if _abfe := _eefg.writeDataBlock(_cfcf); _abfe != nil {
+		return _abfe
+	}
+	if _cecc := _eefg.writeExtraDataBlock(_cfcf); _cecc != nil {
+		return _cecc
+	}
+	_eefg._gffb = uint16(_cfcf.Len() - 4)
+	if _babc := _eefg.writeStreamDataM(_cfcf); _babc != nil {
+		return _babc
+	}
+	return _eefg.writeTheRest(_cfcf)
 }
 
 // FmPictureSizeMode represents one of the three picture size modes according to MS-OFORMS document.
 type FmPictureSizeMode byte
 
-// GetForeColor gets a button text color value for a system palette from a commandButton control.
-func (_ed *CommandButtonControl) GetForeColor() uint32 { return _ed._cf._gdg }
-
-// GetBackColor gets a button text color value for a system palette from a spinButton control.
-func (_bbgc *SpinButtonControl) GetBackColor() uint32 { return _bbgc._bdca._acfed }
-func _afbf(_dfdb *_c.Reader) (*LabelControl, error) {
-	_agc := &LabelControl{}
-	if _abe := _agc.readPropMask(_dfdb); _abe != nil {
-		return nil, _abe
+func (_egf *CommandButtonControl) writeDataBlock(_eb *_e.Writer) error {
+	if _egf._bcd._cdf {
+		if _ggf := _eb.WriteProperty(_egf._ec._ggef); _ggf != nil {
+			return _ggf
+		}
 	}
-	if _fcae := _agc.readDataBlock(_dfdb); _fcae != nil {
-		return nil, _fcae
+	if _egf._bcd._cb {
+		if _ef := _eb.WriteProperty(_egf._ec._daca); _ef != nil {
+			return _ef
+		}
 	}
-	if _efcb := _agc.readExtraDataBlock(_dfdb); _efcb != nil {
-		return nil, _efcb
+	if _egf._bcd._gdg {
+		if _fge := _eb.WriteProperty(_egf._ec._aaagc); _fge != nil {
+			return _fge
+		}
 	}
-	if _cee := _agc.readStreamDataPM(_dfdb, _agc._gdcb._dgd, _agc._gdcb._eege); _cee != nil {
-		return nil, _cee
+	if _egf._bcd._dfd {
+		_egbf := _ee(_egf._ec._adf, _egf._ec._fccb)
+		if _fbc := _eb.WriteProperty(_egbf); _fbc != nil {
+			return _fbc
+		}
 	}
-	if _gdb := _agc.readTheRest(_dfdb); _gdb != nil {
-		return nil, _gdb
+	if _egf._bcd._gdde {
+		if _gef := _eb.WriteProperty(_egf._ec._bgcd); _gef != nil {
+			return _gef
+		}
 	}
-	return _agc, nil
+	if _egf._bcd._ege {
+		if _cbd := _eb.WriteProperty(_egf._ec._ggg); _cbd != nil {
+			return _cbd
+		}
+	}
+	if _egf._bcd._afa {
+		if _acd := _eb.WriteProperty(_egf._ec._agad); _acd != nil {
+			return _acd
+		}
+	}
+	if _egf._bcd._dcd {
+		if _aac := _eb.WriteProperty(_egf._ec._aegb); _aac != nil {
+			return _aac
+		}
+	}
+	if _egf._bcd._bde {
+		if _bce := _eb.WriteProperty(_egf._ec._de); _bce != nil {
+			return _bce
+		}
+	}
+	return _eb.AlignLength(4)
 }
+func (_fbbb *morphDataControl) readColumnInfoDataBlock(_dafe *_e.Reader) error { return nil }
+func (_cbed *ImageControl) readExtraDataBlock(_fgf *_e.Reader) error {
+	_cbed._gcc = &imageExtraDataBlock{}
+	if _cbed._ggb._dbe {
+		var _bega uint64
+		if _deb := _fgf.ReadPairProperty(&_bega); _deb != nil {
+			return _deb
+		}
+		_cbed._gcc._cfabb = uint32(_bega)
+		_cbed._gcc._eacf = uint32(_bega >> 32)
+	}
+	return nil
+}
+func (_cba *morphDataControl) writeDataBlock(_ddab *_e.Writer) error {
+	if _cba._dbfa._cbc {
+		if _begc := _ddab.WriteProperty(_cba._adgb._fgcb); _begc != nil {
+			return _begc
+		}
+	}
+	if _cba._dbfa._daf {
+		if _gdge := _ddab.WriteProperty(_cba._adgb._eedf); _gdge != nil {
+			return _gdge
+		}
+	}
+	if _cba._dbfa._gga {
+		if _cbgb := _ddab.WriteProperty(_cba._adgb._ece); _cbgb != nil {
+			return _cbgb
+		}
+	}
+	if _cba._dbfa._cfag {
+		if _afaa := _ddab.WriteProperty(_cba._adgb._aadd); _afaa != nil {
+			return _afaa
+		}
+	}
+	if _cba._dbfa._cad {
+		if _caad := _ddab.WriteProperty(_cba._adgb._cced); _caad != nil {
+			return _caad
+		}
+	}
+	if _cba._dbfa._bcbe {
+		if _dbbg := _ddab.WriteProperty(_cba._adgb._dda); _dbbg != nil {
+			return _dbbg
+		}
+	}
+	if _cba._dbfa._dbfc {
+		if _cge := _ddab.WriteProperty(_cba._adgb._feg); _cge != nil {
+			return _cge
+		}
+	}
+	if _cba._dbfa._cbf {
+		if _deea := _ddab.WriteProperty(_cba._adgb._fcba); _deea != nil {
+			return _deea
+		}
+	}
+	if _cba._dbfa._ecfc {
+		if _gcbc := _ddab.WriteProperty(_cba._adgb._fae); _gcbc != nil {
+			return _gcbc
+		}
+	}
+	if _cba._dbfa._gaag {
+		if _fccd := _ddab.WriteProperty(_cba._adgb._acg); _fccd != nil {
+			return _fccd
+		}
+	}
+	if _cba._dbfa._cfcc {
+		if _afgbf := _ddab.WriteProperty(_cba._adgb._efagb); _afgbf != nil {
+			return _afgbf
+		}
+	}
+	if _cba._dbfa._eebd {
+		if _gcbce := _ddab.WriteProperty(_cba._adgb._fag); _gcbce != nil {
+			return _gcbce
+		}
+	}
+	if _cba._dbfa._eabc {
+		if _gfgf := _ddab.WriteProperty(_cba._adgb._edafc); _gfgf != nil {
+			return _gfgf
+		}
+	}
+	if _cba._dbfa._dgcb {
+		if _gca := _ddab.WriteProperty(_cba._adgb._adfa); _gca != nil {
+			return _gca
+		}
+	}
+	if _cba._dbfa._bbg {
+		if _dcbc := _ddab.WriteProperty(_cba._adgb._cdaf); _dcbc != nil {
+			return _dcbc
+		}
+	}
+	if _cba._dbfa._bdg {
+		if _cbdc := _ddab.WriteProperty(_cba._adgb._gea); _cbdc != nil {
+			return _cbdc
+		}
+	}
+	if _cba._dbfa._dcgg {
+		if _daae := _ddab.WriteProperty(_cba._adgb._agbe); _daae != nil {
+			return _daae
+		}
+	}
+	if _cba._dbfa._aecd {
+		if _fgbab := _ddab.WriteProperty(_cba._adgb._ggeg); _fgbab != nil {
+			return _fgbab
+		}
+	}
+	if _cba._dbfa._dfdg {
+		if _agc := _ddab.WriteProperty(_cba._adgb._ccee); _agc != nil {
+			return _agc
+		}
+	}
+	if _cba._dbfa._bcbb {
+		if _bceg := _ddab.WriteProperty(_cba._adgb._bcfa); _bceg != nil {
+			return _bceg
+		}
+	}
+	if _cba._dbfa._eed {
+		_gggc := _ee(_cba._adgb._gdgc, _cba._adgb._ccfg)
+		if _ebd := _ddab.WriteProperty(_gggc); _ebd != nil {
+			return _ebd
+		}
+	}
+	if _cba._dbfa._bdgg {
+		_cag := _ee(_cba._adgb._adae, _cba._adgb._aef)
+		if _gbdb := _ddab.WriteProperty(_cag); _gbdb != nil {
+			return _gbdb
+		}
+	}
+	if _cba._dbfa._adcf {
+		if _aacd := _ddab.WriteProperty(_cba._adgb._ggab); _aacd != nil {
+			return _aacd
+		}
+	}
+	if _cba._dbfa._aaafd {
+		if _dbfb := _ddab.WriteProperty(_cba._adgb._baaa); _dbfb != nil {
+			return _dbfb
+		}
+	}
+	if _cba._dbfa._cdge {
+		if _ccge := _ddab.WriteProperty(_cba._adgb._dgd); _ccge != nil {
+			return _ccge
+		}
+	}
+	if _cba._dbfa._aadg {
+		if _ffea := _ddab.WriteProperty(_cba._adgb._fbcg); _ffea != nil {
+			return _ffea
+		}
+	}
+	if _cba._dbfa._cgag {
+		if _dcgee := _ddab.WriteProperty(_cba._adgb._gcbd); _dcgee != nil {
+			return _dcgee
+		}
+	}
+	if _cba._dbfa._gceg {
+		if _egede := _ddab.WriteProperty(_cba._adgb._gbd); _egede != nil {
+			return _egede
+		}
+	}
+	if _cba._dbfa._fgeg {
+		_dcbe := _ee(_cba._adgb._afc, _cba._adgb._afbe)
+		if _efc := _ddab.WriteProperty(_dcbe); _efc != nil {
+			return _efc
+		}
+	}
+	return _ddab.AlignLength(4)
+}
+func (_fda *morphDataControl) writeColumnInfo(_bedf *_e.Writer) error { return nil }
 
-// SetWidth sets width of the ScrollBar in HIMETRIC (0.01mm)
-func (_bbfg *ScrollBarControl) SetWidth(width uint32) {
-	_bbfg._cdbg._befb = true
-	_bbfg._ggc._ddgd = width
+// LabelControl is a representation of a label ActiveX form.
+type LabelControl struct {
+	controlBase
+	_cgd  *labelPropMask
+	_bfg  *labelDataBlock
+	_dgc  *labelExtraDataBlock
+	_dedf *streamData
 }

@@ -1,9 +1,5 @@
 package update
 
-const (
-	UpdateActionRemoveColumn UpdateAction = iota
-)
-
 // UpdateQuery contains terms of how to update references after removing row/column.
 type UpdateQuery struct {
 
@@ -22,3 +18,7 @@ type UpdateQuery struct {
 
 // UpdateAction is the type for update types constants.
 type UpdateAction byte
+
+const (
+	UpdateActionRemoveColumn UpdateAction = iota
+)
