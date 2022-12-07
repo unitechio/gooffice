@@ -20,6 +20,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"bitbucket.org/shenghui0779/gooffice/color"
 	"bitbucket.org/shenghui0779/gooffice/document"
@@ -69,7 +70,7 @@ func main() {
 	run.AddBreak()
 	run.AddBreak()
 
-	run = createParaRun(doc, "Runs support styling options:")
+	createParaRun(doc, "Runs support styling options:")
 
 	run = createParaRun(doc, "small caps")
 	run.Properties().SetSmallCaps(true)
@@ -111,7 +112,9 @@ func main() {
 		run.AddText(fmt.Sprintf("Level %d", i))
 	}
 
-	doc.SaveToFile("simple.docx")
+	if err := doc.SaveToFile("simple.docx"); err != nil {
+		log.Fatal(err)
+	}
 }
 
 func createParaRun(doc *document.Document, s string) document.Run {
