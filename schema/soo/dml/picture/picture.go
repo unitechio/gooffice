@@ -1,223 +1,224 @@
 package picture
 
 import (
-	_g "encoding/xml"
+	_e "encoding/xml"
 
-	_dc "bitbucket.org/shenghui0779/gooffice"
-	_d "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_dg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_b "bitbucket.org/shenghui0779/gooffice"
+	_c "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_a "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
 )
 
-// ValidateWithPath validates the CT_PictureNonVisual and its children, prefixing error messages with path
-func (_cgc *CT_PictureNonVisual) ValidateWithPath(path string) error {
-	if _fee := _cgc.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _fee != nil {
-		return _fee
-	}
-	if _cge := _cgc.CNvPicPr.ValidateWithPath(path + "\u002fC\u004e\u0076\u0050\u0069\u0063\u0050r"); _cge != nil {
-		return _cge
-	}
+func (_aa *CT_Picture) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	e.EncodeToken(start)
+	_g := _e.StartElement{Name: _e.Name{Local: "p\u0069\u0063\u003a\u006e\u0076\u0050\u0069\u0063\u0050\u0072"}}
+	e.EncodeElement(_aa.NvPicPr, _g)
+	_ca := _e.StartElement{Name: _e.Name{Local: "\u0070\u0069\u0063:\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}}
+	e.EncodeElement(_aa.BlipFill, _ca)
+	_eg := _e.StartElement{Name: _e.Name{Local: "\u0070\u0069\u0063\u003a\u0073\u0070\u0050\u0072"}}
+	e.EncodeElement(_aa.SpPr, _eg)
+	e.EncodeToken(_e.EndElement{Name: start.Name})
 	return nil
 }
-
-// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
-func (_ea *CT_Picture) ValidateWithPath(path string) error {
-	if _fe := _ea.NvPicPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0050\u0069\u0063\u0050\u0072"); _fe != nil {
-		return _fe
-	}
-	if _ee := _ea.BlipFill.ValidateWithPath(path + "\u002fB\u006c\u0069\u0070\u0046\u0069\u006cl"); _ee != nil {
-		return _ee
-	}
-	if _ge := _ea.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _ge != nil {
-		return _ge
-	}
-	return nil
-}
-func (_cec *Pic) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0070\u0069c"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0070i\u0063\u003a\u0070\u0069\u0063"
-	return _cec.CT_Picture.MarshalXML(e, start)
-}
-func NewPic() *Pic { _afg := &Pic{}; _afg.CT_Picture = *NewCT_Picture(); return _afg }
 
 type CT_PictureNonVisual struct {
-	CNvPr    *_dg.CT_NonVisualDrawingProps
-	CNvPicPr *_dg.CT_NonVisualPictureProperties
+	CNvPr    *_a.CT_NonVisualDrawingProps
+	CNvPicPr *_a.CT_NonVisualPictureProperties
 }
 
-func NewCT_Picture() *CT_Picture {
-	_f := &CT_Picture{}
-	_f.NvPicPr = NewCT_PictureNonVisual()
-	_f.BlipFill = _dg.NewCT_BlipFillProperties()
-	_f.SpPr = _dg.NewCT_ShapeProperties()
-	return _f
-}
-func (_fa *CT_PictureNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_gf := _g.StartElement{Name: _g.Name{Local: "\u0070i\u0063\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_fa.CNvPr, _gf)
-	_dd := _g.StartElement{Name: _g.Name{Local: "\u0070\u0069\u0063:\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}}
-	e.EncodeElement(_fa.CNvPicPr, _dd)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+func (_bgc *Pic) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_bgc.CT_Picture = *NewCT_Picture()
+_bb:
+	for {
+		_fd, _dga := d.Token()
+		if _dga != nil {
+			return _dga
+		}
+		switch _ad := _fd.(type) {
+		case _e.StartElement:
+			switch _ad.Name {
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
+				if _fc := d.DecodeElement(_bgc.NvPicPr, &_ad); _fc != nil {
+					return _fc
+				}
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
+				if _eea := d.DecodeElement(_bgc.BlipFill, &_ad); _eea != nil {
+					return _eea
+				}
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}:
+				if _bgd := d.DecodeElement(_bgc.SpPr, &_ad); _bgd != nil {
+					return _bgd
+				}
+			default:
+				_c.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006fn\u0020\u0050i\u0063\u0020\u0025\u0076", _ad.Name)
+				if _bd := d.Skip(); _bd != nil {
+					return _bd
+				}
+			}
+		case _e.EndElement:
+			break _bb
+		case _e.CharData:
+		}
+	}
 	return nil
 }
-
-// Validate validates the Pic and its children
-func (_ace *Pic) Validate() error { return _ace.ValidateWithPath("\u0050\u0069\u0063") }
 
 // Validate validates the CT_PictureNonVisual and its children
-func (_ef *CT_PictureNonVisual) Validate() error {
-	return _ef.ValidateWithPath("\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
+func (_ec *CT_PictureNonVisual) Validate() error {
+	return _ec.ValidateWithPath("\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
 }
-func (_bd *Pic) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bd.CT_Picture = *NewCT_Picture()
-_cc:
-	for {
-		_gfg, _ad := d.Token()
-		if _ad != nil {
-			return _ad
-		}
-		switch _bda := _gfg.(type) {
-		case _g.StartElement:
-			switch _bda.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
-				if _cgg := d.DecodeElement(_bd.NvPicPr, &_bda); _cgg != nil {
-					return _cgg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
-				if _bb := d.DecodeElement(_bd.BlipFill, &_bda); _bb != nil {
-					return _bb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}:
-				if _gg := d.DecodeElement(_bd.SpPr, &_bda); _gg != nil {
-					return _gg
-				}
-			default:
-				_d.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006fn\u0020\u0050i\u0063\u0020\u0025\u0076", _bda.Name)
-				if _afc := d.Skip(); _afc != nil {
-					return _afc
-				}
-			}
-		case _g.EndElement:
-			break _cc
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_ga *CT_Picture) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_ga.NvPicPr = NewCT_PictureNonVisual()
-	_ga.BlipFill = _dg.NewCT_BlipFillProperties()
-	_ga.SpPr = _dg.NewCT_ShapeProperties()
-_e:
-	for {
-		_de, _c := d.Token()
-		if _c != nil {
-			return _c
-		}
-		switch _ff := _de.(type) {
-		case _g.StartElement:
-			switch _ff.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
-				if _bc := d.DecodeElement(_ga.NvPicPr, &_ff); _bc != nil {
-					return _bc
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
-				if _eg := d.DecodeElement(_ga.BlipFill, &_ff); _eg != nil {
-					return _eg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}:
-				if _ac := d.DecodeElement(_ga.SpPr, &_ff); _ac != nil {
-					return _ac
-				}
-			default:
-				_d.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fP\u0069\u0063\u0074\u0075\u0072\u0065\u0020\u0025\u0076", _ff.Name)
-				if _fg := d.Skip(); _fg != nil {
-					return _fg
-				}
-			}
-		case _g.EndElement:
-			break _e
-		case _g.CharData:
-		}
-	}
-	return nil
+func (_ege *Pic) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	start.Attr = append(start.Attr, _e.Attr{Name: _e.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"})
+	start.Attr = append(start.Attr, _e.Attr{Name: _e.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0070\u0069c"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065"})
+	start.Attr = append(start.Attr, _e.Attr{Name: _e.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0070i\u0063\u003a\u0070\u0069\u0063"
+	return _ege.CT_Picture.MarshalXML(e, start)
 }
 
 type CT_Picture struct {
 	NvPicPr  *CT_PictureNonVisual
-	BlipFill *_dg.CT_BlipFillProperties
-	SpPr     *_dg.CT_ShapeProperties
+	BlipFill *_a.CT_BlipFillProperties
+	SpPr     *_a.CT_ShapeProperties
 }
 
-func (_gab *CT_PictureNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_gab.CNvPr = _dg.NewCT_NonVisualDrawingProps()
-	_gab.CNvPicPr = _dg.NewCT_NonVisualPictureProperties()
-_cf:
-	for {
-		_gag, _cfg := d.Token()
-		if _cfg != nil {
-			return _cfg
-		}
-		switch _gea := _gag.(type) {
-		case _g.StartElement:
-			switch _gea.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _fad := d.DecodeElement(_gab.CNvPr, &_gea); _fad != nil {
-					return _fad
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}, _g.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}:
-				if _ce := d.DecodeElement(_gab.CNvPicPr, &_gea); _ce != nil {
-					return _ce
-				}
-			default:
-				_d.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065No\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _gea.Name)
-				if _eea := d.Skip(); _eea != nil {
-					return _eea
-				}
-			}
-		case _g.EndElement:
-			break _cf
-		case _g.CharData:
-		}
+// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
+func (_ab *CT_Picture) ValidateWithPath(path string) error {
+	if _cb := _ab.NvPicPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0050\u0069\u0063\u0050\u0072"); _cb != nil {
+		return _cb
+	}
+	if _de := _ab.BlipFill.ValidateWithPath(path + "\u002fB\u006c\u0069\u0070\u0046\u0069\u006cl"); _de != nil {
+		return _de
+	}
+	if _ff := _ab.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _ff != nil {
+		return _ff
 	}
 	return nil
 }
-func (_ae *CT_Picture) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_b := _g.StartElement{Name: _g.Name{Local: "p\u0069\u0063\u003a\u006e\u0076\u0050\u0069\u0063\u0050\u0072"}}
-	e.EncodeElement(_ae.NvPicPr, _b)
-	_af := _g.StartElement{Name: _g.Name{Local: "\u0070\u0069\u0063:\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}}
-	e.EncodeElement(_ae.BlipFill, _af)
-	_be := _g.StartElement{Name: _g.Name{Local: "\u0070\u0069\u0063\u003a\u0073\u0070\u0050\u0072"}}
-	e.EncodeElement(_ae.SpPr, _be)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+
+// ValidateWithPath validates the CT_PictureNonVisual and its children, prefixing error messages with path
+func (_da *CT_PictureNonVisual) ValidateWithPath(path string) error {
+	if _bg := _da.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _bg != nil {
+		return _bg
+	}
+	if _ba := _da.CNvPicPr.ValidateWithPath(path + "\u002fC\u004e\u0076\u0050\u0069\u0063\u0050r"); _ba != nil {
+		return _ba
+	}
+	return nil
+}
+func NewCT_Picture() *CT_Picture {
+	_d := &CT_Picture{}
+	_d.NvPicPr = NewCT_PictureNonVisual()
+	_d.BlipFill = _a.NewCT_BlipFillProperties()
+	_d.SpPr = _a.NewCT_ShapeProperties()
+	return _d
+}
+func NewCT_PictureNonVisual() *CT_PictureNonVisual {
+	_bf := &CT_PictureNonVisual{}
+	_bf.CNvPr = _a.NewCT_NonVisualDrawingProps()
+	_bf.CNvPicPr = _a.NewCT_NonVisualPictureProperties()
+	return _bf
+}
+
+// Validate validates the CT_Picture and its children
+func (_bea *CT_Picture) Validate() error {
+	return _bea.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
+}
+
+// Validate validates the Pic and its children
+func (_fbg *Pic) Validate() error { return _fbg.ValidateWithPath("\u0050\u0069\u0063") }
+
+// ValidateWithPath validates the Pic and its children, prefixing error messages with path
+func (_cc *Pic) ValidateWithPath(path string) error {
+	if _def := _cc.CT_Picture.ValidateWithPath(path); _def != nil {
+		return _def
+	}
 	return nil
 }
 
 type Pic struct{ CT_Picture }
 
-// ValidateWithPath validates the Pic and its children, prefixing error messages with path
-func (_bbb *Pic) ValidateWithPath(path string) error {
-	if _fb := _bbb.CT_Picture.ValidateWithPath(path); _fb != nil {
-		return _fb
+func NewPic() *Pic { _dc := &Pic{}; _dc.CT_Picture = *NewCT_Picture(); return _dc }
+func (_aag *CT_PictureNonVisual) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_aag.CNvPr = _a.NewCT_NonVisualDrawingProps()
+	_aag.CNvPicPr = _a.NewCT_NonVisualPictureProperties()
+_ed:
+	for {
+		_ag, _cg := d.Token()
+		if _cg != nil {
+			return _cg
+		}
+		switch _dd := _ag.(type) {
+		case _e.StartElement:
+			switch _dd.Name {
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0063\u004e\u0076P\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _db := d.DecodeElement(_aag.CNvPr, &_dd); _db != nil {
+					return _db
+				}
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}:
+				if _edf := d.DecodeElement(_aag.CNvPicPr, &_dd); _edf != nil {
+					return _edf
+				}
+			default:
+				_c.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065No\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _dd.Name)
+				if _dg := d.Skip(); _dg != nil {
+					return _dg
+				}
+			}
+		case _e.EndElement:
+			break _ed
+		case _e.CharData:
+		}
 	}
 	return nil
 }
-
-// Validate validates the CT_Picture and its children
-func (_cg *CT_Picture) Validate() error {
-	return _cg.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
+func (_be *CT_Picture) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_be.NvPicPr = NewCT_PictureNonVisual()
+	_be.BlipFill = _a.NewCT_BlipFillProperties()
+	_be.SpPr = _a.NewCT_ShapeProperties()
+_aae:
+	for {
+		_eb, _ae := d.Token()
+		if _ae != nil {
+			return _ae
+		}
+		switch _aaf := _eb.(type) {
+		case _e.StartElement:
+			switch _aaf.Name {
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
+				if _fb := d.DecodeElement(_be.NvPicPr, &_aaf); _fb != nil {
+					return _fb
+				}
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
+				if _caa := d.DecodeElement(_be.BlipFill, &_aaf); _caa != nil {
+					return _caa
+				}
+			case _e.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}, _e.Name{Space: "\u0068t\u0074\u0070:\u002f\u002f\u0070\u0075r\u006c\u002e\u006fc\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006fxm\u006c\u002f\u0064r\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0070i\u0063\u0074u\u0072\u0065", Local: "\u0073\u0070\u0050\u0072"}:
+				if _cd := d.DecodeElement(_be.SpPr, &_aaf); _cd != nil {
+					return _cd
+				}
+			default:
+				_c.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fP\u0069\u0063\u0074\u0075\u0072\u0065\u0020\u0025\u0076", _aaf.Name)
+				if _af := d.Skip(); _af != nil {
+					return _af
+				}
+			}
+		case _e.EndElement:
+			break _aae
+		case _e.CharData:
+		}
+	}
+	return nil
 }
-func NewCT_PictureNonVisual() *CT_PictureNonVisual {
-	_cd := &CT_PictureNonVisual{}
-	_cd.CNvPr = _dg.NewCT_NonVisualDrawingProps()
-	_cd.CNvPicPr = _dg.NewCT_NonVisualPictureProperties()
-	return _cd
+func (_ffa *CT_PictureNonVisual) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	e.EncodeToken(start)
+	_ee := _e.StartElement{Name: _e.Name{Local: "\u0070i\u0063\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_ffa.CNvPr, _ee)
+	_bee := _e.StartElement{Name: _e.Name{Local: "\u0070\u0069\u0063:\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}}
+	e.EncodeElement(_ffa.CNvPicPr, _bee)
+	e.EncodeToken(_e.EndElement{Name: start.Name})
+	return nil
 }
 func init() {
-	_dc.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_PictureNonVisual)
-	_dc.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
-	_dc.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0070\u0069\u0063", NewPic)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_PictureNonVisual)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
+	_b.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006frg\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0070\u0069\u0063\u0074\u0075\u0072\u0065", "\u0070\u0069\u0063", NewPic)
 }

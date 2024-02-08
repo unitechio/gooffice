@@ -1,40 +1,5 @@
 package wildcard
 
-func _gd(_gfff, _cg []rune, _ee int) int {
-	for len(_cg) > 0 {
-		switch _cg[0] {
-		default:
-			if len(_gfff) == 0 {
-				return -1
-			}
-			if _gfff[0] != _cg[0] {
-				return _gd(_gfff[1:], _cg, _ee+1)
-			}
-		case '?':
-			if len(_gfff) == 0 {
-				return -1
-			}
-		case '*':
-			if len(_gfff) == 0 {
-				return -1
-			}
-			_cd := _gd(_gfff, _cg[1:], _ee)
-			if _cd != -1 {
-				return _ee
-			} else {
-				_cd = _gd(_gfff[1:], _cg, _ee)
-				if _cd != -1 {
-					return _ee
-				} else {
-					return -1
-				}
-			}
-		}
-		_gfff = _gfff[1:]
-		_cg = _cg[1:]
-	}
-	return _ee
-}
 func MatchSimple(pattern, name string) bool {
 	if pattern == "" {
 		return name == pattern
@@ -42,65 +7,100 @@ func MatchSimple(pattern, name string) bool {
 	if pattern == "\u002a" {
 		return true
 	}
-	_f := make([]rune, 0, len(name))
-	_fc := make([]rune, 0, len(pattern))
-	for _, _fe := range name {
-		_f = append(_f, _fe)
+	_a := make([]rune, 0, len(name))
+	_b := make([]rune, 0, len(pattern))
+	for _, _ab := range name {
+		_a = append(_a, _ab)
 	}
-	for _, _c := range pattern {
-		_fc = append(_fc, _c)
+	for _, _ac := range pattern {
+		_b = append(_b, _ac)
 	}
-	_d := true
-	return _e(_f, _fc, _d)
+	_bg := true
+	return _gd(_a, _b, _bg)
 }
-func Match(pattern, name string) (_ba bool) {
+func _gd(_fa, _ef []rune, _fc bool) bool {
+	for len(_ef) > 0 {
+		switch _ef[0] {
+		default:
+			if len(_fa) == 0 || _fa[0] != _ef[0] {
+				return false
+			}
+		case '?':
+			if len(_fa) == 0 && !_fc {
+				return false
+			}
+		case '*':
+			return _gd(_fa, _ef[1:], _fc) || (len(_fa) > 0 && _gd(_fa[1:], _ef, _fc))
+		}
+		_fa = _fa[1:]
+		_ef = _ef[1:]
+	}
+	return len(_fa) == 0 && len(_ef) == 0
+}
+func _fcd(_bcf, _eg []rune, _cbd int) int {
+	for len(_eg) > 0 {
+		switch _eg[0] {
+		default:
+			if len(_bcf) == 0 {
+				return -1
+			}
+			if _bcf[0] != _eg[0] {
+				return _fcd(_bcf[1:], _eg, _cbd+1)
+			}
+		case '?':
+			if len(_bcf) == 0 {
+				return -1
+			}
+		case '*':
+			if len(_bcf) == 0 {
+				return -1
+			}
+			_dc := _fcd(_bcf, _eg[1:], _cbd)
+			if _dc != -1 {
+				return _cbd
+			} else {
+				_dc = _fcd(_bcf[1:], _eg, _cbd)
+				if _dc != -1 {
+					return _cbd
+				} else {
+					return -1
+				}
+			}
+		}
+		_bcf = _bcf[1:]
+		_eg = _eg[1:]
+	}
+	return _cbd
+}
+func Index(pattern, name string) (_bgd int) {
+	if pattern == "" || pattern == "\u002a" {
+		return 0
+	}
+	_bb := make([]rune, 0, len(name))
+	_bc := make([]rune, 0, len(pattern))
+	for _, _d := range name {
+		_bb = append(_bb, _d)
+	}
+	for _, _cc := range pattern {
+		_bc = append(_bc, _cc)
+	}
+	return _fcd(_bb, _bc, 0)
+}
+func Match(pattern, name string) (_g bool) {
 	if pattern == "" {
 		return name == pattern
 	}
 	if pattern == "\u002a" {
 		return true
 	}
-	_bd := make([]rune, 0, len(name))
-	_da := make([]rune, 0, len(pattern))
-	for _, _db := range name {
-		_bd = append(_bd, _db)
+	_e := make([]rune, 0, len(name))
+	_fba := make([]rune, 0, len(pattern))
+	for _, _c := range name {
+		_e = append(_e, _c)
 	}
-	for _, _fcf := range pattern {
-		_da = append(_da, _fcf)
+	for _, _aa := range pattern {
+		_fba = append(_fba, _aa)
 	}
-	_bdg := false
-	return _e(_bd, _da, _bdg)
-}
-func _e(_ce, _ceg []rune, _fg bool) bool {
-	for len(_ceg) > 0 {
-		switch _ceg[0] {
-		default:
-			if len(_ce) == 0 || _ce[0] != _ceg[0] {
-				return false
-			}
-		case '?':
-			if len(_ce) == 0 && !_fg {
-				return false
-			}
-		case '*':
-			return _e(_ce, _ceg[1:], _fg) || (len(_ce) > 0 && _e(_ce[1:], _ceg, _fg))
-		}
-		_ce = _ce[1:]
-		_ceg = _ceg[1:]
-	}
-	return len(_ce) == 0 && len(_ceg) == 0
-}
-func Index(pattern, name string) (_dba int) {
-	if pattern == "" || pattern == "\u002a" {
-		return 0
-	}
-	_gb := make([]rune, 0, len(name))
-	_gf := make([]rune, 0, len(pattern))
-	for _, _fec := range name {
-		_gb = append(_gb, _fec)
-	}
-	for _, _gff := range pattern {
-		_gf = append(_gf, _gff)
-	}
-	return _gd(_gb, _gf, 0)
+	_af := false
+	return _gd(_e, _fba, _af)
 }

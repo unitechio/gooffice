@@ -2,36 +2,36 @@ package mergesort
 
 func MergeSort(array []float64) []float64 {
 	if len(array) <= 1 {
-		_a := make([]float64, len(array))
-		copy(_a, array)
-		return _a
+		_b := make([]float64, len(array))
+		copy(_b, array)
+		return _b
 	}
-	_ae := len(array) / 2
-	_bc := MergeSort(array[:_ae])
-	_c := MergeSort(array[_ae:])
-	_g := make([]float64, len(array))
-	_be := 0
-	_ca := 0
-	_bf := 0
-	for _ca < len(_bc) && _bf < len(_c) {
-		if _bc[_ca] <= _c[_bf] {
-			_g[_be] = _bc[_ca]
-			_ca++
+	_d := len(array) / 2
+	_bd := MergeSort(array[:_d])
+	_ed := MergeSort(array[_d:])
+	_bc := make([]float64, len(array))
+	_g := 0
+	_f := 0
+	_eb := 0
+	for _f < len(_bd) && _eb < len(_ed) {
+		if _bd[_f] <= _ed[_eb] {
+			_bc[_g] = _bd[_f]
+			_f++
 		} else {
-			_g[_be] = _c[_bf]
-			_bf++
+			_bc[_g] = _ed[_eb]
+			_eb++
 		}
-		_be++
+		_g++
 	}
-	for _ca < len(_bc) {
-		_g[_be] = _bc[_ca]
-		_ca++
-		_be++
+	for _f < len(_bd) {
+		_bc[_g] = _bd[_f]
+		_f++
+		_g++
 	}
-	for _bf < len(_c) {
-		_g[_be] = _c[_bf]
-		_bf++
-		_be++
+	for _eb < len(_ed) {
+		_bc[_g] = _ed[_eb]
+		_eb++
+		_g++
 	}
-	return _g
+	return _bc
 }

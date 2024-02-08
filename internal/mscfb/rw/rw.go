@@ -1,78 +1,130 @@
 package rw
 
 import (
-	_d "bytes"
-	_f "encoding/binary"
+	_g "bytes"
+	_c "encoding/binary"
 	_b "errors"
-	_bb "fmt"
-	_g "io"
-	_cb "io/ioutil"
-	_cg "reflect"
+	_gc "fmt"
+	_e "io"
+	_fe "io/ioutil"
+	_ga "reflect"
 )
 
-func (_aba *Writer) Bytes() []byte { return _aba._ada }
-func (_ac *Reader) ReadStringProperty(n uint32) (string, error) {
-	if _af := _ac.align(4); _af != nil {
-		return "", _af
+func (_cc *Reader) curPos() int { return int(_cc.Size()) - _cc.Len() }
+func (_cde *Writer) Len() int   { return len(_cde._fb) - _cde._abc }
+func (_fc *Reader) ReadPairProperty(p interface{}) error {
+	if _cf := _fc.align(4); _cf != nil {
+		return _cf
 	}
-	_ee := make([]byte, n)
-	if _gb := _f.Read(_ac, _f.LittleEndian, &_ee); _gb != nil {
-		return "", _gb
+	_aa := _ga.ValueOf(p)
+	for _aa.Kind() == _ga.Ptr {
+		_aa = _aa.Elem()
 	}
-	return string(_ee), nil
-}
-func (_df *Reader) ReadPairProperty(p interface{}) error {
-	if _dfd := _df.align(4); _dfd != nil {
-		return _dfd
+	if !_aa.IsValid() {
+		return _gc.Errorf("\u0076a\u006cu\u0065\u0020\u0069\u0073\u0020n\u006f\u0074 \u0076\u0061\u006c\u0069\u0064")
 	}
-	_ge := _cg.ValueOf(p)
-	for _ge.Kind() == _cg.Ptr {
-		_ge = _ge.Elem()
-	}
-	if !_ge.IsValid() {
-		return _bb.Errorf("\u0076a\u006cu\u0065\u0020\u0069\u0073\u0020n\u006f\u0074 \u0076\u0061\u006c\u0069\u0064")
-	}
-	if _ag := _f.Read(_df, _f.LittleEndian, p); _ag != nil {
-		return _ag
+	if _d := _c.Read(_fc, _c.LittleEndian, p); _d != nil {
+		return _d
 	}
 	return nil
 }
-func (_eea *Writer) WriteByteAt(b byte, off int) error {
-	if off >= len(_eea._ada) {
-		return _b.New("\u004f\u0075\u0074\u0020\u006f\u0066\u0020\u0062\u006f\u0075\u006e\u0064\u0073")
-	}
-	_eea._ada[off] = b
-	return nil
-}
-func (_da *Writer) curPos() int { return int(_da.Cap()) - _da.Len() }
-func (_cab *Writer) AlignLength(alignTo int) error {
-	_ce := _cab.Len() % alignTo
-	if _ce > 0 {
-		_, _ba := _cab.Write(make([]byte, alignTo-_ce))
-		if _ba != nil {
-			return _ba
+func (_be *Writer) Write(p []byte) (_gg int, _agc error) {
+	_fg, _ac := _be.tryGrowByReslice(len(p))
+	if !_ac {
+		var _dc error
+		_fg, _dc = _be.grow(len(p))
+		if _dc != nil {
+			return 0, _dc
 		}
 	}
-	return nil
+	return copy(_be._fb[_fg:], p), nil
 }
-
-var _bf = _b.New("r\u0077.\u0057\u0072\u0069\u0074\u0065\u0072\u003a\u0020t\u006f\u006f\u0020\u006car\u0067\u0065")
-
-func PushLeftUI32(v uint32, flag bool) uint32 {
-	v >>= 1
-	if flag {
-		v |= 1 << 31
+func (_ce *Writer) WriteProperty(a interface{}) error {
+	if _fac := _ce.align(int(_ga.TypeOf(a).Size())); _fac != nil {
+		return _fac
 	}
-	return v
+	return _ce.WritePropertyNoAlign(a)
 }
-func PopRightUI64(v uint64) (bool, uint64) { return (v & uint64(1)) == 1, v >> 1 }
-
-type Writer struct {
-	_ada []byte
-	_geg int
+func (_bac *Writer) Skip(n int) error {
+	if n == 0 {
+		return nil
+	}
+	_, _eaf := _bac.Write(make([]byte, n))
+	return _eaf
+}
+func (_a *Reader) align(_ab int) error { return _a.skip((_ab - _a.curPos()%_ab) % _ab) }
+func (_ff *Writer) WriteTo(wTo _e.Writer) (_acg int64, _cae error) {
+	if _cfc := _ff.Len(); _cfc > 0 {
+		_abe, _fd := wTo.Write(_ff._fb[_ff._abc:])
+		if _abe > _cfc {
+			return 0, _b.New("\u0072\u0077\u002e\u0057\u0072\u0069\u0074\u0065\u0072\u002e\u0057\u0072\u0069\u0074\u0065\u0054\u006f\u003a\u0020\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u0057\u0072\u0069t\u0065\u0020c\u006f\u0075\u006e\u0074")
+		}
+		_ff._abc += _abe
+		_acg = int64(_abe)
+		if _fd != nil {
+			return _acg, _fd
+		}
+		if _abe != _cfc {
+			return _acg, _e.ErrShortWrite
+		}
+	}
+	_ff.reset()
+	return _acg, nil
 }
 
-func (_eef *Writer) reset() { _eef._ada = _eef._ada[:0]; _eef._geg = 0 }
+const _dg = 64
+
+func (_fbb *Writer) Bytes() []byte { return _fbb._fb }
+func (_ca *Reader) ReadStringProperty(n uint32) (string, error) {
+	if _fa := _ca.align(4); _fa != nil {
+		return "", _fa
+	}
+	_ag := make([]byte, n)
+	if _ge := _c.Read(_ca, _c.LittleEndian, &_ag); _ge != nil {
+		return "", _ge
+	}
+	return string(_ag), nil
+}
+
+type Reader struct{ *_g.Reader }
+
+func (_aba *Writer) grow(_bdd int) (int, error) {
+	_fbbg := _aba.Len()
+	if _fbbg == 0 && _aba._abc != 0 {
+		_aba.reset()
+	}
+	if _dcc, _egf := _aba.tryGrowByReslice(_bdd); _egf {
+		return _dcc, nil
+	}
+	if _aba._fb == nil && _bdd <= _dg {
+		_aba._fb = make([]byte, _bdd, _dg)
+		return 0, nil
+	}
+	_df := cap(_aba._fb)
+	if _bdd <= _df/2-_fbbg {
+		copy(_aba._fb, _aba._fb[_aba._abc:])
+	} else if _df > _dbc-_df-_bdd {
+		return 0, _fef
+	} else {
+		_baac := _dge(2*_df + _bdd)
+		copy(_baac, _aba._fb[_aba._abc:])
+		_aba._fb = _baac
+	}
+	_aba._abc = 0
+	_aba._fb = _aba._fb[:_fbbg+_bdd]
+	return _fbbg, nil
+}
+func _dge(_cad int) []byte {
+	defer func() {
+		if recover() != nil {
+			panic(_fef)
+		}
+	}()
+	return make([]byte, _cad)
+}
+
+const _dbc = int(^uint(0) >> 1)
+
 func PushLeftUI64(v uint64, flag bool) uint64 {
 	v >>= 1
 	if flag {
@@ -80,148 +132,96 @@ func PushLeftUI64(v uint64, flag bool) uint64 {
 	}
 	return v
 }
-func (_ae *Writer) WritePropertyNoAlign(a interface{}) error {
-	if _eg := _f.Write(_ae, _f.LittleEndian, a); _eg != nil {
-		return _eg
+func (_bb *Writer) reset() { _bb._fb = _bb._fb[:0]; _bb._abc = 0 }
+func NewWriter() *Writer   { return &Writer{_fb: []byte{}} }
+
+var _fef = _b.New("r\u0077.\u0057\u0072\u0069\u0074\u0065\u0072\u003a\u0020t\u006f\u006f\u0020\u006car\u0067\u0065")
+
+func (_aab *Writer) WritePropertyNoAlign(a interface{}) error {
+	if _fec := _c.Write(_aab, _c.LittleEndian, a); _fec != nil {
+		return _fec
 	}
 	return nil
 }
-
-const _bcg = int(^uint(0) >> 1)
-
-func (_gc *Reader) ReadProperty(a interface{}) error {
-	_ca := _cg.ValueOf(a)
-	for _ca.Kind() == _cg.Ptr {
-		_ca = _ca.Elem()
-	}
-	if !_ca.IsValid() {
-		return _bb.Errorf("\u0076a\u006cu\u0065\u0020\u0069\u0073\u0020n\u006f\u0074 \u0076\u0061\u006c\u0069\u0064")
-	}
-	if _ad := _gc.align(int(_ca.Type().Size())); _ad != nil {
-		return _ad
-	}
-	if _ed := _f.Read(_gc, _f.LittleEndian, a); _ed != nil {
-		return _ed
-	}
-	return nil
-}
-func (_ab *Writer) WriteProperty(a interface{}) error {
-	if _ea := _ab.align(int(_cg.TypeOf(a).Size())); _ea != nil {
-		return _ea
-	}
-	return _ab.WritePropertyNoAlign(a)
-}
-func (_dff *Writer) Len() int { return len(_dff._ada) - _dff._geg }
-func NewWriter() *Writer      { return &Writer{_ada: []byte{}} }
-func (_cfe *Writer) grow(_ddf int) (int, error) {
-	_bfe := _cfe.Len()
-	if _bfe == 0 && _cfe._geg != 0 {
-		_cfe.reset()
-	}
-	if _cgf, _bgd := _cfe.tryGrowByReslice(_ddf); _bgd {
-		return _cgf, nil
-	}
-	if _cfe._ada == nil && _ddf <= _gce {
-		_cfe._ada = make([]byte, _ddf, _gce)
-		return 0, nil
-	}
-	_eb := cap(_cfe._ada)
-	if _ddf <= _eb/2-_bfe {
-		copy(_cfe._ada, _cfe._ada[_cfe._geg:])
-	} else if _eb > _bcg-_eb-_ddf {
-		return 0, _bf
-	} else {
-		_dda := _db(2*_eb + _ddf)
-		copy(_dda, _cfe._ada[_cfe._geg:])
-		_cfe._ada = _dda
-	}
-	_cfe._geg = 0
-	_cfe._ada = _cfe._ada[:_bfe+_ddf]
-	return _bfe, nil
-}
-func (_a *Reader) skip(_bc int) error {
-	_, _fg := _g.CopyN(_cb.Discard, _a, int64(_bc))
-	if _fg != nil {
-		return _fg
-	}
-	return nil
-}
-func (_aae *Writer) tryGrowByReslice(_dab int) (int, bool) {
-	if _aad := len(_aae._ada); _dab <= cap(_aae._ada)-_aad {
-		_aae._ada = _aae._ada[:_aad+_dab]
-		return _aad, true
-	}
-	return 0, false
-}
-func (_fae *Writer) FillWithByte(fillSize int, b byte) error {
-	for _abc := 0; _abc < fillSize; _abc++ {
-		if _ff := _fae.WritePropertyNoAlign(b); _ff != nil {
-			return _ff
-		}
-	}
-	return nil
-}
-func (_e *Reader) curPos() int { return int(_e.Size()) - _e.Len() }
-func (_ga *Writer) Write(p []byte) (_ddc int, _aa error) {
-	_ega, _dcc := _ga.tryGrowByReslice(len(p))
-	if !_dcc {
-		var _ceb error
-		_ega, _ceb = _ga.grow(len(p))
-		if _ceb != nil {
-			return 0, _ceb
-		}
-	}
-	return copy(_ga._ada[_ega:], p), nil
-}
-
-type Reader struct{ *_d.Reader }
-
-func (_dc *Reader) align(_fb int) error { return _dc.skip((_fb - _dc.curPos()%_fb) % _fb) }
-func (_eaf *Writer) WriteStringProperty(s string) error {
-	_eaf.align(4)
-	_bga := []byte(s)
-	if _fbb := _f.Write(_eaf, _f.LittleEndian, &_bga); _fbb != nil {
-		return _fbb
+func (_eg *Reader) skip(_bc int) error {
+	_, _gb := _e.CopyN(_fe.Discard, _eg, int64(_bc))
+	if _gb != nil {
+		return _gb
 	}
 	return nil
 }
 func PopRightUI32(v uint32) (bool, uint32) { return (v & uint32(1)) == 1, v >> 1 }
-func (_aec *Writer) align(_afc int) error  { return _aec.Skip((_afc - (_aec.Len())%_afc) % _afc) }
-func _db(_dba int) []byte {
-	defer func() {
-		if recover() != nil {
-			panic(_bf)
-		}
-	}()
-	return make([]byte, _dba)
-}
-func (_gf *Writer) Cap() int { return cap(_gf._ada) }
-
-const _gce = 64
-
-func (_cad *Writer) Skip(n int) error {
-	if n == 0 {
-		return nil
+func PopRightUI64(v uint64) (bool, uint64) { return (v & uint64(1)) == 1, v >> 1 }
+func (_baag *Writer) tryGrowByReslice(_cbf int) (int, bool) {
+	if _cgf := len(_baag._fb); _cbf <= cap(_baag._fb)-_cgf {
+		_baag._fb = _baag._fb[:_cgf+_cbf]
+		return _cgf, true
 	}
-	_, _dd := _cad.Write(make([]byte, n))
-	return _dd
+	return 0, false
 }
-func NewReader(b []byte) (*Reader, error) { return &Reader{_d.NewReader(b)}, nil }
-func (_aag *Writer) WriteTo(wTo _g.Writer) (_cf int64, _ege error) {
-	if _gg := _aag.Len(); _gg > 0 {
-		_cd, _daa := wTo.Write(_aag._ada[_aag._geg:])
-		if _cd > _gg {
-			return 0, _b.New("\u0072\u0077\u002e\u0057\u0072\u0069\u0074\u0065\u0072\u002e\u0057\u0072\u0069\u0074\u0065\u0054\u006f\u003a\u0020\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u0057\u0072\u0069t\u0065\u0020c\u006f\u0075\u006e\u0074")
-		}
-		_aag._geg += _cd
-		_cf = int64(_cd)
-		if _daa != nil {
-			return _cf, _daa
-		}
-		if _cd != _gg {
-			return _cf, _g.ErrShortWrite
+func (_ba *Writer) AlignLength(alignTo int) error {
+	_fcd := _ba.Len() % alignTo
+	if _fcd > 0 {
+		_, _bf := _ba.Write(make([]byte, alignTo-_fcd))
+		if _bf != nil {
+			return _bf
 		}
 	}
-	_aag.reset()
-	return _cf, nil
+	return nil
+}
+func (_gec *Writer) FillWithByte(fillSize int, b byte) error {
+	for _eda := 0; _eda < fillSize; _eda++ {
+		if _eec := _gec.WritePropertyNoAlign(b); _eec != nil {
+			return _eec
+		}
+	}
+	return nil
+}
+func (_gee *Writer) WriteStringProperty(s string) error {
+	_gee.align(4)
+	_cg := []byte(s)
+	if _ee := _c.Write(_gee, _c.LittleEndian, &_cg); _ee != nil {
+		return _ee
+	}
+	return nil
+}
+func (_ed *Writer) align(_gbf int) error  { return _ed.Skip((_gbf - (_ed.Len())%_gbf) % _gbf) }
+func (_af *Writer) Cap() int              { return cap(_af._fb) }
+func (_db *Writer) curPos() int           { return int(_db.Cap()) - _db.Len() }
+func NewReader(b []byte) (*Reader, error) { return &Reader{_g.NewReader(b)}, nil }
+func PushLeftUI32(v uint32, flag bool) uint32 {
+	v >>= 1
+	if flag {
+		v |= 1 << 31
+	}
+	return v
+}
+func (_cd *Reader) ReadProperty(a interface{}) error {
+	_ea := _ga.ValueOf(a)
+	for _ea.Kind() == _ga.Ptr {
+		_ea = _ea.Elem()
+	}
+	if !_ea.IsValid() {
+		return _gc.Errorf("\u0076a\u006cu\u0065\u0020\u0069\u0073\u0020n\u006f\u0074 \u0076\u0061\u006c\u0069\u0064")
+	}
+	if _abg := _cd.align(int(_ea.Type().Size())); _abg != nil {
+		return _abg
+	}
+	if _bd := _c.Read(_cd, _c.LittleEndian, a); _bd != nil {
+		return _bd
+	}
+	return nil
+}
+
+type Writer struct {
+	_fb  []byte
+	_abc int
+}
+
+func (_ad *Writer) WriteByteAt(b byte, off int) error {
+	if off >= len(_ad._fb) {
+		return _b.New("\u004f\u0075\u0074\u0020\u006f\u0066\u0020\u0062\u006f\u0075\u006e\u0064\u0073")
+	}
+	_ad._fb[off] = b
+	return nil
 }

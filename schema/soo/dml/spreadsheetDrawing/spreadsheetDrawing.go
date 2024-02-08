@@ -1,39 +1,2014 @@
 package spreadsheetDrawing
 
 import (
-	_g "encoding/xml"
-	_aa "fmt"
+	_d "encoding/xml"
+	_de "fmt"
 	_b "strconv"
 
-	_bb "bitbucket.org/shenghui0779/gooffice"
-	_be "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_f "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_bf "bitbucket.org/shenghui0779/gooffice"
+	_bc "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
 )
 
-func (_fegf *CT_GroupShapeNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_cfdg := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_fegf.CNvPr, _cfdg)
-	_fef := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u004e\u0076\u0047\u0072p\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_fegf.CNvGrpSpPr, _fef)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+type CT_Picture struct {
+	MacroAttr      *string
+	FPublishedAttr *bool
+	NvPicPr        *CT_PictureNonVisual
+	BlipFill       *_c.CT_BlipFillProperties
+	SpPr           *_c.CT_ShapeProperties
+	Style          *_c.CT_ShapeStyle
+}
+
+// ValidateWithPath validates the CT_GroupShapeChoice and its children, prefixing error messages with path
+func (_beab *CT_GroupShapeChoice) ValidateWithPath(path string) error {
+	for _efa, _eefd := range _beab.Sp {
+		if _aeg := _eefd.ValidateWithPath(_de.Sprintf("\u0025s\u002f\u0053\u0070\u005b\u0025\u0064]", path, _efa)); _aeg != nil {
+			return _aeg
+		}
+	}
+	for _cbgg, _bbg := range _beab.GrpSp {
+		if _afe := _bbg.ValidateWithPath(_de.Sprintf("\u0025\u0073\u002fG\u0072\u0070\u0053\u0070\u005b\u0025\u0064\u005d", path, _cbgg)); _afe != nil {
+			return _afe
+		}
+	}
+	for _bcf, _bdf := range _beab.GraphicFrame {
+		if _gcc := _bdf.ValidateWithPath(_de.Sprintf("\u0025\u0073\u002f\u0047ra\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u005b\u0025\u0064\u005d", path, _bcf)); _gcc != nil {
+			return _gcc
+		}
+	}
+	for _dbf, _fafd := range _beab.CxnSp {
+		if _cdf := _fafd.ValidateWithPath(_de.Sprintf("\u0025\u0073\u002fC\u0078\u006e\u0053\u0070\u005b\u0025\u0064\u005d", path, _dbf)); _cdf != nil {
+			return _cdf
+		}
+	}
+	for _feb, _fbag := range _beab.Pic {
+		if _fbeg := _fbag.ValidateWithPath(_de.Sprintf("\u0025\u0073\u002f\u0050\u0069\u0063\u005b\u0025\u0064\u005d", path, _feb)); _fbeg != nil {
+			return _fbeg
+		}
+	}
 	return nil
 }
 
-// Validate validates the CT_Drawing and its children
-func (_fff *CT_Drawing) Validate() error {
-	return _fff.ValidateWithPath("\u0043\u0054\u005f\u0044\u0072\u0061\u0077\u0069\u006e\u0067")
+// ValidateWithPath validates the CT_GroupShape and its children, prefixing error messages with path
+func (_bge *CT_GroupShape) ValidateWithPath(path string) error {
+	if _dad := _bge.NvGrpSpPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _dad != nil {
+		return _dad
+	}
+	if _bad := _bge.GrpSpPr.ValidateWithPath(path + "\u002f\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _bad != nil {
+		return _bad
+	}
+	for _egea, _fbea := range _bge.Choice {
+		if _fbc := _fbea.ValidateWithPath(_de.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _egea)); _fbc != nil {
+			return _fbc
+		}
+	}
+	return nil
+}
+
+type CT_Marker struct {
+	Col    int32
+	ColOff _c.ST_Coordinate
+	Row    int32
+	RowOff _c.ST_Coordinate
+}
+
+// ValidateWithPath validates the To and its children, prefixing error messages with path
+func (_dabb *To) ValidateWithPath(path string) error {
+	if _dgb := _dabb.CT_Marker.ValidateWithPath(path); _dgb != nil {
+		return _dgb
+	}
+	return nil
+}
+
+const (
+	ST_EditAsUnset    ST_EditAs = 0
+	ST_EditAsTwoCell  ST_EditAs = 1
+	ST_EditAsOneCell  ST_EditAs = 2
+	ST_EditAsAbsolute ST_EditAs = 3
+)
+
+// ValidateWithPath validates the CT_ConnectorNonVisual and its children, prefixing error messages with path
+func (_ddf *CT_ConnectorNonVisual) ValidateWithPath(path string) error {
+	if _daa := _ddf.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _daa != nil {
+		return _daa
+	}
+	if _fg := _ddf.CNvCxnSpPr.ValidateWithPath(path + "/\u0043\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"); _fg != nil {
+		return _fg
+	}
+	return nil
+}
+func (_cdegc *CT_Picture) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cdegc.NvPicPr = NewCT_PictureNonVisual()
+	_cdegc.BlipFill = _c.NewCT_BlipFillProperties()
+	_cdegc.SpPr = _c.NewCT_ShapeProperties()
+	for _, _fdc := range start.Attr {
+		if _fdc.Name.Local == "\u006d\u0061\u0063r\u006f" {
+			_dfaa, _gcf := _fdc.Value, error(nil)
+			if _gcf != nil {
+				return _gcf
+			}
+			_cdegc.MacroAttr = &_dfaa
+			continue
+		}
+		if _fdc.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
+			_cefg, _bce := _b.ParseBool(_fdc.Value)
+			if _bce != nil {
+				return _bce
+			}
+			_cdegc.FPublishedAttr = &_cefg
+			continue
+		}
+	}
+_ebba:
+	for {
+		_ffb, _dgd := d.Token()
+		if _dgd != nil {
+			return _dgd
+		}
+		switch _adab := _ffb.(type) {
+		case _d.StartElement:
+			switch _adab.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
+				if _gfg := d.DecodeElement(_cdegc.NvPicPr, &_adab); _gfg != nil {
+					return _gfg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
+				if _ebec := d.DecodeElement(_cdegc.BlipFill, &_adab); _ebec != nil {
+					return _ebec
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
+				if _ceef := d.DecodeElement(_cdegc.SpPr, &_adab); _ceef != nil {
+					return _ceef
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
+				_cdegc.Style = _c.NewCT_ShapeStyle()
+				if _decd := d.DecodeElement(_cdegc.Style, &_adab); _decd != nil {
+					return _decd
+				}
+			default:
+				_bc.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fP\u0069\u0063\u0074\u0075\u0072\u0065\u0020\u0025\u0076", _adab.Name)
+				if _agde := d.Skip(); _agde != nil {
+					return _agde
+				}
+			}
+		case _d.EndElement:
+			break _ebba
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_fdfbg *CT_PictureNonVisual) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fdfbg.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_fdfbg.CNvPicPr = _c.NewCT_NonVisualPictureProperties()
+_cac:
+	for {
+		_fgad, _fadf := d.Token()
+		if _fadf != nil {
+			return _fadf
+		}
+		switch _bada := _fgad.(type) {
+		case _d.StartElement:
+			switch _bada.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _dfc := d.DecodeElement(_fdfbg.CNvPr, &_bada); _dfc != nil {
+					return _dfc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}:
+				if _cacc := d.DecodeElement(_fdfbg.CNvPicPr, &_bada); _cacc != nil {
+					return _cacc
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065No\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _bada.Name)
+				if _gfge := d.Skip(); _gfge != nil {
+					return _gfge
+				}
+			}
+		case _d.EndElement:
+			break _cac
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
+func (_ced *CT_Picture) ValidateWithPath(path string) error {
+	if _fdgc := _ced.NvPicPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0050\u0069\u0063\u0050\u0072"); _fdgc != nil {
+		return _fdgc
+	}
+	if _efb := _ced.BlipFill.ValidateWithPath(path + "\u002fB\u006c\u0069\u0070\u0046\u0069\u006cl"); _efb != nil {
+		return _efb
+	}
+	if _dbec := _ced.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _dbec != nil {
+		return _dbec
+	}
+	if _ced.Style != nil {
+		if _agdee := _ced.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _agdee != nil {
+			return _agdee
+		}
+	}
+	return nil
+}
+func NewCT_GroupShapeNonVisual() *CT_GroupShapeNonVisual {
+	_dca := &CT_GroupShapeNonVisual{}
+	_dca.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_dca.CNvGrpSpPr = _c.NewCT_NonVisualGroupDrawingShapeProps()
+	return _dca
+}
+
+// Validate validates the CT_AbsoluteAnchor and its children
+func (_cfg *CT_AbsoluteAnchor) Validate() error {
+	return _cfg.ValidateWithPath("\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072")
+}
+func (_afee *CT_GroupShapeNonVisual) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_afee.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_afee.CNvGrpSpPr = _c.NewCT_NonVisualGroupDrawingShapeProps()
+_ggad:
+	for {
+		_edg, _ccg := d.Token()
+		if _ccg != nil {
+			return _ccg
+		}
+		switch _cde := _edg.(type) {
+		case _d.StartElement:
+			switch _cde.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _deb := d.DecodeElement(_afee.CNvPr, &_cde); _deb != nil {
+					return _deb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}:
+				if _acf := d.DecodeElement(_afee.CNvGrpSpPr, &_cde); _acf != nil {
+					return _acf
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070p\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043T\u005f\u0047\u0072\u006f\u0075p\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _cde.Name)
+				if _fad := d.Skip(); _fad != nil {
+					return _fad
+				}
+			}
+		case _d.EndElement:
+			break _ggad
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_bed *CT_Drawing) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_abgd:
+	for {
+		_gb, _fgg := d.Token()
+		if _fgg != nil {
+			return _fgg
+		}
+		switch _egf := _gb.(type) {
+		case _d.StartElement:
+			switch _egf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_ddb := NewEG_Anchor()
+				_ddb.TwoCellAnchor = NewCT_TwoCellAnchor()
+				if _cb := d.DecodeElement(_ddb.TwoCellAnchor, &_egf); _cb != nil {
+					return _cb
+				}
+				_bed.EG_Anchor = append(_bed.EG_Anchor, _ddb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_gc := NewEG_Anchor()
+				_gc.OneCellAnchor = NewCT_OneCellAnchor()
+				if _abd := d.DecodeElement(_gc.OneCellAnchor, &_egf); _abd != nil {
+					return _abd
+				}
+				_bed.EG_Anchor = append(_bed.EG_Anchor, _gc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
+				_efc := NewEG_Anchor()
+				_efc.AbsoluteAnchor = NewCT_AbsoluteAnchor()
+				if _bbe := d.DecodeElement(_efc.AbsoluteAnchor, &_egf); _bbe != nil {
+					return _bbe
+				}
+				_bed.EG_Anchor = append(_bed.EG_Anchor, _efc)
+			default:
+				_bc.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fD\u0072\u0061\u0077\u0069\u006e\u0067\u0020\u0025\u0076", _egf.Name)
+				if _adc := d.Skip(); _adc != nil {
+					return _adc
+				}
+			}
+		case _d.EndElement:
+			break _abgd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cfdb *CT_OneCellAnchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cfdb.From = NewCT_Marker()
+	_cfdb.Ext = _c.NewCT_PositiveSize2D()
+	_cfdb.ClientData = NewCT_AnchorClientData()
+_deg:
+	for {
+		_cfe, _caga := d.Token()
+		if _caga != nil {
+			return _caga
+		}
+		switch _ecf := _cfe.(type) {
+		case _d.StartElement:
+			switch _ecf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}:
+				if _ecc := d.DecodeElement(_cfdb.From, &_ecf); _ecc != nil {
+					return _ecc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}:
+				if _bcfb := d.DecodeElement(_cfdb.Ext, &_ecf); _bcfb != nil {
+					return _bcfb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _gaef := d.DecodeElement(&_cfdb.Choice.Sp, &_ecf); _gaef != nil {
+					return _gaef
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _ebf := d.DecodeElement(&_cfdb.Choice.GrpSp, &_ecf); _ebf != nil {
+					return _ebf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _gaad := d.DecodeElement(&_cfdb.Choice.GraphicFrame, &_ecf); _gaad != nil {
+					return _gaad
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _edc := d.DecodeElement(&_cfdb.Choice.CxnSp, &_ecf); _edc != nil {
+					return _edc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _dge := d.DecodeElement(&_cfdb.Choice.Pic, &_ecf); _dge != nil {
+					return _dge
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
+				_cfdb.Choice = NewEG_ObjectChoicesChoice()
+				if _aaa := d.DecodeElement(&_cfdb.Choice.ContentPart, &_ecf); _aaa != nil {
+					return _aaa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
+				if _cbdg := d.DecodeElement(_cfdb.ClientData, &_ecf); _cbdg != nil {
+					return _cbdg
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025v", _ecf.Name)
+				if _dea := d.Skip(); _dea != nil {
+					return _dea
+				}
+			}
+		case _d.EndElement:
+			break _deg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_fbgg *EG_ObjectChoicesChoice) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_edcd:
+	for {
+		_gddd, _fac := d.Token()
+		if _fac != nil {
+			return _fac
+		}
+		switch _aaad := _gddd.(type) {
+		case _d.StartElement:
+			switch _aaad.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_fbgg.Sp = NewCT_Shape()
+				if _ceca := d.DecodeElement(_fbgg.Sp, &_aaad); _ceca != nil {
+					return _ceca
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_fbgg.GrpSp = NewCT_GroupShape()
+				if _cbda := d.DecodeElement(_fbgg.GrpSp, &_aaad); _cbda != nil {
+					return _cbda
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_fbgg.GraphicFrame = NewCT_GraphicalObjectFrame()
+				if _cbf := d.DecodeElement(_fbgg.GraphicFrame, &_aaad); _cbf != nil {
+					return _cbf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_fbgg.CxnSp = NewCT_Connector()
+				if _egad := d.DecodeElement(_fbgg.CxnSp, &_aaad); _egad != nil {
+					return _egad
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_fbgg.Pic = NewCT_Picture()
+				if _bfc := d.DecodeElement(_fbgg.Pic, &_aaad); _bfc != nil {
+					return _bfc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
+				_fbgg.ContentPart = NewCT_Rel()
+				if _bcfd := d.DecodeElement(_fbgg.ContentPart, &_aaad); _bcfd != nil {
+					return _bcfd
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070p\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045G\u005f\u004f\u0062\u006a\u0065c\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0043\u0068\u006f\u0069\u0063\u0065\u0020\u0025\u0076", _aaad.Name)
+				if _ggdb := d.Skip(); _ggdb != nil {
+					return _ggdb
+				}
+			}
+		case _d.EndElement:
+			break _edcd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Picture and its children
+func (_fag *CT_Picture) Validate() error {
+	return _fag.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
+}
+
+type ST_EditAs byte
+type CT_PictureNonVisual struct {
+	CNvPr    *_c.CT_NonVisualDrawingProps
+	CNvPicPr *_c.CT_NonVisualPictureProperties
+}
+
+// ValidateWithPath validates the CT_TwoCellAnchor and its children, prefixing error messages with path
+func (_fff *CT_TwoCellAnchor) ValidateWithPath(path string) error {
+	if _ecdg := _fff.EditAsAttr.ValidateWithPath(path + "/\u0045\u0064\u0069\u0074\u0041\u0073\u0041\u0074\u0074\u0072"); _ecdg != nil {
+		return _ecdg
+	}
+	if _ebg := _fff.From.ValidateWithPath(path + "\u002f\u0046\u0072o\u006d"); _ebg != nil {
+		return _ebg
+	}
+	if _edaf := _fff.To.ValidateWithPath(path + "\u002f\u0054\u006f"); _edaf != nil {
+		return _edaf
+	}
+	if _fff.Choice != nil {
+		if _ffff := _fff.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _ffff != nil {
+			return _ffff
+		}
+	}
+	if _cce := _fff.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _cce != nil {
+		return _cce
+	}
+	return nil
+}
+func NewCT_PictureNonVisual() *CT_PictureNonVisual {
+	_fbeaf := &CT_PictureNonVisual{}
+	_fbeaf.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_fbeaf.CNvPicPr = _c.NewCT_NonVisualPictureProperties()
+	return _fbeaf
+}
+func (_cdd *CT_OneCellAnchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_eec := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"}}
+	e.EncodeElement(_cdd.From, _eec)
+	_aeda := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0065\u0078\u0074"}}
+	e.EncodeElement(_cdd.Ext, _aeda)
+	if _cdd.Choice != nil {
+		_cdd.Choice.MarshalXML(e, _d.StartElement{})
+	}
+	_bdgf := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
+	e.EncodeElement(_cdd.ClientData, _bdgf)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_db *CT_AnchorClientData) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _db.FLocksWithSheetAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066L\u006fc\u006b\u0073\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_db.FLocksWithSheetAttr))})
+	}
+	if _db.FPrintsWithSheetAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0050r\u0069\u006e\u0074s\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_db.FPrintsWithSheetAttr))})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the EG_Anchor and its children, prefixing error messages with path
+func (_edf *EG_Anchor) ValidateWithPath(path string) error {
+	if _edf.TwoCellAnchor != nil {
+		if _cea := _edf.TwoCellAnchor.ValidateWithPath(path + "\u002f\u0054\u0077\u006f\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"); _cea != nil {
+			return _cea
+		}
+	}
+	if _edf.OneCellAnchor != nil {
+		if _dggb := _edf.OneCellAnchor.ValidateWithPath(path + "\u002f\u004f\u006e\u0065\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"); _dggb != nil {
+			return _dggb
+		}
+	}
+	if _edf.AbsoluteAnchor != nil {
+		if _geae := _edf.AbsoluteAnchor.ValidateWithPath(path + "\u002fA\u0062s\u006f\u006c\u0075\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072"); _geae != nil {
+			return _geae
+		}
+	}
+	return nil
+}
+
+type EG_ObjectChoices struct{ Choice *EG_ObjectChoicesChoice }
+
+func (_dde *CT_GroupShapeNonVisual) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_gce := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_dde.CNvPr, _gce)
+	_aae := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u004e\u0076\u0047\u0072p\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_dde.CNvGrpSpPr, _aae)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_gbg *CT_GroupShape) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_ccf := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_gbg.NvGrpSpPr, _ccf)
+	_fe := _d.StartElement{Name: _d.Name{Local: "x\u0064\u0072\u003a\u0067\u0072\u0070\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_gbg.GrpSpPr, _fe)
+	if _gbg.Choice != nil {
+		for _, _cfd := range _gbg.Choice {
+			_cfd.MarshalXML(e, _d.StartElement{})
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// ValidateWithPath validates the CT_AnchorClientData and its children, prefixing error messages with path
+func (_gdg *CT_AnchorClientData) ValidateWithPath(path string) error { return nil }
+
+type CT_GroupShapeChoice struct {
+	Sp           []*CT_Shape
+	GrpSp        []*CT_GroupShape
+	GraphicFrame []*CT_GraphicalObjectFrame
+	CxnSp        []*CT_Connector
+	Pic          []*CT_Picture
+}
+
+// Validate validates the From and its children
+func (_dgeg *From) Validate() error { return _dgeg.ValidateWithPath("\u0046\u0072\u006f\u006d") }
+func (_efg *CT_Shape) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _efg.MacroAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _de.Sprintf("\u0025\u0076", *_efg.MacroAttr)})
+	}
+	if _efg.TextlinkAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0074\u0065\u0078\u0074\u006c\u0069\u006e\u006b"}, Value: _de.Sprintf("\u0025\u0076", *_efg.TextlinkAttr)})
+	}
+	if _efg.FLocksTextAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u004c\u006f\u0063\u006b\u0073\u0054\u0065\u0078\u0074"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_efg.FLocksTextAttr))})
+	}
+	if _efg.FPublishedAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_efg.FPublishedAttr))})
+	}
+	e.EncodeToken(start)
+	_edcb := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_efg.NvSpPr, _edcb)
+	_efce := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
+	e.EncodeElement(_efg.SpPr, _efce)
+	if _efg.Style != nil {
+		_fcfb := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
+		e.EncodeElement(_efg.Style, _fcfb)
+	}
+	if _efg.TxBody != nil {
+		_edae := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u0078\u0042\u006f\u0064\u0079"}}
+		e.EncodeElement(_efg.TxBody, _edae)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_debc *CT_Shape) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_debc.NvSpPr = NewCT_ShapeNonVisual()
+	_debc.SpPr = _c.NewCT_ShapeProperties()
+	for _, _egag := range start.Attr {
+		if _egag.Name.Local == "\u006d\u0061\u0063r\u006f" {
+			_dfbf, _fbga := _egag.Value, error(nil)
+			if _fbga != nil {
+				return _fbga
+			}
+			_debc.MacroAttr = &_dfbf
+			continue
+		}
+		if _egag.Name.Local == "\u0074\u0065\u0078\u0074\u006c\u0069\u006e\u006b" {
+			_efab, _bgef := _egag.Value, error(nil)
+			if _bgef != nil {
+				return _bgef
+			}
+			_debc.TextlinkAttr = &_efab
+			continue
+		}
+		if _egag.Name.Local == "\u0066\u004c\u006f\u0063\u006b\u0073\u0054\u0065\u0078\u0074" {
+			_dbbe, _edbc := _b.ParseBool(_egag.Value)
+			if _edbc != nil {
+				return _edbc
+			}
+			_debc.FLocksTextAttr = &_dbbe
+			continue
+		}
+		if _egag.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
+			_adf, _abbc := _b.ParseBool(_egag.Value)
+			if _abbc != nil {
+				return _abbc
+			}
+			_debc.FPublishedAttr = &_adf
+			continue
+		}
+	}
+_cge:
+	for {
+		_bac, _dfde := d.Token()
+		if _dfde != nil {
+			return _dfde
+		}
+		switch _acb := _bac.(type) {
+		case _d.StartElement:
+			switch _acb.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006e\u0076\u0053\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006e\u0076\u0053\u0070\u0050\u0072"}:
+				if _dgg := d.DecodeElement(_debc.NvSpPr, &_acb); _dgg != nil {
+					return _dgg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
+				if _acfc := d.DecodeElement(_debc.SpPr, &_acb); _acfc != nil {
+					return _acfc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
+				_debc.Style = _c.NewCT_ShapeStyle()
+				if _fca := d.DecodeElement(_debc.Style, &_acb); _fca != nil {
+					return _fca
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0078\u0042\u006f\u0064\u0079"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0078\u0042\u006f\u0064\u0079"}:
+				_debc.TxBody = _c.NewCT_TextBody()
+				if _ecga := d.DecodeElement(_debc.TxBody, &_acb); _ecga != nil {
+					return _ecga
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u0020\u0025\u0076", _acb.Name)
+				if _gab := d.Skip(); _gab != nil {
+					return _gab
+				}
+			}
+		case _d.EndElement:
+			break _cge
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_dc *CT_GraphicalObjectFrame) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dc.NvGraphicFramePr = NewCT_GraphicalObjectFrameNonVisual()
+	_dc.Xfrm = _c.NewCT_Transform2D()
+	_dc.Graphic = _c.NewGraphic()
+	for _, _aef := range start.Attr {
+		if _aef.Name.Local == "\u006d\u0061\u0063r\u006f" {
+			_dcd, _ada := _aef.Value, error(nil)
+			if _ada != nil {
+				return _ada
+			}
+			_dc.MacroAttr = &_dcd
+			continue
+		}
+		if _aef.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
+			_fga, _ddbe := _b.ParseBool(_aef.Value)
+			if _ddbe != nil {
+				return _ddbe
+			}
+			_dc.FPublishedAttr = &_fga
+			continue
+		}
+	}
+_aca:
+	for {
+		_cbd, _gbd := d.Token()
+		if _gbd != nil {
+			return _gbd
+		}
+		switch _fcd := _cbd.(type) {
+		case _d.StartElement:
+			switch _fcd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006e\u0076G\u0072\u0061\u0070h\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006e\u0076G\u0072\u0061\u0070h\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u0050\u0072"}:
+				if _fdfb := d.DecodeElement(_dc.NvGraphicFramePr, &_fcd); _fdfb != nil {
+					return _fdfb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0078\u0066\u0072\u006d"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0078\u0066\u0072\u006d"}:
+				if _bbd := d.DecodeElement(_dc.Xfrm, &_fcd); _bbd != nil {
+					return _bbd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0067r\u0061\u0070\u0068\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072g\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u006d\u0061\u0069\u006e", Local: "\u0067r\u0061\u0070\u0068\u0069\u0063"}:
+				if _bfa := d.DecodeElement(_dc.Graphic, &_fcd); _bfa != nil {
+					return _bfa
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006fn\u0020\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006cO\u0062\u006a\u0065\u0063\u0074\u0046r\u0061\u006d\u0065 \u0025\u0076", _fcd.Name)
+				if _ggbfe := d.Skip(); _ggbfe != nil {
+					return _ggbfe
+				}
+			}
+		case _d.EndElement:
+			break _aca
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_dg *CT_GraphicalObjectFrame) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _dg.MacroAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _de.Sprintf("\u0025\u0076", *_dg.MacroAttr)})
+	}
+	if _dg.FPublishedAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_dg.FPublishedAttr))})
+	}
+	e.EncodeToken(start)
+	_eaa := _d.StartElement{Name: _d.Name{Local: "x\u0064r\u003a\u006e\u0076\u0047\u0072\u0061\u0070\u0068i\u0063\u0046\u0072\u0061me\u0050\u0072"}}
+	e.EncodeElement(_dg.NvGraphicFramePr, _eaa)
+	_fbe := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0078\u0066\u0072\u006d"}}
+	e.EncodeElement(_dg.Xfrm, _fbe)
+	_ggda := _d.StartElement{Name: _d.Name{Local: "\u0061:\u0067\u0072\u0061\u0070\u0068\u0069c"}}
+	_ggda.Attr = append(_ggda.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	e.EncodeElement(_dg.Graphic, _ggda)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_Connector struct {
+	MacroAttr      *string
+	FPublishedAttr *bool
+	NvCxnSpPr      *CT_ConnectorNonVisual
+	SpPr           *_c.CT_ShapeProperties
+	Style          *_c.CT_ShapeStyle
+}
+
+func NewEG_ObjectChoices() *EG_ObjectChoices { _aafc := &EG_ObjectChoices{}; return _aafc }
+
+// Validate validates the CT_GroupShapeNonVisual and its children
+func (_cage *CT_GroupShapeNonVisual) Validate() error {
+	return _cage.ValidateWithPath("\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075a\u006c")
+}
+func (_geed *ST_EditAs) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cfed, _bfac := d.Token()
+	if _bfac != nil {
+		return _bfac
+	}
+	if _ddaa, _adca := _cfed.(_d.EndElement); _adca && _ddaa.Name == start.Name {
+		*_geed = 1
+		return nil
+	}
+	if _cfaea, _gabd := _cfed.(_d.CharData); !_gabd {
+		return _de.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cfed)
+	} else {
+		switch string(_cfaea) {
+		case "":
+			*_geed = 0
+		case "\u0074w\u006f\u0043\u0065\u006c\u006c":
+			*_geed = 1
+		case "\u006fn\u0065\u0043\u0065\u006c\u006c":
+			*_geed = 2
+		case "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065":
+			*_geed = 3
+		}
+	}
+	_cfed, _bfac = d.Token()
+	if _bfac != nil {
+		return _bfac
+	}
+	if _dbdf, _ffabg := _cfed.(_d.EndElement); _ffabg && _dbdf.Name == start.Name {
+		return nil
+	}
+	return _de.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cfed)
+}
+
+type CT_OneCellAnchor struct {
+	From       *CT_Marker
+	Ext        *_c.CT_PositiveSize2D
+	Choice     *EG_ObjectChoicesChoice
+	ClientData *CT_AnchorClientData
+}
+
+// ValidateWithPath validates the CT_AbsoluteAnchor and its children, prefixing error messages with path
+func (_aeb *CT_AbsoluteAnchor) ValidateWithPath(path string) error {
+	if _ea := _aeb.Pos.ValidateWithPath(path + "\u002f\u0050\u006f\u0073"); _ea != nil {
+		return _ea
+	}
+	if _bd := _aeb.Ext.ValidateWithPath(path + "\u002f\u0045\u0078\u0074"); _bd != nil {
+		return _bd
+	}
+	if _aeb.Choice != nil {
+		if _aed := _aeb.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _aed != nil {
+			return _aed
+		}
+	}
+	if _ceb := _aeb.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _ceb != nil {
+		return _ceb
+	}
+	return nil
+}
+
+// ValidateWithPath validates the WsDr and its children, prefixing error messages with path
+func (_fbcb *WsDr) ValidateWithPath(path string) error {
+	if _dfcf := _fbcb.CT_Drawing.ValidateWithPath(path); _dfcf != nil {
+		return _dfcf
+	}
+	return nil
+}
+func NewCT_ConnectorNonVisual() *CT_ConnectorNonVisual {
+	_af := &CT_ConnectorNonVisual{}
+	_af.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_af.CNvCxnSpPr = _c.NewCT_NonVisualConnectorProperties()
+	return _af
+}
+
+// Validate validates the EG_ObjectChoicesChoice and its children
+func (_dga *EG_ObjectChoicesChoice) Validate() error {
+	return _dga.ValidateWithPath("\u0045\u0047\u005f\u004fbj\u0065\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0043\u0068\u006f\u0069c\u0065")
+}
+func (_bbcf *CT_TwoCellAnchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_bbcf.From = NewCT_Marker()
+	_bbcf.To = NewCT_Marker()
+	_bbcf.ClientData = NewCT_AnchorClientData()
+	for _, _fab := range start.Attr {
+		if _fab.Name.Local == "\u0065\u0064\u0069\u0074\u0041\u0073" {
+			_bbcf.EditAsAttr.UnmarshalXMLAttr(_fab)
+			continue
+		}
+	}
+_ccd:
+	for {
+		_ead, _egb := d.Token()
+		if _egb != nil {
+			return _egb
+		}
+		switch _ffga := _ead.(type) {
+		case _d.StartElement:
+			switch _ffga.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}:
+				if _dab := d.DecodeElement(_bbcf.From, &_ffga); _dab != nil {
+					return _dab
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u006f"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u006f"}:
+				if _eeaa := d.DecodeElement(_bbcf.To, &_ffga); _eeaa != nil {
+					return _eeaa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _dged := d.DecodeElement(&_bbcf.Choice.Sp, &_ffga); _dged != nil {
+					return _dged
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _ddd := d.DecodeElement(&_bbcf.Choice.GrpSp, &_ffga); _ddd != nil {
+					return _ddd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _eadb := d.DecodeElement(&_bbcf.Choice.GraphicFrame, &_ffga); _eadb != nil {
+					return _eadb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _ecba := d.DecodeElement(&_bbcf.Choice.CxnSp, &_ffga); _ecba != nil {
+					return _ecba
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _gee := d.DecodeElement(&_bbcf.Choice.Pic, &_ffga); _gee != nil {
+					return _gee
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
+				_bbcf.Choice = NewEG_ObjectChoicesChoice()
+				if _gfga := d.DecodeElement(&_bbcf.Choice.ContentPart, &_ffga); _gfga != nil {
+					return _gfga
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
+				if _cedf := d.DecodeElement(_bbcf.ClientData, &_ffga); _cedf != nil {
+					return _cedf
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0054\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025v", _ffga.Name)
+				if _cded := d.Skip(); _cded != nil {
+					return _cded
+				}
+			}
+		case _d.EndElement:
+			break _ccd
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type CT_GraphicalObjectFrameNonVisual struct {
+	CNvPr             *_c.CT_NonVisualDrawingProps
+	CNvGraphicFramePr *_c.CT_NonVisualGraphicFrameProperties
+}
+
+func NewCT_GraphicalObjectFrame() *CT_GraphicalObjectFrame {
+	_beg := &CT_GraphicalObjectFrame{}
+	_beg.NvGraphicFramePr = NewCT_GraphicalObjectFrameNonVisual()
+	_beg.Xfrm = _c.NewCT_Transform2D()
+	_beg.Graphic = _c.NewGraphic()
+	return _beg
 }
 
 // Validate validates the CT_GroupShape and its children
-func (_fag *CT_GroupShape) Validate() error {
-	return _fag.ValidateWithPath("\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065")
+func (_bcg *CT_GroupShape) Validate() error {
+	return _bcg.ValidateWithPath("\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065")
 }
-func (_fggb ST_EditAs) Validate() error { return _fggb.ValidateWithPath("") }
 
-// Validate validates the CT_TwoCellAnchor and its children
-func (_dbcbg *CT_TwoCellAnchor) Validate() error {
-	return _dbcbg.ValidateWithPath("\u0043\u0054_\u0054\u0077\u006fC\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072")
+// ValidateWithPath validates the EG_ObjectChoices and its children, prefixing error messages with path
+func (_ebbc *EG_ObjectChoices) ValidateWithPath(path string) error {
+	if _ebbc.Choice != nil {
+		if _feg := _ebbc.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _feg != nil {
+			return _feg
+		}
+	}
+	return nil
+}
+
+type CT_ConnectorNonVisual struct {
+	CNvPr      *_c.CT_NonVisualDrawingProps
+	CNvCxnSpPr *_c.CT_NonVisualConnectorProperties
+}
+
+func (_da *CT_AnchorClientData) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _fb := range start.Attr {
+		if _fb.Name.Local == "\u0066L\u006fc\u006b\u0073\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074" {
+			_bg, _ec := _b.ParseBool(_fb.Value)
+			if _ec != nil {
+				return _ec
+			}
+			_da.FLocksWithSheetAttr = &_bg
+			continue
+		}
+		if _fb.Name.Local == "\u0066\u0050r\u0069\u006e\u0074s\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074" {
+			_ff, _be := _b.ParseBool(_fb.Value)
+			if _be != nil {
+				return _be
+			}
+			_da.FPrintsWithSheetAttr = &_ff
+			continue
+		}
+	}
+	for {
+		_aba, _ca := d.Token()
+		if _ca != nil {
+			return _de.Errorf("\u0070\u0061\u0072s\u0069\u006e\u0067\u0020C\u0054\u005f\u0041\u006e\u0063\u0068\u006fr\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061\u003a\u0020\u0025\u0073", _ca)
+		}
+		if _ac, _ffa := _aba.(_d.EndElement); _ffa && _ac.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewCT_AnchorClientData() *CT_AnchorClientData { _cg := &CT_AnchorClientData{}; return _cg }
+
+// ValidateWithPath validates the CT_Drawing and its children, prefixing error messages with path
+func (_dec *CT_Drawing) ValidateWithPath(path string) error {
+	for _bff, _edb := range _dec.EG_Anchor {
+		if _dda := _edb.ValidateWithPath(_de.Sprintf("\u0025\u0073/\u0045\u0047\u005fA\u006e\u0063\u0068\u006f\u0072\u005b\u0025\u0064\u005d", path, _bff)); _dda != nil {
+			return _dda
+		}
+	}
+	return nil
+}
+func (_dbdg *CT_GroupShape) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_dbdg.NvGrpSpPr = NewCT_GroupShapeNonVisual()
+	_dbdg.GrpSpPr = _c.NewCT_GroupShapeProperties()
+_fgb:
+	for {
+		_abe, _aebd := d.Token()
+		if _aebd != nil {
+			return _aebd
+		}
+		switch _abc := _abe.(type) {
+		case _d.StartElement:
+			switch _abc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0047\u0072\u0070\u0053\u0070\u0050r"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0047\u0072\u0070\u0053\u0070\u0050r"}:
+				if _gda := d.DecodeElement(_dbdg.NvGrpSpPr, &_abc); _gda != nil {
+					return _gda
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067r\u0070\u0053\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067r\u0070\u0053\u0070\u0050\u0072"}:
+				if _bcdg := d.DecodeElement(_dbdg.GrpSpPr, &_abc); _bcdg != nil {
+					return _bcdg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_ccfg := NewCT_GroupShapeChoice()
+				if _ee := d.DecodeElement(&_ccfg.Sp, &_abc); _ee != nil {
+					return _ee
+				}
+				_dbdg.Choice = append(_dbdg.Choice, _ccfg)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_dgf := NewCT_GroupShapeChoice()
+				if _cbb := d.DecodeElement(&_dgf.GrpSp, &_abc); _cbb != nil {
+					return _cbb
+				}
+				_dbdg.Choice = append(_dbdg.Choice, _dgf)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_ace := NewCT_GroupShapeChoice()
+				if _fcb := d.DecodeElement(&_ace.GraphicFrame, &_abc); _fcb != nil {
+					return _fcb
+				}
+				_dbdg.Choice = append(_dbdg.Choice, _ace)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_dfac := NewCT_GroupShapeChoice()
+				if _gga := d.DecodeElement(&_dfac.CxnSp, &_abc); _gga != nil {
+					return _gga
+				}
+				_dbdg.Choice = append(_dbdg.Choice, _dfac)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_fda := NewCT_GroupShapeChoice()
+				if _fdfbe := d.DecodeElement(&_fda.Pic, &_abc); _fdfbe != nil {
+					return _fdfbe
+				}
+				_dbdg.Choice = append(_dbdg.Choice, _fda)
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0047r\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065 \u0025\u0076", _abc.Name)
+				if _ceg := d.Skip(); _ceg != nil {
+					return _ceg
+				}
+			}
+		case _d.EndElement:
+			break _fgb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewEG_Anchor() *EG_Anchor { _bbgb := &EG_Anchor{}; return _bbgb }
+func (_ce *CT_AbsoluteAnchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ce.Pos = _c.NewCT_Point2D()
+	_ce.Ext = _c.NewCT_PositiveSize2D()
+	_ce.ClientData = NewCT_AnchorClientData()
+_ae:
+	for {
+		_eb, _f := d.Token()
+		if _f != nil {
+			return _f
+		}
+		switch _bfd := _eb.(type) {
+		case _d.StartElement:
+			switch _bfd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u006f\u0073"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u006f\u0073"}:
+				if _gg := d.DecodeElement(_ce.Pos, &_bfd); _gg != nil {
+					return _gg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}:
+				if _ggd := d.DecodeElement(_ce.Ext, &_bfd); _ggd != nil {
+					return _ggd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _cfa := d.DecodeElement(&_ce.Choice.Sp, &_bfd); _cfa != nil {
+					return _cfa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _eg := d.DecodeElement(&_ce.Choice.GrpSp, &_bfd); _eg != nil {
+					return _eg
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _bb := d.DecodeElement(&_ce.Choice.GraphicFrame, &_bfd); _bb != nil {
+					return _bb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _ab := d.DecodeElement(&_ce.Choice.CxnSp, &_bfd); _ab != nil {
+					return _ab
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _fd := d.DecodeElement(&_ce.Choice.Pic, &_bfd); _fd != nil {
+					return _fd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
+				_ce.Choice = NewEG_ObjectChoicesChoice()
+				if _ggdf := d.DecodeElement(&_ce.Choice.ContentPart, &_bfd); _ggdf != nil {
+					return _ggdf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
+				if _gd := d.DecodeElement(_ce.ClientData, &_bfd); _gd != nil {
+					return _gd
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025\u0076", _bfd.Name)
+				if _ad := d.Skip(); _ad != nil {
+					return _ad
+				}
+			}
+		case _d.EndElement:
+			break _ae
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_bfb *CT_AbsoluteAnchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_e := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0070\u006f\u0073"}}
+	e.EncodeElement(_bfb.Pos, _e)
+	_cf := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0065\u0078\u0074"}}
+	e.EncodeElement(_bfb.Ext, _cf)
+	if _bfb.Choice != nil {
+		_bfb.Choice.MarshalXML(e, _d.StartElement{})
+	}
+	_ba := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
+	e.EncodeElement(_bfb.ClientData, _ba)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the EG_Anchor and its children
+func (_fgada *EG_Anchor) Validate() error {
+	return _fgada.ValidateWithPath("\u0045G\u005f\u0041\u006e\u0063\u0068\u006fr")
+}
+
+// Validate validates the To and its children
+func (_ecce *To) Validate() error { return _ecce.ValidateWithPath("\u0054\u006f") }
+
+// ValidateWithPath validates the CT_Marker and its children, prefixing error messages with path
+func (_adcg *CT_Marker) ValidateWithPath(path string) error {
+	if _adcg.Col < 0 {
+		return _de.Errorf("\u0025\u0073\u002fm\u002e\u0043\u006f\u006c \u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u003e\u003d\u0020\u0030\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, _adcg.Col)
+	}
+	if _dedg := _adcg.ColOff.ValidateWithPath(path + "\u002fC\u006f\u006c\u004f\u0066\u0066"); _dedg != nil {
+		return _dedg
+	}
+	if _adcg.Row < 0 {
+		return _de.Errorf("\u0025\u0073\u002fm\u002e\u0052\u006f\u0077 \u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u003e\u003d\u0020\u0030\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, _adcg.Row)
+	}
+	if _dfd := _adcg.RowOff.ValidateWithPath(path + "\u002fR\u006f\u0077\u004f\u0066\u0066"); _dfd != nil {
+		return _dfd
+	}
+	return nil
+}
+
+// Validate validates the CT_GroupShapeChoice and its children
+func (_gba *CT_GroupShapeChoice) Validate() error {
+	return _gba.ValidateWithPath("\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u0043\u0068\u006f\u0069\u0063\u0065")
+}
+func (_fcg *CT_GraphicalObjectFrameNonVisual) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_eaf := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_fcg.CNvPr, _eaf)
+	_gead := _d.StartElement{Name: _d.Name{Local: "x\u0064\u0072\u003a\u0063Nv\u0047r\u0061\u0070\u0068\u0069\u0063F\u0072\u0061\u006d\u0065\u0050\u0072"}}
+	e.EncodeElement(_fcg.CNvGraphicFramePr, _gead)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_ge *CT_Connector) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ge.NvCxnSpPr = NewCT_ConnectorNonVisual()
+	_ge.SpPr = _c.NewCT_ShapeProperties()
+	for _, _gf := range start.Attr {
+		if _gf.Name.Local == "\u006d\u0061\u0063r\u006f" {
+			_ed, _gdd := _gf.Value, error(nil)
+			if _gdd != nil {
+				return _gdd
+			}
+			_ge.MacroAttr = &_ed
+			continue
+		}
+		if _gf.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
+			_bca, _dae := _b.ParseBool(_gf.Value)
+			if _dae != nil {
+				return _dae
+			}
+			_ge.FPublishedAttr = &_bca
+			continue
+		}
+	}
+_dac:
+	for {
+		_cd, _add := d.Token()
+		if _add != nil {
+			return _add
+		}
+		switch _fa := _cd.(type) {
+		case _d.StartElement:
+			switch _fa.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0043\u0078\u006e\u0053\u0070\u0050r"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0043\u0078\u006e\u0053\u0070\u0050r"}:
+				if _eae := d.DecodeElement(_ge.NvCxnSpPr, &_fa); _eae != nil {
+					return _eae
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
+				if _gff := d.DecodeElement(_ge.SpPr, &_fa); _gff != nil {
+					return _gff
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
+				_ge.Style = _c.NewCT_ShapeStyle()
+				if _df := d.DecodeElement(_ge.Style, &_fa); _df != nil {
+					return _df
+				}
+			default:
+				_bc.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_C\u006f\u006en\u0065\u0063\u0074\u006f\u0072\u0020\u0025\u0076", _fa.Name)
+				if _ged := d.Skip(); _ged != nil {
+					return _ged
+				}
+			}
+		case _d.EndElement:
+			break _dac
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_GraphicalObjectFrame and its children, prefixing error messages with path
+func (_dfa *CT_GraphicalObjectFrame) ValidateWithPath(path string) error {
+	if _faf := _dfa.NvGraphicFramePr.ValidateWithPath(path + "\u002f\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"); _faf != nil {
+		return _faf
+	}
+	if _eac := _dfa.Xfrm.ValidateWithPath(path + "\u002f\u0058\u0066r\u006d"); _eac != nil {
+		return _eac
+	}
+	if _bee := _dfa.Graphic.ValidateWithPath(path + "\u002f\u0047\u0072\u0061\u0070\u0068\u0069\u0063"); _bee != nil {
+		return _bee
+	}
+	return nil
+}
+func NewCT_GroupShape() *CT_GroupShape {
+	_cc := &CT_GroupShape{}
+	_cc.NvGrpSpPr = NewCT_GroupShapeNonVisual()
+	_cc.GrpSpPr = _c.NewCT_GroupShapeProperties()
+	return _cc
+}
+
+// ValidateWithPath validates the From and its children, prefixing error messages with path
+func (_dfbd *From) ValidateWithPath(path string) error {
+	if _dgff := _dfbd.CT_Marker.ValidateWithPath(path); _dgff != nil {
+		return _dgff
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_Shape and its children, prefixing error messages with path
+func (_fgaf *CT_Shape) ValidateWithPath(path string) error {
+	if _bba := _fgaf.NvSpPr.ValidateWithPath(path + "\u002fN\u0076\u0053\u0070\u0050\u0072"); _bba != nil {
+		return _bba
+	}
+	if _acd := _fgaf.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _acd != nil {
+		return _acd
+	}
+	if _fgaf.Style != nil {
+		if _bgc := _fgaf.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _bgc != nil {
+			return _bgc
+		}
+	}
+	if _fgaf.TxBody != nil {
+		if _bbf := _fgaf.TxBody.ValidateWithPath(path + "\u002fT\u0078\u0042\u006f\u0064\u0079"); _bbf != nil {
+			return _bbf
+		}
+	}
+	return nil
+}
+func (_fdfbf *From) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fdfbf.CT_Marker = *NewCT_Marker()
+_ddda:
+	for {
+		_bcac, _fbb := d.Token()
+		if _fbb != nil {
+			return _fbb
+		}
+		switch _cffc := _bcac.(type) {
+		case _d.StartElement:
+			switch _cffc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
+				if _cefd := d.DecodeElement(&_fdfbf.Col, &_cffc); _cefd != nil {
+					return _cefd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
+				_fgea, _bdb := d.Token()
+				if _bdb != nil {
+					return _bdb
+				}
+				switch _ffba := _fgea.(type) {
+				case _d.CharData:
+					_ede := string(_ffba)
+					_ecgc, _babe := _c.ParseUnionST_Coordinate(_ede)
+					if _babe != nil {
+						return nil
+					}
+					_fdfbf.ColOff = _ecgc
+					d.Skip()
+				case _d.EndElement:
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
+				if _fgf := d.DecodeElement(&_fdfbf.Row, &_cffc); _fgf != nil {
+					return _fgf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
+				_dcbg, _eeaf := d.Token()
+				if _eeaf != nil {
+					return _eeaf
+				}
+				switch _bffa := _dcbg.(type) {
+				case _d.CharData:
+					_faa := string(_bffa)
+					_egbe, _ffd := _c.ParseUnionST_Coordinate(_faa)
+					if _ffd != nil {
+						return nil
+					}
+					_fdfbf.RowOff = _egbe
+					d.Skip()
+				case _d.EndElement:
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0046\u0072o\u006d\u0020\u0025\u0076", _cffc.Name)
+				if _cdgf := d.Skip(); _cdgf != nil {
+					return _cdgf
+				}
+			}
+		case _d.EndElement:
+			break _ddda
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_aeca *CT_TwoCellAnchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _aeca.EditAsAttr != ST_EditAsUnset {
+		_gaee, _ddab := _aeca.EditAsAttr.MarshalXMLAttr(_d.Name{Local: "\u0065\u0064\u0069\u0074\u0041\u0073"})
+		if _ddab != nil {
+			return _ddab
+		}
+		start.Attr = append(start.Attr, _gaee)
+	}
+	e.EncodeToken(start)
+	_fbff := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"}}
+	e.EncodeElement(_aeca.From, _fbff)
+	_ffc := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u006f"}}
+	e.EncodeElement(_aeca.To, _ffc)
+	if _aeca.Choice != nil {
+		_aeca.Choice.MarshalXML(e, _d.StartElement{})
+	}
+	_edgb := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
+	e.EncodeElement(_aeca.ClientData, _edgb)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+type CT_GraphicalObjectFrame struct {
+	MacroAttr        *string
+	FPublishedAttr   *bool
+	NvGraphicFramePr *CT_GraphicalObjectFrameNonVisual
+	Xfrm             *_c.CT_Transform2D
+	Graphic          *_c.Graphic
+}
+type CT_GroupShapeNonVisual struct {
+	CNvPr      *_c.CT_NonVisualDrawingProps
+	CNvGrpSpPr *_c.CT_NonVisualGroupDrawingShapeProps
+}
+type CT_Shape struct {
+	MacroAttr      *string
+	TextlinkAttr   *string
+	FLocksTextAttr *bool
+	FPublishedAttr *bool
+	NvSpPr         *CT_ShapeNonVisual
+	SpPr           *_c.CT_ShapeProperties
+	Style          *_c.CT_ShapeStyle
+	TxBody         *_c.CT_TextBody
+}
+
+// Validate validates the CT_AnchorClientData and its children
+func (_dbd *CT_AnchorClientData) Validate() error {
+	return _dbd.ValidateWithPath("\u0043\u0054\u005f\u0041nc\u0068\u006f\u0072\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
+}
+func (_ggef *EG_ObjectChoices) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _ggef.Choice != nil {
+		_ggef.Choice.MarshalXML(e, _d.StartElement{})
+	}
+	return nil
+}
+func (_ddgf *ST_EditAs) UnmarshalXMLAttr(attr _d.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ddgf = 0
+	case "\u0074w\u006f\u0043\u0065\u006c\u006c":
+		*_ddgf = 1
+	case "\u006fn\u0065\u0043\u0065\u006c\u006c":
+		*_ddgf = 2
+	case "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065":
+		*_ddgf = 3
+	}
+	return nil
+}
+func NewCT_Rel() *CT_Rel { _dgfc := &CT_Rel{}; return _dgfc }
+
+// ValidateWithPath validates the CT_Connector and its children, prefixing error messages with path
+func (_bae *CT_Connector) ValidateWithPath(path string) error {
+	if _bag := _bae.NvCxnSpPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"); _bag != nil {
+		return _bag
+	}
+	if _fdf := _bae.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _fdf != nil {
+		return _fdf
+	}
+	if _bae.Style != nil {
+		if _dag := _bae.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _dag != nil {
+			return _dag
+		}
+	}
+	return nil
+}
+func (_gfd *CT_Drawing) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	if _gfd.EG_Anchor != nil {
+		for _, _ded := range _gfd.EG_Anchor {
+			_ded.MarshalXML(e, _d.StartElement{})
+		}
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the CT_OneCellAnchor and its children
+func (_aefa *CT_OneCellAnchor) Validate() error {
+	return _aefa.ValidateWithPath("\u0043\u0054_\u004f\u006e\u0065C\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072")
+}
+func (_aff *To) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_aff.CT_Marker = *NewCT_Marker()
+_egbdc:
+	for {
+		_ggfb, _fdfc := d.Token()
+		if _fdfc != nil {
+			return _fdfc
+		}
+		switch _fec := _ggfb.(type) {
+		case _d.StartElement:
+			switch _fec.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
+				if _caeb := d.DecodeElement(&_aff.Col, &_fec); _caeb != nil {
+					return _caeb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
+				_aaec, _ebc := d.Token()
+				if _ebc != nil {
+					return _ebc
+				}
+				switch _dgdd := _aaec.(type) {
+				case _d.CharData:
+					_gfccb := string(_dgdd)
+					_cbggb, _eag := _c.ParseUnionST_Coordinate(_gfccb)
+					if _eag != nil {
+						return nil
+					}
+					_aff.ColOff = _cbggb
+					d.Skip()
+				case _d.EndElement:
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
+				if _abgdd := d.DecodeElement(&_aff.Row, &_fec); _abgdd != nil {
+					return _abgdd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
+				_eefc, _gfef := d.Token()
+				if _gfef != nil {
+					return _gfef
+				}
+				switch _ccee := _eefc.(type) {
+				case _d.CharData:
+					_dfbb := string(_ccee)
+					_bdga, _ceee := _c.ParseUnionST_Coordinate(_dfbb)
+					if _ceee != nil {
+						return nil
+					}
+					_aff.RowOff = _bdga
+					d.Skip()
+				case _d.EndElement:
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006eg\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020T\u006f\u0020\u0025\u0076", _fec.Name)
+				if _cega := d.Skip(); _cega != nil {
+					return _cega
+				}
+			}
+		case _d.EndElement:
+			break _egbdc
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewWsDr() *WsDr                     { _ffcd := &WsDr{}; _ffcd.CT_Drawing = *NewCT_Drawing(); return _ffcd }
+func (_edcde ST_EditAs) Validate() error { return _edcde.ValidateWithPath("") }
+func (_gfe *CT_Rel) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	for _, _adce := range start.Attr {
+		if _adce.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _adce.Name.Local == "\u0069\u0064" || _adce.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _adce.Name.Local == "\u0069\u0064" {
+			_eacb, _bbcg := _adce.Value, error(nil)
+			if _bbcg != nil {
+				return _bbcg
+			}
+			_gfe.IdAttr = _eacb
+			continue
+		}
+	}
+	for {
+		_fcge, _bbce := d.Token()
+		if _bbce != nil {
+			return _de.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0043T\u005f\u0052e\u006c\u003a\u0020\u0025\u0073", _bbce)
+		}
+		if _gbgb, _aec := _fcge.(_d.EndElement); _aec && _gbgb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func NewCT_Shape() *CT_Shape {
+	_ddg := &CT_Shape{}
+	_ddg.NvSpPr = NewCT_ShapeNonVisual()
+	_ddg.SpPr = _c.NewCT_ShapeProperties()
+	return _ddg
+}
+func (_ecg *CT_Rel) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _de.Sprintf("\u0025\u0076", _ecg.IdAttr)})
+	e.EncodeToken(start)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func (_egbd *EG_ObjectChoices) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_ddeb:
+	for {
+		_cff, _ggg := d.Token()
+		if _ggg != nil {
+			return _ggg
+		}
+		switch _ccbc := _cff.(type) {
+		case _d.StartElement:
+			switch _ccbc.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _gbdb := d.DecodeElement(&_egbd.Choice.Sp, &_ccbc); _gbdb != nil {
+					return _gbdb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _gaedc := d.DecodeElement(&_egbd.Choice.GrpSp, &_ccbc); _gaedc != nil {
+					return _gaedc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _fcgc := d.DecodeElement(&_egbd.Choice.GraphicFrame, &_ccbc); _fcgc != nil {
+					return _fcgc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _gdaf := d.DecodeElement(&_egbd.Choice.CxnSp, &_ccbc); _gdaf != nil {
+					return _gdaf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _cgf := d.DecodeElement(&_egbd.Choice.Pic, &_ccbc); _cgf != nil {
+					return _cgf
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
+				_egbd.Choice = NewEG_ObjectChoicesChoice()
+				if _ceff := d.DecodeElement(&_egbd.Choice.ContentPart, &_ccbc); _ceff != nil {
+					return _ceff
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u0047\u005f\u004f\u0062\u006a\u0065\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0020\u0025v", _ccbc.Name)
+				if _caf := d.Skip(); _caf != nil {
+					return _caf
+				}
+			}
+		case _d.EndElement:
+			break _ddeb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func NewCT_OneCellAnchor() *CT_OneCellAnchor {
+	_gcd := &CT_OneCellAnchor{}
+	_gcd.From = NewCT_Marker()
+	_gcd.Ext = _c.NewCT_PositiveSize2D()
+	_gcd.ClientData = NewCT_AnchorClientData()
+	return _gcd
+}
+func (_cggab *CT_PictureNonVisual) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_bbc := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_cggab.CNvPr, _bbc)
+	_ade := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072:\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}}
+	e.EncodeElement(_cggab.CNvPicPr, _ade)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_Connector() *CT_Connector {
+	_dd := &CT_Connector{}
+	_dd.NvCxnSpPr = NewCT_ConnectorNonVisual()
+	_dd.SpPr = _c.NewCT_ShapeProperties()
+	return _dd
+}
+func NewCT_TwoCellAnchor() *CT_TwoCellAnchor {
+	_fce := &CT_TwoCellAnchor{}
+	_fce.From = NewCT_Marker()
+	_fce.To = NewCT_Marker()
+	_fce.ClientData = NewCT_AnchorClientData()
+	return _fce
+}
+
+// Validate validates the CT_ConnectorNonVisual and its children
+func (_abg *CT_ConnectorNonVisual) Validate() error {
+	return _abg.ValidateWithPath("C\u0054\u005f\u0043\u006fnn\u0065c\u0074\u006f\u0072\u004e\u006fn\u0056\u0069\u0073\u0075\u0061\u006c")
+}
+
+// Validate validates the CT_GraphicalObjectFrameNonVisual and its children
+func (_cec *CT_GraphicalObjectFrameNonVisual) Validate() error {
+	return _cec.ValidateWithPath("\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006ae\u0063t\u0046\u0072\u0061\u006d\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
+}
+
+type WsDr struct{ CT_Drawing }
+type CT_ShapeNonVisual struct {
+	CNvPr   *_c.CT_NonVisualDrawingProps
+	CNvSpPr *_c.CT_NonVisualDrawingShapeProps
+}
+
+// ValidateWithPath validates the CT_Rel and its children, prefixing error messages with path
+func (_beee *CT_Rel) ValidateWithPath(path string) error { return nil }
+func (_ebfb *WsDr) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_ebfb.CT_Drawing = *NewCT_Drawing()
+_cfgg:
+	for {
+		_ccba, _dfaac := d.Token()
+		if _dfaac != nil {
+			return _dfaac
+		}
+		switch _fbbd := _ccba.(type) {
+		case _d.StartElement:
+			switch _fbbd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_fbfa := NewEG_Anchor()
+				_fbfa.TwoCellAnchor = NewCT_TwoCellAnchor()
+				if _gfea := d.DecodeElement(_fbfa.TwoCellAnchor, &_fbbd); _gfea != nil {
+					return _gfea
+				}
+				_ebfb.EG_Anchor = append(_ebfb.EG_Anchor, _fbfa)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_cebc := NewEG_Anchor()
+				_cebc.OneCellAnchor = NewCT_OneCellAnchor()
+				if _efed := d.DecodeElement(_cebc.OneCellAnchor, &_fbbd); _efed != nil {
+					return _efed
+				}
+				_ebfb.EG_Anchor = append(_ebfb.EG_Anchor, _cebc)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
+				_aebg := NewEG_Anchor()
+				_aebg.AbsoluteAnchor = NewCT_AbsoluteAnchor()
+				if _dcg := d.DecodeElement(_aebg.AbsoluteAnchor, &_fbbd); _dcg != nil {
+					return _dcg
+				}
+				_ebfb.EG_Anchor = append(_ebfb.EG_Anchor, _aebg)
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0057\u0073D\u0072\u0020\u0025\u0076", _fbbd.Name)
+				if _bbdb := d.Skip(); _bbdb != nil {
+					return _bbdb
+				}
+			}
+		case _d.EndElement:
+			break _cfgg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_eeb *EG_Anchor) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _eeb.TwoCellAnchor != nil {
+		_geadf := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"}}
+		e.EncodeElement(_eeb.TwoCellAnchor, _geadf)
+	}
+	if _eeb.OneCellAnchor != nil {
+		_dce := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"}}
+		e.EncodeElement(_eeb.OneCellAnchor, _dce)
+	}
+	if _eeb.AbsoluteAnchor != nil {
+		_beae := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072:\u0061\u0062\u0073\u006f\u006cu\u0074\u0065A\u006e\u0063\u0068\u006f\u0072"}}
+		e.EncodeElement(_eeb.AbsoluteAnchor, _beae)
+	}
+	return nil
+}
+func (_bfaa *EG_Anchor) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_feba:
+	for {
+		_ddeg, _def := d.Token()
+		if _def != nil {
+			return _def
+		}
+		switch _gbgf := _ddeg.(type) {
+		case _d.StartElement:
+			switch _gbgf.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_bfaa.TwoCellAnchor = NewCT_TwoCellAnchor()
+				if _ccfb := d.DecodeElement(_bfaa.TwoCellAnchor, &_gbgf); _ccfb != nil {
+					return _ccfb
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_bfaa.OneCellAnchor = NewCT_OneCellAnchor()
+				if _egfc := d.DecodeElement(_bfaa.OneCellAnchor, &_gbgf); _egfc != nil {
+					return _egfc
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
+				_bfaa.AbsoluteAnchor = NewCT_AbsoluteAnchor()
+				if _cba := d.DecodeElement(_bfaa.AbsoluteAnchor, &_gbgf); _cba != nil {
+					return _cba
+				}
+			default:
+				_bc.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0045\u0047\u005f\u0041\u006e\u0063h\u006f\u0072 \u0025\u0076", _gbgf.Name)
+				if _acad := d.Skip(); _acad != nil {
+					return _acad
+				}
+			}
+		case _d.EndElement:
+			break _feba
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type To struct{ CT_Marker }
+
+func (_ebcd *WsDr) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0078\u0064\u0072\u003a\u0077\u0073\u0044\u0072"
+	return _ebcd.CT_Drawing.MarshalXML(e, start)
+}
+func (_gggg ST_EditAs) MarshalXMLAttr(name _d.Name) (_d.Attr, error) {
+	_gbge := _d.Attr{}
+	_gbge.Name = name
+	switch _gggg {
+	case ST_EditAsUnset:
+		_gbge.Value = ""
+	case ST_EditAsTwoCell:
+		_gbge.Value = "\u0074w\u006f\u0043\u0065\u006c\u006c"
+	case ST_EditAsOneCell:
+		_gbge.Value = "\u006fn\u0065\u0043\u0065\u006c\u006c"
+	case ST_EditAsAbsolute:
+		_gbge.Value = "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065"
+	}
+	return _gbge, nil
+}
+func (_fdff *To) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0078\u0064\u0072\u003a\u0074\u006f"
+	return _fdff.CT_Marker.MarshalXML(e, start)
+}
+
+// ValidateWithPath validates the CT_GroupShapeNonVisual and its children, prefixing error messages with path
+func (_gcae *CT_GroupShapeNonVisual) ValidateWithPath(path string) error {
+	if _aag := _gcae.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _aag != nil {
+		return _aag
+	}
+	if _dbc := _gcae.CNvGrpSpPr.ValidateWithPath(path + "/\u0043\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _dbc != nil {
+		return _dbc
+	}
+	return nil
+}
+func (_cafe ST_EditAs) ValidateWithPath(path string) error {
+	switch _cafe {
+	case 0, 1, 2, 3:
+	default:
+		return _de.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cafe))
+	}
+	return nil
+}
+
+// Validate validates the CT_Rel and its children
+func (_bcae *CT_Rel) Validate() error {
+	return _bcae.ValidateWithPath("\u0043\u0054\u005f\u0052\u0065\u006c")
+}
+
+type CT_GroupShape struct {
+	NvGrpSpPr *CT_GroupShapeNonVisual
+	GrpSpPr   *_c.CT_GroupShapeProperties
+	Choice    []*CT_GroupShapeChoice
+}
+
+func NewTo() *To {
+	_dfgc := &To{}
+	_dfgc.CT_Marker = *NewCT_Marker()
+	return _dfgc
+}
+
+// Validate validates the CT_PictureNonVisual and its children
+func (_dff *CT_PictureNonVisual) Validate() error {
+	return _dff.ValidateWithPath("\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
+}
+
+// Validate validates the CT_Marker and its children
+func (_cdeg *CT_Marker) Validate() error {
+	return _cdeg.ValidateWithPath("\u0043T\u005f\u004d\u0061\u0072\u006b\u0065r")
+}
+
+type CT_AbsoluteAnchor struct {
+	Pos        *_c.CT_Point2D
+	Ext        *_c.CT_PositiveSize2D
+	Choice     *EG_ObjectChoicesChoice
+	ClientData *CT_AnchorClientData
+}
+
+func NewCT_Marker() *CT_Marker { _eeg := &CT_Marker{}; _eeg.Col = 0; _eeg.Row = 0; return _eeg }
+func (_cag *CT_ConnectorNonVisual) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cag.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_cag.CNvCxnSpPr = _c.NewCT_NonVisualConnectorProperties()
+_ggb:
+	for {
+		_gea, _fdfg := d.Token()
+		if _fdfg != nil {
+			return _fdfg
+		}
+		switch _dbe := _gea.(type) {
+		case _d.StartElement:
+			switch _dbe.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _bcd := d.DecodeElement(_cag.CNvPr, &_dbe); _bcd != nil {
+					return _bcd
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}:
+				if _fdg := d.DecodeElement(_cag.CNvCxnSpPr, &_dbe); _fdg != nil {
+					return _fdg
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075n\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006de\u006e\u0074\u0020\u006f\u006e C\u0054\u005f\u0043\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _dbe.Name)
+				if _ggbf := d.Skip(); _ggbf != nil {
+					return _ggbf
+				}
+			}
+		case _d.EndElement:
+			break _ggb
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_efcg *CT_GroupShapeChoice) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _efcg.Sp != nil {
+		_aee := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070"}}
+		for _, _cbdc := range _efcg.Sp {
+			e.EncodeElement(_cbdc, _aee)
+		}
+	}
+	if _efcg.GrpSp != nil {
+		_ga := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0067\u0072\u0070\u0053p"}}
+		for _, _eee := range _efcg.GrpSp {
+			e.EncodeElement(_eee, _ga)
+		}
+	}
+	if _efcg.GraphicFrame != nil {
+		_dbb := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064r\u003a\u0067\u0072a\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}}
+		for _, _eef := range _efcg.GraphicFrame {
+			e.EncodeElement(_eef, _dbb)
+		}
+	}
+	if _efcg.CxnSp != nil {
+		_fge := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u0078\u006e\u0053p"}}
+		for _, _fbg := range _efcg.CxnSp {
+			e.EncodeElement(_fbg, _fge)
+		}
+	}
+	if _efcg.Pic != nil {
+		_bfag := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0070\u0069\u0063"}}
+		for _, _acg := range _efcg.Pic {
+			e.EncodeElement(_acg, _bfag)
+		}
+	}
+	return nil
+}
+func (_fcbd *CT_Picture) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _fcbd.MacroAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _de.Sprintf("\u0025\u0076", *_fcbd.MacroAttr)})
+	}
+	if _fcbd.FPublishedAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_fcbd.FPublishedAttr))})
+	}
+	e.EncodeToken(start)
+	_ceec := _d.StartElement{Name: _d.Name{Local: "x\u0064\u0072\u003a\u006e\u0076\u0050\u0069\u0063\u0050\u0072"}}
+	e.EncodeElement(_fcbd.NvPicPr, _ceec)
+	_efea := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072:\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}}
+	e.EncodeElement(_fcbd.BlipFill, _efea)
+	_ecb := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
+	e.EncodeElement(_fcbd.SpPr, _ecb)
+	if _fcbd.Style != nil {
+		_fggb := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
+		e.EncodeElement(_fcbd.Style, _fggb)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
+	return nil
+}
+func NewCT_Picture() *CT_Picture {
+	_fcf := &CT_Picture{}
+	_fcf.NvPicPr = NewCT_PictureNonVisual()
+	_fcf.BlipFill = _c.NewCT_BlipFillProperties()
+	_fcf.SpPr = _c.NewCT_ShapeProperties()
+	return _fcf
+}
+func NewCT_AbsoluteAnchor() *CT_AbsoluteAnchor {
+	_a := &CT_AbsoluteAnchor{}
+	_a.Pos = _c.NewCT_Point2D()
+	_a.Ext = _c.NewCT_PositiveSize2D()
+	_a.ClientData = NewCT_AnchorClientData()
+	return _a
+}
+func NewCT_ShapeNonVisual() *CT_ShapeNonVisual {
+	_egaa := &CT_ShapeNonVisual{}
+	_egaa.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_egaa.CNvSpPr = _c.NewCT_NonVisualDrawingShapeProps()
+	return _egaa
+}
+func (_ag *CT_GroupShapeChoice) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+_abcf:
+	for {
+		_fgab, _fba := d.Token()
+		if _fba != nil {
+			return _fba
+		}
+		switch _gbgd := _fgab.(type) {
+		case _d.StartElement:
+			switch _gbgd.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
+				_ccb := NewCT_Shape()
+				if _cae := d.DecodeElement(_ccb, &_gbgd); _cae != nil {
+					return _cae
+				}
+				_ag.Sp = append(_ag.Sp, _ccb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
+				_abb := NewCT_GroupShape()
+				if _dcb := d.DecodeElement(_abb, &_gbgd); _dcb != nil {
+					return _dcb
+				}
+				_ag.GrpSp = append(_ag.GrpSp, _abb)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
+				_adac := NewCT_GraphicalObjectFrame()
+				if _acgg := d.DecodeElement(_adac, &_gbgd); _acgg != nil {
+					return _acgg
+				}
+				_ag.GraphicFrame = append(_ag.GraphicFrame, _adac)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
+				_ebe := NewCT_Connector()
+				if _fbf := d.DecodeElement(_ebe, &_gbgd); _fbf != nil {
+					return _fbf
+				}
+				_ag.CxnSp = append(_ag.CxnSp, _ebe)
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
+				_gca := NewCT_Picture()
+				if _gcg := d.DecodeElement(_gca, &_gbgd); _gcg != nil {
+					return _gcg
+				}
+				_ag.Pic = append(_ag.Pic, _gca)
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068ap\u0065\u0043\u0068\u006f\u0069\u0063\u0065\u0020\u0025\u0076", _gbgd.Name)
+				if _gfc := d.Skip(); _gfc != nil {
+					return _gfc
+				}
+			}
+		case _d.EndElement:
+			break _abcf
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+func (_cbg *CT_GraphicalObjectFrameNonVisual) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cbg.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_cbg.CNvGraphicFramePr = _c.NewCT_NonVisualGraphicFrameProperties()
+_cgg:
+	for {
+		_baee, _afc := d.Token()
+		if _afc != nil {
+			return _afc
+		}
+		switch _ege := _baee.(type) {
+		case _d.StartElement:
+			switch _ege.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _efe := d.DecodeElement(_cbg.CNvPr, &_ege); _efe != nil {
+					return _efe
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"}:
+				if _adad := d.DecodeElement(_cbg.CNvGraphicFramePr, &_ege); _adad != nil {
+					return _adad
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073u\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006de\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0047\u0072\u0061p\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006de\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061l\u0020\u0025\u0076", _ege.Name)
+				if _bde := d.Skip(); _bde != nil {
+					return _bde
+				}
+			}
+		case _d.EndElement:
+			break _cgg
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Shape and its children
+func (_ceba *CT_Shape) Validate() error {
+	return _ceba.ValidateWithPath("\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065")
+}
+
+// Validate validates the CT_ShapeNonVisual and its children
+func (_aaf *CT_ShapeNonVisual) Validate() error {
+	return _aaf.ValidateWithPath("\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056i\u0073\u0075\u0061\u006c")
 }
 
 type EG_Anchor struct {
@@ -42,169 +2017,39 @@ type EG_Anchor struct {
 	AbsoluteAnchor *CT_AbsoluteAnchor
 }
 
-func (_adgg *CT_PictureNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_adgg.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_adgg.CNvPicPr = _f.NewCT_NonVisualPictureProperties()
-_dcc:
-	for {
-		_ggba, _faf := d.Token()
-		if _faf != nil {
-			return _faf
-		}
-		switch _dgb := _ggba.(type) {
-		case _g.StartElement:
-			switch _dgb.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _fccb := d.DecodeElement(_adgg.CNvPr, &_dgb); _fccb != nil {
-					return _fccb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}:
-				if _abgd := d.DecodeElement(_adgg.CNvPicPr, &_dgb); _abgd != nil {
-					return _abgd
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065No\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _dgb.Name)
-				if _gbc := d.Skip(); _gbc != nil {
-					return _gbc
-				}
-			}
-		case _g.EndElement:
-			break _dcc
-		case _g.CharData:
-		}
+func (_cfae *EG_ObjectChoicesChoice) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _cfae.Sp != nil {
+		_fcgb := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070"}}
+		e.EncodeElement(_cfae.Sp, _fcgb)
+	}
+	if _cfae.GrpSp != nil {
+		_edbf := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0067\u0072\u0070\u0053p"}}
+		e.EncodeElement(_cfae.GrpSp, _edbf)
+	}
+	if _cfae.GraphicFrame != nil {
+		_ddc := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064r\u003a\u0067\u0072a\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}}
+		e.EncodeElement(_cfae.GraphicFrame, _ddc)
+	}
+	if _cfae.CxnSp != nil {
+		_bgg := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u0078\u006e\u0053p"}}
+		e.EncodeElement(_cfae.CxnSp, _bgg)
+	}
+	if _cfae.Pic != nil {
+		_bgbg := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0070\u0069\u0063"}}
+		e.EncodeElement(_cfae.Pic, _bgbg)
+	}
+	if _cfae.ContentPart != nil {
+		_dagdf := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072:\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}}
+		e.EncodeElement(_cfae.ContentPart, _dagdf)
 	}
 	return nil
 }
-
-// ValidateWithPath validates the CT_ConnectorNonVisual and its children, prefixing error messages with path
-func (_ddg *CT_ConnectorNonVisual) ValidateWithPath(path string) error {
-	if _daa := _ddg.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _daa != nil {
-		return _daa
-	}
-	if _cdc := _ddg.CNvCxnSpPr.ValidateWithPath(path + "/\u0043\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"); _cdc != nil {
-		return _cdc
-	}
-	return nil
-}
-func NewCT_Rel() *CT_Rel { _agfgd := &CT_Rel{}; return _agfgd }
-func (_fcb *CT_ConnectorNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_fcb.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_fcb.CNvCxnSpPr = _f.NewCT_NonVisualConnectorProperties()
-_cef:
-	for {
-		_adg, _aaa := d.Token()
-		if _aaa != nil {
-			return _aaa
-		}
-		switch _fcf := _adg.(type) {
-		case _g.StartElement:
-			switch _fcf.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _dee := d.DecodeElement(_fcb.CNvPr, &_fcf); _dee != nil {
-					return _dee
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}:
-				if _gdg := d.DecodeElement(_fcb.CNvCxnSpPr, &_fcf); _gdg != nil {
-					return _gdg
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075n\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006de\u006e\u0074\u0020\u006f\u006e C\u0054\u005f\u0043\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _fcf.Name)
-				if _dgg := d.Skip(); _dgg != nil {
-					return _dgg
-				}
-			}
-		case _g.EndElement:
-			break _cef
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-type CT_GraphicalObjectFrame struct {
-	MacroAttr        *string
-	FPublishedAttr   *bool
-	NvGraphicFramePr *CT_GraphicalObjectFrameNonVisual
-	Xfrm             *_f.CT_Transform2D
-	Graphic          *_f.Graphic
-}
-
-func NewCT_GroupShape() *CT_GroupShape {
-	_dea := &CT_GroupShape{}
-	_dea.NvGrpSpPr = NewCT_GroupShapeNonVisual()
-	_dea.GrpSpPr = _f.NewCT_GroupShapeProperties()
-	return _dea
-}
-
-type CT_Marker struct {
-	Col    int32
-	ColOff _f.ST_Coordinate
-	Row    int32
-	RowOff _f.ST_Coordinate
-}
-
-// Validate validates the CT_PictureNonVisual and its children
-func (_dfg *CT_PictureNonVisual) Validate() error {
-	return _dfg.ValidateWithPath("\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
-}
-
-// Validate validates the CT_ConnectorNonVisual and its children
-func (_cdd *CT_ConnectorNonVisual) Validate() error {
-	return _cdd.ValidateWithPath("C\u0054\u005f\u0043\u006fnn\u0065c\u0074\u006f\u0072\u004e\u006fn\u0056\u0069\u0073\u0075\u0061\u006c")
-}
-
-// Validate validates the CT_Shape and its children
-func (_dcb *CT_Shape) Validate() error {
-	return _dcb.ValidateWithPath("\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065")
-}
-
-type EG_ObjectChoices struct{ Choice *EG_ObjectChoicesChoice }
-
-func (_fae *CT_ConnectorNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_dab := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_fae.CNvPr, _dab)
-	_bbc := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u004e\u0076\u0043\u0078n\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_fae.CNvCxnSpPr, _bbc)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_bcc *EG_ObjectChoicesChoice) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _bcc.Sp != nil {
-		_dfdec := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070"}}
-		e.EncodeElement(_bcc.Sp, _dfdec)
-	}
-	if _bcc.GrpSp != nil {
-		_cab := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0067\u0072\u0070\u0053p"}}
-		e.EncodeElement(_bcc.GrpSp, _cab)
-	}
-	if _bcc.GraphicFrame != nil {
-		_bebf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064r\u003a\u0067\u0072a\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}}
-		e.EncodeElement(_bcc.GraphicFrame, _bebf)
-	}
-	if _bcc.CxnSp != nil {
-		_cgdb := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u0078\u006e\u0053p"}}
-		e.EncodeElement(_bcc.CxnSp, _cgdb)
-	}
-	if _bcc.Pic != nil {
-		_dga := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0070\u0069\u0063"}}
-		e.EncodeElement(_bcc.Pic, _dga)
-	}
-	if _bcc.ContentPart != nil {
-		_eeee := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072:\u0063\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}}
-		e.EncodeElement(_bcc.ContentPart, _eeee)
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_AnchorClientData and its children, prefixing error messages with path
-func (_gf *CT_AnchorClientData) ValidateWithPath(path string) error { return nil }
 func NewEG_ObjectChoicesChoice() *EG_ObjectChoicesChoice {
-	_gae := &EG_ObjectChoicesChoice{}
-	return _gae
+	_bceb := &EG_ObjectChoicesChoice{}
+	return _bceb
 }
-func (_abcf ST_EditAs) String() string {
-	switch _abcf {
+func (_aebe ST_EditAs) String() string {
+	switch _aebe {
 	case 0:
 		return ""
 	case 1:
@@ -216,594 +2061,152 @@ func (_abcf ST_EditAs) String() string {
 	}
 	return ""
 }
-func (_fdbfg *CT_Shape) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _fdbfg.MacroAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _aa.Sprintf("\u0025\u0076", *_fdbfg.MacroAttr)})
+
+// ValidateWithPath validates the EG_ObjectChoicesChoice and its children, prefixing error messages with path
+func (_cfde *EG_ObjectChoicesChoice) ValidateWithPath(path string) error {
+	if _cfde.Sp != nil {
+		if _fcdc := _cfde.Sp.ValidateWithPath(path + "\u002f\u0053\u0070"); _fcdc != nil {
+			return _fcdc
+		}
 	}
-	if _fdbfg.TextlinkAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0074\u0065\u0078\u0074\u006c\u0069\u006e\u006b"}, Value: _aa.Sprintf("\u0025\u0076", *_fdbfg.TextlinkAttr)})
+	if _cfde.GrpSp != nil {
+		if _ffbd := _cfde.GrpSp.ValidateWithPath(path + "\u002f\u0047\u0072\u0070\u0053\u0070"); _ffbd != nil {
+			return _ffbd
+		}
 	}
-	if _fdbfg.FLocksTextAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u004c\u006f\u0063\u006b\u0073\u0054\u0065\u0078\u0074"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_fdbfg.FLocksTextAttr))})
+	if _cfde.GraphicFrame != nil {
+		if _bgf := _cfde.GraphicFrame.ValidateWithPath(path + "\u002f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"); _bgf != nil {
+			return _bgf
+		}
 	}
-	if _fdbfg.FPublishedAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_fdbfg.FPublishedAttr))})
+	if _cfde.CxnSp != nil {
+		if _gde := _cfde.CxnSp.ValidateWithPath(path + "\u002f\u0043\u0078\u006e\u0053\u0070"); _gde != nil {
+			return _gde
+		}
 	}
+	if _cfde.Pic != nil {
+		if _ddag := _cfde.Pic.ValidateWithPath(path + "\u002f\u0050\u0069\u0063"); _ddag != nil {
+			return _ddag
+		}
+	}
+	if _cfde.ContentPart != nil {
+		if _ggada := _cfde.ContentPart.ValidateWithPath(path + "\u002f\u0043\u006fn\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"); _ggada != nil {
+			return _ggada
+		}
+	}
+	return nil
+}
+func (_ccgd ST_EditAs) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	return e.EncodeElement(_ccgd.String(), start)
+}
+func (_fdd *CT_ShapeNonVisual) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_fdd.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_fdd.CNvSpPr = _c.NewCT_NonVisualDrawingShapeProps()
+_abea:
+	for {
+		_ffg, _ecfe := d.Token()
+		if _ecfe != nil {
+			return _ecfe
+		}
+		switch _daea := _ffg.(type) {
+		case _d.StartElement:
+			switch _daea.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
+				if _bdaa := d.DecodeElement(_fdd.CNvPr, &_daea); _bdaa != nil {
+					return _bdaa
+				}
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063N\u0076\u0053\u0070\u0050\u0072"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063N\u0076\u0053\u0070\u0050\u0072"}:
+				if _adcb := d.DecodeElement(_fdd.CNvSpPr, &_daea); _adcb != nil {
+					return _adcb
+				}
+			default:
+				_bc.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _daea.Name)
+				if _dfg := d.Skip(); _dfg != nil {
+					return _dfg
+				}
+			}
+		case _d.EndElement:
+			break _abea
+		case _d.CharData:
+		}
+	}
+	return nil
+}
+
+type From struct{ CT_Marker }
+
+func (_cebg *CT_Marker) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
 	e.EncodeToken(start)
-	_fda := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_fdbfg.NvSpPr, _fda)
-	_affc := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
-	e.EncodeElement(_fdbfg.SpPr, _affc)
-	if _fdbfg.Style != nil {
-		_eebe := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
-		e.EncodeElement(_fdbfg.Style, _eebe)
-	}
-	if _fdbfg.TxBody != nil {
-		_egba := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u0078\u0042\u006f\u0064\u0079"}}
-		e.EncodeElement(_fdbfg.TxBody, _egba)
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+	_cgd := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u006f\u006c"}}
+	e.EncodeElement(_cebg.Col, _cgd)
+	_bfbf := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006f\u006c\u004f\u0066\u0066"}}
+	e.EncodeElement(_cebg.ColOff, _bfbf)
+	_eda := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0072\u006f\u0077"}}
+	e.EncodeElement(_cebg.Row, _eda)
+	_gbf := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0072\u006f\u0077\u004f\u0066\u0066"}}
+	e.EncodeElement(_cebg.RowOff, _gbf)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
-func (_gad *CT_GroupShapeNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_gad.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_gad.CNvGrpSpPr = _f.NewCT_NonVisualGroupDrawingShapeProps()
-_daf:
-	for {
-		_dfa, _ggga := d.Token()
-		if _ggga != nil {
-			return _ggga
-		}
-		switch _acda := _dfa.(type) {
-		case _g.StartElement:
-			switch _acda.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _adb := d.DecodeElement(_gad.CNvPr, &_acda); _adb != nil {
-					return _adb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}:
-				if _defa := d.DecodeElement(_gad.CNvGrpSpPr, &_acda); _defa != nil {
-					return _defa
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070p\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043T\u005f\u0047\u0072\u006f\u0075p\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _acda.Name)
-				if _fbbb := d.Skip(); _fbbb != nil {
-					return _fbbb
-				}
-			}
-		case _g.EndElement:
-			break _daf
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_bg *CT_GraphicalObjectFrameNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bg.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_bg.CNvGraphicFramePr = _f.NewCT_NonVisualGraphicFrameProperties()
-_gaga:
-	for {
-		_dabb, _dcgb := d.Token()
-		if _dcgb != nil {
-			return _dcgb
-		}
-		switch _gba := _dabb.(type) {
-		case _g.StartElement:
-			switch _gba.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _fbfb := d.DecodeElement(_bg.CNvPr, &_gba); _fbfb != nil {
-					return _fbfb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"}:
-				if _fcfb := d.DecodeElement(_bg.CNvGraphicFramePr, &_gba); _fcfb != nil {
-					return _fcfb
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073u\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006de\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0047\u0072\u0061p\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006de\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061l\u0020\u0025\u0076", _gba.Name)
-				if _aaag := d.Skip(); _aaag != nil {
-					return _aaag
-				}
-			}
-		case _g.EndElement:
-			break _gaga
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-type CT_Drawing struct{ EG_Anchor []*EG_Anchor }
-
-// Validate validates the EG_ObjectChoices and its children
-func (_abdd *EG_ObjectChoices) Validate() error {
-	return _abdd.ValidateWithPath("\u0045\u0047_\u004f\u0062\u006ae\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073")
-}
-func (_cga *CT_Shape) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_cga.NvSpPr = NewCT_ShapeNonVisual()
-	_cga.SpPr = _f.NewCT_ShapeProperties()
-	for _, _daba := range start.Attr {
-		if _daba.Name.Local == "\u006d\u0061\u0063r\u006f" {
-			_ccf, _fac := _daba.Value, error(nil)
-			if _fac != nil {
-				return _fac
-			}
-			_cga.MacroAttr = &_ccf
-			continue
-		}
-		if _daba.Name.Local == "\u0074\u0065\u0078\u0074\u006c\u0069\u006e\u006b" {
-			_gcdeb, _bgb := _daba.Value, error(nil)
-			if _bgb != nil {
-				return _bgb
-			}
-			_cga.TextlinkAttr = &_gcdeb
-			continue
-		}
-		if _daba.Name.Local == "\u0066\u004c\u006f\u0063\u006b\u0073\u0054\u0065\u0078\u0074" {
-			_ggcd, _aaceg := _b.ParseBool(_daba.Value)
-			if _aaceg != nil {
-				return _aaceg
-			}
-			_cga.FLocksTextAttr = &_ggcd
-			continue
-		}
-		if _daba.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
-			_agg, _eeg := _b.ParseBool(_daba.Value)
-			if _eeg != nil {
-				return _eeg
-			}
-			_cga.FPublishedAttr = &_agg
-			continue
-		}
-	}
-_eebed:
-	for {
-		_ebd, _dgd := d.Token()
-		if _dgd != nil {
-			return _dgd
-		}
-		switch _ffce := _ebd.(type) {
-		case _g.StartElement:
-			switch _ffce.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006e\u0076\u0053\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006e\u0076\u0053\u0070\u0050\u0072"}:
-				if _cdf := d.DecodeElement(_cga.NvSpPr, &_ffce); _cdf != nil {
-					return _cdf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
-				if _gfad := d.DecodeElement(_cga.SpPr, &_ffce); _gfad != nil {
-					return _gfad
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
-				_cga.Style = _f.NewCT_ShapeStyle()
-				if _bbge := d.DecodeElement(_cga.Style, &_ffce); _bbge != nil {
-					return _bbge
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0078\u0042\u006f\u0064\u0079"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0078\u0042\u006f\u0064\u0079"}:
-				_cga.TxBody = _f.NewCT_TextBody()
-				if _bcea := d.DecodeElement(_cga.TxBody, &_ffce); _bcea != nil {
-					return _bcea
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u0020\u0025\u0076", _ffce.Name)
-				if _cfa := d.Skip(); _cfa != nil {
-					return _cfa
-				}
-			}
-		case _g.EndElement:
-			break _eebed
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_abc *CT_Picture) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_abc.NvPicPr = NewCT_PictureNonVisual()
-	_abc.BlipFill = _f.NewCT_BlipFillProperties()
-	_abc.SpPr = _f.NewCT_ShapeProperties()
-	for _, _ggf := range start.Attr {
-		if _ggf.Name.Local == "\u006d\u0061\u0063r\u006f" {
-			_faaf, _afee := _ggf.Value, error(nil)
-			if _afee != nil {
-				return _afee
-			}
-			_abc.MacroAttr = &_faaf
-			continue
-		}
-		if _ggf.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
-			_cba, _bgd := _b.ParseBool(_ggf.Value)
-			if _bgd != nil {
-				return _bgd
-			}
-			_abc.FPublishedAttr = &_cba
-			continue
-		}
-	}
-_aeb:
-	for {
-		_eaf, _cfe := d.Token()
-		if _cfe != nil {
-			return _cfe
-		}
-		switch _ebe := _eaf.(type) {
-		case _g.StartElement:
-			switch _ebe.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0050\u0069\u0063\u0050\u0072"}:
-				if _cbde := d.DecodeElement(_abc.NvPicPr, &_ebe); _cbde != nil {
-					return _cbde
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}:
-				if _gce := d.DecodeElement(_abc.BlipFill, &_ebe); _gce != nil {
-					return _gce
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
-				if _cfdb := d.DecodeElement(_abc.SpPr, &_ebe); _cfdb != nil {
-					return _cfdb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
-				_abc.Style = _f.NewCT_ShapeStyle()
-				if _feebe := d.DecodeElement(_abc.Style, &_ebe); _feebe != nil {
-					return _feebe
-				}
-			default:
-				_be.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fP\u0069\u0063\u0074\u0075\u0072\u0065\u0020\u0025\u0076", _ebe.Name)
-				if _dbg := d.Skip(); _dbg != nil {
-					return _dbg
-				}
-			}
-		case _g.EndElement:
-			break _aeb
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func NewCT_Connector() *CT_Connector {
-	_gagd := &CT_Connector{}
-	_gagd.NvCxnSpPr = NewCT_ConnectorNonVisual()
-	_gagd.SpPr = _f.NewCT_ShapeProperties()
-	return _gagd
-}
-func (_abe *CT_Connector) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _abe.MacroAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _aa.Sprintf("\u0025\u0076", *_abe.MacroAttr)})
-	}
-	if _abe.FPublishedAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_abe.FPublishedAttr))})
-	}
+func (_egab *CT_ConnectorNonVisual) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
 	e.EncodeToken(start)
-	_ccc := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_abe.NvCxnSpPr, _ccc)
-	_gb := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
-	e.EncodeElement(_abe.SpPr, _gb)
-	if _abe.Style != nil {
-		_cdb := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
-		e.EncodeElement(_abe.Style, _cdb)
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+	_cdg := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_egab.CNvPr, _cdg)
+	_gffa := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u004e\u0076\u0043\u0078n\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_egab.CNvCxnSpPr, _gffa)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
-// ValidateWithPath validates the CT_GroupShapeChoice and its children, prefixing error messages with path
-func (_daag *CT_GroupShapeChoice) ValidateWithPath(path string) error {
-	for _gcde, _ccg := range _daag.Sp {
-		if _abb := _ccg.ValidateWithPath(_aa.Sprintf("\u0025s\u002f\u0053\u0070\u005b\u0025\u0064]", path, _gcde)); _abb != nil {
-			return _abb
-		}
-	}
-	for _defg, _bde := range _daag.GrpSp {
-		if _ccge := _bde.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002fG\u0072\u0070\u0053\u0070\u005b\u0025\u0064\u005d", path, _defg)); _ccge != nil {
-			return _ccge
-		}
-	}
-	for _gfc, _edfd := range _daag.GraphicFrame {
-		if _dac := _edfd.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002f\u0047ra\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u005b\u0025\u0064\u005d", path, _gfc)); _dac != nil {
-			return _dac
-		}
-	}
-	for _dca, _fcgc := range _daag.CxnSp {
-		if _cagc := _fcgc.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002fC\u0078\u006e\u0053\u0070\u005b\u0025\u0064\u005d", path, _dca)); _cagc != nil {
-			return _cagc
-		}
-	}
-	for _ddd, _faef := range _daag.Pic {
-		if _afa := _faef.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002f\u0050\u0069\u0063\u005b\u0025\u0064\u005d", path, _ddd)); _afa != nil {
-			return _afa
-		}
-	}
-	return nil
+// Validate validates the CT_TwoCellAnchor and its children
+func (_dagd *CT_TwoCellAnchor) Validate() error {
+	return _dagd.ValidateWithPath("\u0043\u0054_\u0054\u0077\u006fC\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072")
 }
-func (_agc *CT_ShapeNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_bded := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_agc.CNvPr, _bded)
-	_dfdf := _g.StartElement{Name: _g.Name{Local: "x\u0064\u0072\u003a\u0063\u004e\u0076\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_agc.CNvSpPr, _dfdf)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
+func NewCT_GroupShapeChoice() *CT_GroupShapeChoice {
+	_cbc := &CT_GroupShapeChoice{}
+	return _cbc
 }
-func (_gea *CT_GroupShapeChoice) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _gea.Sp != nil {
-		_gdd := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070"}}
-		for _, _cfge := range _gea.Sp {
-			e.EncodeElement(_cfge, _gdd)
-		}
-	}
-	if _gea.GrpSp != nil {
-		_fdc := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0067\u0072\u0070\u0053p"}}
-		for _, _fgcf := range _gea.GrpSp {
-			e.EncodeElement(_fgcf, _fdc)
-		}
-	}
-	if _gea.GraphicFrame != nil {
-		_fgf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064r\u003a\u0067\u0072a\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}}
-		for _, _feeb := range _gea.GraphicFrame {
-			e.EncodeElement(_feeb, _fgf)
-		}
-	}
-	if _gea.CxnSp != nil {
-		_fge := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u0078\u006e\u0053p"}}
-		for _, _fbc := range _gea.CxnSp {
-			e.EncodeElement(_fbc, _fge)
-		}
-	}
-	if _gea.Pic != nil {
-		_edf := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0070\u0069\u0063"}}
-		for _, _ffbc := range _gea.Pic {
-			e.EncodeElement(_ffbc, _edf)
-		}
-	}
-	return nil
+func NewCT_GraphicalObjectFrameNonVisual() *CT_GraphicalObjectFrameNonVisual {
+	_aa := &CT_GraphicalObjectFrameNonVisual{}
+	_aa.CNvPr = _c.NewCT_NonVisualDrawingProps()
+	_aa.CNvGraphicFramePr = _c.NewCT_NonVisualGraphicFrameProperties()
+	return _aa
 }
 
-// Validate validates the EG_Anchor and its children
-func (_febe *EG_Anchor) Validate() error {
-	return _febe.ValidateWithPath("\u0045G\u005f\u0041\u006e\u0063\u0068\u006fr")
+type EG_ObjectChoicesChoice struct {
+	Sp           *CT_Shape
+	GrpSp        *CT_GroupShape
+	GraphicFrame *CT_GraphicalObjectFrame
+	CxnSp        *CT_Connector
+	Pic          *CT_Picture
+	ContentPart  *CT_Rel
 }
 
-// Validate validates the CT_GroupShapeNonVisual and its children
-func (_gbec *CT_GroupShapeNonVisual) Validate() error {
-	return _gbec.ValidateWithPath("\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075a\u006c")
+// Validate validates the CT_Connector and its children
+func (_ffab *CT_Connector) Validate() error {
+	return _ffab.ValidateWithPath("\u0043\u0054\u005fC\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072")
 }
-func NewEG_Anchor() *EG_Anchor { _dad := &EG_Anchor{}; return _dad }
-
-type CT_ShapeNonVisual struct {
-	CNvPr   *_f.CT_NonVisualDrawingProps
-	CNvSpPr *_f.CT_NonVisualDrawingShapeProps
-}
-type CT_GroupShapeChoice struct {
-	Sp           []*CT_Shape
-	GrpSp        []*CT_GroupShape
-	GraphicFrame []*CT_GraphicalObjectFrame
-	CxnSp        []*CT_Connector
-	Pic          []*CT_Picture
-}
-
-func _bbgee(_ffgb bool) uint8 {
-	if _ffgb {
-		return 1
-	}
-	return 0
-}
-
-// ValidateWithPath validates the CT_OneCellAnchor and its children, prefixing error messages with path
-func (_fba *CT_OneCellAnchor) ValidateWithPath(path string) error {
-	if _gbb := _fba.From.ValidateWithPath(path + "\u002f\u0046\u0072o\u006d"); _gbb != nil {
-		return _gbb
-	}
-	if _fbe := _fba.Ext.ValidateWithPath(path + "\u002f\u0045\u0078\u0074"); _fbe != nil {
-		return _fbe
-	}
-	if _fba.Choice != nil {
-		if _abd := _fba.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _abd != nil {
-			return _abd
-		}
-	}
-	if _acab := _fba.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _acab != nil {
-		return _acab
-	}
-	return nil
-}
-func (_edc *CT_GroupShapeChoice) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_faec:
-	for {
-		_afe, _feg := d.Token()
-		if _feg != nil {
-			return _feg
-		}
-		switch _fad := _afe.(type) {
-		case _g.StartElement:
-			switch _fad.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_ccd := NewCT_Shape()
-				if _ega := d.DecodeElement(_ccd, &_fad); _ega != nil {
-					return _ega
-				}
-				_edc.Sp = append(_edc.Sp, _ccd)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_dfdb := NewCT_GroupShape()
-				if _cae := d.DecodeElement(_dfdb, &_fad); _cae != nil {
-					return _cae
-				}
-				_edc.GrpSp = append(_edc.GrpSp, _dfdb)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_cagd := NewCT_GraphicalObjectFrame()
-				if _dfde := d.DecodeElement(_cagd, &_fad); _dfde != nil {
-					return _dfde
-				}
-				_edc.GraphicFrame = append(_edc.GraphicFrame, _cagd)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_eb := NewCT_Connector()
-				if _abgg := d.DecodeElement(_eb, &_fad); _abgg != nil {
-					return _abgg
-				}
-				_edc.CxnSp = append(_edc.CxnSp, _eb)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_egd := NewCT_Picture()
-				if _dfb := d.DecodeElement(_egd, &_fad); _dfb != nil {
-					return _dfb
-				}
-				_edc.Pic = append(_edc.Pic, _egd)
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020o\u006e\u0020\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068ap\u0065\u0043\u0068\u006f\u0069\u0063\u0065\u0020\u0025\u0076", _fad.Name)
-				if _dff := d.Skip(); _dff != nil {
-					return _dff
-				}
-			}
-		case _g.EndElement:
-			break _faec
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_AbsoluteAnchor and its children, prefixing error messages with path
-func (_beff *CT_AbsoluteAnchor) ValidateWithPath(path string) error {
-	if _dg := _beff.Pos.ValidateWithPath(path + "\u002f\u0050\u006f\u0073"); _dg != nil {
-		return _dg
-	}
-	if _ca := _beff.Ext.ValidateWithPath(path + "\u002f\u0045\u0078\u0074"); _ca != nil {
-		return _ca
-	}
-	if _beff.Choice != nil {
-		if _bf := _beff.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _bf != nil {
-			return _bf
-		}
-	}
-	if _cg := _beff.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _cg != nil {
-		return _cg
-	}
-	return nil
-}
-
-// ValidateWithPath validates the EG_ObjectChoices and its children, prefixing error messages with path
-func (_bgfd *EG_ObjectChoices) ValidateWithPath(path string) error {
-	if _bgfd.Choice != nil {
-		if _cdbe := _bgfd.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _cdbe != nil {
-			return _cdbe
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_PictureNonVisual and its children, prefixing error messages with path
-func (_feb *CT_PictureNonVisual) ValidateWithPath(path string) error {
-	if _edde := _feb.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _edde != nil {
-		return _edde
-	}
-	if _fbfc := _feb.CNvPicPr.ValidateWithPath(path + "\u002fC\u004e\u0076\u0050\u0069\u0063\u0050r"); _fbfc != nil {
-		return _fbfc
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_Rel and its children, prefixing error messages with path
-func (_cccc *CT_Rel) ValidateWithPath(path string) error { return nil }
 
 type CT_Rel struct{ IdAttr string }
 
-func (_geb *CT_Marker) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_geb.Col = 0
-	_geb.Row = 0
-_dabf:
-	for {
-		_adec, _add := d.Token()
-		if _add != nil {
-			return _add
-		}
-		switch _gfa := _adec.(type) {
-		case _g.StartElement:
-			switch _gfa.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
-				if _agfg := d.DecodeElement(&_geb.Col, &_gfa); _agfg != nil {
-					return _agfg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
-				_aff, _ebb := d.Token()
-				if _ebb != nil {
-					return _ebb
-				}
-				switch _fade := _aff.(type) {
-				case _g.CharData:
-					_egb := string(_fade)
-					_bad, _bdc := _f.ParseUnionST_Coordinate(_egb)
-					if _bdc != nil {
-						return nil
-					}
-					_geb.ColOff = _bad
-					d.Skip()
-				case _g.EndElement:
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
-				if _aag := d.DecodeElement(&_geb.Row, &_gfa); _aag != nil {
-					return _aag
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
-				_efc, _eaaf := d.Token()
-				if _eaaf != nil {
-					return _eaaf
-				}
-				switch _eec := _efc.(type) {
-				case _g.CharData:
-					_bgf := string(_eec)
-					_dbe, _ae := _f.ParseUnionST_Coordinate(_bgf)
-					if _ae != nil {
-						return nil
-					}
-					_geb.RowOff = _dbe
-					d.Skip()
-				case _g.EndElement:
-				}
-			default:
-				_be.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u004d\u0061\u0072k\u0065\u0072 \u0025\u0076", _gfa.Name)
-				if _geg := d.Skip(); _geg != nil {
-					return _geg
-				}
-			}
-		case _g.EndElement:
-			break _dabf
-		case _g.CharData:
-		}
-	}
+func NewCT_Drawing() *CT_Drawing { _geg := &CT_Drawing{}; return _geg }
+func (_gad *CT_ShapeNonVisual) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	e.EncodeToken(start)
+	_dagf := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
+	e.EncodeElement(_gad.CNvPr, _dagf)
+	_adee := _d.StartElement{Name: _d.Name{Local: "x\u0064\u0072\u003a\u0063\u004e\u0076\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_gad.CNvSpPr, _adee)
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
 }
 
-type CT_GroupShape struct {
-	NvGrpSpPr *CT_GroupShapeNonVisual
-	GrpSpPr   *_f.CT_GroupShapeProperties
-	Choice    []*CT_GroupShapeChoice
-}
-
-// ValidateWithPath validates the CT_TwoCellAnchor and its children, prefixing error messages with path
-func (_dfe *CT_TwoCellAnchor) ValidateWithPath(path string) error {
-	if _fdcf := _dfe.EditAsAttr.ValidateWithPath(path + "/\u0045\u0064\u0069\u0074\u0041\u0073\u0041\u0074\u0074\u0072"); _fdcf != nil {
-		return _fdcf
+// ValidateWithPath validates the CT_GraphicalObjectFrameNonVisual and its children, prefixing error messages with path
+func (_ddbg *CT_GraphicalObjectFrameNonVisual) ValidateWithPath(path string) error {
+	if _gef := _ddbg.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _gef != nil {
+		return _gef
 	}
-	if _gfadd := _dfe.From.ValidateWithPath(path + "\u002f\u0046\u0072o\u006d"); _gfadd != nil {
-		return _gfadd
-	}
-	if _abce := _dfe.To.ValidateWithPath(path + "\u002f\u0054\u006f"); _abce != nil {
-		return _abce
-	}
-	if _dfe.Choice != nil {
-		if _affcf := _dfe.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _affcf != nil {
-			return _affcf
-		}
-	}
-	if _daab := _dfe.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _daab != nil {
-		return _daab
-	}
-	return nil
-}
-func (_aaae *ST_EditAs) UnmarshalXMLAttr(attr _g.Attr) error {
-	switch attr.Value {
-	case "":
-		*_aaae = 0
-	case "\u0074w\u006f\u0043\u0065\u006c\u006c":
-		*_aaae = 1
-	case "\u006fn\u0065\u0043\u0065\u006c\u006c":
-		*_aaae = 2
-	case "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065":
-		*_aaae = 3
+	if _egef := _ddbg.CNvGraphicFramePr.ValidateWithPath(path + "\u002fC\u004ev\u0047\u0072\u0061\u0070\u0068i\u0063\u0046r\u0061\u006d\u0065\u0050\u0072"); _egef != nil {
+		return _egef
 	}
 	return nil
 }
@@ -815,1270 +2218,56 @@ type CT_TwoCellAnchor struct {
 	Choice     *EG_ObjectChoicesChoice
 	ClientData *CT_AnchorClientData
 }
-type CT_Picture struct {
-	MacroAttr      *string
-	FPublishedAttr *bool
-	NvPicPr        *CT_PictureNonVisual
-	BlipFill       *_f.CT_BlipFillProperties
-	SpPr           *_f.CT_ShapeProperties
-	Style          *_f.CT_ShapeStyle
+
+// Validate validates the EG_ObjectChoices and its children
+func (_beeec *EG_ObjectChoices) Validate() error {
+	return _beeec.ValidateWithPath("\u0045\u0047_\u004f\u0062\u006ae\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073")
 }
 
-// Validate validates the CT_GroupShapeChoice and its children
-func (_gcb *CT_GroupShapeChoice) Validate() error {
-	return _gcb.ValidateWithPath("\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u0043\u0068\u006f\u0069\u0063\u0065")
-}
-func (_dce *CT_OneCellAnchor) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_dce.From = NewCT_Marker()
-	_dce.Ext = _f.NewCT_PositiveSize2D()
-	_dce.ClientData = NewCT_AnchorClientData()
-_gdf:
-	for {
-		_ddgd, _cbd := d.Token()
-		if _cbd != nil {
-			return _cbd
-		}
-		switch _ccdg := _ddgd.(type) {
-		case _g.StartElement:
-			switch _ccdg.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}:
-				if _gfd := d.DecodeElement(_dce.From, &_ccdg); _gfd != nil {
-					return _gfd
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}:
-				if _fcc := d.DecodeElement(_dce.Ext, &_ccdg); _fcc != nil {
-					return _fcc
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _baa := d.DecodeElement(&_dce.Choice.Sp, &_ccdg); _baa != nil {
-					return _baa
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _bca := d.DecodeElement(&_dce.Choice.GrpSp, &_ccdg); _bca != nil {
-					return _bca
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _afd := d.DecodeElement(&_dce.Choice.GraphicFrame, &_ccdg); _afd != nil {
-					return _afd
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _badd := d.DecodeElement(&_dce.Choice.CxnSp, &_ccdg); _badd != nil {
-					return _badd
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _fcaf := d.DecodeElement(&_dce.Choice.Pic, &_ccdg); _fcaf != nil {
-					return _fcaf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
-				_dce.Choice = NewEG_ObjectChoicesChoice()
-				if _ecbc := d.DecodeElement(&_dce.Choice.ContentPart, &_ccdg); _ecbc != nil {
-					return _ecbc
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
-				if _bge := d.DecodeElement(_dce.ClientData, &_ccdg); _bge != nil {
-					return _bge
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025v", _ccdg.Name)
-				if _bag := d.Skip(); _bag != nil {
-					return _bag
-				}
-			}
-		case _g.EndElement:
-			break _gdf
-		case _g.CharData:
-		}
-	}
-	return nil
-}
+type CT_Drawing struct{ EG_Anchor []*EG_Anchor }
 
-// Validate validates the CT_Rel and its children
-func (_gec *CT_Rel) Validate() error {
-	return _gec.ValidateWithPath("\u0043\u0054\u005f\u0052\u0065\u006c")
+// Validate validates the CT_Drawing and its children
+func (_dbg *CT_Drawing) Validate() error {
+	return _dbg.ValidateWithPath("\u0043\u0054\u005f\u0044\u0072\u0061\u0077\u0069\u006e\u0067")
 }
-func (_db *CT_AbsoluteAnchor) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_beg := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0070\u006f\u0073"}}
-	e.EncodeElement(_db.Pos, _beg)
-	_c := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0065\u0078\u0074"}}
-	e.EncodeElement(_db.Ext, _c)
-	if _db.Choice != nil {
-		_db.Choice.MarshalXML(e, _g.StartElement{})
+func (_caa *CT_Connector) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	if _caa.MacroAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _de.Sprintf("\u0025\u0076", *_caa.MacroAttr)})
 	}
-	_gg := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
-	e.EncodeElement(_db.ClientData, _gg)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_dfee *EG_ObjectChoices) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _dfee.Choice != nil {
-		_dfee.Choice.MarshalXML(e, _g.StartElement{})
-	}
-	return nil
-}
-func (_badbd *EG_Anchor) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_ecbe:
-	for {
-		_efg, _eda := d.Token()
-		if _eda != nil {
-			return _eda
-		}
-		switch _gbfe := _efg.(type) {
-		case _g.StartElement:
-			switch _gbfe.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_badbd.TwoCellAnchor = NewCT_TwoCellAnchor()
-				if _efeb := d.DecodeElement(_badbd.TwoCellAnchor, &_gbfe); _efeb != nil {
-					return _efeb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_badbd.OneCellAnchor = NewCT_OneCellAnchor()
-				if _bdf := d.DecodeElement(_badbd.OneCellAnchor, &_gbfe); _bdf != nil {
-					return _bdf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
-				_badbd.AbsoluteAnchor = NewCT_AbsoluteAnchor()
-				if _abbg := d.DecodeElement(_badbd.AbsoluteAnchor, &_gbfe); _abbg != nil {
-					return _abbg
-				}
-			default:
-				_be.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0045\u0047\u005f\u0041\u006e\u0063h\u006f\u0072 \u0025\u0076", _gbfe.Name)
-				if _aagg := d.Skip(); _aagg != nil {
-					return _aagg
-				}
-			}
-		case _g.EndElement:
-			break _ecbe
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func NewCT_GroupShapeNonVisual() *CT_GroupShapeNonVisual {
-	_fcdb := &CT_GroupShapeNonVisual{}
-	_fcdb.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_fcdb.CNvGrpSpPr = _f.NewCT_NonVisualGroupDrawingShapeProps()
-	return _fcdb
-}
-func (_gc *CT_AnchorClientData) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _gc.FLocksWithSheetAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066L\u006fc\u006b\u0073\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_gc.FLocksWithSheetAttr))})
-	}
-	if _gc.FPrintsWithSheetAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u0050r\u0069\u006e\u0074s\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_gc.FPrintsWithSheetAttr))})
+	if _caa.FPublishedAttr != nil {
+		start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _de.Sprintf("\u0025\u0064", _gbae(*_caa.FPublishedAttr))})
 	}
 	e.EncodeToken(start)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
+	_bdg := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"}}
+	e.EncodeElement(_caa.NvCxnSpPr, _bdg)
+	_cef := _d.StartElement{Name: _d.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
+	e.EncodeElement(_caa.SpPr, _cef)
+	if _caa.Style != nil {
+		_ega := _d.StartElement{Name: _d.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
+		e.EncodeElement(_caa.Style, _ega)
+	}
+	e.EncodeToken(_d.EndElement{Name: start.Name})
 	return nil
-}
-
-const (
-	ST_EditAsUnset    ST_EditAs = 0
-	ST_EditAsTwoCell  ST_EditAs = 1
-	ST_EditAsOneCell  ST_EditAs = 2
-	ST_EditAsAbsolute ST_EditAs = 3
-)
-
-// Validate validates the CT_Marker and its children
-func (_gga *CT_Marker) Validate() error {
-	return _gga.ValidateWithPath("\u0043T\u005f\u004d\u0061\u0072\u006b\u0065r")
-}
-func (_gfgb *EG_Anchor) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _gfgb.TwoCellAnchor != nil {
-		_gdff := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"}}
-		e.EncodeElement(_gfgb.TwoCellAnchor, _gdff)
-	}
-	if _gfgb.OneCellAnchor != nil {
-		_egaa := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"}}
-		e.EncodeElement(_gfgb.OneCellAnchor, _egaa)
-	}
-	if _gfgb.AbsoluteAnchor != nil {
-		_befb := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072:\u0061\u0062\u0073\u006f\u006cu\u0074\u0065A\u006e\u0063\u0068\u006f\u0072"}}
-		e.EncodeElement(_gfgb.AbsoluteAnchor, _befb)
-	}
-	return nil
-}
-
-type CT_GraphicalObjectFrameNonVisual struct {
-	CNvPr             *_f.CT_NonVisualDrawingProps
-	CNvGraphicFramePr *_f.CT_NonVisualGraphicFrameProperties
-}
-
-func (_cdgd *CT_TwoCellAnchor) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _cdgd.EditAsAttr != ST_EditAsUnset {
-		_bbbc, _cbc := _cdgd.EditAsAttr.MarshalXMLAttr(_g.Name{Local: "\u0065\u0064\u0069\u0074\u0041\u0073"})
-		if _cbc != nil {
-			return _cbc
-		}
-		start.Attr = append(start.Attr, _bbbc)
-	}
-	e.EncodeToken(start)
-	_eeab := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"}}
-	e.EncodeElement(_cdgd.From, _eeab)
-	_cgd := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0074\u006f"}}
-	e.EncodeElement(_cdgd.To, _cgd)
-	if _cdgd.Choice != nil {
-		_cdgd.Choice.MarshalXML(e, _g.StartElement{})
-	}
-	_gbf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
-	e.EncodeElement(_cdgd.ClientData, _gbf)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-type EG_ObjectChoicesChoice struct {
-	Sp           *CT_Shape
-	GrpSp        *CT_GroupShape
-	GraphicFrame *CT_GraphicalObjectFrame
-	CxnSp        *CT_Connector
-	Pic          *CT_Picture
-	ContentPart  *CT_Rel
-}
-type From struct{ CT_Marker }
-
-func NewCT_PictureNonVisual() *CT_PictureNonVisual {
-	_abec := &CT_PictureNonVisual{}
-	_abec.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_abec.CNvPicPr = _f.NewCT_NonVisualPictureProperties()
-	return _abec
-}
-func (_acdf *CT_GraphicalObjectFrameNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_fgc := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_acdf.CNvPr, _fgc)
-	_fdd := _g.StartElement{Name: _g.Name{Local: "x\u0064\u0072\u003a\u0063Nv\u0047r\u0061\u0070\u0068\u0069\u0063F\u0072\u0061\u006d\u0065\u0050\u0072"}}
-	e.EncodeElement(_acdf.CNvGraphicFramePr, _fdd)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_baga *WsDr) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_baga.CT_Drawing = *NewCT_Drawing()
-_edfa:
-	for {
-		_gdad, _gcge := d.Token()
-		if _gcge != nil {
-			return _gcge
-		}
-		switch _gdaac := _gdad.(type) {
-		case _g.StartElement:
-			switch _gdaac.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_ecc := NewEG_Anchor()
-				_ecc.TwoCellAnchor = NewCT_TwoCellAnchor()
-				if _dddf := d.DecodeElement(_ecc.TwoCellAnchor, &_gdaac); _dddf != nil {
-					return _dddf
-				}
-				_baga.EG_Anchor = append(_baga.EG_Anchor, _ecc)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_cbbb := NewEG_Anchor()
-				_cbbb.OneCellAnchor = NewCT_OneCellAnchor()
-				if _dcec := d.DecodeElement(_cbbb.OneCellAnchor, &_gdaac); _dcec != nil {
-					return _dcec
-				}
-				_baga.EG_Anchor = append(_baga.EG_Anchor, _cbbb)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
-				_dbba := NewEG_Anchor()
-				_dbba.AbsoluteAnchor = NewCT_AbsoluteAnchor()
-				if _dace := d.DecodeElement(_dbba.AbsoluteAnchor, &_gdaac); _dace != nil {
-					return _dace
-				}
-				_baga.EG_Anchor = append(_baga.EG_Anchor, _dbba)
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0057\u0073D\u0072\u0020\u0025\u0076", _gdaac.Name)
-				if _abeg := d.Skip(); _abeg != nil {
-					return _abeg
-				}
-			}
-		case _g.EndElement:
-			break _edfa
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-type CT_PictureNonVisual struct {
-	CNvPr    *_f.CT_NonVisualDrawingProps
-	CNvPicPr *_f.CT_NonVisualPictureProperties
-}
-
-// Validate validates the CT_Picture and its children
-func (_fffg *CT_Picture) Validate() error {
-	return _fffg.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
-}
-func NewCT_Shape() *CT_Shape {
-	_bcb := &CT_Shape{}
-	_bcb.NvSpPr = NewCT_ShapeNonVisual()
-	_bcb.SpPr = _f.NewCT_ShapeProperties()
-	return _bcb
-}
-
-// ValidateWithPath validates the WsDr and its children, prefixing error messages with path
-func (_dbf *WsDr) ValidateWithPath(path string) error {
-	if _dbff := _dbf.CT_Drawing.ValidateWithPath(path); _dbff != nil {
-		return _dbff
-	}
-	return nil
-}
-func NewCT_ConnectorNonVisual() *CT_ConnectorNonVisual {
-	_def := &CT_ConnectorNonVisual{}
-	_def.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_def.CNvCxnSpPr = _f.NewCT_NonVisualConnectorProperties()
-	return _def
-}
-
-// ValidateWithPath validates the CT_GraphicalObjectFrame and its children, prefixing error messages with path
-func (_fde *CT_GraphicalObjectFrame) ValidateWithPath(path string) error {
-	if _ggc := _fde.NvGraphicFramePr.ValidateWithPath(path + "\u002f\u004e\u0076\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072a\u006d\u0065\u0050\u0072"); _ggc != nil {
-		return _ggc
-	}
-	if _fe := _fde.Xfrm.ValidateWithPath(path + "\u002f\u0058\u0066r\u006d"); _fe != nil {
-		return _fe
-	}
-	if _cfg := _fde.Graphic.ValidateWithPath(path + "\u002f\u0047\u0072\u0061\u0070\u0068\u0069\u0063"); _cfg != nil {
-		return _cfg
-	}
-	return nil
-}
-func NewCT_ShapeNonVisual() *CT_ShapeNonVisual {
-	_bgec := &CT_ShapeNonVisual{}
-	_bgec.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_bgec.CNvSpPr = _f.NewCT_NonVisualDrawingShapeProps()
-	return _bgec
-}
-func (_dc *CT_Connector) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_dc.NvCxnSpPr = NewCT_ConnectorNonVisual()
-	_dc.SpPr = _f.NewCT_ShapeProperties()
-	for _, _fb := range start.Attr {
-		if _fb.Name.Local == "\u006d\u0061\u0063r\u006f" {
-			_eeb, _eg := _fb.Value, error(nil)
-			if _eg != nil {
-				return _eg
-			}
-			_dc.MacroAttr = &_eeb
-			continue
-		}
-		if _fb.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
-			_ag, _dbb := _b.ParseBool(_fb.Value)
-			if _dbb != nil {
-				return _dbb
-			}
-			_dc.FPublishedAttr = &_ag
-			continue
-		}
-	}
-_cccg:
-	for {
-		_acd, _fd := d.Token()
-		if _fd != nil {
-			return _fd
-		}
-		switch _ce := _acd.(type) {
-		case _g.StartElement:
-			switch _ce.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0043\u0078\u006e\u0053\u0070\u0050r"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0043\u0078\u006e\u0053\u0070\u0050r"}:
-				if _agd := d.DecodeElement(_dc.NvCxnSpPr, &_ce); _agd != nil {
-					return _agd
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070\u0050\u0072"}:
-				if _cbf := d.DecodeElement(_dc.SpPr, &_ce); _cbf != nil {
-					return _cbf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0074\u0079l\u0065"}:
-				_dc.Style = _f.NewCT_ShapeStyle()
-				if _fbd := d.DecodeElement(_dc.Style, &_ce); _fbd != nil {
-					return _fbd
-				}
-			default:
-				_be.Log.Debug("s\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074ed\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054_C\u006f\u006en\u0065\u0063\u0074\u006f\u0072\u0020\u0025\u0076", _ce.Name)
-				if _cbee := d.Skip(); _cbee != nil {
-					return _cbee
-				}
-			}
-		case _g.EndElement:
-			break _cccg
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_dcg *CT_GraphicalObjectFrame) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _dcg.MacroAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _aa.Sprintf("\u0025\u0076", *_dcg.MacroAttr)})
-	}
-	if _dcg.FPublishedAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_dcg.FPublishedAttr))})
-	}
-	e.EncodeToken(start)
-	_dgce := _g.StartElement{Name: _g.Name{Local: "x\u0064r\u003a\u006e\u0076\u0047\u0072\u0061\u0070\u0068i\u0063\u0046\u0072\u0061me\u0050\u0072"}}
-	e.EncodeElement(_dcg.NvGraphicFramePr, _dgce)
-	_ffb := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0078\u0066\u0072\u006d"}}
-	e.EncodeElement(_dcg.Xfrm, _ffb)
-	_cgg := _g.StartElement{Name: _g.Name{Local: "\u0061:\u0067\u0072\u0061\u0070\u0068\u0069c"}}
-	_cgg.Attr = append(_cgg.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	e.EncodeElement(_dcg.Graphic, _cgg)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_dbdb *CT_Rel) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _aa.Sprintf("\u0025\u0076", _dbdb.IdAttr)})
-	e.EncodeToken(start)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CT_Connector and its children
-func (_dbcb *CT_Connector) Validate() error {
-	return _dbcb.ValidateWithPath("\u0043\u0054\u005fC\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072")
-}
-
-// ValidateWithPath validates the CT_GraphicalObjectFrameNonVisual and its children, prefixing error messages with path
-func (_ded *CT_GraphicalObjectFrameNonVisual) ValidateWithPath(path string) error {
-	if _fed := _ded.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _fed != nil {
-		return _fed
-	}
-	if _ege := _ded.CNvGraphicFramePr.ValidateWithPath(path + "\u002fC\u004ev\u0047\u0072\u0061\u0070\u0068i\u0063\u0046r\u0061\u006d\u0065\u0050\u0072"); _ege != nil {
-		return _ege
-	}
-	return nil
-}
-func (_gege *CT_PictureNonVisual) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_cdbf := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u004e\u0076\u0050r"}}
-	e.EncodeElement(_gege.CNvPr, _cdbf)
-	_efa := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072:\u0063\u004e\u0076\u0050\u0069\u0063\u0050\u0072"}}
-	e.EncodeElement(_gege.CNvPicPr, _efa)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CT_GraphicalObjectFrame and its children
-func (_ace *CT_GraphicalObjectFrame) Validate() error {
-	return _ace.ValidateWithPath("\u0043\u0054\u005fGr\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006d\u0065")
-}
-func (_bc *CT_Drawing) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	if _bc.EG_Anchor != nil {
-		for _, _eae := range _bc.EG_Anchor {
-			_eae.MarshalXML(e, _g.StartElement{})
-		}
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_abg *CT_GroupShape) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_abg.NvGrpSpPr = NewCT_GroupShapeNonVisual()
-	_abg.GrpSpPr = _f.NewCT_GroupShapeProperties()
-_edb:
-	for {
-		_eea, _acb := d.Token()
-		if _acb != nil {
-			return _acb
-		}
-		switch _ecf := _eea.(type) {
-		case _g.StartElement:
-			switch _ecf.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006ev\u0047\u0072\u0070\u0053\u0070\u0050r"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006ev\u0047\u0072\u0070\u0053\u0070\u0050r"}:
-				if _eee := d.DecodeElement(_abg.NvGrpSpPr, &_ecf); _eee != nil {
-					return _eee
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067r\u0070\u0053\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067r\u0070\u0053\u0070\u0050\u0072"}:
-				if _ggca := d.DecodeElement(_abg.GrpSpPr, &_ecf); _ggca != nil {
-					return _ggca
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_aga := NewCT_GroupShapeChoice()
-				if _abef := d.DecodeElement(&_aga.Sp, &_ecf); _abef != nil {
-					return _abef
-				}
-				_abg.Choice = append(_abg.Choice, _aga)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_adea := NewCT_GroupShapeChoice()
-				if _deb := d.DecodeElement(&_adea.GrpSp, &_ecf); _deb != nil {
-					return _deb
-				}
-				_abg.Choice = append(_abg.Choice, _adea)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_gee := NewCT_GroupShapeChoice()
-				if _gdb := d.DecodeElement(&_gee.GraphicFrame, &_ecf); _gdb != nil {
-					return _gdb
-				}
-				_abg.Choice = append(_abg.Choice, _gee)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_eaeb := NewCT_GroupShapeChoice()
-				if _adc := d.DecodeElement(&_eaeb.CxnSp, &_ecf); _adc != nil {
-					return _adc
-				}
-				_abg.Choice = append(_abg.Choice, _eaeb)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_adee := NewCT_GroupShapeChoice()
-				if _fdbf := d.DecodeElement(&_adee.Pic, &_ecf); _fdbf != nil {
-					return _fdbf
-				}
-				_abg.Choice = append(_abg.Choice, _adee)
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0047r\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065 \u0025\u0076", _ecf.Name)
-				if _fbb := d.Skip(); _fbb != nil {
-					return _fbb
-				}
-			}
-		case _g.EndElement:
-			break _edb
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the EG_ObjectChoicesChoice and its children, prefixing error messages with path
-func (_ggfe *EG_ObjectChoicesChoice) ValidateWithPath(path string) error {
-	if _ggfe.Sp != nil {
-		if _gddb := _ggfe.Sp.ValidateWithPath(path + "\u002f\u0053\u0070"); _gddb != nil {
-			return _gddb
-		}
-	}
-	if _ggfe.GrpSp != nil {
-		if _fcgf := _ggfe.GrpSp.ValidateWithPath(path + "\u002f\u0047\u0072\u0070\u0053\u0070"); _fcgf != nil {
-			return _fcgf
-		}
-	}
-	if _ggfe.GraphicFrame != nil {
-		if _feff := _ggfe.GraphicFrame.ValidateWithPath(path + "\u002f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"); _feff != nil {
-			return _feff
-		}
-	}
-	if _ggfe.CxnSp != nil {
-		if _ecfe := _ggfe.CxnSp.ValidateWithPath(path + "\u002f\u0043\u0078\u006e\u0053\u0070"); _ecfe != nil {
-			return _ecfe
-		}
-	}
-	if _ggfe.Pic != nil {
-		if _gbd := _ggfe.Pic.ValidateWithPath(path + "\u002f\u0050\u0069\u0063"); _gbd != nil {
-			return _gbd
-		}
-	}
-	if _ggfe.ContentPart != nil {
-		if _accf := _ggfe.ContentPart.ValidateWithPath(path + "\u002f\u0043\u006fn\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"); _accf != nil {
-			return _accf
-		}
-	}
-	return nil
-}
-
-type CT_AbsoluteAnchor struct {
-	Pos        *_f.CT_Point2D
-	Ext        *_f.CT_PositiveSize2D
-	Choice     *EG_ObjectChoicesChoice
-	ClientData *CT_AnchorClientData
-}
-
-func NewEG_ObjectChoices() *EG_ObjectChoices { _ffda := &EG_ObjectChoices{}; return _ffda }
-func (_age *EG_ObjectChoices) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_gbfd:
-	for {
-		_agfa, _aaf := d.Token()
-		if _aaf != nil {
-			return _aaf
-		}
-		switch _gggf := _agfa.(type) {
-		case _g.StartElement:
-			switch _gggf.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _gagf := d.DecodeElement(&_age.Choice.Sp, &_gggf); _gagf != nil {
-					return _gagf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _aebb := d.DecodeElement(&_age.Choice.GrpSp, &_gggf); _aebb != nil {
-					return _aebb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _abcb := d.DecodeElement(&_age.Choice.GraphicFrame, &_gggf); _abcb != nil {
-					return _abcb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _edgg := d.DecodeElement(&_age.Choice.CxnSp, &_gggf); _edgg != nil {
-					return _edgg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _ffde := d.DecodeElement(&_age.Choice.Pic, &_gggf); _ffde != nil {
-					return _ffde
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
-				_age.Choice = NewEG_ObjectChoicesChoice()
-				if _faea := d.DecodeElement(&_age.Choice.ContentPart, &_gggf); _faea != nil {
-					return _faea
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u0047\u005f\u004f\u0062\u006a\u0065\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0020\u0025v", _gggf.Name)
-				if _acde := d.Skip(); _acde != nil {
-					return _acde
-				}
-			}
-		case _g.EndElement:
-			break _gbfd
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-type WsDr struct{ CT_Drawing }
-
-func NewFrom() *From { _egda := &From{}; _egda.CT_Marker = *NewCT_Marker(); return _egda }
-func NewCT_TwoCellAnchor() *CT_TwoCellAnchor {
-	_bgg := &CT_TwoCellAnchor{}
-	_bgg.From = NewCT_Marker()
-	_bgg.To = NewCT_Marker()
-	_bgg.ClientData = NewCT_AnchorClientData()
-	return _bgg
-}
-
-// Validate validates the From and its children
-func (_adca *From) Validate() error                { return _adca.ValidateWithPath("\u0046\u0072\u006f\u006d") }
-func NewCT_GroupShapeChoice() *CT_GroupShapeChoice { _dfd := &CT_GroupShapeChoice{}; return _dfd }
-func (_fea *CT_Marker) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_dfda := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0063\u006f\u006c"}}
-	e.EncodeElement(_fea.Col, _dfda)
-	_beb := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006f\u006c\u004f\u0066\u0066"}}
-	e.EncodeElement(_fea.ColOff, _beb)
-	_dag := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0072\u006f\u0077"}}
-	e.EncodeElement(_fea.Row, _dag)
-	_abefc := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0072\u006f\u0077\u004f\u0066\u0066"}}
-	e.EncodeElement(_fea.RowOff, _abefc)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-type To struct{ CT_Marker }
-
-// ValidateWithPath validates the CT_Marker and its children, prefixing error messages with path
-func (_fgg *CT_Marker) ValidateWithPath(path string) error {
-	if _fgg.Col < 0 {
-		return _aa.Errorf("\u0025\u0073\u002fm\u002e\u0043\u006f\u006c \u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u003e\u003d\u0020\u0030\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, _fgg.Col)
-	}
-	if _feee := _fgg.ColOff.ValidateWithPath(path + "\u002fC\u006f\u006c\u004f\u0066\u0066"); _feee != nil {
-		return _feee
-	}
-	if _fgg.Row < 0 {
-		return _aa.Errorf("\u0025\u0073\u002fm\u002e\u0052\u006f\u0077 \u006d\u0075\u0073\u0074\u0020\u0062\u0065 \u003e\u003d\u0020\u0030\u0020\u0028\u0068\u0061\u0076\u0065\u0020\u0025\u0076\u0029", path, _fgg.Row)
-	}
-	if _gaa := _fgg.RowOff.ValidateWithPath(path + "\u002fR\u006f\u0077\u004f\u0066\u0066"); _gaa != nil {
-		return _gaa
-	}
-	return nil
-}
-func (_bda *From) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bda.CT_Marker = *NewCT_Marker()
-_bbbg:
-	for {
-		_ggfd, _fffe := d.Token()
-		if _fffe != nil {
-			return _fffe
-		}
-		switch _fgbe := _ggfd.(type) {
-		case _g.StartElement:
-			switch _fgbe.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
-				if _cdda := d.DecodeElement(&_bda.Col, &_fgbe); _cdda != nil {
-					return _cdda
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
-				_gbdd, _cfb := d.Token()
-				if _cfb != nil {
-					return _cfb
-				}
-				switch _babe := _gbdd.(type) {
-				case _g.CharData:
-					_gde := string(_babe)
-					_feca, _cceb := _f.ParseUnionST_Coordinate(_gde)
-					if _cceb != nil {
-						return nil
-					}
-					_bda.ColOff = _feca
-					d.Skip()
-				case _g.EndElement:
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
-				if _egbb := d.DecodeElement(&_bda.Row, &_fgbe); _egbb != nil {
-					return _egbb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
-				_bbba, _cdab := d.Token()
-				if _cdab != nil {
-					return _cdab
-				}
-				switch _dcbe := _bbba.(type) {
-				case _g.CharData:
-					_fgdc := string(_dcbe)
-					_dffc, _aed := _f.ParseUnionST_Coordinate(_fgdc)
-					if _aed != nil {
-						return nil
-					}
-					_bda.RowOff = _dffc
-					d.Skip()
-				case _g.EndElement:
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0046\u0072o\u006d\u0020\u0025\u0076", _fgbe.Name)
-				if _befa := d.Skip(); _befa != nil {
-					return _befa
-				}
-			}
-		case _g.EndElement:
-			break _bbbg
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_bbd ST_EditAs) MarshalXMLAttr(name _g.Name) (_g.Attr, error) {
-	_dde := _g.Attr{}
-	_dde.Name = name
-	switch _bbd {
-	case ST_EditAsUnset:
-		_dde.Value = ""
-	case ST_EditAsTwoCell:
-		_dde.Value = "\u0074w\u006f\u0043\u0065\u006c\u006c"
-	case ST_EditAsOneCell:
-		_dde.Value = "\u006fn\u0065\u0043\u0065\u006c\u006c"
-	case ST_EditAsAbsolute:
-		_dde.Value = "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065"
-	}
-	return _dde, nil
-}
-
-// Validate validates the CT_OneCellAnchor and its children
-func (_afae *CT_OneCellAnchor) Validate() error {
-	return _afae.ValidateWithPath("\u0043\u0054_\u004f\u006e\u0065C\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072")
-}
-func NewCT_Drawing() *CT_Drawing { _df := &CT_Drawing{}; return _df }
-func NewCT_GraphicalObjectFrameNonVisual() *CT_GraphicalObjectFrameNonVisual {
-	_ecd := &CT_GraphicalObjectFrameNonVisual{}
-	_ecd.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_ecd.CNvGraphicFramePr = _f.NewCT_NonVisualGraphicFrameProperties()
-	return _ecd
-}
-
-type CT_ConnectorNonVisual struct {
-	CNvPr      *_f.CT_NonVisualDrawingProps
-	CNvCxnSpPr *_f.CT_NonVisualConnectorProperties
-}
-
-// ValidateWithPath validates the CT_GroupShapeNonVisual and its children, prefixing error messages with path
-func (_acf *CT_GroupShapeNonVisual) ValidateWithPath(path string) error {
-	if _fce := _acf.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _fce != nil {
-		return _fce
-	}
-	if _ccec := _acf.CNvGrpSpPr.ValidateWithPath(path + "/\u0043\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _ccec != nil {
-		return _ccec
-	}
-	return nil
-}
-
-type CT_GroupShapeNonVisual struct {
-	CNvPr      *_f.CT_NonVisualDrawingProps
-	CNvGrpSpPr *_f.CT_NonVisualGroupDrawingShapeProps
-}
-
-func (_gdeg *WsDr) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0078\u0064\u0072\u003a\u0077\u0073\u0044\u0072"
-	return _gdeg.CT_Drawing.MarshalXML(e, start)
-}
-
-// ValidateWithPath validates the From and its children, prefixing error messages with path
-func (_bbgea *From) ValidateWithPath(path string) error {
-	if _fbaa := _bbgea.CT_Marker.ValidateWithPath(path); _fbaa != nil {
-		return _fbaa
-	}
-	return nil
-}
-
-type CT_Shape struct {
-	MacroAttr      *string
-	TextlinkAttr   *string
-	FLocksTextAttr *bool
-	FPublishedAttr *bool
-	NvSpPr         *CT_ShapeNonVisual
-	SpPr           *_f.CT_ShapeProperties
-	Style          *_f.CT_ShapeStyle
-	TxBody         *_f.CT_TextBody
-}
-
-func NewWsDr() *WsDr { _dgdb := &WsDr{}; _dgdb.CT_Drawing = *NewCT_Drawing(); return _dgdb }
-
-// Validate validates the CT_AnchorClientData and its children
-func (_cbe *CT_AnchorClientData) Validate() error {
-	return _cbe.ValidateWithPath("\u0043\u0054\u005f\u0041nc\u0068\u006f\u0072\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
-}
-func (_agb *CT_OneCellAnchor) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_cgf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"}}
-	e.EncodeElement(_agb.From, _cgf)
-	_cccb := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0065\u0078\u0074"}}
-	e.EncodeElement(_agb.Ext, _cccb)
-	if _agb.Choice != nil {
-		_agb.Choice.MarshalXML(e, _g.StartElement{})
-	}
-	_fgdf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0063\u006c\u0069\u0065\u006et\u0044\u0061\u0074\u0061"}}
-	e.EncodeElement(_agb.ClientData, _fgdf)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the WsDr and its children
-func (_aaff *WsDr) Validate() error { return _aaff.ValidateWithPath("\u0057\u0073\u0044\u0072") }
-func NewCT_OneCellAnchor() *CT_OneCellAnchor {
-	_gead := &CT_OneCellAnchor{}
-	_gead.From = NewCT_Marker()
-	_gead.Ext = _f.NewCT_PositiveSize2D()
-	_gead.ClientData = NewCT_AnchorClientData()
-	return _gead
-}
-func (_eaa *CT_GroupShape) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	e.EncodeToken(start)
-	_fee := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u006e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_eaa.NvGrpSpPr, _fee)
-	_dae := _g.StartElement{Name: _g.Name{Local: "x\u0064\u0072\u003a\u0067\u0072\u0070\u0053\u0070\u0050\u0072"}}
-	e.EncodeElement(_eaa.GrpSpPr, _dae)
-	if _eaa.Choice != nil {
-		for _, _gff := range _eaa.Choice {
-			_gff.MarshalXML(e, _g.StartElement{})
-		}
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_acg *From) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"
-	return _acg.CT_Marker.MarshalXML(e, start)
-}
-
-type CT_OneCellAnchor struct {
-	From       *CT_Marker
-	Ext        *_f.CT_PositiveSize2D
-	Choice     *EG_ObjectChoicesChoice
-	ClientData *CT_AnchorClientData
 }
 
 // ValidateWithPath validates the CT_ShapeNonVisual and its children, prefixing error messages with path
-func (_dced *CT_ShapeNonVisual) ValidateWithPath(path string) error {
-	if _gdba := _dced.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _gdba != nil {
-		return _gdba
+func (_gfcc *CT_ShapeNonVisual) ValidateWithPath(path string) error {
+	if _bgeg := _gfcc.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _bgeg != nil {
+		return _bgeg
 	}
-	if _aab := _dced.CNvSpPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0053\u0070\u0050\u0072"); _aab != nil {
-		return _aab
-	}
-	return nil
-}
-func NewCT_GraphicalObjectFrame() *CT_GraphicalObjectFrame {
-	_baba := &CT_GraphicalObjectFrame{}
-	_baba.NvGraphicFramePr = NewCT_GraphicalObjectFrameNonVisual()
-	_baba.Xfrm = _f.NewCT_Transform2D()
-	_baba.Graphic = _f.NewGraphic()
-	return _baba
-}
-func NewTo() *To { _acbc := &To{}; _acbc.CT_Marker = *NewCT_Marker(); return _acbc }
-func (_deddf *To) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0078\u0064\u0072\u003a\u0074\u006f"
-	return _deddf.CT_Marker.MarshalXML(e, start)
-}
-
-// ValidateWithPath validates the CT_Connector and its children, prefixing error messages with path
-func (_fdb *CT_Connector) ValidateWithPath(path string) error {
-	if _ad := _fdb.NvCxnSpPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0043\u0078\u006e\u0053\u0070\u0050\u0072"); _ad != nil {
-		return _ad
-	}
-	if _ba := _fdb.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _ba != nil {
-		return _ba
-	}
-	if _fdb.Style != nil {
-		if _dcd := _fdb.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _dcd != nil {
-			return _dcd
-		}
+	if _dgec := _gfcc.CNvSpPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0053\u0070\u0050\u0072"); _dgec != nil {
+		return _dgec
 	}
 	return nil
 }
-func (_degd *ST_EditAs) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_gcf, _ecbd := d.Token()
-	if _ecbd != nil {
-		return _ecbd
-	}
-	if _fffge, _dec := _gcf.(_g.EndElement); _dec && _fffge.Name == start.Name {
-		*_degd = 1
-		return nil
-	}
-	if _cdga, _fbff := _gcf.(_g.CharData); !_fbff {
-		return _aa.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gcf)
-	} else {
-		switch string(_cdga) {
-		case "":
-			*_degd = 0
-		case "\u0074w\u006f\u0043\u0065\u006c\u006c":
-			*_degd = 1
-		case "\u006fn\u0065\u0043\u0065\u006c\u006c":
-			*_degd = 2
-		case "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065":
-			*_degd = 3
-		}
-	}
-	_gcf, _ecbd = d.Token()
-	if _ecbd != nil {
-		return _ecbd
-	}
-	if _babf, _aea := _gcf.(_g.EndElement); _aea && _babf.Name == start.Name {
-		return nil
-	}
-	return _aa.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gcf)
-}
-func (_cceg *CT_Rel) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	for _, _badb := range start.Attr {
-		if _badb.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _badb.Name.Local == "\u0069\u0064" || _badb.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _badb.Name.Local == "\u0069\u0064" {
-			_fdg, _ebbf := _badb.Value, error(nil)
-			if _ebbf != nil {
-				return _ebbf
-			}
-			_cceg.IdAttr = _fdg
-			continue
-		}
-	}
-	for {
-		_fcba, _efe := d.Token()
-		if _efe != nil {
-			return _aa.Errorf("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0043T\u005f\u0052e\u006c\u003a\u0020\u0025\u0073", _efe)
-		}
-		if _dedd, _aace := _fcba.(_g.EndElement); _aace && _dedd.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-func (_fcaa ST_EditAs) ValidateWithPath(path string) error {
-	switch _fcaa {
-	case 0, 1, 2, 3:
-	default:
-		return _aa.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fcaa))
-	}
-	return nil
-}
-func (_bee *CT_GraphicalObjectFrame) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bee.NvGraphicFramePr = NewCT_GraphicalObjectFrameNonVisual()
-	_bee.Xfrm = _f.NewCT_Transform2D()
-	_bee.Graphic = _f.NewGraphic()
-	for _, _ggg := range start.Attr {
-		if _ggg.Name.Local == "\u006d\u0061\u0063r\u006f" {
-			_beeg, _fcae := _ggg.Value, error(nil)
-			if _fcae != nil {
-				return _fcae
-			}
-			_bee.MacroAttr = &_beeg
-			continue
-		}
-		if _ggg.Name.Local == "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064" {
-			_eca, _ade := _b.ParseBool(_ggg.Value)
-			if _ade != nil {
-				return _ade
-			}
-			_bee.FPublishedAttr = &_eca
-			continue
-		}
-	}
-_fgb:
-	for {
-		_fgd, _faa := d.Token()
-		if _faa != nil {
-			return _faa
-		}
-		switch _cag := _fgd.(type) {
-		case _g.StartElement:
-			switch _cag.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006e\u0076G\u0072\u0061\u0070h\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006e\u0076G\u0072\u0061\u0070h\u0069\u0063\u0046\u0072\u0061\u006d\u0065\u0050\u0072"}:
-				if _bd := d.DecodeElement(_bee.NvGraphicFramePr, &_cag); _bd != nil {
-					return _bd
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0078\u0066\u0072\u006d"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0078\u0066\u0072\u006d"}:
-				if _bbg := d.DecodeElement(_bee.Xfrm, &_cag); _bbg != nil {
-					return _bbg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0067r\u0061\u0070\u0068\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a/\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072g\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u006d\u0061\u0069\u006e", Local: "\u0067r\u0061\u0070\u0068\u0069\u0063"}:
-				if _gbe := d.DecodeElement(_bee.Graphic, &_cag); _gbe != nil {
-					return _gbe
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006fn\u0020\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006cO\u0062\u006a\u0065\u0063\u0074\u0046r\u0061\u006d\u0065 \u0025\u0076", _cag.Name)
-				if _bedg := d.Skip(); _bedg != nil {
-					return _bedg
-				}
-			}
-		case _g.EndElement:
-			break _fgb
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-// Validate validates the CT_AbsoluteAnchor and its children
-func (_dbc *CT_AbsoluteAnchor) Validate() error {
-	return _dbc.ValidateWithPath("\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072")
-}
-func (_efee *EG_ObjectChoicesChoice) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_cbaa:
-	for {
-		_feeba, _cad := d.Token()
-		if _cad != nil {
-			return _cad
-		}
-		switch _gdaa := _feeba.(type) {
-		case _g.StartElement:
-			switch _gdaa.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_efee.Sp = NewCT_Shape()
-				if _dade := d.DecodeElement(_efee.Sp, &_gdaa); _dade != nil {
-					return _dade
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_efee.GrpSp = NewCT_GroupShape()
-				if _cccba := d.DecodeElement(_efee.GrpSp, &_gdaa); _cccba != nil {
-					return _cccba
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_efee.GraphicFrame = NewCT_GraphicalObjectFrame()
-				if _bcf := d.DecodeElement(_efee.GraphicFrame, &_gdaa); _bcf != nil {
-					return _bcf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_efee.CxnSp = NewCT_Connector()
-				if _ggcg := d.DecodeElement(_efee.CxnSp, &_gdaa); _ggcg != nil {
-					return _ggcg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_efee.Pic = NewCT_Picture()
-				if _ggcad := d.DecodeElement(_efee.Pic, &_gdaa); _ggcad != nil {
-					return _ggcad
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
-				_efee.ContentPart = NewCT_Rel()
-				if _dbag := d.DecodeElement(_efee.ContentPart, &_gdaa); _dbag != nil {
-					return _dbag
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070p\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045G\u005f\u004f\u0062\u006a\u0065c\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0043\u0068\u006f\u0069\u0063\u0065\u0020\u0025\u0076", _gdaa.Name)
-				if _eddda := d.Skip(); _eddda != nil {
-					return _eddda
-				}
-			}
-		case _g.EndElement:
-			break _cbaa
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-
-// Validate validates the EG_ObjectChoicesChoice and its children
-func (_begc *EG_ObjectChoicesChoice) Validate() error {
-	return _begc.ValidateWithPath("\u0045\u0047\u005f\u004fbj\u0065\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073\u0043\u0068\u006f\u0069c\u0065")
-}
-func (_bab *CT_Drawing) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_af:
-	for {
-		_fcd, _gdga := d.Token()
-		if _gdga != nil {
-			return _gdga
-		}
-		switch _fca := _fcd.(type) {
-		case _g.StartElement:
-			switch _fca.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_aac := NewEG_Anchor()
-				_aac.TwoCellAnchor = NewCT_TwoCellAnchor()
-				if _fg := d.DecodeElement(_aac.TwoCellAnchor, &_fca); _fg != nil {
-					return _fg
-				}
-				_bab.EG_Anchor = append(_bab.EG_Anchor, _aac)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u006f\u006e\u0065\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_cca := NewEG_Anchor()
-				_cca.OneCellAnchor = NewCT_OneCellAnchor()
-				if _bed := d.DecodeElement(_cca.OneCellAnchor, &_fca); _bed != nil {
-					return _bed
-				}
-				_bab.EG_Anchor = append(_bab.EG_Anchor, _cca)
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072"}:
-				_ef := NewEG_Anchor()
-				_ef.AbsoluteAnchor = NewCT_AbsoluteAnchor()
-				if _ffc := d.DecodeElement(_ef.AbsoluteAnchor, &_fca); _ffc != nil {
-					return _ffc
-				}
-				_bab.EG_Anchor = append(_bab.EG_Anchor, _ef)
-			default:
-				_be.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005fD\u0072\u0061\u0077\u0069\u006e\u0067\u0020\u0025\u0076", _fca.Name)
-				if _dbd := d.Skip(); _dbd != nil {
-					return _dbd
-				}
-			}
-		case _g.EndElement:
-			break _af
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_cd *CT_AnchorClientData) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	for _, _ab := range start.Attr {
-		if _ab.Name.Local == "\u0066L\u006fc\u006b\u0073\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074" {
-			_eddd, _ga := _b.ParseBool(_ab.Value)
-			if _ga != nil {
-				return _ga
-			}
-			_cd.FLocksWithSheetAttr = &_eddd
-			continue
-		}
-		if _ab.Name.Local == "\u0066\u0050r\u0069\u006e\u0074s\u0057\u0069\u0074\u0068\u0053\u0068\u0065\u0065\u0074" {
-			_ge, _ac := _b.ParseBool(_ab.Value)
-			if _ac != nil {
-				return _ac
-			}
-			_cd.FPrintsWithSheetAttr = &_ge
-			continue
-		}
-	}
-	for {
-		_bbb, _ffd := d.Token()
-		if _ffd != nil {
-			return _aa.Errorf("\u0070\u0061\u0072s\u0069\u006e\u0067\u0020C\u0054\u005f\u0041\u006e\u0063\u0068\u006fr\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061\u003a\u0020\u0025\u0073", _ffd)
-		}
-		if _bfg, _gag := _bbb.(_g.EndElement); _gag && _bfg.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
-func (_bbe *CT_Picture) ValidateWithPath(path string) error {
-	if _gadb := _bbe.NvPicPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0050\u0069\u0063\u0050\u0072"); _gadb != nil {
-		return _gadb
-	}
-	if _eaafa := _bbe.BlipFill.ValidateWithPath(path + "\u002fB\u006c\u0069\u0070\u0046\u0069\u006cl"); _eaafa != nil {
-		return _eaafa
-	}
-	if _cec := _bbe.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _cec != nil {
-		return _cec
-	}
-	if _bbe.Style != nil {
-		if _bac := _bbe.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _bac != nil {
-			return _bac
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the To and its children, prefixing error messages with path
-func (_eegc *To) ValidateWithPath(path string) error {
-	if _dcff := _eegc.CT_Marker.ValidateWithPath(path); _dcff != nil {
-		return _dcff
-	}
-	return nil
-}
-func NewCT_AbsoluteAnchor() *CT_AbsoluteAnchor {
-	_d := &CT_AbsoluteAnchor{}
-	_d.Pos = _f.NewCT_Point2D()
-	_d.Ext = _f.NewCT_PositiveSize2D()
-	_d.ClientData = NewCT_AnchorClientData()
-	return _d
-}
-
-type ST_EditAs byte
-
-// ValidateWithPath validates the CT_GroupShape and its children, prefixing error messages with path
-func (_edbd *CT_GroupShape) ValidateWithPath(path string) error {
-	if _acbd := _edbd.NvGrpSpPr.ValidateWithPath(path + "\u002f\u004e\u0076\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _acbd != nil {
-		return _acbd
-	}
-	if _agf := _edbd.GrpSpPr.ValidateWithPath(path + "\u002f\u0047\u0072\u0070\u0053\u0070\u0050\u0072"); _agf != nil {
-		return _agf
-	}
-	for _dedb, _gfb := range _edbd.Choice {
-		if _deg := _gfb.ValidateWithPath(_aa.Sprintf("\u0025\u0073\u002f\u0043\u0068\u006f\u0069\u0063\u0065\u005b\u0025\u0064\u005d", path, _dedb)); _deg != nil {
-			return _deg
-		}
-	}
-	return nil
-}
-func (_fcdc ST_EditAs) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	return e.EncodeElement(_fcdc.String(), start)
-}
-
-// ValidateWithPath validates the CT_Shape and its children, prefixing error messages with path
-func (_aee *CT_Shape) ValidateWithPath(path string) error {
-	if _eef := _aee.NvSpPr.ValidateWithPath(path + "\u002fN\u0076\u0053\u0070\u0050\u0072"); _eef != nil {
-		return _eef
-	}
-	if _ebba := _aee.SpPr.ValidateWithPath(path + "\u002f\u0053\u0070P\u0072"); _ebba != nil {
-		return _ebba
-	}
-	if _aee.Style != nil {
-		if _ffg := _aee.Style.ValidateWithPath(path + "\u002f\u0053\u0074\u0079\u006c\u0065"); _ffg != nil {
-			return _ffg
-		}
-	}
-	if _aee.TxBody != nil {
-		if _ecab := _aee.TxBody.ValidateWithPath(path + "\u002fT\u0078\u0042\u006f\u0064\u0079"); _ecab != nil {
-			return _ecab
-		}
-	}
-	return nil
-}
-
-// Validate validates the CT_GraphicalObjectFrameNonVisual and its children
-func (_cce *CT_GraphicalObjectFrameNonVisual) Validate() error {
-	return _cce.ValidateWithPath("\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006ae\u0063t\u0046\u0072\u0061\u006d\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c")
-}
-
-// ValidateWithPath validates the EG_Anchor and its children, prefixing error messages with path
-func (_cdag *EG_Anchor) ValidateWithPath(path string) error {
-	if _cdag.TwoCellAnchor != nil {
-		if _cgc := _cdag.TwoCellAnchor.ValidateWithPath(path + "\u002f\u0054\u0077\u006f\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"); _cgc != nil {
-			return _cgc
-		}
-	}
-	if _cdag.OneCellAnchor != nil {
-		if _ccdd := _cdag.OneCellAnchor.ValidateWithPath(path + "\u002f\u004f\u006e\u0065\u0043\u0065\u006c\u006c\u0041n\u0063\u0068\u006f\u0072"); _ccdd != nil {
-			return _ccdd
-		}
-	}
-	if _cdag.AbsoluteAnchor != nil {
-		if _agcg := _cdag.AbsoluteAnchor.ValidateWithPath(path + "\u002fA\u0062s\u006f\u006c\u0075\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072"); _agcg != nil {
-			return _agcg
-		}
-	}
-	return nil
+func (_eecg *From) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0061"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u0064r"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067"})
+	start.Attr = append(start.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0078\u0064\u0072\u003a\u0066\u0072\u006f\u006d"
+	return _eecg.CT_Marker.MarshalXML(e, start)
 }
 
 type CT_AnchorClientData struct {
@@ -2086,322 +2275,136 @@ type CT_AnchorClientData struct {
 	FPrintsWithSheetAttr *bool
 }
 
-func NewCT_Picture() *CT_Picture {
-	_dba := &CT_Picture{}
-	_dba.NvPicPr = NewCT_PictureNonVisual()
-	_dba.BlipFill = _f.NewCT_BlipFillProperties()
-	_dba.SpPr = _f.NewCT_ShapeProperties()
-	return _dba
+// Validate validates the CT_GraphicalObjectFrame and its children
+func (_ggf *CT_GraphicalObjectFrame) Validate() error {
+	return _ggf.ValidateWithPath("\u0043\u0054\u005fGr\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006d\u0065")
 }
-func NewCT_Marker() *CT_Marker { _ecb := &CT_Marker{}; _ecb.Col = 0; _ecb.Row = 0; return _ecb }
-func (_caa *To) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_caa.CT_Marker = *NewCT_Marker()
-_cafc:
+
+// ValidateWithPath validates the CT_PictureNonVisual and its children, prefixing error messages with path
+func (_ecd *CT_PictureNonVisual) ValidateWithPath(path string) error {
+	if _bga := _ecd.CNvPr.ValidateWithPath(path + "\u002f\u0043\u004e\u0076\u0050\u0072"); _bga != nil {
+		return _bga
+	}
+	if _gge := _ecd.CNvPicPr.ValidateWithPath(path + "\u002fC\u004e\u0076\u0050\u0069\u0063\u0050r"); _gge != nil {
+		return _gge
+	}
+	return nil
+}
+func (_cee *CT_Marker) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
+	_cee.Col = 0
+	_cee.Row = 0
+_gae:
 	for {
-		_cdcg, _cee := d.Token()
-		if _cee != nil {
-			return _cee
+		_dcag, _bage := d.Token()
+		if _bage != nil {
+			return _bage
 		}
-		switch _efgb := _cdcg.(type) {
-		case _g.StartElement:
-			switch _efgb.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
-				if _gaac := d.DecodeElement(&_caa.Col, &_efgb); _gaac != nil {
-					return _gaac
+		switch _gaa := _dcag.(type) {
+		case _d.StartElement:
+			switch _gaa.Name {
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c"}:
+				if _afa := d.DecodeElement(&_cee.Col, &_gaa); _afa != nil {
+					return _afa
 				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
-				_gffg, _fdaf := d.Token()
-				if _fdaf != nil {
-					return _fdaf
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006f\u006c\u004f\u0066\u0066"}:
+				_fgd, _eea := d.Token()
+				if _eea != nil {
+					return _eea
 				}
-				switch _accb := _gffg.(type) {
-				case _g.CharData:
-					_aafg := string(_accb)
-					_ecbg, _aef := _f.ParseUnionST_Coordinate(_aafg)
-					if _aef != nil {
+				switch _agd := _fgd.(type) {
+				case _d.CharData:
+					_aefc := string(_agd)
+					_babg, _abac := _c.ParseUnionST_Coordinate(_aefc)
+					if _abac != nil {
 						return nil
 					}
-					_caa.ColOff = _ecbg
+					_cee.ColOff = _babg
 					d.Skip()
-				case _g.EndElement:
+				case _d.EndElement:
 				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
-				if _agaa := d.DecodeElement(&_caa.Row, &_efgb); _agaa != nil {
-					return _agaa
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077"}:
+				if _fde := d.DecodeElement(&_cee.Row, &_gaa); _fde != nil {
+					return _fde
 				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
-				_bfa, _gbad := d.Token()
-				if _gbad != nil {
-					return _gbad
+			case _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}, _d.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0072\u006f\u0077\u004f\u0066\u0066"}:
+				_gbb, _agf := d.Token()
+				if _agf != nil {
+					return _agf
 				}
-				switch _caea := _bfa.(type) {
-				case _g.CharData:
-					_agde := string(_caea)
-					_fdgbf, _egg := _f.ParseUnionST_Coordinate(_agde)
-					if _egg != nil {
+				switch _dee := _gbb.(type) {
+				case _d.CharData:
+					_afb := string(_dee)
+					_cfda, _gaea := _c.ParseUnionST_Coordinate(_afb)
+					if _gaea != nil {
 						return nil
 					}
-					_caa.RowOff = _fdgbf
+					_cee.RowOff = _cfda
 					d.Skip()
-				case _g.EndElement:
+				case _d.EndElement:
 				}
 			default:
-				_be.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006eg\u0020\u0075n\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020T\u006f\u0020\u0025\u0076", _efgb.Name)
-				if _bfc := d.Skip(); _bfc != nil {
-					return _bfc
+				_bc.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067\u0020u\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006cem\u0065\u006e\u0074 \u006f\u006e \u0043\u0054\u005f\u004d\u0061\u0072k\u0065\u0072 \u0025\u0076", _gaa.Name)
+				if _gaed := d.Skip(); _gaed != nil {
+					return _gaed
 				}
 			}
-		case _g.EndElement:
-			break _cafc
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_daga *CT_ShapeNonVisual) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_daga.CNvPr = _f.NewCT_NonVisualDrawingProps()
-	_daga.CNvSpPr = _f.NewCT_NonVisualDrawingShapeProps()
-_edg:
-	for {
-		_ggff, _bfb := d.Token()
-		if _bfb != nil {
-			return _bfb
-		}
-		switch _fdgb := _ggff.(type) {
-		case _g.StartElement:
-			switch _fdgb.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u004e\u0076P\u0072"}:
-				if _cdg := d.DecodeElement(_daga.CNvPr, &_fdgb); _cdg != nil {
-					return _cdg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063N\u0076\u0053\u0070\u0050\u0072"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063N\u0076\u0053\u0070\u0050\u0072"}:
-				if _dgdd := d.DecodeElement(_daga.CNvSpPr, &_fdgb); _dgdd != nil {
-					return _dgdd
-				}
-			default:
-				_be.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c\u0020\u0025\u0076", _fdgb.Name)
-				if _acc := d.Skip(); _acc != nil {
-					return _acc
-				}
-			}
-		case _g.EndElement:
-			break _edg
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_bbbe *CT_TwoCellAnchor) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bbbe.From = NewCT_Marker()
-	_bbbe.To = NewCT_Marker()
-	_bbbe.ClientData = NewCT_AnchorClientData()
-	for _, _bff := range start.Attr {
-		if _bff.Name.Local == "\u0065\u0064\u0069\u0074\u0041\u0073" {
-			_bbbe.EditAsAttr.UnmarshalXMLAttr(_bff)
-			continue
-		}
-	}
-_dcbf:
-	for {
-		_ead, _gfbg := d.Token()
-		if _gfbg != nil {
-			return _gfbg
-		}
-		switch _aeeb := _ead.(type) {
-		case _g.StartElement:
-			switch _aeeb.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0066\u0072\u006f\u006d"}:
-				if _dgbf := d.DecodeElement(_bbbe.From, &_aeeb); _dgbf != nil {
-					return _dgbf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0074\u006f"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0074\u006f"}:
-				if _gcba := d.DecodeElement(_bbbe.To, &_aeeb); _gcba != nil {
-					return _gcba
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _cgad := d.DecodeElement(&_bbbe.Choice.Sp, &_aeeb); _cgad != nil {
-					return _cgad
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _gfg := d.DecodeElement(&_bbbe.Choice.GrpSp, &_aeeb); _gfg != nil {
-					return _gfg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _cbb := d.DecodeElement(&_bbbe.Choice.GraphicFrame, &_aeeb); _cbb != nil {
-					return _cbb
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _fdf := d.DecodeElement(&_bbbe.Choice.CxnSp, &_aeeb); _fdf != nil {
-					return _fdf
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _fec := d.DecodeElement(&_bbbe.Choice.Pic, &_aeeb); _fec != nil {
-					return _fec
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
-				_bbbe.Choice = NewEG_ObjectChoicesChoice()
-				if _efeg := d.DecodeElement(&_bbbe.Choice.ContentPart, &_aeeb); _efeg != nil {
-					return _efeg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
-				if _feda := d.DecodeElement(_bbbe.ClientData, &_aeeb); _feda != nil {
-					return _feda
-				}
-			default:
-				_be.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0054\u0077\u006f\u0043\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025v", _aeeb.Name)
-				if _afc := d.Skip(); _afc != nil {
-					return _afc
-				}
-			}
-		case _g.EndElement:
-			break _dcbf
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_cc *CT_AbsoluteAnchor) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_cc.Pos = _f.NewCT_Point2D()
-	_cc.Ext = _f.NewCT_PositiveSize2D()
-	_cc.ClientData = NewCT_AnchorClientData()
-_dd:
-	for {
-		_fc, _cf := d.Token()
-		if _cf != nil {
-			return _cf
-		}
-		switch _ff := _fc.(type) {
-		case _g.StartElement:
-			switch _ff.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u006f\u0073"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u006f\u0073"}:
-				if _e := d.DecodeElement(_cc.Pos, &_ff); _e != nil {
-					return _e
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0065\u0078\u0074"}:
-				if _cff := d.DecodeElement(_cc.Ext, &_ff); _cff != nil {
-					return _cff
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0073\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0073\u0070"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _ec := d.DecodeElement(&_cc.Choice.Sp, &_ff); _ec != nil {
-					return _ec
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0070S\u0070"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _ea := d.DecodeElement(&_cc.Choice.GrpSp, &_ff); _ea != nil {
-					return _ea
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0067\u0072\u0061p\u0068\u0069\u0063\u0046\u0072\u0061\u006d\u0065"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _ed := d.DecodeElement(&_cc.Choice.GraphicFrame, &_ff); _ed != nil {
-					return _ed
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u0078\u006eS\u0070"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _da := d.DecodeElement(&_cc.Choice.CxnSp, &_ff); _da != nil {
-					return _da
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0070\u0069\u0063"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _fa := d.DecodeElement(&_cc.Choice.Pic, &_ff); _fa != nil {
-					return _fa
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "c\u006f\u006e\u0074\u0065\u006e\u0074\u0050\u0061\u0072\u0074"}:
-				_cc.Choice = NewEG_ObjectChoicesChoice()
-				if _ee := d.DecodeElement(&_cc.Choice.ContentPart, &_ff); _ee != nil {
-					return _ee
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}, _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fdr\u0061\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061\u0077\u0069\u006e\u0067", Local: "\u0063\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"}:
-				if _edd := d.DecodeElement(_cc.ClientData, &_ff); _edd != nil {
-					return _edd
-				}
-			default:
-				_be.Log.Debug("\u0073\u006bi\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041\u006e\u0063\u0068\u006f\u0072\u0020\u0025\u0076", _ff.Name)
-				if _bef := d.Skip(); _bef != nil {
-					return _bef
-				}
-			}
-		case _g.EndElement:
-			break _dd
-		case _g.CharData:
+		case _d.EndElement:
+			break _gae
+		case _d.CharData:
 		}
 	}
 	return nil
 }
 
-// Validate validates the To and its children
-func (_dbgb *To) Validate() error { return _dbgb.ValidateWithPath("\u0054\u006f") }
-
-// Validate validates the CT_ShapeNonVisual and its children
-func (_fbcf *CT_ShapeNonVisual) Validate() error {
-	return _fbcf.ValidateWithPath("\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056i\u0073\u0075\u0061\u006c")
-}
-func NewCT_AnchorClientData() *CT_AnchorClientData { _de := &CT_AnchorClientData{}; return _de }
-func (_ada *CT_Picture) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _ada.MacroAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u006d\u0061\u0063r\u006f"}, Value: _aa.Sprintf("\u0025\u0076", *_ada.MacroAttr)})
+// ValidateWithPath validates the CT_OneCellAnchor and its children, prefixing error messages with path
+func (_cgga *CT_OneCellAnchor) ValidateWithPath(path string) error {
+	if _bgb := _cgga.From.ValidateWithPath(path + "\u002f\u0046\u0072o\u006d"); _bgb != nil {
+		return _bgb
 	}
-	if _ada.FPublishedAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0066\u0050\u0075\u0062\u006c\u0069\u0073\u0068\u0065\u0064"}, Value: _aa.Sprintf("\u0025\u0064", _bbgee(*_ada.FPublishedAttr))})
+	if _abef := _cgga.Ext.ValidateWithPath(path + "\u002f\u0045\u0078\u0074"); _abef != nil {
+		return _abef
 	}
-	e.EncodeToken(start)
-	_cda := _g.StartElement{Name: _g.Name{Local: "x\u0064\u0072\u003a\u006e\u0076\u0050\u0069\u0063\u0050\u0072"}}
-	e.EncodeElement(_ada.NvPicPr, _cda)
-	_ebf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072:\u0062\u006c\u0069\u0070\u0046\u0069\u006c\u006c"}}
-	e.EncodeElement(_ada.BlipFill, _ebf)
-	_dcf := _g.StartElement{Name: _g.Name{Local: "\u0078\u0064\u0072\u003a\u0073\u0070\u0050\u0072"}}
-	e.EncodeElement(_ada.SpPr, _dcf)
-	if _ada.Style != nil {
-		_aec := _g.StartElement{Name: _g.Name{Local: "\u0078d\u0072\u003a\u0073\u0074\u0079\u006ce"}}
-		e.EncodeElement(_ada.Style, _aec)
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-type CT_Connector struct {
-	MacroAttr      *string
-	FPublishedAttr *bool
-	NvCxnSpPr      *CT_ConnectorNonVisual
-	SpPr           *_f.CT_ShapeProperties
-	Style          *_f.CT_ShapeStyle
-}
-
-// ValidateWithPath validates the CT_Drawing and its children, prefixing error messages with path
-func (_fbf *CT_Drawing) ValidateWithPath(path string) error {
-	for _fffa, _ggb := range _fbf.EG_Anchor {
-		if _dgc := _ggb.ValidateWithPath(_aa.Sprintf("\u0025\u0073/\u0045\u0047\u005fA\u006e\u0063\u0068\u006f\u0072\u005b\u0025\u0064\u005d", path, _fffa)); _dgc != nil {
-			return _dgc
+	if _cgga.Choice != nil {
+		if _ebb := _cgga.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _ebb != nil {
+			return _ebb
 		}
 	}
+	if _bdfg := _cgga.ClientData.ValidateWithPath(path + "/\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"); _bdfg != nil {
+		return _bdfg
+	}
 	return nil
+}
+
+// Validate validates the WsDr and its children
+func (_ffda *WsDr) Validate() error { return _ffda.ValidateWithPath("\u0057\u0073\u0044\u0072") }
+func NewFrom() *From                { _ddgd := &From{}; _ddgd.CT_Marker = *NewCT_Marker(); return _ddgd }
+func _gbae(_fafg bool) uint8 {
+	if _fafg {
+		return 1
+	}
+	return 0
 }
 func init() {
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0041nc\u0068\u006f\u0072\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061", NewCT_AnchorClientData)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056i\u0073\u0075\u0061\u006c", NewCT_ShapeNonVisual)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065", NewCT_Shape)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "C\u0054\u005f\u0043\u006fnn\u0065c\u0074\u006f\u0072\u004e\u006fn\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_ConnectorNonVisual)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005fC\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072", NewCT_Connector)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_PictureNonVisual)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006ae\u0063t\u0046\u0072\u0061\u006d\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_GraphicalObjectFrameNonVisual)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005fGr\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006d\u0065", NewCT_GraphicalObjectFrame)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075a\u006c", NewCT_GroupShapeNonVisual)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065", NewCT_GroupShape)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0052\u0065\u006c", NewCT_Rel)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043T\u005f\u004d\u0061\u0072\u006b\u0065r", NewCT_Marker)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054_\u0054\u0077\u006fC\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072", NewCT_TwoCellAnchor)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054_\u004f\u006e\u0065C\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072", NewCT_OneCellAnchor)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072", NewCT_AbsoluteAnchor)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0044\u0072\u0061\u0077\u0069\u006e\u0067", NewCT_Drawing)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0066\u0072\u006f\u006d", NewFrom)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0074\u006f", NewTo)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0077\u0073\u0044\u0072", NewWsDr)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0045\u0047_\u004f\u0062\u006ae\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073", NewEG_ObjectChoices)
-	_bb.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0045G\u005f\u0041\u006e\u0063\u0068\u006fr", NewEG_Anchor)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0041nc\u0068\u006f\u0072\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061", NewCT_AnchorClientData)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056i\u0073\u0075\u0061\u006c", NewCT_ShapeNonVisual)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0053\u0068\u0061\u0070\u0065", NewCT_Shape)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "C\u0054\u005f\u0043\u006fnn\u0065c\u0074\u006f\u0072\u004e\u006fn\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_ConnectorNonVisual)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005fC\u006f\u006e\u006e\u0065\u0063\u0074\u006f\u0072", NewCT_Connector)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0050ic\u0074\u0075\u0072\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_PictureNonVisual)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006ae\u0063t\u0046\u0072\u0061\u006d\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075\u0061\u006c", NewCT_GraphicalObjectFrameNonVisual)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005fGr\u0061\u0070\u0068\u0069\u0063\u0061\u006c\u004f\u0062\u006a\u0065\u0063\u0074\u0046\u0072\u0061\u006d\u0065", NewCT_GraphicalObjectFrame)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047ro\u0075\u0070\u0053\u0068\u0061\u0070\u0065\u004e\u006f\u006e\u0056\u0069\u0073\u0075a\u006c", NewCT_GroupShapeNonVisual)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0047\u0072\u006f\u0075\u0070\u0053\u0068\u0061\u0070\u0065", NewCT_GroupShape)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0052\u0065\u006c", NewCT_Rel)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043T\u005f\u004d\u0061\u0072\u006b\u0065r", NewCT_Marker)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054_\u0054\u0077\u006fC\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072", NewCT_TwoCellAnchor)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054_\u004f\u006e\u0065C\u0065\u006c\u006c\u0041\u006e\u0063\u0068\u006f\u0072", NewCT_OneCellAnchor)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0041\u0062\u0073\u006f\u006c\u0075\u0074\u0065\u0041n\u0063\u0068\u006f\u0072", NewCT_AbsoluteAnchor)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0043\u0054\u005f\u0044\u0072\u0061\u0077\u0069\u006e\u0067", NewCT_Drawing)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0066\u0072\u006f\u006d", NewFrom)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0074\u006f", NewTo)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0077\u0073\u0044\u0072", NewWsDr)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0045\u0047_\u004f\u0062\u006ae\u0063\u0074\u0043\u0068\u006f\u0069\u0063\u0065\u0073", NewEG_ObjectChoices)
+	_bf.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0045G\u005f\u0041\u006e\u0063\u0068\u006fr", NewEG_Anchor)
 }

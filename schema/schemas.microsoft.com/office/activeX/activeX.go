@@ -1,206 +1,155 @@
 package activeX
 
 import (
-	_g "encoding/xml"
-	_ce "fmt"
+	_ab "encoding/xml"
+	_e "fmt"
 
-	_ca "bitbucket.org/shenghui0779/gooffice"
-	_a "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_d "bitbucket.org/shenghui0779/gooffice"
+	_eg "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
 // Validate validates the CT_OcxPrChoice and its children
-func (_de *CT_OcxPrChoice) Validate() error {
-	return _de.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0043h\u006f\u0069\u0063\u0065")
+func (_cef *CT_OcxPrChoice) Validate() error {
+	return _cef.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0043h\u006f\u0069\u0063\u0065")
 }
-func (_bf *CT_Font) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _bf.PersistenceAttr != ST_PersistenceUnset {
-		_cd, _bb := _bf.PersistenceAttr.MarshalXMLAttr(_g.Name{Local: "\u0061\u0078\u003a\u0070\u0065\u0072\u0073\u0069\u0073t\u0065\u006e\u0063\u0065"})
-		if _bb != nil {
-			return _bb
+func (_fgb *CT_OcxPr) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	for _, _dda := range start.Attr {
+		if _dda.Name.Local == "\u006e\u0061\u006d\u0065" {
+			_fgc, _ad := _dda.Value, error(nil)
+			if _ad != nil {
+				return _ad
+			}
+			_fgb.NameAttr = _fgc
+			continue
 		}
-		start.Attr = append(start.Attr, _cd)
-	}
-	if _bf.IdAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _ce.Sprintf("\u0025\u0076", *_bf.IdAttr)})
-	}
-	e.EncodeToken(start)
-	if _bf.OcxPr != nil {
-		_gc := _g.StartElement{Name: _g.Name{Local: "\u0061\u0078\u003a\u006f\u0063\u0078\u0050\u0072"}}
-		for _, _ae := range _bf.OcxPr {
-			e.EncodeElement(_ae, _gc)
-		}
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CT_Font and its children
-func (_ceg *CT_Font) Validate() error {
-	return _ceg.ValidateWithPath("\u0043T\u005f\u0046\u006f\u006e\u0074")
-}
-
-// ValidateWithPath validates the CT_Ocx and its children, prefixing error messages with path
-func (_dae *CT_Ocx) ValidateWithPath(path string) error {
-	if _dae.PersistenceAttr == ST_PersistenceUnset {
-		return _ce.Errorf("\u0025\u0073\u002f\u0050\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063e\u0041\u0074\u0074\u0072\u0020\u0069s\u0020\u0061\u0020\u006d\u0061\u006e\u0064\u0061\u0074\u006f\u0072\u0079\u0020f\u0069\u0065\u006c\u0064", path)
-	}
-	if _eab := _dae.PersistenceAttr.ValidateWithPath(path + "\u002f\u0050e\u0072\u0073\u0069s\u0074\u0065\u006e\u0063\u0065\u0041\u0074\u0074\u0072"); _eab != nil {
-		return _eab
-	}
-	for _cda, _gd := range _dae.OcxPr {
-		if _aab := _gd.ValidateWithPath(_ce.Sprintf("\u0025\u0073\u002fO\u0063\u0078\u0050\u0072\u005b\u0025\u0064\u005d", path, _cda)); _aab != nil {
-			return _aab
+		if _dda.Name.Local == "\u0076\u0061\u006cu\u0065" {
+			_bd, _gae := _dda.Value, error(nil)
+			if _gae != nil {
+				return _gae
+			}
+			_fgb.ValueAttr = &_bd
+			continue
 		}
 	}
-	return nil
-}
-func (_fag *CT_Ocx) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0061\u0078\u003a\u0063\u006c\u0061\u0073\u0073\u0069\u0064"}, Value: _ce.Sprintf("\u0025\u0076", _fag.ClassidAttr)})
-	if _fag.LicenseAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0061\u0078\u003a\u006c\u0069\u0063\u0065\u006e\u0073\u0065"}, Value: _ce.Sprintf("\u0025\u0076", *_fag.LicenseAttr)})
-	}
-	if _fag.IdAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _ce.Sprintf("\u0025\u0076", *_fag.IdAttr)})
-	}
-	_dbec, _cc := _fag.PersistenceAttr.MarshalXMLAttr(_g.Name{Local: "\u0061\u0078\u003a\u0070\u0065\u0072\u0073\u0069\u0073t\u0065\u006e\u0063\u0065"})
-	if _cc != nil {
-		return _cc
-	}
-	start.Attr = append(start.Attr, _dbec)
-	e.EncodeToken(start)
-	if _fag.OcxPr != nil {
-		_faa := _g.StartElement{Name: _g.Name{Local: "\u0061\u0078\u003a\u006f\u0063\u0078\u0050\u0072"}}
-		for _, _cbb := range _fag.OcxPr {
-			e.EncodeElement(_cbb, _faa)
-		}
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CT_Picture and its children
-func (_dde *CT_Picture) Validate() error {
-	return _dde.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
-}
-
-type Ocx struct{ CT_Ocx }
-
-func (_fdd ST_Persistence) Validate() error { return _fdd.ValidateWithPath("") }
-func (_dge *CT_OcxPrChoice) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-_fgd:
+_dff:
 	for {
-		_ecab, _ab := d.Token()
-		if _ab != nil {
-			return _ab
+		_ce, _aad := d.Token()
+		if _aad != nil {
+			return _aad
 		}
-		switch _fd := _ecab.(type) {
-		case _g.StartElement:
-			switch _fd.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0066\u006f\u006e\u0074"}:
-				_dge.Font = NewCT_Font()
-				if _dgf := d.DecodeElement(_dge.Font, &_fd); _dgf != nil {
-					return _dgf
+		switch _eb := _ce.(type) {
+		case _ab.StartElement:
+			switch _eb.Name {
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0066\u006f\u006e\u0074"}:
+				_fgb.Choice = NewCT_OcxPrChoice()
+				if _aade := d.DecodeElement(&_fgb.Choice.Font, &_eb); _aade != nil {
+					return _aade
 				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0070i\u0063\u0074\u0075\u0072\u0065"}:
-				_dge.Picture = NewCT_Picture()
-				if _ddg := d.DecodeElement(_dge.Picture, &_fd); _ddg != nil {
-					return _ddg
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0070i\u0063\u0074\u0075\u0072\u0065"}:
+				_fgb.Choice = NewCT_OcxPrChoice()
+				if _egb := d.DecodeElement(&_fgb.Choice.Picture, &_eb); _egb != nil {
+					return _egb
 				}
 			default:
-				_a.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0043\u0068o\u0069c\u0065\u0020\u0025\u0076", _fd.Name)
-				if _bfd := d.Skip(); _bfd != nil {
-					return _bfd
+				_eg.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0020\u0025\u0076", _eb.Name)
+				if _gcb := d.Skip(); _gcb != nil {
+					return _gcb
 				}
 			}
-		case _g.EndElement:
-			break _fgd
-		case _g.CharData:
+		case _ab.EndElement:
+			break _dff
+		case _ab.CharData:
 		}
 	}
 	return nil
 }
-func (_bcab *CT_OcxPr) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0061x\u003a\u006e\u0061\u006d\u0065"}, Value: _ce.Sprintf("\u0025\u0076", _bcab.NameAttr)})
-	if _bcab.ValueAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0061\u0078\u003a\u0076\u0061\u006c\u0075\u0065"}, Value: _ce.Sprintf("\u0025\u0076", *_bcab.ValueAttr)})
-	}
-	e.EncodeToken(start)
-	if _bcab.Choice != nil {
-		_bcab.Choice.MarshalXML(e, _g.StartElement{})
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_cg *CT_Ocx) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_cg.PersistenceAttr = ST_Persistence(1)
-	for _, _ec := range start.Attr {
-		if _ec.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _ec.Name.Local == "\u0069\u0064" || _ec.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _ec.Name.Local == "\u0069\u0064" {
-			_ggf, _bfc := _ec.Value, error(nil)
-			if _bfc != nil {
-				return _bfc
+func (_edc ST_Persistence) Validate() error { return _edc.ValidateWithPath("") }
+func (_ge *CT_Ocx) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	_ge.PersistenceAttr = ST_Persistence(1)
+	for _, _egf := range start.Attr {
+		if _egf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _egf.Name.Local == "\u0069\u0064" || _egf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _egf.Name.Local == "\u0069\u0064" {
+			_ddc, _gbe := _egf.Value, error(nil)
+			if _gbe != nil {
+				return _gbe
 			}
-			_cg.IdAttr = &_ggf
+			_ge.IdAttr = &_ddc
 			continue
 		}
-		if _ec.Name.Local == "\u0063l\u0061\u0073\u0073\u0069\u0064" {
-			_dd, _dc := _ec.Value, error(nil)
-			if _dc != nil {
-				return _dc
+		if _egf.Name.Local == "\u0063l\u0061\u0073\u0073\u0069\u0064" {
+			_dbfd, _fd := _egf.Value, error(nil)
+			if _fd != nil {
+				return _fd
 			}
-			_cg.ClassidAttr = _dd
+			_ge.ClassidAttr = _dbfd
 			continue
 		}
-		if _ec.Name.Local == "\u006ci\u0063\u0065\u006e\u0073\u0065" {
-			_dg, _ba := _ec.Value, error(nil)
-			if _ba != nil {
-				return _ba
+		if _egf.Name.Local == "\u006ci\u0063\u0065\u006e\u0073\u0065" {
+			_geb, _dbfb := _egf.Value, error(nil)
+			if _dbfb != nil {
+				return _dbfb
 			}
-			_cg.LicenseAttr = &_dg
+			_ge.LicenseAttr = &_geb
 			continue
 		}
-		if _ec.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
-			_cg.PersistenceAttr.UnmarshalXMLAttr(_ec)
+		if _egf.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
+			_ge.PersistenceAttr.UnmarshalXMLAttr(_egf)
 			continue
 		}
 	}
-_aeb:
+_bcg:
 	for {
-		_bca, _gbb := d.Token()
-		if _gbb != nil {
-			return _gbb
+		_bg, _fb := d.Token()
+		if _fb != nil {
+			return _fb
 		}
-		switch _caa := _bca.(type) {
-		case _g.StartElement:
-			switch _caa.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
-				_eca := NewCT_OcxPr()
-				if _ceb := d.DecodeElement(_eca, &_caa); _ceb != nil {
-					return _ceb
+		switch _fga := _bg.(type) {
+		case _ab.StartElement:
+			switch _fga.Name {
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
+				_ee := NewCT_OcxPr()
+				if _eae := d.DecodeElement(_ee, &_fga); _eae != nil {
+					return _eae
 				}
-				_cg.OcxPr = append(_cg.OcxPr, _eca)
+				_ge.OcxPr = append(_ge.OcxPr, _ee)
 			default:
-				_a.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0020\u0025\u0076", _caa.Name)
-				if _da := d.Skip(); _da != nil {
-					return _da
+				_eg.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0020\u0025\u0076", _fga.Name)
+				if _gg := d.Skip(); _gg != nil {
+					return _gg
 				}
 			}
-		case _g.EndElement:
-			break _aeb
-		case _g.CharData:
+		case _ab.EndElement:
+			break _bcg
+		case _ab.CharData:
 		}
 	}
 	return nil
 }
-
-type CT_OcxPrChoice struct {
-	Font    *CT_Font
-	Picture *CT_Picture
+func NewCT_Font() *CT_Font { _b := &CT_Font{}; return _b }
+func (_gff ST_Persistence) ValidateWithPath(path string) error {
+	switch _gff {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _e.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gff))
+	}
+	return nil
 }
 
-// Validate validates the Ocx and its children
-func (_dga *Ocx) Validate() error { return _dga.ValidateWithPath("\u004f\u0063\u0078") }
-func (_cf ST_Persistence) String() string {
-	switch _cf {
+// Validate validates the CT_Ocx and its children
+func (_ca *CT_Ocx) Validate() error {
+	return _ca.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078")
+}
+
+// ValidateWithPath validates the CT_OcxPr and its children, prefixing error messages with path
+func (_bde *CT_OcxPr) ValidateWithPath(path string) error {
+	if _bde.Choice != nil {
+		if _eab := _bde.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _eab != nil {
+			return _eab
+		}
+	}
+	return nil
+}
+func (_egbf ST_Persistence) String() string {
+	switch _egbf {
 	case 0:
 		return ""
 	case 1:
@@ -214,16 +163,237 @@ func (_cf ST_Persistence) String() string {
 	}
 	return ""
 }
+func NewCT_OcxPrChoice() *CT_OcxPrChoice { _aab := &CT_OcxPrChoice{}; return _aab }
 
-// ValidateWithPath validates the CT_Font and its children, prefixing error messages with path
-func (_ad *CT_Font) ValidateWithPath(path string) error {
-	if _fe := _ad.PersistenceAttr.ValidateWithPath(path + "\u002f\u0050e\u0072\u0073\u0069s\u0074\u0065\u006e\u0063\u0065\u0041\u0074\u0074\u0072"); _fe != nil {
-		return _fe
-	}
-	for _ef, _dba := range _ad.OcxPr {
-		if _ffa := _dba.ValidateWithPath(_ce.Sprintf("\u0025\u0073\u002fO\u0063\u0078\u0050\u0072\u005b\u0025\u0064\u005d", path, _ef)); _ffa != nil {
-			return _ffa
+type ST_Persistence byte
+type CT_OcxPr struct {
+	NameAttr  string
+	ValueAttr *string
+	Choice    *CT_OcxPrChoice
+}
+type CT_Ocx struct {
+	ClassidAttr     string
+	LicenseAttr     *string
+	IdAttr          *string
+	PersistenceAttr ST_Persistence
+	OcxPr           []*CT_OcxPr
+}
+
+func (_ccd *Ocx) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	_ccd.CT_Ocx = *NewCT_Ocx()
+	for _, _ebf := range start.Attr {
+		if _ebf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _ebf.Name.Local == "\u0069\u0064" || _ebf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _ebf.Name.Local == "\u0069\u0064" {
+			_ffg, _agd := _ebf.Value, error(nil)
+			if _agd != nil {
+				return _agd
+			}
+			_ccd.IdAttr = &_ffg
+			continue
 		}
+		if _ebf.Name.Local == "\u0063l\u0061\u0073\u0073\u0069\u0064" {
+			_cac, _dfb := _ebf.Value, error(nil)
+			if _dfb != nil {
+				return _dfb
+			}
+			_ccd.ClassidAttr = _cac
+			continue
+		}
+		if _ebf.Name.Local == "\u006ci\u0063\u0065\u006e\u0073\u0065" {
+			_ade, _ac := _ebf.Value, error(nil)
+			if _ac != nil {
+				return _ac
+			}
+			_ccd.LicenseAttr = &_ade
+			continue
+		}
+		if _ebf.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
+			_ccd.PersistenceAttr.UnmarshalXMLAttr(_ebf)
+			continue
+		}
+	}
+_ec:
+	for {
+		_ed, _cf := d.Token()
+		if _cf != nil {
+			return _cf
+		}
+		switch _fce := _ed.(type) {
+		case _ab.StartElement:
+			switch _fce.Name {
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
+				_ggg := NewCT_OcxPr()
+				if _aeb := d.DecodeElement(_ggg, &_fce); _aeb != nil {
+					return _aeb
+				}
+				_ccd.OcxPr = append(_ccd.OcxPr, _ggg)
+			default:
+				_eg.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006fn\u0020\u004fc\u0078\u0020\u0025\u0076", _fce.Name)
+				if _bab := d.Skip(); _bab != nil {
+					return _bab
+				}
+			}
+		case _ab.EndElement:
+			break _ec
+		case _ab.CharData:
+		}
+	}
+	return nil
+}
+
+type Ocx struct{ CT_Ocx }
+
+// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
+func (_be *CT_Picture) ValidateWithPath(path string) error { return nil }
+func (_bf ST_Persistence) MarshalXMLAttr(name _ab.Name) (_ab.Attr, error) {
+	_ecb := _ab.Attr{}
+	_ecb.Name = name
+	switch _bf {
+	case ST_PersistenceUnset:
+		_ecb.Value = ""
+	case ST_PersistencePersistPropertyBag:
+		_ecb.Value = "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067"
+	case ST_PersistencePersistStream:
+		_ecb.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d"
+	case ST_PersistencePersistStreamInit:
+		_ecb.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074"
+	case ST_PersistencePersistStorage:
+		_ecb.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065"
+	}
+	return _ecb, nil
+}
+
+type CT_OcxPrChoice struct {
+	Font    *CT_Font
+	Picture *CT_Picture
+}
+
+func (_gf *ST_Persistence) UnmarshalXMLAttr(attr _ab.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gf = 0
+	case "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067":
+		*_gf = 1
+	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d":
+		*_gf = 2
+	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074":
+		*_gf = 3
+	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065":
+		*_gf = 4
+	}
+	return nil
+}
+func (_bdc *CT_Picture) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	if _bdc.IdAttr != nil {
+		start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _e.Sprintf("\u0025\u0076", *_bdc.IdAttr)})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_ab.EndElement{Name: start.Name})
+	return nil
+}
+func (_fgd *Ocx) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058"})
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0061\u0078"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058"})
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0061\u0078\u003a\u006f\u0063\u0078"
+	return _fgd.CT_Ocx.MarshalXML(e, start)
+}
+func (_cd *CT_Font) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	for _, _cg := range start.Attr {
+		if _cg.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _cg.Name.Local == "\u0069\u0064" || _cg.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _cg.Name.Local == "\u0069\u0064" {
+			_aa, _bb := _cg.Value, error(nil)
+			if _bb != nil {
+				return _bb
+			}
+			_cd.IdAttr = &_aa
+			continue
+		}
+		if _cg.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
+			_cd.PersistenceAttr.UnmarshalXMLAttr(_cg)
+			continue
+		}
+	}
+_bc:
+	for {
+		_dg, _f := d.Token()
+		if _f != nil {
+			return _f
+		}
+		switch _bbc := _dg.(type) {
+		case _ab.StartElement:
+			switch _bbc.Name {
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
+				_bcd := NewCT_OcxPr()
+				if _g := d.DecodeElement(_bcd, &_bbc); _g != nil {
+					return _g
+				}
+				_cd.OcxPr = append(_cd.OcxPr, _bcd)
+			default:
+				_eg.Log.Debug("\u0073\u006b\u0069p\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043T\u005f\u0046\u006f\u006e\u0074\u0020\u0025\u0076", _bbc.Name)
+				if _ff := d.Skip(); _ff != nil {
+					return _ff
+				}
+			}
+		case _ab.EndElement:
+			break _bc
+		case _ab.CharData:
+		}
+	}
+	return nil
+}
+
+// Validate validates the CT_Font and its children
+func (_gb *CT_Font) Validate() error {
+	return _gb.ValidateWithPath("\u0043T\u005f\u0046\u006f\u006e\u0074")
+}
+
+// ValidateWithPath validates the CT_Ocx and its children, prefixing error messages with path
+func (_ffa *CT_Ocx) ValidateWithPath(path string) error {
+	if _ffa.PersistenceAttr == ST_PersistenceUnset {
+		return _e.Errorf("\u0025\u0073\u002f\u0050\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063e\u0041\u0074\u0074\u0072\u0020\u0069s\u0020\u0061\u0020\u006d\u0061\u006e\u0064\u0061\u0074\u006f\u0072\u0079\u0020f\u0069\u0065\u006c\u0064", path)
+	}
+	if _eaaa := _ffa.PersistenceAttr.ValidateWithPath(path + "\u002f\u0050e\u0072\u0073\u0069s\u0074\u0065\u006e\u0063\u0065\u0041\u0074\u0074\u0072"); _eaaa != nil {
+		return _eaaa
+	}
+	for _ba, _ddb := range _ffa.OcxPr {
+		if _afeg := _ddb.ValidateWithPath(_e.Sprintf("\u0025\u0073\u002fO\u0063\u0078\u0050\u0072\u005b\u0025\u0064\u005d", path, _ba)); _afeg != nil {
+			return _afeg
+		}
+	}
+	return nil
+}
+func NewCT_Picture() *CT_Picture { _baf := &CT_Picture{}; return _baf }
+func (_dd *CT_Ocx) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0061\u0078\u003a\u0063\u006c\u0061\u0073\u0073\u0069\u0064"}, Value: _e.Sprintf("\u0025\u0076", _dd.ClassidAttr)})
+	if _dd.LicenseAttr != nil {
+		start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0061\u0078\u003a\u006c\u0069\u0063\u0065\u006e\u0073\u0065"}, Value: _e.Sprintf("\u0025\u0076", *_dd.LicenseAttr)})
+	}
+	if _dd.IdAttr != nil {
+		start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _e.Sprintf("\u0025\u0076", *_dd.IdAttr)})
+	}
+	_bbb, _ga := _dd.PersistenceAttr.MarshalXMLAttr(_ab.Name{Local: "\u0061\u0078\u003a\u0070\u0065\u0072\u0073\u0069\u0073t\u0065\u006e\u0063\u0065"})
+	if _ga != nil {
+		return _ga
+	}
+	start.Attr = append(start.Attr, _bbb)
+	e.EncodeToken(start)
+	if _dd.OcxPr != nil {
+		_dgd := _ab.StartElement{Name: _ab.Name{Local: "\u0061\u0078\u003a\u006f\u0063\u0078\u0050\u0072"}}
+		for _, _gc := range _dd.OcxPr {
+			e.EncodeElement(_gc, _dgd)
+		}
+	}
+	e.EncodeToken(_ab.EndElement{Name: start.Name})
+	return nil
+}
+func (_aadf *CT_OcxPrChoice) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	if _aadf.Font != nil {
+		_adf := _ab.StartElement{Name: _ab.Name{Local: "\u0061x\u003a\u0066\u006f\u006e\u0074"}}
+		e.EncodeElement(_aadf.Font, _adf)
+	}
+	if _aadf.Picture != nil {
+		_bad := _ab.StartElement{Name: _ab.Name{Local: "\u0061\u0078\u003a\u0070\u0069\u0063\u0074\u0075\u0072\u0065"}}
+		e.EncodeElement(_aadf.Picture, _bad)
 	}
 	return nil
 }
@@ -236,367 +406,199 @@ const (
 	ST_PersistencePersistStorage     ST_Persistence = 4
 )
 
-func NewCT_Picture() *CT_Picture { _gbed := &CT_Picture{}; return _gbed }
-func (_eae *ST_Persistence) UnmarshalXMLAttr(attr _g.Attr) error {
-	switch attr.Value {
-	case "":
-		*_eae = 0
-	case "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067":
-		*_eae = 1
-	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d":
-		*_eae = 2
-	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074":
-		*_eae = 3
-	case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065":
-		*_eae = 4
-	}
-	return nil
-}
-func (_aed *CT_Picture) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _aed.IdAttr != nil {
-		start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _ce.Sprintf("\u0025\u0076", *_aed.IdAttr)})
-	}
-	e.EncodeToken(start)
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func NewCT_Ocx() *CT_Ocx     { _fa := &CT_Ocx{}; _fa.PersistenceAttr = ST_Persistence(1); return _fa }
-func NewCT_OcxPr() *CT_OcxPr { _fb := &CT_OcxPr{}; return _fb }
-func (_adc *CT_OcxPrChoice) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	if _adc.Font != nil {
-		_aee := _g.StartElement{Name: _g.Name{Local: "\u0061x\u003a\u0066\u006f\u006e\u0074"}}
-		e.EncodeElement(_adc.Font, _aee)
-	}
-	if _adc.Picture != nil {
-		_ddf := _g.StartElement{Name: _g.Name{Local: "\u0061\u0078\u003a\u0070\u0069\u0063\u0074\u0075\u0072\u0065"}}
-		e.EncodeElement(_adc.Picture, _ddf)
-	}
-	return nil
-}
-func (_d *CT_Font) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	for _, _e := range start.Attr {
-		if _e.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _e.Name.Local == "\u0069\u0064" || _e.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _e.Name.Local == "\u0069\u0064" {
-			_f, _db := _e.Value, error(nil)
-			if _db != nil {
-				return _db
+func (_aecb *CT_Picture) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	for _, _fc := range start.Attr {
+		if _fc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _fc.Name.Local == "\u0069\u0064" || _fc.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _fc.Name.Local == "\u0069\u0064" {
+			_fe, _abd := _fc.Value, error(nil)
+			if _abd != nil {
+				return _abd
 			}
-			_d.IdAttr = &_f
-			continue
-		}
-		if _e.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
-			_d.PersistenceAttr.UnmarshalXMLAttr(_e)
-			continue
-		}
-	}
-_ga:
-	for {
-		_ff, _dbe := d.Token()
-		if _dbe != nil {
-			return _dbe
-		}
-		switch _cb := _ff.(type) {
-		case _g.StartElement:
-			switch _cb.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
-				_bc := NewCT_OcxPr()
-				if _gg := d.DecodeElement(_bc, &_cb); _gg != nil {
-					return _gg
-				}
-				_d.OcxPr = append(_d.OcxPr, _bc)
-			default:
-				_a.Log.Debug("\u0073\u006b\u0069p\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043T\u005f\u0046\u006f\u006e\u0074\u0020\u0025\u0076", _cb.Name)
-				if _aa := d.Skip(); _aa != nil {
-					return _aa
-				}
-			}
-		case _g.EndElement:
-			break _ga
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_ccbg ST_Persistence) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	return e.EncodeElement(_ccbg.String(), start)
-}
-
-// Validate validates the CT_Ocx and its children
-func (_bd *CT_Ocx) Validate() error {
-	return _bd.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078")
-}
-
-// ValidateWithPath validates the CT_OcxPrChoice and its children, prefixing error messages with path
-func (_cef *CT_OcxPrChoice) ValidateWithPath(path string) error {
-	if _cef.Font != nil {
-		if _efe := _cef.Font.ValidateWithPath(path + "\u002f\u0046\u006fn\u0074"); _efe != nil {
-			return _efe
-		}
-	}
-	if _cef.Picture != nil {
-		if _faac := _cef.Picture.ValidateWithPath(path + "\u002f\u0050\u0069\u0063\u0074\u0075\u0072\u0065"); _faac != nil {
-			return _faac
-		}
-	}
-	return nil
-}
-func (_bcg ST_Persistence) MarshalXMLAttr(name _g.Name) (_g.Attr, error) {
-	_dfc := _g.Attr{}
-	_dfc.Name = name
-	switch _bcg {
-	case ST_PersistenceUnset:
-		_dfc.Value = ""
-	case ST_PersistencePersistPropertyBag:
-		_dfc.Value = "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067"
-	case ST_PersistencePersistStream:
-		_dfc.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d"
-	case ST_PersistencePersistStreamInit:
-		_dfc.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074"
-	case ST_PersistencePersistStorage:
-		_dfc.Value = "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065"
-	}
-	return _dfc, nil
-}
-
-// ValidateWithPath validates the CT_OcxPr and its children, prefixing error messages with path
-func (_bbc *CT_OcxPr) ValidateWithPath(path string) error {
-	if _bbc.Choice != nil {
-		if _cge := _bbc.Choice.ValidateWithPath(path + "\u002fC\u0068\u006f\u0069\u0063\u0065"); _cge != nil {
-			return _cge
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_Picture and its children, prefixing error messages with path
-func (_bg *CT_Picture) ValidateWithPath(path string) error { return nil }
-func (_df *CT_OcxPr) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	for _, _af := range start.Attr {
-		if _af.Name.Local == "\u006e\u0061\u006d\u0065" {
-			_fbd, _gcg := _af.Value, error(nil)
-			if _gcg != nil {
-				return _gcg
-			}
-			_df.NameAttr = _fbd
-			continue
-		}
-		if _af.Name.Local == "\u0076\u0061\u006cu\u0065" {
-			_ced, _ge := _af.Value, error(nil)
-			if _ge != nil {
-				return _ge
-			}
-			_df.ValueAttr = &_ced
-			continue
-		}
-	}
-_dbb:
-	for {
-		_ed, _gga := d.Token()
-		if _gga != nil {
-			return _gga
-		}
-		switch _gf := _ed.(type) {
-		case _g.StartElement:
-			switch _gf.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0066\u006f\u006e\u0074"}:
-				_df.Choice = NewCT_OcxPrChoice()
-				if _fg := d.DecodeElement(&_df.Choice.Font, &_gf); _fg != nil {
-					return _fg
-				}
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0070i\u0063\u0074\u0075\u0072\u0065"}:
-				_df.Choice = NewCT_OcxPrChoice()
-				if _bbd := d.DecodeElement(&_df.Choice.Picture, &_gf); _bbd != nil {
-					return _bbd
-				}
-			default:
-				_a.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006eg\u0020\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0020\u0025\u0076", _gf.Name)
-				if _dcc := d.Skip(); _dcc != nil {
-					return _dcc
-				}
-			}
-		case _g.EndElement:
-			break _dbb
-		case _g.CharData:
-		}
-	}
-	return nil
-}
-func (_cee *ST_Persistence) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_dcd, _gde := d.Token()
-	if _gde != nil {
-		return _gde
-	}
-	if _ac, _dbadg := _dcd.(_g.EndElement); _dbadg && _ac.Name == start.Name {
-		*_cee = 1
-		return nil
-	}
-	if _bec, _gfg := _dcd.(_g.CharData); !_gfg {
-		return _ce.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dcd)
-	} else {
-		switch string(_bec) {
-		case "":
-			*_cee = 0
-		case "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067":
-			*_cee = 1
-		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d":
-			*_cee = 2
-		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074":
-			*_cee = 3
-		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065":
-			*_cee = 4
-		}
-	}
-	_dcd, _gde = d.Token()
-	if _gde != nil {
-		return _gde
-	}
-	if _becc, _aeg := _dcd.(_g.EndElement); _aeg && _becc.Name == start.Name {
-		return nil
-	}
-	return _ce.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dcd)
-}
-func (_bba *CT_Picture) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	for _, _bcf := range start.Attr {
-		if _bcf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _bcf.Name.Local == "\u0069\u0064" || _bcf.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _bcf.Name.Local == "\u0069\u0064" {
-			_gcf, _dgeg := _bcf.Value, error(nil)
-			if _dgeg != nil {
-				return _dgeg
-			}
-			_bba.IdAttr = &_gcf
+			_aecb.IdAttr = &_fe
 			continue
 		}
 	}
 	for {
-		_eb, _ccg := d.Token()
-		if _ccg != nil {
-			return _ce.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065\u003a\u0020%\u0073", _ccg)
+		_cea, _bdce := d.Token()
+		if _bdce != nil {
+			return _e.Errorf("\u0070\u0061\u0072\u0073in\u0067\u0020\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065\u003a\u0020%\u0073", _bdce)
 		}
-		if _deb, _fbc := _eb.(_g.EndElement); _fbc && _deb.Name == start.Name {
+		if _fdd, _dfc := _cea.(_ab.EndElement); _dfc && _fdd.Name == start.Name {
 			break
 		}
 	}
 	return nil
 }
 
-type CT_Picture struct{ IdAttr *string }
-type ST_Persistence byte
-
-func (_dbf *Ocx) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u0061\u0078"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0072"}, Value: "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0061\u0078\u003a\u006f\u0063\u0078"
-	return _dbf.CT_Ocx.MarshalXML(e, start)
+// ValidateWithPath validates the Ocx and its children, prefixing error messages with path
+func (_ggdc *Ocx) ValidateWithPath(path string) error {
+	if _cb := _ggdc.CT_Ocx.ValidateWithPath(path); _cb != nil {
+		return _cb
+	}
+	return nil
+}
+func (_efd *CT_OcxPr) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0061x\u003a\u006e\u0061\u006d\u0065"}, Value: _e.Sprintf("\u0025\u0076", _efd.NameAttr)})
+	if _efd.ValueAttr != nil {
+		start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0061\u0078\u003a\u0076\u0061\u006c\u0075\u0065"}, Value: _e.Sprintf("\u0025\u0076", *_efd.ValueAttr)})
+	}
+	e.EncodeToken(start)
+	if _efd.Choice != nil {
+		_efd.Choice.MarshalXML(e, _ab.StartElement{})
+	}
+	e.EncodeToken(_ab.EndElement{Name: start.Name})
+	return nil
 }
 
-// Validate validates the CT_OcxPr and its children
-func (_dbbg *CT_OcxPr) Validate() error {
-	return _dbbg.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072")
-}
-func NewOcx() *Ocx { _ee := &Ocx{}; _ee.CT_Ocx = *NewCT_Ocx(); return _ee }
+// Validate validates the Ocx and its children
+func (_de *Ocx) Validate() error { return _de.ValidateWithPath("\u004f\u0063\u0078") }
 
-type CT_Ocx struct {
-	ClassidAttr     string
-	LicenseAttr     *string
-	IdAttr          *string
-	PersistenceAttr ST_Persistence
-	OcxPr           []*CT_OcxPr
+// ValidateWithPath validates the CT_OcxPrChoice and its children, prefixing error messages with path
+func (_eee *CT_OcxPrChoice) ValidateWithPath(path string) error {
+	if _eee.Font != nil {
+		if _efg := _eee.Font.ValidateWithPath(path + "\u002f\u0046\u006fn\u0074"); _efg != nil {
+			return _efg
+		}
+	}
+	if _eee.Picture != nil {
+		if _efc := _eee.Picture.ValidateWithPath(path + "\u002f\u0050\u0069\u0063\u0074\u0075\u0072\u0065"); _efc != nil {
+			return _efc
+		}
+	}
+	return nil
 }
+
+// ValidateWithPath validates the CT_Font and its children, prefixing error messages with path
+func (_cdg *CT_Font) ValidateWithPath(path string) error {
+	if _cgd := _cdg.PersistenceAttr.ValidateWithPath(path + "\u002f\u0050e\u0072\u0073\u0069s\u0074\u0065\u006e\u0063\u0065\u0041\u0074\u0074\u0072"); _cgd != nil {
+		return _cgd
+	}
+	for _df, _cc := range _cdg.OcxPr {
+		if _dfg := _cc.ValidateWithPath(_e.Sprintf("\u0025\u0073\u002fO\u0063\u0078\u0050\u0072\u005b\u0025\u0064\u005d", path, _df)); _dfg != nil {
+			return _dfg
+		}
+	}
+	return nil
+}
+func NewOcx() *Ocx           { _da := &Ocx{}; _da.CT_Ocx = *NewCT_Ocx(); return _da }
+func NewCT_OcxPr() *CT_OcxPr { _ggd := &CT_OcxPr{}; return _ggd }
+
 type CT_Font struct {
 	PersistenceAttr ST_Persistence
 	IdAttr          *string
 	OcxPr           []*CT_OcxPr
 }
 
-func (_gaf ST_Persistence) ValidateWithPath(path string) error {
-	switch _gaf {
-	case 0, 1, 2, 3, 4:
-	default:
-		return _ce.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gaf))
+func (_acb ST_Persistence) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	return e.EncodeElement(_acb.String(), start)
+}
+func (_ebe *ST_Persistence) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+	_ccg, _bdd := d.Token()
+	if _bdd != nil {
+		return _bdd
 	}
+	if _bcc, _dce := _ccg.(_ab.EndElement); _dce && _bcc.Name == start.Name {
+		*_ebe = 1
+		return nil
+	}
+	if _fdb, _edg := _ccg.(_ab.CharData); !_edg {
+		return _e.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ccg)
+	} else {
+		switch string(_fdb) {
+		case "":
+			*_ebe = 0
+		case "\u0070e\u0072s\u0069\u0073\u0074\u0050\u0072o\u0070\u0065r\u0074\u0079\u0042\u0061\u0067":
+			*_ebe = 1
+		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061\u006d":
+			*_ebe = 2
+		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074\u0072\u0065\u0061m\u0049\u006e\u0069\u0074":
+			*_ebe = 3
+		case "\u0070\u0065\u0072\u0073\u0069\u0073\u0074\u0053\u0074o\u0072\u0061\u0067\u0065":
+			*_ebe = 4
+		}
+	}
+	_ccg, _bdd = d.Token()
+	if _bdd != nil {
+		return _bdd
+	}
+	if _eaef, _bba := _ccg.(_ab.EndElement); _bba && _eaef.Name == start.Name {
+		return nil
+	}
+	return _e.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ccg)
+}
+
+// Validate validates the CT_OcxPr and its children
+func (_cag *CT_OcxPr) Validate() error {
+	return _cag.ValidateWithPath("\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072")
+}
+func NewCT_Ocx() *CT_Ocx { _afe := &CT_Ocx{}; _afe.PersistenceAttr = ST_Persistence(1); return _afe }
+
+type CT_Picture struct {
+	IdAttr *string
+}
+
+func (_ea *CT_Font) MarshalXML(e *_ab.Encoder, start _ab.StartElement) error {
+	if _ea.PersistenceAttr != ST_PersistenceUnset {
+		_af, _db := _ea.PersistenceAttr.MarshalXMLAttr(_ab.Name{Local: "\u0061\u0078\u003a\u0070\u0065\u0072\u0073\u0069\u0073t\u0065\u006e\u0063\u0065"})
+		if _db != nil {
+			return _db
+		}
+		start.Attr = append(start.Attr, _af)
+	}
+	if _ea.IdAttr != nil {
+		start.Attr = append(start.Attr, _ab.Attr{Name: _ab.Name{Local: "\u0072\u003a\u0069\u0064"}, Value: _e.Sprintf("\u0025\u0076", *_ea.IdAttr)})
+	}
+	e.EncodeToken(start)
+	if _ea.OcxPr != nil {
+		_dbf := _ab.StartElement{Name: _ab.Name{Local: "\u0061\u0078\u003a\u006f\u0063\u0078\u0050\u0072"}}
+		for _, _c := range _ea.OcxPr {
+			e.EncodeElement(_c, _dbf)
+		}
+	}
+	e.EncodeToken(_ab.EndElement{Name: start.Name})
 	return nil
 }
-func NewCT_OcxPrChoice() *CT_OcxPrChoice { _gce := &CT_OcxPrChoice{}; return _gce }
-func (_bgf *Ocx) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_bgf.CT_Ocx = *NewCT_Ocx()
-	for _, _fad := range start.Attr {
-		if _fad.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073" && _fad.Name.Local == "\u0069\u0064" || _fad.Name.Space == "\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073" && _fad.Name.Local == "\u0069\u0064" {
-			_be, _cad := _fad.Value, error(nil)
-			if _cad != nil {
-				return _cad
-			}
-			_bgf.IdAttr = &_be
-			continue
-		}
-		if _fad.Name.Local == "\u0063l\u0061\u0073\u0073\u0069\u0064" {
-			_eaa, _deg := _fad.Value, error(nil)
-			if _deg != nil {
-				return _deg
-			}
-			_bgf.ClassidAttr = _eaa
-			continue
-		}
-		if _fad.Name.Local == "\u006ci\u0063\u0065\u006e\u0073\u0065" {
-			_bgfe, _ccb := _fad.Value, error(nil)
-			if _ccb != nil {
-				return _ccb
-			}
-			_bgf.LicenseAttr = &_bgfe
-			continue
-		}
-		if _fad.Name.Local == "p\u0065\u0072\u0073\u0069\u0073\u0074\u0065\u006e\u0063\u0065" {
-			_bgf.PersistenceAttr.UnmarshalXMLAttr(_fad)
-			continue
-		}
-	}
-_eac:
+
+// Validate validates the CT_Picture and its children
+func (_eba *CT_Picture) Validate() error {
+	return _eba.ValidateWithPath("\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065")
+}
+func (_gbb *CT_OcxPrChoice) UnmarshalXML(d *_ab.Decoder, start _ab.StartElement) error {
+_bcf:
 	for {
-		_bcfb, _abb := d.Token()
-		if _abb != nil {
-			return _abb
+		_ag, _dde := d.Token()
+		if _dde != nil {
+			return _dde
 		}
-		switch _cce := _bcfb.(type) {
-		case _g.StartElement:
-			switch _cce.Name {
-			case _g.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u006f\u0063\u0078P\u0072"}:
-				_cgd := NewCT_OcxPr()
-				if _cdc := d.DecodeElement(_cgd, &_cce); _cdc != nil {
-					return _cdc
+		switch _ae := _ag.(type) {
+		case _ab.StartElement:
+			switch _ae.Name {
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0066\u006f\u006e\u0074"}:
+				_gbb.Font = NewCT_Font()
+				if _aec := d.DecodeElement(_gbb.Font, &_ae); _aec != nil {
+					return _aec
 				}
-				_bgf.OcxPr = append(_bgf.OcxPr, _cgd)
+			case _ab.Name{Space: "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", Local: "\u0070i\u0063\u0074\u0075\u0072\u0065"}:
+				_gbb.Picture = NewCT_Picture()
+				if _gac := d.DecodeElement(_gbb.Picture, &_ae); _gac != nil {
+					return _gac
+				}
 			default:
-				_a.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065m\u0065\u006e\u0074\u0020\u006fn\u0020\u004fc\u0078\u0020\u0025\u0076", _cce.Name)
-				if _gef := d.Skip(); _gef != nil {
-					return _gef
+				_eg.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069n\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006et\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072\u0043\u0068o\u0069c\u0065\u0020\u0025\u0076", _ae.Name)
+				if _bbe := d.Skip(); _bbe != nil {
+					return _bbe
 				}
 			}
-		case _g.EndElement:
-			break _eac
-		case _g.CharData:
+		case _ab.EndElement:
+			break _bcf
+		case _ab.CharData:
 		}
 	}
 	return nil
 }
-func NewCT_Font() *CT_Font { _b := &CT_Font{}; return _b }
-
-// ValidateWithPath validates the Ocx and its children, prefixing error messages with path
-func (_aebb *Ocx) ValidateWithPath(path string) error {
-	if _ccd := _aebb.CT_Ocx.ValidateWithPath(path); _ccd != nil {
-		return _ccd
-	}
-	return nil
-}
-
-type CT_OcxPr struct {
-	NameAttr  string
-	ValueAttr *string
-	Choice    *CT_OcxPrChoice
-}
-
 func init() {
-	_ca.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u004f\u0063\u0078", NewCT_Ocx)
-	_ca.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072", NewCT_OcxPr)
-	_ca.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043T\u005f\u0046\u006f\u006e\u0074", NewCT_Font)
-	_ca.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
-	_ca.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u006f\u0063\u0078", NewOcx)
+	_d.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u004f\u0063\u0078", NewCT_Ocx)
+	_d.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u004f\u0063\u0078\u0050\u0072", NewCT_OcxPr)
+	_d.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043T\u005f\u0046\u006f\u006e\u0074", NewCT_Font)
+	_d.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u0043\u0054\u005f\u0050\u0069\u0063\u0074\u0075\u0072\u0065", NewCT_Picture)
+	_d.RegisterConstructor("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006das\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0030\u0036\u002f\u0061\u0063\u0074\u0069v\u0065\u0058", "\u006f\u0063\u0078", NewOcx)
 }

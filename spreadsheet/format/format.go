@@ -1,527 +1,97 @@
-// Package format provides support for parsing and evaluating
-// spreadsheetml/Excel number formats.
-//
-// Internally spreadsheets store numbers and dates values as a text
-// representation of a floating point number (e.g. 1.2345).  This number is then
-// displayed in Excel or another spreadsheet viewer differently depending on the
-// number fornat of the cell style applied to the cell.
-//
-// As an example, the same value of 1.2345 can be displayed as:
-// - "1" with format "0"
-// - "1.2" with format "0.0"
-// - "1.23" with format "0.00"
-// - "1.235" with format "0.000"
-// - "123%" with format "0%"
-// - "1 23/100" with fornat "0 0/100"
-// - "1.23E+00" with format "0.00E+00"
-// - "29:37:41s" with format `[h]:mm:ss"s"`
 package format
 
 import (
-	_bc "bytes"
-	_b "fmt"
+	_g "bytes"
+	_e "fmt"
 	_c "io"
-	_ca "math"
-	_f "strconv"
-	_a "strings"
-	_bg "time"
+	_d "math"
+	_fg "strconv"
+	_cd "strings"
+	_fc "time"
 
-	_da "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_a "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
-const _gae int = 34
-const _fc = "\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u004c\u0069\u0074\u0065\u0072a\u006c\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0044\u0069\u0067\u0069\u0074\u0046\u006d\u0074\u0054y\u0070\u0065\u0044i\u0067\u0069\u0074\u004f\u0070\u0074\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0043o\u006d\u006d\u0061\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0044\u0065\u0063\u0069\u006da\u006c\u0046\u006d\u0074\u0054\u0079\u0070\u0065Pe\u0072\u0063e\u006e\u0074\u0046\u006d\u0074\u0054\u0079\u0070e\u0044\u006f\u006c\u006c\u0061\u0072\u0046\u006d\u0074Ty\u0070\u0065\u0044i\u0067\u0069\u0074\u004f\u0070\u0074\u0054\u0068\u006f\u0075\u0073\u0061n\u0064\u0073\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0055n\u0064\u0065\u0072\u0073c\u006f\u0072\u0065\u0046\u006d\u0074T\u0079\u0070\u0065\u0044\u0061\u0074\u0065\u0046\u006d\u0074\u0054y\u0070e\u0054\u0069\u006d\u0065\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0046\u0072\u0061\u0063t\u0069\u006f\u006e\u0046\u006dt\u0054\u0079\u0070\u0065\u0054e\u0078\u0074"
-
-// Format is a parsed number format.
-type Format struct {
-	Whole         []Token
-	Fractional    []Token
-	Exponent      []Token
-	IsExponential bool
-	_dd           bool
-	_fd           bool
-	_fde          bool
-	_bd           bool
-	_cf           bool
-	_g            bool
-	_db           int64
-	_bba          int
-}
-
-func Parse(s string) []Format {
-	_cegb := Lexer{}
-	_cegb.Lex(_a.NewReader(s))
-	_cegb._aaa = append(_cegb._aaa, _cegb._ag)
-	return _cegb._aaa
-}
-
-const _aga int = -1
-
-func _ccg(_bde int64) int64 {
-	if _bde < 0 {
-		return -_bde
+func _efg(_gdg float64, _gce Format, _gb bool) string {
+	if _gce._fff {
+		return NumberGeneric(_gdg)
 	}
-	return _bde
-}
-
-const _bb = 1e11
-const _dgc int = 0
-
-func _bbd(_gaf int64, _gbdfe Format) []byte {
-	if !_gbdfe.IsExponential || len(_gbdfe.Exponent) == 0 {
-		return nil
-	}
-	_fdb := _f.AppendInt(nil, _ccg(_gaf), 10)
-	_be := make([]byte, 0, len(_fdb)+2)
-	_be = append(_be, 'E')
-	if _gaf >= 0 {
-		_be = append(_be, '+')
-	} else {
-		_be = append(_be, '-')
-		_gaf *= -1
-	}
-	_adbg := 0
-_gcc:
-	for _dagb := len(_gbdfe.Exponent) - 1; _dagb >= 0; _dagb-- {
-		_bf := len(_fdb) - 1 - _adbg
-		_gfb := _gbdfe.Exponent[_dagb]
-		switch _gfb.Type {
-		case FmtTypeDigit:
-			if _bf >= 0 {
-				_be = append(_be, _fdb[_bf])
-				_adbg++
-			} else {
-				_be = append(_be, '0')
-			}
-		case FmtTypeDigitOpt:
-			if _bf >= 0 {
-				_be = append(_be, _fdb[_bf])
-				_adbg++
-			} else {
-				for _gge := _dagb; _gge >= 0; _gge-- {
-					_bea := _gbdfe.Exponent[_gge]
-					if _bea.Type == FmtTypeLiteral {
-						_be = append(_be, _bea.Literal)
+	_dd := make([]byte, 0, 20)
+	_ad := _d.Signbit(_gdg)
+	_bg := _d.Abs(_gdg)
+	_eb := int64(0)
+	_da := int64(0)
+	if _gce.IsExponential {
+		for _bg >= 10 {
+			_da++
+			_bg /= 10
+		}
+		for _bg < 1 {
+			_da--
+			_bg *= 10
+		}
+	} else if _gce._fb {
+		_bg *= 100
+	} else if _gce._de {
+		if _gce._fd == 0 {
+			_ddc := _d.Pow(10, float64(_gce._fe))
+			_cg, _ceg := 1.0, 1.0
+			_ = _cg
+			for _ebe := 1.0; _ebe < _ddc; _ebe++ {
+				_, _ffe := _d.Modf(_bg * float64(_ebe))
+				if _ffe < _ceg {
+					_ceg = _ffe
+					_cg = _ebe
+					if _ffe == 0 {
+						break
 					}
 				}
-				break _gcc
 			}
-		case FmtTypeLiteral:
-			_be = append(_be, _gfb.Literal)
-		default:
-			_da.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0065\u0078p\u0020\u0025\u0076", _gfb)
+			_gce._fd = int64(_cg)
 		}
-	}
-	if _adbg < len(_fdb) {
-		_be = append(_be, _fdb[len(_fdb)-_adbg-1:_adbg-1]...)
-	}
-	_geg(_be[2:])
-	return _be
-}
-
-// Value formats a value as a number or string depending on  if it appears to be
-// a number or string.
-func Value(v string, f string) string {
-	if IsNumber(v) {
-		_gg, _ := _f.ParseFloat(v, 64)
-		return Number(_gg, f)
-	}
-	return String(v, f)
-}
-
-const _aba int = -1
-
-func IsNumber(data string) (_ceg bool) {
-	_dabdf, _egd, _cef := 0, 0, len(data)
-	_ded := len(data)
-	_fca, _ade, _bccd := 0, 0, 0
-	_ = _ade
-	_ = _bccd
-	_ = _fca
-	{
-		_dabdf = _dgc
-		_fca = 0
-		_ade = 0
-		_bccd = 0
-	}
-	{
-		if _egd == _cef {
-			goto _bdac
-		}
-		switch _dabdf {
-		case 0:
-			goto _cff
-		case 1:
-			goto _gbg
-		case 2:
-			goto _efa
-		case 3:
-			goto _gda
-		case 4:
-			goto _cgd
-		case 5:
-			goto _gba
-		case 6:
-			goto _cgab
-		case 7:
-			goto _dafd
-		}
-		goto _bfcg
-	_abaf:
-		_ade = _egd
-		_egd--
-		{
-			_ceg = false
-		}
-		goto _fdeg
-	_aa:
-		_ade = _egd
-		_egd--
-		{
-			_ceg = _ade == len(data)
-		}
-		goto _fdeg
-	_abe:
-		_ade = _egd
-		_egd--
-		{
-			_ceg = _ade == len(data)
-		}
-		goto _fdeg
-	_afb:
-		switch _bccd {
-		case 2:
-			{
-				_egd = (_ade) - 1
-				_ceg = _ade == len(data)
-			}
-		case 3:
-			{
-				_egd = (_ade) - 1
-				_ceg = false
-			}
-		}
-		goto _fdeg
-	_fdeg:
-		_fca = 0
-		if _egd++; _egd == _cef {
-			goto _cbe
-		}
-	_cff:
-		_fca = _egd
-		switch data[_egd] {
-		case 43:
-			goto _dgb
-		case 45:
-			goto _dgb
-		}
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _ccge
-		}
-		goto _gdd
-	_gdd:
-		if _egd++; _egd == _cef {
-			goto _aab
-		}
-	_gbg:
-		goto _gdd
-	_dgb:
-		if _egd++; _egd == _cef {
-			goto _afe
-		}
-	_efa:
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _ccge
-		}
-		goto _gdd
-	_ccge:
-		if _egd++; _egd == _cef {
-			goto _gaa
-		}
-	_gda:
-		if data[_egd] == 46 {
-			goto _dfc
-		}
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _ccge
-		}
-		goto _gdd
-	_dfc:
-		if _egd++; _egd == _cef {
-			goto _fagc
-		}
-	_cgd:
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _daf
-		}
-		goto _gdd
-	_daf:
-		if _egd++; _egd == _cef {
-			goto _dgbd
-		}
-	_gba:
-		if data[_egd] == 69 {
-			goto _gbdfc
-		}
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _daf
-		}
-		goto _gdd
-	_gbdfc:
-		if _egd++; _egd == _cef {
-			goto _gdb
-		}
-	_cgab:
-		switch data[_egd] {
-		case 43:
-			goto _edd
-		case 45:
-			goto _edd
-		}
-		goto _gdd
-	_edd:
-		_ade = _egd + 1
-		_bccd = 3
-		goto _fgc
-	_acde:
-		_ade = _egd + 1
-		_bccd = 2
-		goto _fgc
-	_fgc:
-		if _egd++; _egd == _cef {
-			goto _caee
-		}
-	_dafd:
-		if 48 <= data[_egd] && data[_egd] <= 57 {
-			goto _acde
-		}
-		goto _gdd
-	_bfcg:
-	_cbe:
-		_dabdf = 0
-		goto _bdac
-	_aab:
-		_dabdf = 1
-		goto _bdac
-	_afe:
-		_dabdf = 2
-		goto _bdac
-	_gaa:
-		_dabdf = 3
-		goto _bdac
-	_fagc:
-		_dabdf = 4
-		goto _bdac
-	_dgbd:
-		_dabdf = 5
-		goto _bdac
-	_gdb:
-		_dabdf = 6
-		goto _bdac
-	_caee:
-		_dabdf = 7
-		goto _bdac
-	_bdac:
-		{
-		}
-		if _egd == _ded {
-			switch _dabdf {
-			case 1:
-				goto _abaf
-			case 2:
-				goto _abaf
-			case 3:
-				goto _aa
-			case 4:
-				goto _abaf
-			case 5:
-				goto _abe
-			case 6:
-				goto _abaf
-			case 7:
-				goto _afb
-			}
-		}
-	}
-	if _dabdf == _aga {
-		return false
-	}
-	return
-}
-func _agcd(_dda _bg.Time) _bg.Time {
-	_dda = _dda.UTC()
-	return _bg.Date(_dda.Year(), _dda.Month(), _dda.Day(), _dda.Hour(), _dda.Minute(), _dda.Second(), _dda.Nanosecond(), _bg.Local)
-}
-func _adg(_gc, _fagd float64, _cdf Format) []byte {
-	if len(_cdf.Fractional) == 0 {
-		return nil
-	}
-	_ede := _f.AppendFloat(nil, _gc, 'f', -1, 64)
-	if len(_ede) > 2 {
-		_ede = _ede[2:]
-	} else {
-		_ede = nil
-	}
-	_eae := make([]byte, 0, len(_ede))
-	_eae = append(_eae, '.')
-	_cb := 0
-_edcc:
-	for _cgg := 0; _cgg < len(_cdf.Fractional); _cgg++ {
-		_fee := _cgg
-		_fea := _cdf.Fractional[_cgg]
-		switch _fea.Type {
-		case FmtTypeDigit:
-			if _fee < len(_ede) {
-				_eae = append(_eae, _ede[_fee])
-				_cb++
-			} else {
-				_eae = append(_eae, '0')
-			}
-		case FmtTypeDigitOpt:
-			if _fee >= 0 {
-				_eae = append(_eae, _ede[_fee])
-				_cb++
-			} else {
-				break _edcc
-			}
-		case FmtTypeLiteral:
-			_eae = append(_eae, _fea.Literal)
-		default:
-			_da.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020f\u0072\u0061\u0063\u0074\u0069\u006f\u006ea\u006c\u0020\u0025\u0076", _fea)
-		}
-	}
-	return _eae
-}
-
-const _gead int = 0
-
-// Number is used to format a number with a format string.  If the format
-// string is empty, then General number formatting is used which attempts to mimic
-// Excel's general formatting.
-func Number(v float64, f string) string {
-	if f == "" || f == "\u0047e\u006e\u0065\u0072\u0061\u006c" || f == "\u0040" {
-		return NumberGeneric(v)
-	}
-	_ab := Parse(f)
-	if len(_ab) == 1 {
-		return _fag(v, _ab[0], false)
-	} else if len(_ab) > 1 && v < 0 {
-		return _fag(v, _ab[1], true)
-	} else if len(_ab) > 2 && v == 0 {
-		return _fag(v, _ab[2], false)
-	}
-	return _fag(v, _ab[0], false)
-}
-func _eeda(_dg _bg.Time, _ebc float64, _acc string) []byte {
-	_ccgb := []byte{}
-	_faf := 0
-	for _bgb := 0; _bgb < len(_acc); _bgb++ {
-		var _bge string
-		if _acc[_bgb] == ':' {
-			_bge = string(_acc[_faf:_bgb])
-			_faf = _bgb + 1
-		} else if _bgb == len(_acc)-1 {
-			_bge = string(_acc[_faf : _bgb+1])
+		_eb = int64(_bg*float64(_gce._fd) + 0.5)
+		if len(_gce.Whole) > 0 && _eb > _gce._fd {
+			_eb = int64(_bg*float64(_gce._fd)) % _gce._fd
+			_bg -= float64(_eb) / float64(_gce._fd)
 		} else {
-			continue
-		}
-		switch _bge {
-		case "\u0064":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0032")
-		case "\u0068":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0033")
-		case "\u0068\u0068":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0031\u0035")
-		case "\u006d":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0034")
-		case "\u006d\u006d":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0030\u0034")
-		case "\u0073":
-			_ccgb = _dg.Round(_bg.Second).AppendFormat(_ccgb, "\u0035")
-		case "\u0073\u002e\u0030":
-			_ccgb = _dg.Round(_bg.Second/10).AppendFormat(_ccgb, "\u0035\u002e\u0030")
-		case "\u0073\u002e\u0030\u0030":
-			_ccgb = _dg.Round(_bg.Second/100).AppendFormat(_ccgb, "\u0035\u002e\u0030\u0030")
-		case "\u0073\u002e\u00300\u0030":
-			_ccgb = _dg.Round(_bg.Second/1000).AppendFormat(_ccgb, "\u0035\u002e\u00300\u0030")
-		case "\u0073\u0073":
-			_ccgb = _dg.Round(_bg.Second).AppendFormat(_ccgb, "\u0030\u0035")
-		case "\u0073\u0073\u002e\u0030":
-			_ccgb = _dg.Round(_bg.Second/10).AppendFormat(_ccgb, "\u0030\u0035\u002e\u0030")
-		case "\u0073\u0073\u002e0\u0030":
-			_ccgb = _dg.Round(_bg.Second/100).AppendFormat(_ccgb, "\u0030\u0035\u002e0\u0030")
-		case "\u0073\u0073\u002e\u0030\u0030\u0030":
-			_ccgb = _dg.Round(_bg.Second/1000).AppendFormat(_ccgb, "\u0030\u0035\u002e\u0030\u0030\u0030")
-		case "\u0041\u004d\u002fP\u004d":
-			_ccgb = _dg.AppendFormat(_ccgb, "\u0050\u004d")
-		case "\u005b\u0068\u005d":
-			_ccgb = _f.AppendInt(_ccgb, int64(_ebc*24), 10)
-		case "\u005b\u006d\u005d":
-			_ccgb = _f.AppendInt(_ccgb, int64(_ebc*24*60), 10)
-		case "\u005b\u0073\u005d":
-			_ccgb = _f.AppendInt(_ccgb, int64(_ebc*24*60*60), 10)
-		case "":
-		default:
-			_da.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0069\u006d\u0065\u0020\u0066\u006f\u0072\u006d\u0061t\u0020\u0025\u0073", _bge)
-		}
-		if _acc[_bgb] == ':' {
-			_ccgb = append(_ccgb, ':')
-		}
-	}
-	return _ccgb
-}
-
-// AddToken adds a format token to the format.
-func (_ad *Format) AddToken(t FmtType, l []byte) {
-	if _ad._cf {
-		_ad._cf = false
-		return
-	}
-	switch t {
-	case FmtTypeDecimal:
-		_ad._g = true
-	case FmtTypeUnderscore:
-		_ad._cf = true
-	case FmtTypeText:
-		_ad.Whole = append(_ad.Whole, Token{Type: t})
-	case FmtTypeDate, FmtTypeTime:
-		_ad.Whole = append(_ad.Whole, Token{Type: t, DateTime: string(l)})
-	case FmtTypePercent:
-		_ad._fd = true
-		t = FmtTypeLiteral
-		l = []byte{'%'}
-		fallthrough
-	case FmtTypeDigitOpt:
-		fallthrough
-	case FmtTypeLiteral, FmtTypeDigit, FmtTypeDollar, FmtTypeComma:
-		if l == nil {
-			l = []byte{0}
-		}
-		for _, _cg := range l {
-			if _ad.IsExponential {
-				_ad.Exponent = append(_ad.Exponent, Token{Type: t, Literal: _cg})
-			} else if !_ad._g {
-				_ad.Whole = append(_ad.Whole, Token{Type: t, Literal: _cg})
-			} else {
-				_ad.Fractional = append(_ad.Fractional, Token{Type: t, Literal: _cg})
-			}
-		}
-	case FmtTypeDigitOptThousands:
-		_ad._bd = true
-	case FmtTypeFraction:
-		_gd := _a.Split(string(l), "\u002f")
-		if len(_gd) == 2 {
-			_ad._dd = true
-			_ad._db, _ = _f.ParseInt(_gd[1], 10, 64)
-			for _, _gb := range _gd[1] {
-				if _gb == '?' || _gb == '0' {
-					_ad._bba++
+			_bg -= float64(_eb) / float64(_gce._fd)
+			if _d.Abs(_bg) < 1 {
+				_dad := true
+				for _, _fea := range _gce.Whole {
+					if _fea.Type == FmtTypeDigitOpt {
+						continue
+					}
+					if _fea.Type == FmtTypeLiteral && _fea.Literal == ' ' {
+						continue
+					}
+					_dad = false
+				}
+				if _dad {
+					_gce.Whole = nil
 				}
 			}
 		}
-	default:
-		_da.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0070\u0068\u0020\u0074y\u0070\u0065\u0020\u0069\u006e\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0076", t)
 	}
+	_bd := 1
+	for _, _af := range _gce.Fractional {
+		if _af.Type == FmtTypeDigit || _af.Type == FmtTypeDigitOpt {
+			_bd++
+		}
+	}
+	_bg += 5 * _d.Pow10(-_bd)
+	_bdd, _adb := _d.Modf(_bg)
+	_dd = append(_dd, _df(_bdd, _gdg, _gce)...)
+	_dd = append(_dd, _bfa(_adb, _gdg, _gce)...)
+	_dd = append(_dd, _db(_da, _gce)...)
+	if _gce._de {
+		_dd = _fg.AppendInt(_dd, _eb, 10)
+		_dd = append(_dd, '/')
+		_dd = _fg.AppendInt(_dd, _gce._fd, 10)
+	}
+	if !_gb && _ad {
+		return "\u002d" + string(_dd)
+	}
+	return string(_dd)
 }
 
 const (
@@ -540,2021 +110,2347 @@ const (
 	FmtTypeText
 )
 
-func _acf(_egb []byte) []byte {
-	for _cbd := len(_egb) - 1; _cbd > 0; _cbd-- {
-		if _egb[_cbd] == '9'+1 {
-			_egb[_cbd] = '0'
-			if _egb[_cbd-1] == '.' {
-				_cbd--
+func _cb(_cae []byte) []byte {
+	for _gcd := len(_cae) - 1; _gcd > 0; _gcd-- {
+		if _cae[_gcd] == '9'+1 {
+			_cae[_gcd] = '0'
+			if _cae[_gcd-1] == '.' {
+				_gcd--
 			}
-			_egb[_cbd-1]++
+			_cae[_gcd-1]++
 		}
 	}
-	if _egb[0] == '9'+1 {
-		_egb[0] = '0'
-		copy(_egb[1:], _egb[0:])
-		_egb[0] = '1'
+	if _cae[0] == '9'+1 {
+		_cae[0] = '0'
+		copy(_cae[1:], _cae[0:])
+		_cae[0] = '1'
 	}
-	return _egb
+	return _cae
 }
-func (_abg *Lexer) Lex(r _c.Reader) {
-	_dcg, _dge, _gaef := 0, 0, 0
-	_ccged := -1
-	_acb, _aac, _eef := 0, 0, 0
-	_ = _aac
-	_ = _eef
-	_cce := 1
-	_ = _cce
-	_bec := make([]byte, 4096)
-	_bfa := false
-	for !_bfa {
-		_baf := 0
-		if _acb > 0 {
-			_baf = _dge - _acb
+func (_dbc *Lexer) Lex(r _c.Reader) {
+	_bge, _efe, _cbf := 0, 0, 0
+	_ead := -1
+	_bgf, _cbfb, _dddc := 0, 0, 0
+	_ = _cbfb
+	_ = _dddc
+	_fbd := 1
+	_ = _fbd
+	_eeaa := make([]byte, 4096)
+	_ffd := false
+	for !_ffd {
+		_dge := 0
+		if _bgf > 0 {
+			_dge = _efe - _bgf
 		}
-		_dge = 0
-		_gbdcf, _ddd := r.Read(_bec[_baf:])
-		if _gbdcf == 0 || _ddd != nil {
-			_bfa = true
+		_efe = 0
+		_fggd, _cdda := r.Read(_eeaa[_dge:])
+		if _fggd == 0 || _cdda != nil {
+			_ffd = true
 		}
-		_gaef = _gbdcf + _baf
-		if _gaef < len(_bec) {
-			_ccged = _gaef
-		}
-		{
-			_dcg = _bgc
-			_acb = 0
-			_aac = 0
-			_eef = 0
+		_cbf = _fggd + _dge
+		if _cbf < len(_eeaa) {
+			_ead = _cbf
 		}
 		{
-			if _dge == _gaef {
-				goto _ecafb
+			_bge = _gafd
+			_bgf = 0
+			_cbfb = 0
+			_dddc = 0
+		}
+		{
+			if _efe == _cbf {
+				goto _cff
 			}
-			switch _dcg {
+			switch _bge {
 			case 34:
-				goto _ecd
+				goto _cedda
 			case 35:
-				goto _dcf
+				goto _dda
 			case 0:
-				goto _dgd
+				goto _dgad
 			case 36:
-				goto _dee
-			case 37:
-				goto _ffd
-			case 1:
-				goto _gca
-			case 2:
-				goto _gdff
-			case 38:
-				goto _bage
-			case 3:
-				goto _gef
-			case 4:
-				goto _gafe
-			case 39:
-				goto _eea
-			case 5:
-				goto _ggde
-			case 6:
-				goto _ceeb
-			case 7:
-				goto _dcfa
-			case 8:
-				goto _cbeb
-			case 40:
-				goto _cfgd
-			case 9:
-				goto _gcb
-			case 41:
-				goto _aff
-			case 10:
-				goto _feea
-			case 42:
-				goto _bbaf
-			case 11:
 				goto _fef
-			case 43:
-				goto _ccgc
-			case 44:
-				goto _gafde
-			case 45:
-				goto _fbbg
-			case 12:
-				goto _gdeg
-			case 46:
-				goto _bead
-			case 13:
-				goto _aag
-			case 14:
-				goto _caea
-			case 15:
-				goto _gbfa
-			case 16:
-				goto _cgdga
-			case 47:
-				goto _aae
-			case 17:
-				goto _acee
-			case 48:
-				goto _bfab
-			case 18:
-				goto _bfe
-			case 19:
-				goto _ffbe
-			case 20:
+			case 37:
+				goto _egga
+			case 1:
+				goto _dec
+			case 2:
+				goto _bfb
+			case 38:
+				goto _ac
+			case 3:
+				goto _gdgf
+			case 4:
+				goto _ecb
+			case 39:
+				goto _afg
+			case 5:
+				goto _dde
+			case 6:
+				goto _fdf
+			case 7:
 				goto _egf
+			case 8:
+				goto _def
+			case 40:
+				goto _gef
+			case 9:
+				goto _gacd
+			case 41:
+				goto _bgca
+			case 10:
+				goto _dfaf
+			case 42:
+				goto _adgfd
+			case 11:
+				goto _gfe
+			case 43:
+				goto _daad
+			case 44:
+				goto _ddda
+			case 45:
+				goto _dfg
+			case 12:
+				goto _deff
+			case 46:
+				goto _ged
+			case 13:
+				goto _ecg
+			case 14:
+				goto _bga
+			case 15:
+				goto _acd
+			case 16:
+				goto _febca
+			case 47:
+				goto _eceb
+			case 17:
+				goto _bda
+			case 48:
+				goto _fdab
+			case 18:
+				goto _fga
+			case 19:
+				goto _egcf
+			case 20:
+				goto _aead
 			case 49:
-				goto _fad
+				goto _efd
 			case 50:
-				goto _feeb
+				goto _gacde
 			case 21:
-				goto _dcfd
+				goto _fbfc
 			case 22:
-				goto _adaa
+				goto _eec
 			case 23:
-				goto _edg
+				goto _dgc
 			case 24:
-				goto _gggc
+				goto _dee
 			case 25:
-				goto _dcd
+				goto _bfdd
 			case 51:
-				goto _ecac
+				goto _dddcf
 			case 26:
-				goto _fac
+				goto _geaag
 			case 52:
-				goto _gac
+				goto _eaac
 			case 53:
-				goto _gcba
+				goto _ege
 			case 54:
-				goto _gad
+				goto _ecef
 			case 55:
-				goto _ebe
+				goto _afc
 			case 56:
-				goto _afeb
+				goto _efa
 			case 57:
-				goto _adc
+				goto _abdf
 			case 27:
-				goto _fgb
+				goto _ecc
 			case 28:
-				goto _bgbf
+				goto _adeb
 			case 29:
-				goto _fcef
+				goto _dbg
 			case 30:
-				goto _bab
+				goto _bgdf
 			case 31:
-				goto _ecaa
+				goto _bgec
 			case 58:
-				goto _cgfc
+				goto _ceaa
 			case 32:
-				goto _fbc
+				goto _gbe
 			case 59:
-				goto _gbac
+				goto _ddg
 			case 33:
-				goto _fcgg
+				goto _fag
 			case 60:
-				goto _fdae
+				goto _egbd
 			case 61:
-				goto _gcbb
+				goto _gaca
 			case 62:
-				goto _bdfg
+				goto _baff
 			}
-			goto _gag
-		_dac:
-			switch _eef {
+			goto _fefe
+		_bdc:
+			switch _dddc {
 			case 2:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeDigit, nil)
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeDigit, nil)
 				}
 			case 3:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeDigitOpt, nil)
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeDigitOpt, nil)
 				}
 			case 5:
 				{
-					_dge = (_aac) - 1
+					_efe = (_cbfb) - 1
 				}
 			case 8:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypePercent, nil)
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypePercent, nil)
 				}
 			case 13:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeFraction, _bec[_acb:_aac])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeFraction, _eeaa[_bgf:_cbfb])
 				}
 			case 14:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeDate, _bec[_acb:_aac])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeDate, _eeaa[_bgf:_cbfb])
 				}
 			case 15:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeTime, _bec[_acb:_aac])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeTime, _eeaa[_bgf:_cbfb])
 				}
 			case 16:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeTime, _bec[_acb:_aac])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeTime, _eeaa[_bgf:_cbfb])
 				}
 			case 18:
 				{
-					_dge = (_aac) - 1
+					_efe = (_cbfb) - 1
 				}
 			case 20:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb:_aac])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf:_cbfb])
 				}
 			case 21:
 				{
-					_dge = (_aac) - 1
-					_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb+1:_aac-1])
+					_efe = (_cbfb) - 1
+					_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf+1:_cbfb-1])
 				}
 			}
-			goto _cfg
-		_cdad:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_bgd:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeFraction, _bec[_acb:_aac])
+				_dbc._gfab.AddToken(FmtTypeFraction, _eeaa[_bgf:_cbfb])
 			}
-			goto _cfg
-		_ege:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_ebcb:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeDigitOpt, nil)
+				_dbc._gfab.AddToken(FmtTypeDigitOpt, nil)
 			}
-			goto _cfg
-		_fcc:
-			_aac = _dge + 1
+			goto _gcfa
+		_agaa:
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeDigitOptThousands, nil)
+				_dbc._gfab.AddToken(FmtTypeDigitOptThousands, nil)
 			}
-			goto _cfg
-		_ada:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_eede:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypePercent, nil)
+				_dbc._gfab.AddToken(FmtTypePercent, nil)
 			}
-			goto _cfg
-		_dbc:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_bafg:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeDate, _bec[_acb:_aac])
+				_dbc._gfab.AddToken(FmtTypeDate, _eeaa[_bgf:_cbfb])
 			}
-			goto _cfg
-		_gbdfea:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_aff:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeDigit, nil)
+				_dbc._gfab.AddToken(FmtTypeDigit, nil)
 			}
-			goto _cfg
-		_gfd:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_ggd:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeTime, _bec[_acb:_aac])
+				_dbc._gfab.AddToken(FmtTypeTime, _eeaa[_bgf:_cbfb])
 			}
-			goto _cfg
-		_agc:
-			_dge = (_aac) - 1
+			goto _gcfa
+		_bbe:
+			_efe = (_cbfb) - 1
 			{
-				_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb:_aac])
+				_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf:_cbfb])
 			}
-			goto _cfg
-		_gged:
-			_aac = _dge + 1
+			goto _gcfa
+		_cbg:
+			_cbfb = _efe + 1
 			{
-				_abg._ag._fde = true
+				_dbc._gfab._fff = true
 			}
-			goto _cfg
-		_ggc:
-			_aac = _dge + 1
+			goto _gcfa
+		_gacf:
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb:_aac])
+				_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf:_cbfb])
 			}
-			goto _cfg
-		_cgdg:
-			_aac = _dge + 1
+			goto _gcfa
+		_beb:
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeDollar, nil)
+				_dbc._gfab.AddToken(FmtTypeDollar, nil)
 			}
-			goto _cfg
-		_ace:
-			_aac = _dge + 1
+			goto _gcfa
+		_fbdb:
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeComma, nil)
+				_dbc._gfab.AddToken(FmtTypeComma, nil)
 			}
-			goto _cfg
-		_cca:
-			_aac = _dge + 1
+			goto _gcfa
+		_febc:
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeDecimal, nil)
+				_dbc._gfab.AddToken(FmtTypeDecimal, nil)
 			}
-			goto _cfg
-		_abc:
-			_aac = _dge + 1
-			{
-				_abg.nextFmt()
-			}
-			goto _cfg
-		_edf:
-			_aac = _dge + 1
-			{
-				_abg._ag.AddToken(FmtTypeText, nil)
-			}
-			goto _cfg
-		_cbb:
-			_aac = _dge + 1
-			{
-				_abg._ag.AddToken(FmtTypeUnderscore, nil)
-			}
-			goto _cfg
-		_gafc:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb:_aac])
-			}
-			goto _cfg
-		_cag:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb+1:_aac-1])
-			}
-			goto _cfg
-		_dcb:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeDigitOpt, nil)
-			}
-			goto _cfg
-		_eaef:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeFraction, _bec[_acb:_aac])
-			}
-			goto _cfg
-		_acad:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypePercent, nil)
-			}
-			goto _cfg
-		_gde:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeDate, _bec[_acb:_aac])
-			}
-			goto _cfg
-		_fda:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeDigit, nil)
-			}
-			goto _cfg
-		_fffd:
-			_aac = _dge
-			_dge--
-			{
-				_abg._ag.AddToken(FmtTypeTime, _bec[_acb:_aac])
-			}
-			goto _cfg
-		_gfc:
-			_aac = _dge
-			_dge--
-			{
-			}
-			goto _cfg
-		_fdbc:
-			_aac = _dge + 1
-			{
-				_abg._ag.IsExponential = true
-			}
-			goto _cfg
+			goto _gcfa
 		_fdd:
-			_aac = _dge + 1
+			_cbfb = _efe + 1
 			{
-				_abg._ag.AddToken(FmtTypeLiteral, _bec[_acb+1:_aac])
+				_dbc.nextFmt()
 			}
-			goto _cfg
+			goto _gcfa
+		_aggf:
+			_cbfb = _efe + 1
+			{
+				_dbc._gfab.AddToken(FmtTypeText, nil)
+			}
+			goto _gcfa
+		_aefg:
+			_cbfb = _efe + 1
+			{
+				_dbc._gfab.AddToken(FmtTypeUnderscore, nil)
+			}
+			goto _gcfa
+		_geg:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf:_cbfb])
+			}
+			goto _gcfa
+		_gcda:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf+1:_cbfb-1])
+			}
+			goto _gcfa
+		_gfg:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeDigitOpt, nil)
+			}
+			goto _gcfa
+		_ccb:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeFraction, _eeaa[_bgf:_cbfb])
+			}
+			goto _gcfa
+		_bdf:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypePercent, nil)
+			}
+			goto _gcfa
 		_cfg:
-			_acb = 0
-			if _dge++; _dge == _gaef {
-				goto _gab
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeDate, _eeaa[_bgf:_cbfb])
 			}
-		_ecd:
-			_acb = _dge
-			switch _bec[_dge] {
+			goto _gcfa
+		_debe:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeDigit, nil)
+			}
+			goto _gcfa
+		_dfa:
+			_cbfb = _efe
+			_efe--
+			{
+				_dbc._gfab.AddToken(FmtTypeTime, _eeaa[_bgf:_cbfb])
+			}
+			goto _gcfa
+		_gcb:
+			_cbfb = _efe
+			_efe--
+			{
+			}
+			goto _gcfa
+		_abb:
+			_cbfb = _efe + 1
+			{
+				_dbc._gfab.IsExponential = true
+			}
+			goto _gcfa
+		_eca:
+			_cbfb = _efe + 1
+			{
+				_dbc._gfab.AddToken(FmtTypeLiteral, _eeaa[_bgf+1:_cbfb])
+			}
+			goto _gcfa
+		_gcfa:
+			_bgf = 0
+			if _efe++; _efe == _cbf {
+				goto _ggeb
+			}
+		_cedda:
+			_bgf = _efe
+			switch _eeaa[_efe] {
 			case 34:
-				goto _afd
+				goto _fced
 			case 35:
-				goto _bbae
+				goto _gfd
 			case 36:
-				goto _cgdg
+				goto _beb
 			case 37:
-				goto _ecbd
+				goto _bfeef
 			case 44:
-				goto _ace
+				goto _fbdb
 			case 46:
-				goto _cca
+				goto _febc
 			case 47:
-				goto _ecc
+				goto _cdde
 			case 48:
-				goto _beeb
+				goto _bagf
 			case 58:
-				goto _bfb
+				goto _fabf
 			case 59:
-				goto _abc
+				goto _fdd
 			case 63:
-				goto _cdd
+				goto _gff
 			case 64:
-				goto _edf
+				goto _aggf
 			case 65:
-				goto _eeae
+				goto _gbgfb
 			case 69:
-				goto _cac
+				goto _ggbg
 			case 71:
-				goto _ebca
+				goto _eba
 			case 91:
-				goto _beef
+				goto _dbfg
 			case 92:
-				goto _acadb
+				goto _eeaf
 			case 95:
-				goto _cbb
+				goto _aefg
 			case 100:
-				goto _ecc
+				goto _cdde
 			case 104:
-				goto _bfb
+				goto _fabf
 			case 109:
-				goto _ddb
+				goto _egad
 			case 115:
-				goto _fba
+				goto _bccc
 			case 121:
-				goto _bbaee
+				goto _daca
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _baaa
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fgc
 			}
-			goto _ggc
-		_afd:
-			_aac = _dge + 1
-			_eef = 20
-			goto _bgg
-		_bgg:
-			if _dge++; _dge == _gaef {
-				goto _feab
+			goto _gacf
+		_fced:
+			_cbfb = _efe + 1
+			_dddc = 20
+			goto _cefc
+		_cefc:
+			if _efe++; _efe == _cbf {
+				goto _fca
 			}
-		_dcf:
-			if _bec[_dge] == 34 {
-				goto _dba
+		_dda:
+			if _eeaa[_efe] == 34 {
+				goto _fdb
 			}
-			goto _gecc
-		_gecc:
-			if _dge++; _dge == _gaef {
-				goto _acg
+			goto _caa
+		_caa:
+			if _efe++; _efe == _cbf {
+				goto _bagfg
 			}
-		_dgd:
-			if _bec[_dge] == 34 {
-				goto _dba
+		_dgad:
+			if _eeaa[_efe] == 34 {
+				goto _fdb
 			}
-			goto _gecc
-		_dba:
-			_aac = _dge + 1
-			_eef = 21
-			goto _afad
-		_afad:
-			if _dge++; _dge == _gaef {
-				goto _ced
-			}
-		_dee:
-			if _bec[_dge] == 34 {
-				goto _gecc
-			}
-			goto _cag
-		_bbae:
-			_aac = _dge + 1
-			_eef = 3
-			goto _gga
-		_gga:
-			if _dge++; _dge == _gaef {
-				goto _dec
-			}
-		_ffd:
-			switch _bec[_dge] {
-			case 35:
-				goto _gce
-			case 37:
-				goto _gce
-			case 44:
-				goto _eag
-			case 47:
-				goto _efd
-			case 48:
-				goto _gce
-			case 63:
-				goto _gce
-			}
-			goto _dcb
-		_gce:
-			if _dge++; _dge == _gaef {
+			goto _caa
+		_fdb:
+			_cbfb = _efe + 1
+			_dddc = 21
+			goto _dae
+		_dae:
+			if _efe++; _efe == _cbf {
 				goto _bdb
 			}
-		_gca:
-			switch _bec[_dge] {
-			case 35:
-				goto _gce
-			case 37:
-				goto _gce
-			case 47:
-				goto _efd
-			case 48:
-				goto _gce
-			case 63:
-				goto _gce
-			}
-			goto _dac
-		_efd:
-			if _dge++; _dge == _gaef {
-				goto _gegf
-			}
-		_gdff:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _dafg
-			case 48:
-				goto _bff
-			case 63:
-				goto _caf
-			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _fge
-			}
-			goto _dac
-		_caf:
-			_aac = _dge + 1
-			goto _dgf
-		_dgf:
-			if _dge++; _dge == _gaef {
-				goto _cad
-			}
-		_bage:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _caf
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
-			case 48:
-				goto _caf
-			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
-			}
-			goto _eaef
-		_cdaa:
-			if _dge++; _dge == _gaef {
-				goto _dfcb
-			}
-		_gef:
-			switch _bec[_dge] {
-			case 47:
-				goto _feg
-			case 77:
-				goto _gafd
-			}
-			goto _cdad
-		_feg:
-			if _dge++; _dge == _gaef {
-				goto _bgfg
-			}
-		_gafe:
-			if _bec[_dge] == 80 {
-				goto _acbe
-			}
-			goto _cdad
-		_acbe:
-			_aac = _dge + 1
-			goto _gfca
-		_gfca:
-			if _dge++; _dge == _gaef {
-				goto _gcf
-			}
-		_eea:
-			if _bec[_dge] == 65 {
-				goto _cdaa
-			}
-			goto _eaef
-		_gafd:
-			if _dge++; _dge == _gaef {
-				goto _fgd
-			}
-		_ggde:
-			if _bec[_dge] == 47 {
-				goto _aea
-			}
-			goto _cdad
-		_aea:
-			if _dge++; _dge == _gaef {
-				goto _ffca
-			}
-		_ceeb:
-			if _bec[_dge] == 80 {
-				goto _bbfc
-			}
-			goto _cdad
-		_bbfc:
-			if _dge++; _dge == _gaef {
-				goto _gabf
-			}
-		_dcfa:
-			if _bec[_dge] == 77 {
-				goto _acbe
-			}
-			goto _cdad
-		_dafg:
-			if _dge++; _dge == _gaef {
-				goto _dcec
-			}
-		_cbeb:
-			switch _bec[_dge] {
-			case 35:
-				goto _gfcd
-			case 37:
-				goto _acfd
-			case 63:
-				goto _gfcd
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _dce
-			}
-			goto _dac
-		_gfcd:
-			_aac = _dge + 1
-			goto _bbbf
-		_bbbf:
-			if _dge++; _dge == _gaef {
-				goto _bfee
-			}
-		_cfgd:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _cgf
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
-			case 48:
-				goto _caf
-			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
-			}
-			goto _eaef
-		_cgf:
-			if _dge++; _dge == _gaef {
-				goto _bbfa
-			}
-		_gcb:
-			switch _bec[_dge] {
-			case 35:
-				goto _cab
-			case 44:
-				goto _cab
-			case 46:
-				goto _cab
-			case 48:
-				goto _cab
-			case 63:
-				goto _cab
-			}
-			goto _cdad
-		_cab:
-			_aac = _dge + 1
-			goto _aedc
-		_aedc:
-			if _dge++; _dge == _gaef {
-				goto _egc
-			}
-		_aff:
-			switch _bec[_dge] {
-			case 35:
-				goto _cab
-			case 44:
-				goto _cab
-			case 46:
-				goto _cab
-			case 48:
-				goto _cab
-			case 63:
-				goto _cab
-			case 65:
-				goto _cdaa
-			}
-			goto _eaef
-		_acfd:
-			if _dge++; _dge == _gaef {
-				goto _cec
-			}
-		_feea:
-			if _bec[_dge] == 37 {
-				goto _acfd
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _dce
-			}
-			goto _dac
-		_dce:
-			_aac = _dge + 1
-			_eef = 13
-			goto _gbed
-		_gbed:
-			if _dge++; _dge == _gaef {
-				goto _ccee
-			}
-		_bbaf:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _bee
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
-			case 48:
-				goto _gfbe
-			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
-			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _dce
-			}
-			goto _eaef
-		_bee:
-			if _dge++; _dge == _gaef {
-				goto _bgca
-			}
 		_fef:
-			switch _bec[_dge] {
+			if _eeaa[_efe] == 34 {
+				goto _caa
+			}
+			goto _gcda
+		_gfd:
+			_cbfb = _efe + 1
+			_dddc = 3
+			goto _egcd
+		_egcd:
+			if _efe++; _efe == _cbf {
+				goto _gdcfc
+			}
+		_egga:
+			switch _eeaa[_efe] {
 			case 35:
-				goto _cab
+				goto _gdc
 			case 37:
-				goto _acfd
+				goto _gdc
 			case 44:
-				goto _cab
-			case 46:
-				goto _cab
-			case 63:
-				goto _cab
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _dce
-			}
-			goto _cdad
-		_gfbe:
-			_aac = _dge + 1
-			goto _ffe
-		_ffe:
-			if _dge++; _dge == _gaef {
-				goto _ebf
-			}
-		_ccgc:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _gfbe
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
+				goto _fcgf
+			case 47:
+				goto _dcgc
 			case 48:
-				goto _gfbe
+				goto _gdc
 			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
+				goto _gdc
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _dce
+			goto _gfg
+		_gdc:
+			if _efe++; _efe == _cbf {
+				goto _cag
 			}
-			goto _eaef
-		_bff:
-			_aac = _dge + 1
-			goto _bffb
-		_bffb:
-			if _dge++; _dge == _gaef {
-				goto _gggcg
-			}
-		_gafde:
-			switch _bec[_dge] {
+		_dec:
+			switch _eeaa[_efe] {
 			case 35:
-				goto _caf
+				goto _gdc
 			case 37:
-				goto _gfbe
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
+				goto _gdc
+			case 47:
+				goto _dcgc
 			case 48:
-				goto _bff
+				goto _gdc
 			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
+				goto _gdc
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _fge
+			goto _bdc
+		_dcgc:
+			if _efe++; _efe == _cbf {
+				goto _abbf
 			}
-			goto _eaef
-		_fge:
-			_aac = _dge + 1
-			goto _bcg
-		_bcg:
-			if _dge++; _dge == _gaef {
-				goto _dbcg
-			}
-		_fbbg:
-			switch _bec[_dge] {
-			case 35:
-				goto _caf
-			case 37:
-				goto _dce
-			case 44:
-				goto _caf
-			case 46:
-				goto _caf
-			case 48:
-				goto _bff
-			case 63:
-				goto _caf
-			case 65:
-				goto _cdaa
-			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _fge
-			}
-			goto _eaef
-		_eag:
-			if _dge++; _dge == _gaef {
-				goto _cfe
-			}
-		_gdeg:
-			if _bec[_dge] == 35 {
-				goto _fcc
-			}
-			goto _ege
-		_ecbd:
-			_aac = _dge + 1
-			_eef = 8
-			goto _bbce
-		_bbce:
-			if _dge++; _dge == _gaef {
-				goto _ggce
-			}
-		_bead:
-			switch _bec[_dge] {
+		_bfb:
+			switch _eeaa[_efe] {
 			case 35:
 				goto _cfa
 			case 37:
-				goto _agcb
+				goto _gadc
 			case 48:
-				goto _fbbc
+				goto _cfc
 			case 63:
 				goto _cfa
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _afaf
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _bee
 			}
-			goto _acad
+			goto _bdc
 		_cfa:
-			if _dge++; _dge == _gaef {
-				goto _bffa
-			}
-		_aag:
-			switch _bec[_dge] {
-			case 35:
-				goto _cfa
-			case 47:
-				goto _efd
-			case 48:
-				goto _cfa
-			case 63:
-				goto _cfa
-			}
-			goto _ada
-		_agcb:
-			if _dge++; _dge == _gaef {
-				goto _dca
-			}
-		_caea:
-			if _bec[_dge] == 37 {
-				goto _agcb
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _afaf
-			}
-			goto _dac
-		_afaf:
-			if _dge++; _dge == _gaef {
-				goto _eaga
-			}
-		_gbfa:
-			switch _bec[_dge] {
-			case 37:
-				goto _agcb
-			case 47:
-				goto _efd
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _afaf
-			}
-			goto _dac
-		_fbbc:
-			if _dge++; _dge == _gaef {
-				goto _dafdd
-			}
-		_cgdga:
-			switch _bec[_dge] {
-			case 35:
-				goto _cfa
-			case 37:
-				goto _agcb
-			case 47:
-				goto _efd
-			case 48:
-				goto _fbbc
-			case 63:
-				goto _cfa
-			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _afaf
-			}
-			goto _ada
-		_ecc:
-			_aac = _dge + 1
-			goto _gcec
-		_gcec:
-			if _dge++; _dge == _gaef {
-				goto _bdeee
-			}
-		_aae:
-			switch _bec[_dge] {
-			case 47:
-				goto _ecc
-			case 100:
-				goto _ecc
-			case 109:
-				goto _ecc
-			case 121:
-				goto _ffg
-			}
-			goto _gde
-		_ffg:
-			if _dge++; _dge == _gaef {
+			_cbfb = _efe + 1
+			goto _fed
+		_fed:
+			if _efe++; _efe == _cbf {
 				goto _eda
 			}
-		_acee:
-			if _bec[_dge] == 121 {
-				goto _ecc
-			}
-			goto _dbc
-		_beeb:
-			_aac = _dge + 1
-			_eef = 2
-			goto _beb
-		_beb:
-			if _dge++; _dge == _gaef {
-				goto _gbaf
-			}
-		_bfab:
-			switch _bec[_dge] {
+		_ac:
+			switch _eeaa[_efe] {
 			case 35:
-				goto _gce
+				goto _cfa
 			case 37:
-				goto _adea
-			case 47:
-				goto _efd
+				goto _cfa
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
 			case 48:
-				goto _ddg
+				goto _cfa
 			case 63:
-				goto _gce
+				goto _cfa
+			case 65:
+				goto _dggc
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _bdee
+			goto _ccb
+		_dggc:
+			if _efe++; _efe == _cbf {
+				goto _ffb
 			}
-			goto _fda
-		_adea:
-			if _dge++; _dge == _gaef {
-				goto _aedcd
-			}
-		_bfe:
-			switch _bec[_dge] {
-			case 35:
-				goto _gce
-			case 37:
-				goto _adea
+		_gdgf:
+			switch _eeaa[_efe] {
 			case 47:
-				goto _efd
-			case 48:
-				goto _adea
-			case 63:
-				goto _gce
+				goto _cefa
+			case 77:
+				goto _fbdg
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _afaf
+			goto _bgd
+		_cefa:
+			if _efe++; _efe == _cbf {
+				goto _ggc
 			}
-			goto _gbdfea
-		_ddg:
-			if _dge++; _dge == _gaef {
-				goto _cffd
+		_ecb:
+			if _eeaa[_efe] == 80 {
+				goto _bdcc
 			}
-		_ffbe:
-			switch _bec[_dge] {
-			case 35:
-				goto _gce
-			case 37:
-				goto _adea
-			case 47:
-				goto _efd
-			case 48:
-				goto _ddg
-			case 63:
-				goto _gce
+			goto _bgd
+		_bdcc:
+			_cbfb = _efe + 1
+			goto _egca
+		_egca:
+			if _efe++; _efe == _cbf {
+				goto _dfgg
 			}
-			if 49 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _bdee
+		_afg:
+			if _eeaa[_efe] == 65 {
+				goto _dggc
 			}
-			goto _gbdfea
-		_bdee:
-			if _dge++; _dge == _gaef {
-				goto _aggg
+			goto _ccb
+		_fbdg:
+			if _efe++; _efe == _cbf {
+				goto _acgg
+			}
+		_dde:
+			if _eeaa[_efe] == 47 {
+				goto _dcgd
+			}
+			goto _bgd
+		_dcgd:
+			if _efe++; _efe == _cbf {
+				goto _deeb
+			}
+		_fdf:
+			if _eeaa[_efe] == 80 {
+				goto _cfe
+			}
+			goto _bgd
+		_cfe:
+			if _efe++; _efe == _cbf {
+				goto _efac
 			}
 		_egf:
-			switch _bec[_dge] {
+			if _eeaa[_efe] == 77 {
+				goto _bdcc
+			}
+			goto _bgd
+		_gadc:
+			if _efe++; _efe == _cbf {
+				goto _fcb
+			}
+		_def:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _ecea
 			case 37:
-				goto _afaf
-			case 47:
-				goto _efd
+				goto _bagb
+			case 63:
+				goto _ecea
 			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _bdee
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fab
 			}
-			goto _dac
-		_baaa:
-			_aac = _dge + 1
-			_eef = 20
-			goto _gefe
-		_gefe:
-			if _dge++; _dge == _gaef {
-				goto _bcea
+			goto _bdc
+		_ecea:
+			_cbfb = _efe + 1
+			goto _caca
+		_caca:
+			if _efe++; _efe == _cbf {
+				goto _fbbb
 			}
-		_fad:
-			switch _bec[_dge] {
+		_gef:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _cfa
 			case 37:
-				goto _afaf
-			case 47:
-				goto _efd
-			}
-			if 48 <= _bec[_dge] && _bec[_dge] <= 57 {
-				goto _bdee
-			}
-			goto _gafc
-		_bfb:
-			_aac = _dge + 1
-			_eef = 15
-			goto _cfdd
-		_cfdd:
-			if _dge++; _dge == _gaef {
-				goto _ccd
-			}
-		_feeb:
-			switch _bec[_dge] {
-			case 58:
-				goto _bfb
+				goto _eeed
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
+			case 48:
+				goto _cfa
+			case 63:
+				goto _cfa
 			case 65:
-				goto _bggb
-			case 104:
-				goto _bfb
-			case 109:
-				goto _bfb
-			case 115:
-				goto _fba
+				goto _dggc
 			}
-			goto _fffd
-		_bggb:
-			if _dge++; _dge == _gaef {
-				goto _bdd
+			goto _ccb
+		_eeed:
+			if _efe++; _efe == _cbf {
+				goto _dgeg
 			}
-		_dcfd:
-			switch _bec[_dge] {
-			case 47:
-				goto _eca
-			case 77:
-				goto _cgde
+		_gacd:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _bfg
+			case 44:
+				goto _bfg
+			case 46:
+				goto _bfg
+			case 48:
+				goto _bfg
+			case 63:
+				goto _bfg
 			}
-			goto _dac
-		_eca:
-			if _dge++; _dge == _gaef {
-				goto _cadc
+			goto _bgd
+		_bfg:
+			_cbfb = _efe + 1
+			goto _fda
+		_fda:
+			if _efe++; _efe == _cbf {
+				goto _bgcf
 			}
-		_adaa:
-			if _bec[_dge] == 80 {
-				goto _bfb
+		_bgca:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _bfg
+			case 44:
+				goto _bfg
+			case 46:
+				goto _bfg
+			case 48:
+				goto _bfg
+			case 63:
+				goto _bfg
+			case 65:
+				goto _dggc
 			}
-			goto _dac
-		_cgde:
-			if _dge++; _dge == _gaef {
-				goto _ggcg
+			goto _ccb
+		_bagb:
+			if _efe++; _efe == _cbf {
+				goto _dcc
 			}
-		_edg:
-			if _bec[_dge] == 47 {
-				goto _bggf
+		_dfaf:
+			if _eeaa[_efe] == 37 {
+				goto _bagb
 			}
-			goto _dac
-		_bggf:
-			if _dge++; _dge == _gaef {
-				goto _cdg
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fab
 			}
-		_gggc:
-			if _bec[_dge] == 80 {
-				goto _bca
+			goto _bdc
+		_fab:
+			_cbfb = _efe + 1
+			_dddc = 13
+			goto _fdfd
+		_fdfd:
+			if _efe++; _efe == _cbf {
+				goto _ebgc
 			}
-			goto _dac
-		_bca:
-			if _dge++; _dge == _gaef {
-				goto _bfff
+		_adgfd:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _cfa
+			case 37:
+				goto _dac
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
+			case 48:
+				goto _feee
+			case 63:
+				goto _cfa
+			case 65:
+				goto _dggc
 			}
-		_dcd:
-			if _bec[_dge] == 77 {
-				goto _bfb
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fab
 			}
-			goto _dac
-		_fba:
-			_aac = _dge + 1
-			_eef = 15
-			goto _fgcf
-		_fgcf:
-			if _dge++; _dge == _gaef {
+			goto _ccb
+		_dac:
+			if _efe++; _efe == _cbf {
+				goto _agd
+			}
+		_gfe:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _bfg
+			case 37:
+				goto _bagb
+			case 44:
+				goto _bfg
+			case 46:
+				goto _bfg
+			case 63:
+				goto _bfg
+			}
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fab
+			}
+			goto _bgd
+		_feee:
+			_cbfb = _efe + 1
+			goto _bec
+		_bec:
+			if _efe++; _efe == _cbf {
+				goto _eceff
+			}
+		_daad:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _cfa
+			case 37:
+				goto _feee
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
+			case 48:
+				goto _feee
+			case 63:
+				goto _cfa
+			case 65:
+				goto _dggc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _fab
+			}
+			goto _ccb
+		_cfc:
+			_cbfb = _efe + 1
+			goto _gba
+		_gba:
+			if _efe++; _efe == _cbf {
+				goto _caea
+			}
+		_ddda:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _cfa
+			case 37:
+				goto _feee
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
+			case 48:
+				goto _cfc
+			case 63:
+				goto _cfa
+			case 65:
+				goto _dggc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _bee
+			}
+			goto _ccb
+		_bee:
+			_cbfb = _efe + 1
+			goto _bddd
+		_bddd:
+			if _efe++; _efe == _cbf {
+				goto _feae
+			}
+		_dfg:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _cfa
+			case 37:
+				goto _fab
+			case 44:
+				goto _cfa
+			case 46:
+				goto _cfa
+			case 48:
+				goto _cfc
+			case 63:
+				goto _cfa
+			case 65:
+				goto _dggc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _bee
+			}
+			goto _ccb
+		_fcgf:
+			if _efe++; _efe == _cbf {
+				goto _gfac
+			}
+		_deff:
+			if _eeaa[_efe] == 35 {
+				goto _agaa
+			}
+			goto _ebcb
+		_bfeef:
+			_cbfb = _efe + 1
+			_dddc = 8
+			goto _defe
+		_defe:
+			if _efe++; _efe == _cbf {
+				goto _gffb
+			}
+		_ged:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _ecab
+			case 37:
+				goto _aaff
+			case 48:
+				goto _eff
+			case 63:
+				goto _ecab
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
 				goto _beg
 			}
-		_ecac:
-			switch _bec[_dge] {
-			case 46:
-				goto _ecaf
-			case 58:
-				goto _bfb
-			case 65:
-				goto _bggb
-			case 104:
-				goto _bfb
-			case 109:
-				goto _bfb
-			case 115:
-				goto _fba
+			goto _bdf
+		_ecab:
+			if _efe++; _efe == _cbf {
+				goto _fbe
 			}
-			goto _fffd
-		_ecaf:
-			if _dge++; _dge == _gaef {
-				goto _ged
-			}
-		_fac:
-			if _bec[_dge] == 48 {
-				goto _egbg
-			}
-			goto _gfd
-		_egbg:
-			_aac = _dge + 1
-			_eef = 15
-			goto _cbg
-		_cbg:
-			if _dge++; _dge == _gaef {
-				goto _ebeb
-			}
-		_gac:
-			switch _bec[_dge] {
-			case 48:
-				goto _dfb
-			case 58:
-				goto _bfb
-			case 65:
-				goto _bggb
-			case 104:
-				goto _bfb
-			case 109:
-				goto _bfb
-			case 115:
-				goto _fba
-			}
-			goto _fffd
-		_dfb:
-			_aac = _dge + 1
-			_eef = 15
-			goto _dcc
-		_dcc:
-			if _dge++; _dge == _gaef {
-				goto _geb
-			}
-		_gcba:
-			switch _bec[_dge] {
-			case 48:
-				goto _bfb
-			case 58:
-				goto _bfb
-			case 65:
-				goto _bggb
-			case 104:
-				goto _bfb
-			case 109:
-				goto _bfb
-			case 115:
-				goto _fba
-			}
-			goto _fffd
-		_cdd:
-			_aac = _dge + 1
-			_eef = 5
-			goto _dcfe
-		_dcfe:
-			if _dge++; _dge == _gaef {
-				goto _ccb
-			}
-		_gad:
-			switch _bec[_dge] {
+		_ecg:
+			switch _eeaa[_efe] {
 			case 35:
-				goto _gce
-			case 37:
-				goto _gce
+				goto _ecab
 			case 47:
-				goto _efd
+				goto _dcgc
 			case 48:
-				goto _gce
+				goto _ecab
 			case 63:
-				goto _gce
+				goto _ecab
 			}
-			goto _gfc
-		_eeae:
-			_aac = _dge + 1
-			_eef = 20
-			goto _bebc
-		_bebc:
-			if _dge++; _dge == _gaef {
-				goto _dga
+			goto _eede
+		_aaff:
+			if _efe++; _efe == _cbf {
+				goto _dbcf
 			}
-		_ebe:
-			switch _bec[_dge] {
+		_bga:
+			if _eeaa[_efe] == 37 {
+				goto _aaff
+			}
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _beg
+			}
+			goto _bdc
+		_beg:
+			if _efe++; _efe == _cbf {
+				goto _gag
+			}
+		_acd:
+			switch _eeaa[_efe] {
+			case 37:
+				goto _aaff
 			case 47:
-				goto _eca
-			case 77:
-				goto _cgde
+				goto _dcgc
 			}
-			goto _gafc
-		_cac:
-			if _dge++; _dge == _gaef {
-				goto _gaae
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _beg
 			}
-		_afeb:
-			switch _bec[_dge] {
-			case 43:
-				goto _fdbc
-			case 45:
-				goto _fdbc
+			goto _bdc
+		_eff:
+			if _efe++; _efe == _cbf {
+				goto _fde
 			}
-			goto _gafc
-		_ebca:
-			_aac = _dge + 1
-			goto _agg
-		_agg:
-			if _dge++; _dge == _gaef {
-				goto _ggag
+		_febca:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _ecab
+			case 37:
+				goto _aaff
+			case 47:
+				goto _dcgc
+			case 48:
+				goto _eff
+			case 63:
+				goto _ecab
 			}
-		_adc:
-			if _bec[_dge] == 101 {
-				goto _dcdd
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _beg
 			}
-			goto _gafc
-		_dcdd:
-			if _dge++; _dge == _gaef {
-				goto _deg
+			goto _eede
+		_cdde:
+			_cbfb = _efe + 1
+			goto _aaedf
+		_aaedf:
+			if _efe++; _efe == _cbf {
+				goto _acae
 			}
-		_fgb:
-			if _bec[_dge] == 110 {
-				goto _ffc
-			}
-			goto _agc
-		_ffc:
-			if _dge++; _dge == _gaef {
-				goto _cge
-			}
-		_bgbf:
-			if _bec[_dge] == 101 {
-				goto _cabf
-			}
-			goto _agc
-		_cabf:
-			if _dge++; _dge == _gaef {
-				goto _cfaf
-			}
-		_fcef:
-			if _bec[_dge] == 114 {
-				goto _ddgf
-			}
-			goto _agc
-		_ddgf:
-			if _dge++; _dge == _gaef {
-				goto _agggf
-			}
-		_bab:
-			if _bec[_dge] == 97 {
-				goto _bgf
-			}
-			goto _agc
-		_bgf:
-			if _dge++; _dge == _gaef {
-				goto _fgg
-			}
-		_ecaa:
-			if _bec[_dge] == 108 {
-				goto _gged
-			}
-			goto _agc
-		_beef:
-			_aac = _dge + 1
-			_eef = 20
-			goto _ebec
-		_ebec:
-			if _dge++; _dge == _gaef {
-				goto _bfae
-			}
-		_cgfc:
-			switch _bec[_dge] {
-			case 104:
-				goto _age
+		_eceb:
+			switch _eeaa[_efe] {
+			case 47:
+				goto _cdde
+			case 100:
+				goto _cdde
 			case 109:
-				goto _age
+				goto _cdde
+			case 121:
+				goto _dca
+			}
+			goto _cfg
+		_dca:
+			if _efe++; _efe == _cbf {
+				goto _agdc
+			}
+		_bda:
+			if _eeaa[_efe] == 121 {
+				goto _cdde
+			}
+			goto _bafg
+		_bagf:
+			_cbfb = _efe + 1
+			_dddc = 2
+			goto _aeb
+		_aeb:
+			if _efe++; _efe == _cbf {
+				goto _bgde
+			}
+		_fdab:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _gdc
+			case 37:
+				goto _eeac
+			case 47:
+				goto _dcgc
+			case 48:
+				goto _ace
+			case 63:
+				goto _gdc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _cbfc
+			}
+			goto _debe
+		_eeac:
+			if _efe++; _efe == _cbf {
+				goto _bccb
+			}
+		_fga:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _gdc
+			case 37:
+				goto _eeac
+			case 47:
+				goto _dcgc
+			case 48:
+				goto _eeac
+			case 63:
+				goto _gdc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _beg
+			}
+			goto _aff
+		_ace:
+			if _efe++; _efe == _cbf {
+				goto _daf
+			}
+		_egcf:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _gdc
+			case 37:
+				goto _eeac
+			case 47:
+				goto _dcgc
+			case 48:
+				goto _ace
+			case 63:
+				goto _gdc
+			}
+			if 49 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _cbfc
+			}
+			goto _aff
+		_cbfc:
+			if _efe++; _efe == _cbf {
+				goto _ccgg
+			}
+		_aead:
+			switch _eeaa[_efe] {
+			case 37:
+				goto _beg
+			case 47:
+				goto _dcgc
+			}
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _cbfc
+			}
+			goto _bdc
+		_fgc:
+			_cbfb = _efe + 1
+			_dddc = 20
+			goto _bbed
+		_bbed:
+			if _efe++; _efe == _cbf {
+				goto _fcca
+			}
+		_efd:
+			switch _eeaa[_efe] {
+			case 37:
+				goto _beg
+			case 47:
+				goto _dcgc
+			}
+			if 48 <= _eeaa[_efe] && _eeaa[_efe] <= 57 {
+				goto _cbfc
+			}
+			goto _geg
+		_fabf:
+			_cbfb = _efe + 1
+			_dddc = 15
+			goto _dfe
+		_dfe:
+			if _efe++; _efe == _cbf {
+				goto _cdb
+			}
+		_gacde:
+			switch _eeaa[_efe] {
+			case 58:
+				goto _fabf
+			case 65:
+				goto _aca
+			case 104:
+				goto _fabf
+			case 109:
+				goto _fabf
 			case 115:
-				goto _age
+				goto _bccc
 			}
-			goto _dbe
-		_dbe:
-			if _dge++; _dge == _gaef {
-				goto _fdad
+			goto _dfa
+		_aca:
+			if _efe++; _efe == _cbf {
+				goto _cda
 			}
-		_fbc:
-			if _bec[_dge] == 93 {
-				goto _bacc
+		_fbfc:
+			switch _eeaa[_efe] {
+			case 47:
+				goto _ega
+			case 77:
+				goto _fggf
 			}
-			goto _dbe
-		_bacc:
-			_aac = _dge + 1
-			_eef = 18
-			goto _afg
-		_dfg:
-			_aac = _dge + 1
-			_eef = 16
-			goto _afg
-		_afg:
-			if _dge++; _dge == _gaef {
+			goto _bdc
+		_ega:
+			if _efe++; _efe == _cbf {
+				goto _egcg
+			}
+		_eec:
+			if _eeaa[_efe] == 80 {
+				goto _fabf
+			}
+			goto _bdc
+		_fggf:
+			if _efe++; _efe == _cbf {
+				goto _dgf
+			}
+		_dgc:
+			if _eeaa[_efe] == 47 {
+				goto _egba
+			}
+			goto _bdc
+		_egba:
+			if _efe++; _efe == _cbf {
+				goto _bfgd
+			}
+		_dee:
+			if _eeaa[_efe] == 80 {
+				goto _affd
+			}
+			goto _bdc
+		_affd:
+			if _efe++; _efe == _cbf {
+				goto _ggcc
+			}
+		_bfdd:
+			if _eeaa[_efe] == 77 {
+				goto _fabf
+			}
+			goto _bdc
+		_bccc:
+			_cbfb = _efe + 1
+			_dddc = 15
+			goto _cfcb
+		_cfcb:
+			if _efe++; _efe == _cbf {
 				goto _dcaa
 			}
-		_gbac:
-			if _bec[_dge] == 93 {
-				goto _bacc
-			}
-			goto _dbe
-		_age:
-			if _dge++; _dge == _gaef {
-				goto _geab
-			}
-		_fcgg:
-			if _bec[_dge] == 93 {
-				goto _dfg
-			}
-			goto _dbe
-		_acadb:
-			if _dge++; _dge == _gaef {
-				goto _fga
-			}
-		_fdae:
-			goto _fdd
-		_ddb:
-			_aac = _dge + 1
-			_eef = 14
-			goto _cba
-		_cba:
-			if _dge++; _dge == _gaef {
-				goto _eec
-			}
-		_gcbb:
-			switch _bec[_dge] {
-			case 47:
-				goto _ecc
+		_dddcf:
+			switch _eeaa[_efe] {
+			case 46:
+				goto _cfd
 			case 58:
-				goto _bfb
+				goto _fabf
 			case 65:
-				goto _bggb
-			case 100:
-				goto _ecc
+				goto _aca
 			case 104:
-				goto _bfb
+				goto _fabf
 			case 109:
-				goto _ddb
+				goto _fabf
 			case 115:
-				goto _fba
-			case 121:
-				goto _ffg
+				goto _bccc
 			}
-			goto _gde
-		_bbaee:
-			if _dge++; _dge == _gaef {
-				goto _afdf
+			goto _dfa
+		_cfd:
+			if _efe++; _efe == _cbf {
+				goto _dcac
 			}
-		_bdfg:
-			if _bec[_dge] == 121 {
-				goto _ecc
+		_geaag:
+			if _eeaa[_efe] == 48 {
+				goto _gec
 			}
-			goto _gafc
-		_gag:
-		_gab:
-			_dcg = 34
-			goto _ecafb
-		_feab:
-			_dcg = 35
-			goto _ecafb
-		_acg:
-			_dcg = 0
-			goto _ecafb
-		_ced:
-			_dcg = 36
-			goto _ecafb
-		_dec:
-			_dcg = 37
-			goto _ecafb
-		_bdb:
-			_dcg = 1
-			goto _ecafb
-		_gegf:
-			_dcg = 2
-			goto _ecafb
-		_cad:
-			_dcg = 38
-			goto _ecafb
-		_dfcb:
-			_dcg = 3
-			goto _ecafb
-		_bgfg:
-			_dcg = 4
-			goto _ecafb
-		_gcf:
-			_dcg = 39
-			goto _ecafb
-		_fgd:
-			_dcg = 5
-			goto _ecafb
-		_ffca:
-			_dcg = 6
-			goto _ecafb
-		_gabf:
-			_dcg = 7
-			goto _ecafb
-		_dcec:
-			_dcg = 8
-			goto _ecafb
-		_bfee:
-			_dcg = 40
-			goto _ecafb
-		_bbfa:
-			_dcg = 9
-			goto _ecafb
-		_egc:
-			_dcg = 41
-			goto _ecafb
-		_cec:
-			_dcg = 10
-			goto _ecafb
-		_ccee:
-			_dcg = 42
-			goto _ecafb
-		_bgca:
-			_dcg = 11
-			goto _ecafb
+			goto _ggd
+		_gec:
+			_cbfb = _efe + 1
+			_dddc = 15
+			goto _ebf
 		_ebf:
-			_dcg = 43
-			goto _ecafb
-		_gggcg:
-			_dcg = 44
-			goto _ecafb
-		_dbcg:
-			_dcg = 45
-			goto _ecafb
-		_cfe:
-			_dcg = 12
-			goto _ecafb
-		_ggce:
-			_dcg = 46
-			goto _ecafb
-		_bffa:
-			_dcg = 13
-			goto _ecafb
-		_dca:
-			_dcg = 14
-			goto _ecafb
-		_eaga:
-			_dcg = 15
-			goto _ecafb
-		_dafdd:
-			_dcg = 16
-			goto _ecafb
-		_bdeee:
-			_dcg = 47
-			goto _ecafb
+			if _efe++; _efe == _cbf {
+				goto _bgcg
+			}
+		_eaac:
+			switch _eeaa[_efe] {
+			case 48:
+				goto _egbc
+			case 58:
+				goto _fabf
+			case 65:
+				goto _aca
+			case 104:
+				goto _fabf
+			case 109:
+				goto _fabf
+			case 115:
+				goto _bccc
+			}
+			goto _dfa
+		_egbc:
+			_cbfb = _efe + 1
+			_dddc = 15
+			goto _acg
+		_acg:
+			if _efe++; _efe == _cbf {
+				goto _ecag
+			}
+		_ege:
+			switch _eeaa[_efe] {
+			case 48:
+				goto _fabf
+			case 58:
+				goto _fabf
+			case 65:
+				goto _aca
+			case 104:
+				goto _fabf
+			case 109:
+				goto _fabf
+			case 115:
+				goto _bccc
+			}
+			goto _dfa
+		_gff:
+			_cbfb = _efe + 1
+			_dddc = 5
+			goto _cgga
+		_cgga:
+			if _efe++; _efe == _cbf {
+				goto _ebfg
+			}
+		_ecef:
+			switch _eeaa[_efe] {
+			case 35:
+				goto _gdc
+			case 37:
+				goto _gdc
+			case 47:
+				goto _dcgc
+			case 48:
+				goto _gdc
+			case 63:
+				goto _gdc
+			}
+			goto _gcb
+		_gbgfb:
+			_cbfb = _efe + 1
+			_dddc = 20
+			goto _fccf
+		_fccf:
+			if _efe++; _efe == _cbf {
+				goto _dacb
+			}
+		_afc:
+			switch _eeaa[_efe] {
+			case 47:
+				goto _ega
+			case 77:
+				goto _fggf
+			}
+			goto _geg
+		_ggbg:
+			if _efe++; _efe == _cbf {
+				goto _bff
+			}
+		_efa:
+			switch _eeaa[_efe] {
+			case 43:
+				goto _abb
+			case 45:
+				goto _abb
+			}
+			goto _geg
+		_eba:
+			_cbfb = _efe + 1
+			goto _effe
+		_effe:
+			if _efe++; _efe == _cbf {
+				goto _eac
+			}
+		_abdf:
+			if _eeaa[_efe] == 101 {
+				goto _dcdb
+			}
+			goto _geg
+		_dcdb:
+			if _efe++; _efe == _cbf {
+				goto _fdbd
+			}
+		_ecc:
+			if _eeaa[_efe] == 110 {
+				goto _gdcf
+			}
+			goto _bbe
+		_gdcf:
+			if _efe++; _efe == _cbf {
+				goto _bgfg
+			}
+		_adeb:
+			if _eeaa[_efe] == 101 {
+				goto _bafgc
+			}
+			goto _bbe
+		_bafgc:
+			if _efe++; _efe == _cbf {
+				goto _abef
+			}
+		_dbg:
+			if _eeaa[_efe] == 114 {
+				goto _fdg
+			}
+			goto _bbe
+		_fdg:
+			if _efe++; _efe == _cbf {
+				goto _dbge
+			}
+		_bgdf:
+			if _eeaa[_efe] == 97 {
+				goto _gcc
+			}
+			goto _bbe
+		_gcc:
+			if _efe++; _efe == _cbf {
+				goto _gcce
+			}
+		_bgec:
+			if _eeaa[_efe] == 108 {
+				goto _cbg
+			}
+			goto _bbe
+		_dbfg:
+			_cbfb = _efe + 1
+			_dddc = 20
+			goto _gfef
+		_gfef:
+			if _efe++; _efe == _cbf {
+				goto _gbgc
+			}
+		_ceaa:
+			switch _eeaa[_efe] {
+			case 104:
+				goto _bed
+			case 109:
+				goto _bed
+			case 115:
+				goto _bed
+			}
+			goto _befb
+		_befb:
+			if _efe++; _efe == _cbf {
+				goto _efc
+			}
+		_gbe:
+			if _eeaa[_efe] == 93 {
+				goto _egag
+			}
+			goto _befb
+		_egag:
+			_cbfb = _efe + 1
+			_dddc = 18
+			goto _aafc
+		_gedg:
+			_cbfb = _efe + 1
+			_dddc = 16
+			goto _aafc
+		_aafc:
+			if _efe++; _efe == _cbf {
+				goto _cec
+			}
+		_ddg:
+			if _eeaa[_efe] == 93 {
+				goto _egag
+			}
+			goto _befb
+		_bed:
+			if _efe++; _efe == _cbf {
+				goto _ebad
+			}
+		_fag:
+			if _eeaa[_efe] == 93 {
+				goto _gedg
+			}
+			goto _befb
+		_eeaf:
+			if _efe++; _efe == _cbf {
+				goto _ebb
+			}
+		_egbd:
+			goto _eca
+		_egad:
+			_cbfb = _efe + 1
+			_dddc = 14
+			goto _abdg
+		_abdg:
+			if _efe++; _efe == _cbf {
+				goto _befe
+			}
+		_gaca:
+			switch _eeaa[_efe] {
+			case 47:
+				goto _cdde
+			case 58:
+				goto _fabf
+			case 65:
+				goto _aca
+			case 100:
+				goto _cdde
+			case 104:
+				goto _fabf
+			case 109:
+				goto _egad
+			case 115:
+				goto _bccc
+			case 121:
+				goto _dca
+			}
+			goto _cfg
+		_daca:
+			if _efe++; _efe == _cbf {
+				goto _decg
+			}
+		_baff:
+			if _eeaa[_efe] == 121 {
+				goto _cdde
+			}
+			goto _geg
+		_fefe:
+		_ggeb:
+			_bge = 34
+			goto _cff
+		_fca:
+			_bge = 35
+			goto _cff
+		_bagfg:
+			_bge = 0
+			goto _cff
+		_bdb:
+			_bge = 36
+			goto _cff
+		_gdcfc:
+			_bge = 37
+			goto _cff
+		_cag:
+			_bge = 1
+			goto _cff
+		_abbf:
+			_bge = 2
+			goto _cff
 		_eda:
-			_dcg = 17
-			goto _ecafb
-		_gbaf:
-			_dcg = 48
-			goto _ecafb
-		_aedcd:
-			_dcg = 18
-			goto _ecafb
-		_cffd:
-			_dcg = 19
-			goto _ecafb
-		_aggg:
-			_dcg = 20
-			goto _ecafb
-		_bcea:
-			_dcg = 49
-			goto _ecafb
-		_ccd:
-			_dcg = 50
-			goto _ecafb
-		_bdd:
-			_dcg = 21
-			goto _ecafb
-		_cadc:
-			_dcg = 22
-			goto _ecafb
-		_ggcg:
-			_dcg = 23
-			goto _ecafb
-		_cdg:
-			_dcg = 24
-			goto _ecafb
-		_bfff:
-			_dcg = 25
-			goto _ecafb
-		_beg:
-			_dcg = 51
-			goto _ecafb
-		_ged:
-			_dcg = 26
-			goto _ecafb
-		_ebeb:
-			_dcg = 52
-			goto _ecafb
-		_geb:
-			_dcg = 53
-			goto _ecafb
-		_ccb:
-			_dcg = 54
-			goto _ecafb
-		_dga:
-			_dcg = 55
-			goto _ecafb
-		_gaae:
-			_dcg = 56
-			goto _ecafb
-		_ggag:
-			_dcg = 57
-			goto _ecafb
-		_deg:
-			_dcg = 27
-			goto _ecafb
-		_cge:
-			_dcg = 28
-			goto _ecafb
-		_cfaf:
-			_dcg = 29
-			goto _ecafb
-		_agggf:
-			_dcg = 30
-			goto _ecafb
-		_fgg:
-			_dcg = 31
-			goto _ecafb
-		_bfae:
-			_dcg = 58
-			goto _ecafb
-		_fdad:
-			_dcg = 32
-			goto _ecafb
+			_bge = 38
+			goto _cff
+		_ffb:
+			_bge = 3
+			goto _cff
+		_ggc:
+			_bge = 4
+			goto _cff
+		_dfgg:
+			_bge = 39
+			goto _cff
+		_acgg:
+			_bge = 5
+			goto _cff
+		_deeb:
+			_bge = 6
+			goto _cff
+		_efac:
+			_bge = 7
+			goto _cff
+		_fcb:
+			_bge = 8
+			goto _cff
+		_fbbb:
+			_bge = 40
+			goto _cff
+		_dgeg:
+			_bge = 9
+			goto _cff
+		_bgcf:
+			_bge = 41
+			goto _cff
+		_dcc:
+			_bge = 10
+			goto _cff
+		_ebgc:
+			_bge = 42
+			goto _cff
+		_agd:
+			_bge = 11
+			goto _cff
+		_eceff:
+			_bge = 43
+			goto _cff
+		_caea:
+			_bge = 44
+			goto _cff
+		_feae:
+			_bge = 45
+			goto _cff
+		_gfac:
+			_bge = 12
+			goto _cff
+		_gffb:
+			_bge = 46
+			goto _cff
+		_fbe:
+			_bge = 13
+			goto _cff
+		_dbcf:
+			_bge = 14
+			goto _cff
+		_gag:
+			_bge = 15
+			goto _cff
+		_fde:
+			_bge = 16
+			goto _cff
+		_acae:
+			_bge = 47
+			goto _cff
+		_agdc:
+			_bge = 17
+			goto _cff
+		_bgde:
+			_bge = 48
+			goto _cff
+		_bccb:
+			_bge = 18
+			goto _cff
+		_daf:
+			_bge = 19
+			goto _cff
+		_ccgg:
+			_bge = 20
+			goto _cff
+		_fcca:
+			_bge = 49
+			goto _cff
+		_cdb:
+			_bge = 50
+			goto _cff
+		_cda:
+			_bge = 21
+			goto _cff
+		_egcg:
+			_bge = 22
+			goto _cff
+		_dgf:
+			_bge = 23
+			goto _cff
+		_bfgd:
+			_bge = 24
+			goto _cff
+		_ggcc:
+			_bge = 25
+			goto _cff
 		_dcaa:
-			_dcg = 59
-			goto _ecafb
-		_geab:
-			_dcg = 33
-			goto _ecafb
-		_fga:
-			_dcg = 60
-			goto _ecafb
-		_eec:
-			_dcg = 61
-			goto _ecafb
-		_afdf:
-			_dcg = 62
-			goto _ecafb
-		_ecafb:
+			_bge = 51
+			goto _cff
+		_dcac:
+			_bge = 26
+			goto _cff
+		_bgcg:
+			_bge = 52
+			goto _cff
+		_ecag:
+			_bge = 53
+			goto _cff
+		_ebfg:
+			_bge = 54
+			goto _cff
+		_dacb:
+			_bge = 55
+			goto _cff
+		_bff:
+			_bge = 56
+			goto _cff
+		_eac:
+			_bge = 57
+			goto _cff
+		_fdbd:
+			_bge = 27
+			goto _cff
+		_bgfg:
+			_bge = 28
+			goto _cff
+		_abef:
+			_bge = 29
+			goto _cff
+		_dbge:
+			_bge = 30
+			goto _cff
+		_gcce:
+			_bge = 31
+			goto _cff
+		_gbgc:
+			_bge = 58
+			goto _cff
+		_efc:
+			_bge = 32
+			goto _cff
+		_cec:
+			_bge = 59
+			goto _cff
+		_ebad:
+			_bge = 33
+			goto _cff
+		_ebb:
+			_bge = 60
+			goto _cff
+		_befe:
+			_bge = 61
+			goto _cff
+		_decg:
+			_bge = 62
+			goto _cff
+		_cff:
 			{
 			}
-			if _dge == _ccged {
-				switch _dcg {
+			if _efe == _ead {
+				switch _bge {
 				case 35:
-					goto _gafc
+					goto _geg
 				case 0:
-					goto _dac
+					goto _bdc
 				case 36:
-					goto _cag
+					goto _gcda
 				case 37:
-					goto _dcb
+					goto _gfg
 				case 1:
-					goto _dac
+					goto _bdc
 				case 2:
-					goto _dac
+					goto _bdc
 				case 38:
-					goto _eaef
+					goto _ccb
 				case 3:
-					goto _cdad
+					goto _bgd
 				case 4:
-					goto _cdad
+					goto _bgd
 				case 39:
-					goto _eaef
+					goto _ccb
 				case 5:
-					goto _cdad
+					goto _bgd
 				case 6:
-					goto _cdad
+					goto _bgd
 				case 7:
-					goto _cdad
+					goto _bgd
 				case 8:
-					goto _dac
+					goto _bdc
 				case 40:
-					goto _eaef
+					goto _ccb
 				case 9:
-					goto _cdad
+					goto _bgd
 				case 41:
-					goto _eaef
+					goto _ccb
 				case 10:
-					goto _dac
+					goto _bdc
 				case 42:
-					goto _eaef
+					goto _ccb
 				case 11:
-					goto _cdad
+					goto _bgd
 				case 43:
-					goto _eaef
+					goto _ccb
 				case 44:
-					goto _eaef
+					goto _ccb
 				case 45:
-					goto _eaef
+					goto _ccb
 				case 12:
-					goto _ege
+					goto _ebcb
 				case 46:
-					goto _acad
+					goto _bdf
 				case 13:
-					goto _ada
+					goto _eede
 				case 14:
-					goto _dac
+					goto _bdc
 				case 15:
-					goto _dac
+					goto _bdc
 				case 16:
-					goto _ada
+					goto _eede
 				case 47:
-					goto _gde
+					goto _cfg
 				case 17:
-					goto _dbc
+					goto _bafg
 				case 48:
-					goto _fda
+					goto _debe
 				case 18:
-					goto _gbdfea
+					goto _aff
 				case 19:
-					goto _gbdfea
+					goto _aff
 				case 20:
-					goto _dac
+					goto _bdc
 				case 49:
-					goto _gafc
+					goto _geg
 				case 50:
-					goto _fffd
+					goto _dfa
 				case 21:
-					goto _dac
+					goto _bdc
 				case 22:
-					goto _dac
+					goto _bdc
 				case 23:
-					goto _dac
+					goto _bdc
 				case 24:
-					goto _dac
+					goto _bdc
 				case 25:
-					goto _dac
+					goto _bdc
 				case 51:
-					goto _fffd
+					goto _dfa
 				case 26:
-					goto _gfd
+					goto _ggd
 				case 52:
-					goto _fffd
+					goto _dfa
 				case 53:
-					goto _fffd
+					goto _dfa
 				case 54:
-					goto _gfc
+					goto _gcb
 				case 55:
-					goto _gafc
+					goto _geg
 				case 56:
-					goto _gafc
+					goto _geg
 				case 57:
-					goto _gafc
+					goto _geg
 				case 27:
-					goto _agc
+					goto _bbe
 				case 28:
-					goto _agc
+					goto _bbe
 				case 29:
-					goto _agc
+					goto _bbe
 				case 30:
-					goto _agc
+					goto _bbe
 				case 31:
-					goto _agc
+					goto _bbe
 				case 58:
-					goto _gafc
+					goto _geg
 				case 32:
-					goto _dac
+					goto _bdc
 				case 59:
-					goto _dac
+					goto _bdc
 				case 33:
-					goto _agc
+					goto _bbe
 				case 60:
-					goto _gafc
+					goto _geg
 				case 61:
-					goto _gde
+					goto _cfg
 				case 62:
-					goto _gafc
+					goto _geg
 				}
 			}
 		}
-		if _acb > 0 {
-			copy(_bec[0:], _bec[_acb:])
+		if _bgf > 0 {
+			copy(_eeaa[0:], _eeaa[_bgf:])
 		}
 	}
-	_ = _ccged
-	if _dcg == _aga {
-		_da.Log.Debug("\u0066o\u0072m\u0061\u0074\u0020\u0070\u0061r\u0073\u0065 \u0065\u0072\u0072\u006f\u0072")
+	_ = _ead
+	if _bge == _aee {
+		_a.Log.Debug("\u0066o\u0072m\u0061\u0074\u0020\u0070\u0061r\u0073\u0065 \u0065\u0072\u0072\u006f\u0072")
 	}
+}
+func _gebe(_gda int64) int64 {
+	if _gda < 0 {
+		return -_gda
+	}
+	return _gda
+}
+
+// Number is used to format a number with a format string.  If the format
+// string is empty, then General number formatting is used which attempts to mimic
+// Excel's general formatting.
+func Number(v float64, f string) string {
+	if f == "" || f == "\u0047e\u006e\u0065\u0072\u0061\u006c" || f == "\u0040" {
+		return NumberGeneric(v)
+	}
+	_gd := Parse(f)
+	if len(_gd) == 1 {
+		return _efg(v, _gd[0], false)
+	} else if len(_gd) > 1 && v < 0 {
+		return _efg(v, _gd[1], true)
+	} else if len(_gd) > 2 && v == 0 {
+		return _efg(v, _gd[2], false)
+	}
+	return _efg(v, _gd[0], false)
+}
+
+const _ca = "\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u004c\u0069\u0074\u0065\u0072a\u006c\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0044\u0069\u0067\u0069\u0074\u0046\u006d\u0074\u0054y\u0070\u0065\u0044i\u0067\u0069\u0074\u004f\u0070\u0074\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0043o\u006d\u006d\u0061\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0044\u0065\u0063\u0069\u006da\u006c\u0046\u006d\u0074\u0054\u0079\u0070\u0065Pe\u0072\u0063e\u006e\u0074\u0046\u006d\u0074\u0054\u0079\u0070e\u0044\u006f\u006c\u006c\u0061\u0072\u0046\u006d\u0074Ty\u0070\u0065\u0044i\u0067\u0069\u0074\u004f\u0070\u0074\u0054\u0068\u006f\u0075\u0073\u0061n\u0064\u0073\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0055n\u0064\u0065\u0072\u0073c\u006f\u0072\u0065\u0046\u006d\u0074T\u0079\u0070\u0065\u0044\u0061\u0074\u0065\u0046\u006d\u0074\u0054y\u0070e\u0054\u0069\u006d\u0065\u0046\u006d\u0074\u0054\u0079\u0070\u0065\u0046\u0072\u0061\u0063t\u0069\u006f\u006e\u0046\u006dt\u0054\u0079\u0070\u0065\u0054e\u0078\u0074"
+
+// AddToken adds a format token to the format.
+func (_b *Format) AddToken(t FmtType, l []byte) {
+	if _b._dc {
+		_b._dc = false
+		return
+	}
+	switch t {
+	case FmtTypeDecimal:
+		_b._cce = true
+	case FmtTypeUnderscore:
+		_b._dc = true
+	case FmtTypeText:
+		_b.Whole = append(_b.Whole, Token{Type: t})
+	case FmtTypeDate, FmtTypeTime:
+		_b.Whole = append(_b.Whole, Token{Type: t, DateTime: string(l)})
+	case FmtTypePercent:
+		_b._fb = true
+		t = FmtTypeLiteral
+		l = []byte{'%'}
+		fallthrough
+	case FmtTypeDigitOpt:
+		fallthrough
+	case FmtTypeLiteral, FmtTypeDigit, FmtTypeDollar, FmtTypeComma:
+		if l == nil {
+			l = []byte{0}
+		}
+		for _, _edc := range l {
+			if _b.IsExponential {
+				_b.Exponent = append(_b.Exponent, Token{Type: t, Literal: _edc})
+			} else if !_b._cce {
+				_b.Whole = append(_b.Whole, Token{Type: t, Literal: _edc})
+			} else {
+				_b.Fractional = append(_b.Fractional, Token{Type: t, Literal: _edc})
+			}
+		}
+	case FmtTypeDigitOptThousands:
+		_b._cdf = true
+	case FmtTypeFraction:
+		_gg := _cd.Split(string(l), "\u002f")
+		if len(_gg) == 2 {
+			_b._de = true
+			_b._fd, _ = _fg.ParseInt(_gg[1], 10, 64)
+			for _, _aa := range _gg[1] {
+				if _aa == '?' || _aa == '0' {
+					_b._fe++
+				}
+			}
+		}
+	default:
+		_a.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0070\u0068\u0020\u0074y\u0070\u0065\u0020\u0069\u006e\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0076", t)
+	}
+}
+func (_eg FmtType) String() string {
+	if _eg >= FmtType(len(_ed)-1) {
+		return _e.Sprintf("F\u006d\u0074\u0054\u0079\u0070\u0065\u0028\u0025\u0064\u0029", _eg)
+	}
+	return _ca[_ed[_eg]:_ed[_eg+1]]
+}
+func _db(_cgf int64, _aag Format) []byte {
+	if !_aag.IsExponential || len(_aag.Exponent) == 0 {
+		return nil
+	}
+	_geeg := _fg.AppendInt(nil, _gebe(_cgf), 10)
+	_dga := make([]byte, 0, len(_geeg)+2)
+	_dga = append(_dga, 'E')
+	if _cgf >= 0 {
+		_dga = append(_dga, '+')
+	} else {
+		_dga = append(_dga, '-')
+		_cgf *= -1
+	}
+	_cef := 0
+_bgc:
+	for _baa := len(_aag.Exponent) - 1; _baa >= 0; _baa-- {
+		_be := len(_geeg) - 1 - _cef
+		_cdd := _aag.Exponent[_baa]
+		switch _cdd.Type {
+		case FmtTypeDigit:
+			if _be >= 0 {
+				_dga = append(_dga, _geeg[_be])
+				_cef++
+			} else {
+				_dga = append(_dga, '0')
+			}
+		case FmtTypeDigitOpt:
+			if _be >= 0 {
+				_dga = append(_dga, _geeg[_be])
+				_cef++
+			} else {
+				for _dff := _baa; _dff >= 0; _dff-- {
+					_bfd := _aag.Exponent[_dff]
+					if _bfd.Type == FmtTypeLiteral {
+						_dga = append(_dga, _bfd.Literal)
+					}
+				}
+				break _bgc
+			}
+		case FmtTypeLiteral:
+			_dga = append(_dga, _cdd.Literal)
+		default:
+			_a.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020\u0065\u0078p\u0020\u0025\u0076", _cdd)
+		}
+	}
+	if _cef < len(_geeg) {
+		_dga = append(_dga, _geeg[len(_geeg)-_cef-1:_cef-1]...)
+	}
+	_aae(_dga[2:])
+	return _dga
+}
+
+const _gdac int = 34
+
+// Format is a parsed number format.
+type Format struct {
+	Whole         []Token
+	Fractional    []Token
+	Exponent      []Token
+	IsExponential bool
+	_de           bool
+	_fb           bool
+	_fff          bool
+	_cdf          bool
+	_dc           bool
+	_cce          bool
+	_fd           int64
+	_fe           int
 }
 
 // NumberGeneric formats the number with the generic format which attemps to
 // mimic Excel's general formatting.
 func NumberGeneric(v float64) string {
-	if _ca.Abs(v) >= _bb || _ca.Abs(v) <= _ee && v != 0 {
-		return _cga(v)
+	if _d.Abs(v) >= _cc || _d.Abs(v) <= _ff && v != 0 {
+		return _ec(v)
 	}
-	_bfc := make([]byte, 0, 15)
-	_bfc = _f.AppendFloat(_bfc, v, 'f', -1, 64)
-	if len(_bfc) > 11 {
-		_cfd := _bfc[11] - '0'
-		if _cfd >= 5 && _cfd <= 9 {
-			_bfc[10]++
-			_bfc = _bfc[0:11]
-			_bfc = _acf(_bfc)
+	_fcd := make([]byte, 0, 15)
+	_fcd = _fg.AppendFloat(_fcd, v, 'f', -1, 64)
+	if len(_fcd) > 11 {
+		_bcc := _fcd[11] - '0'
+		if _bcc >= 5 && _bcc <= 9 {
+			_fcd[10]++
+			_fcd = _fcd[0:11]
+			_fcd = _cb(_fcd)
 		}
-		_bfc = _bfc[0:11]
-	} else if len(_bfc) == 11 {
-		if _bfc[len(_bfc)-1] == '9' {
-			_bfc[len(_bfc)-1]++
-			_bfc = _acf(_bfc)
+		_fcd = _fcd[0:11]
+	} else if len(_fcd) == 11 {
+		if _fcd[len(_fcd)-1] == '9' {
+			_fcd[len(_fcd)-1]++
+			_fcd = _cb(_fcd)
 		}
 	}
-	_bfc = _ebd(_bfc)
-	return string(_bfc)
+	_fcd = _cea(_fcd)
+	return string(_fcd)
 }
-func _dfd(_ceec _bg.Time, _gdf string) []byte {
-	_ece := []byte{}
-	_ecb := 0
-	for _fbb := 0; _fbb < len(_gdf); _fbb++ {
-		var _dfe string
-		if _gdf[_fbb] == '/' {
-			_dfe = string(_gdf[_ecb:_fbb])
-			_ecb = _fbb + 1
-		} else if _fbb == len(_gdf)-1 {
-			_dfe = string(_gdf[_ecb : _fbb+1])
-		} else {
-			continue
+func IsNumber(data string) (_dade bool) {
+	_fee, _dgg, _gdd := 0, 0, len(data)
+	_eeg := len(data)
+	_cbc, _eee, _faae := 0, 0, 0
+	_ = _eee
+	_ = _faae
+	_ = _cbc
+	{
+		_fee = _dcb
+		_cbc = 0
+		_eee = 0
+		_faae = 0
+	}
+	{
+		if _dgg == _gdd {
+			goto _aec
 		}
-		switch _dfe {
-		case "\u0079\u0079":
-			_ece = _ceec.AppendFormat(_ece, "\u0030\u0036")
-		case "\u0079\u0079\u0079\u0079":
-			_ece = _ceec.AppendFormat(_ece, "\u0032\u0030\u0030\u0036")
-		case "\u006d":
-			_ece = _ceec.AppendFormat(_ece, "\u0031")
-		case "\u006d\u006d":
-			_ece = _ceec.AppendFormat(_ece, "\u0030\u0031")
-		case "\u006d\u006d\u006d":
-			_ece = _ceec.AppendFormat(_ece, "\u004a\u0061\u006e")
-		case "\u006d\u006d\u006d\u006d":
-			_ece = _ceec.AppendFormat(_ece, "\u004aa\u006e\u0075\u0061\u0072\u0079")
-		case "\u006d\u006d\u006dm\u006d":
-			switch _ceec.Month() {
-			case _bg.January, _bg.July, _bg.June:
-				_ece = append(_ece, 'J')
-			case _bg.February:
-				_ece = append(_ece, 'M')
-			case _bg.March, _bg.May:
-				_ece = append(_ece, 'M')
-			case _bg.April, _bg.August:
-				_ece = append(_ece, 'A')
-			case _bg.September:
-				_ece = append(_ece, 'S')
-			case _bg.October:
-				_ece = append(_ece, 'O')
-			case _bg.November:
-				_ece = append(_ece, 'N')
-			case _bg.December:
-				_ece = append(_ece, 'D')
+		switch _fee {
+		case 0:
+			goto _efb
+		case 1:
+			goto _dggg
+		case 2:
+			goto _gge
+		case 3:
+			goto _dcd
+		case 4:
+			goto _ddd
+		case 5:
+			goto _gcf
+		case 6:
+			goto _cga
+		case 7:
+			goto _cac
+		}
+		goto _cedd
+	_cabc:
+		_eee = _dgg
+		_dgg--
+		{
+			_dade = false
+		}
+		goto _egc
+	_adgf:
+		_eee = _dgg
+		_dgg--
+		{
+			_dade = _eee == len(data)
+		}
+		goto _egc
+	_cggb:
+		_eee = _dgg
+		_dgg--
+		{
+			_dade = _eee == len(data)
+		}
+		goto _egc
+	_efgc:
+		switch _faae {
+		case 2:
+			{
+				_dgg = (_eee) - 1
+				_dade = _eee == len(data)
 			}
-		case "\u0064":
-			_ece = _ceec.AppendFormat(_ece, "\u0032")
-		case "\u0064\u0064":
-			_ece = _ceec.AppendFormat(_ece, "\u0030\u0032")
-		case "\u0064\u0064\u0064":
-			_ece = _ceec.AppendFormat(_ece, "\u004d\u006f\u006e")
-		case "\u0064\u0064\u0064\u0064":
-			_ece = _ceec.AppendFormat(_ece, "\u004d\u006f\u006e\u0064\u0061\u0079")
-		default:
-			_da.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u006d\u0061t\u0020\u0025\u0073", _dfe)
+		case 3:
+			{
+				_dgg = (_eee) - 1
+				_dade = false
+			}
 		}
-		if _gdf[_fbb] == '/' {
-			_ece = append(_ece, '/')
+		goto _egc
+	_egc:
+		_cbc = 0
+		if _dgg++; _dgg == _gdd {
+			goto _dbb
+		}
+	_efb:
+		_cbc = _dgg
+		switch data[_dgg] {
+		case 43:
+			goto _febd
+		case 45:
+			goto _febd
+		}
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _cbb
+		}
+		goto _aba
+	_aba:
+		if _dgg++; _dgg == _gdd {
+			goto _gfa
+		}
+	_dggg:
+		goto _aba
+	_febd:
+		if _dgg++; _dgg == _gdd {
+			goto _bfdc
+		}
+	_gge:
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _cbb
+		}
+		goto _aba
+	_cbb:
+		if _dgg++; _dgg == _gdd {
+			goto _abag
+		}
+	_dcd:
+		if data[_dgg] == 46 {
+			goto _gdf
+		}
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _cbb
+		}
+		goto _aba
+	_gdf:
+		if _dgg++; _dgg == _gdd {
+			goto _fcc
+		}
+	_ddd:
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _gcdc
+		}
+		goto _aba
+	_gcdc:
+		if _dgg++; _dgg == _gdd {
+			goto _afd
+		}
+	_gcf:
+		if data[_dgg] == 69 {
+			goto _gaff
+		}
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _gcdc
+		}
+		goto _aba
+	_gaff:
+		if _dgg++; _dgg == _gdd {
+			goto _gad
+		}
+	_cga:
+		switch data[_dgg] {
+		case 43:
+			goto _ced
+		case 45:
+			goto _ced
+		}
+		goto _aba
+	_ced:
+		_eee = _dgg + 1
+		_faae = 3
+		goto _deg
+	_bag:
+		_eee = _dgg + 1
+		_faae = 2
+		goto _deg
+	_deg:
+		if _dgg++; _dgg == _gdd {
+			goto _cdc
+		}
+	_cac:
+		if 48 <= data[_dgg] && data[_dgg] <= 57 {
+			goto _bag
+		}
+		goto _aba
+	_cedd:
+	_dbb:
+		_fee = 0
+		goto _aec
+	_gfa:
+		_fee = 1
+		goto _aec
+	_bfdc:
+		_fee = 2
+		goto _aec
+	_abag:
+		_fee = 3
+		goto _aec
+	_fcc:
+		_fee = 4
+		goto _aec
+	_afd:
+		_fee = 5
+		goto _aec
+	_gad:
+		_fee = 6
+		goto _aec
+	_cdc:
+		_fee = 7
+		goto _aec
+	_aec:
+		{
+		}
+		if _dgg == _eeg {
+			switch _fee {
+			case 1:
+				goto _cabc
+			case 2:
+				goto _cabc
+			case 3:
+				goto _adgf
+			case 4:
+				goto _cabc
+			case 5:
+				goto _cggb
+			case 6:
+				goto _cabc
+			case 7:
+				goto _efgc
+			}
 		}
 	}
-	return _ece
+	if _fee == _aee {
+		return false
+	}
+	return
 }
 
-const _ee = 1e-10
+var _ed = [...]uint8{0, 14, 26, 41, 53, 67, 81, 94, 118, 135, 146, 157, 172, 183}
 
-func _eb(_gea, _gbff float64, _dag Format) []byte {
-	if len(_dag.Whole) == 0 {
+const _ff = 1e-10
+const _eea int = 0
+
+func (_ebef *Lexer) nextFmt() { _ebef._dddd = append(_ebef._dddd, _ebef._gfab); _ebef._gfab = Format{} }
+func _df(_bgg, _ee float64, _gea Format) []byte {
+	if len(_gea.Whole) == 0 {
 		return nil
 	}
-	_aec := _bg.Date(1899, 12, 30, 0, 0, 0, 0, _bg.UTC)
-	_edc := _aec.Add(_bg.Duration(_gbff * float64(24*_bg.Hour)))
-	_edc = _agcd(_edc)
-	_gbd := _f.AppendFloat(nil, _gea, 'f', -1, 64)
-	_cdba := make([]byte, 0, len(_gbd))
-	_cda := 0
-	_aed := 1
-_cc:
-	for _bcb := len(_dag.Whole) - 1; _bcb >= 0; _bcb-- {
-		_df := len(_gbd) - 1 - _cda
-		_baa := _dag.Whole[_bcb]
-		switch _baa.Type {
+	_geb := _fc.Date(1899, 12, 30, 0, 0, 0, 0, _fc.UTC)
+	_gee := _geb.Add(_fc.Duration(_ee * float64(24*_fc.Hour)))
+	_gee = _cfec(_gee)
+	_faa := _fg.AppendFloat(nil, _bgg, 'f', -1, 64)
+	_ag := make([]byte, 0, len(_faa))
+	_ccg := 0
+	_fcg := 1
+_deb:
+	for _dfd := len(_gea.Whole) - 1; _dfd >= 0; _dfd-- {
+		_ea := len(_faa) - 1 - _ccg
+		_bf := _gea.Whole[_dfd]
+		switch _bf.Type {
 		case FmtTypeDigit:
-			if _df >= 0 {
-				_cdba = append(_cdba, _gbd[_df])
-				_cda++
-				_aed = _bcb
+			if _ea >= 0 {
+				_ag = append(_ag, _faa[_ea])
+				_ccg++
+				_fcg = _dfd
 			} else {
-				_cdba = append(_cdba, '0')
+				_ag = append(_ag, '0')
 			}
 		case FmtTypeDigitOpt:
-			if _df >= 0 {
-				_cdba = append(_cdba, _gbd[_df])
-				_cda++
-				_aed = _bcb
+			if _ea >= 0 {
+				_ag = append(_ag, _faa[_ea])
+				_ccg++
+				_fcg = _dfd
 			} else {
-				for _bbf := _bcb; _bbf >= 0; _bbf-- {
-					_ga := _dag.Whole[_bbf]
-					if _ga.Type == FmtTypeLiteral {
-						_cdba = append(_cdba, _ga.Literal)
+				for _eaf := _dfd; _eaf >= 0; _eaf-- {
+					_dg := _gea.Whole[_eaf]
+					if _dg.Type == FmtTypeLiteral {
+						_ag = append(_ag, _dg.Literal)
 					}
 				}
-				break _cc
+				break _deb
 			}
 		case FmtTypeDollar:
-			for _bag := _cda; _bag < len(_gbd); _bag++ {
-				_cdba = append(_cdba, _gbd[len(_gbd)-1-_bag])
-				_cda++
+			for _eafd := _ccg; _eafd < len(_faa); _eafd++ {
+				_ag = append(_ag, _faa[len(_faa)-1-_eafd])
+				_ccg++
 			}
-			_cdba = append(_cdba, '$')
+			_ag = append(_ag, '$')
 		case FmtTypeComma:
-			if !_dag._bd {
-				_cdba = append(_cdba, ',')
+			if !_gea._cdf {
+				_ag = append(_ag, ',')
 			}
 		case FmtTypeLiteral:
-			_cdba = append(_cdba, _baa.Literal)
+			_ag = append(_ag, _bf.Literal)
 		case FmtTypeDate:
-			_cdba = append(_cdba, _geg(_dfd(_edc, _baa.DateTime))...)
+			_ag = append(_ag, _aae(_cgg(_gee, _bf.DateTime))...)
 		case FmtTypeTime:
-			_cdba = append(_cdba, _geg(_eeda(_edc, _gbff, _baa.DateTime))...)
+			_ag = append(_ag, _aae(_fffd(_gee, _ee, _bf.DateTime))...)
 		default:
-			_da.Log.Debug("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0074\u0079\u0070e\u0020i\u006e\u0020\u0077\u0068\u006f\u006c\u0065 \u0025\u0076", _baa)
+			_a.Log.Debug("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0074\u0079\u0070e\u0020i\u006e\u0020\u0077\u0068\u006f\u006c\u0065 \u0025\u0076", _bf)
 		}
 	}
-	_ffb := _geg(_cdba)
-	if _cda < len(_gbd) && (_cda != 0 || _dag._g) {
-		_gbdc := len(_gbd) - _cda
-		_dae := make([]byte, len(_ffb)+_gbdc)
-		copy(_dae, _ffb[0:_aed])
-		copy(_dae[_aed:], _gbd[0:])
-		copy(_dae[_aed+_gbdc:], _ffb[_aed:])
-		_ffb = _dae
+	_abda := _aae(_ag)
+	if _ccg < len(_faa) && (_ccg != 0 || _gea._cce) {
+		_ccd := len(_faa) - _ccg
+		_bc := make([]byte, len(_abda)+_ccd)
+		copy(_bc, _abda[0:_fcg])
+		copy(_bc[_fcg:], _faa[0:])
+		copy(_bc[_fcg+_ccd:], _abda[_fcg:])
+		_abda = _bc
 	}
-	if _dag._bd {
-		_fcg := _bc.Buffer{}
-		_abb := 0
-		for _gbe := len(_ffb) - 1; _gbe >= 0; _gbe-- {
-			if !(_ffb[_gbe] >= '0' && _ffb[_gbe] <= '9') {
-				_abb++
+	if _gea._cdf {
+		_ebc := _g.Buffer{}
+		_ga := 0
+		for _adg := len(_abda) - 1; _adg >= 0; _adg-- {
+			if !(_abda[_adg] >= '0' && _abda[_adg] <= '9') {
+				_ga++
 			} else {
 				break
 			}
 		}
-		for _bcc := 0; _bcc < len(_ffb); _bcc++ {
-			_gbdf := (len(_ffb) - _bcc - _abb)
-			if _gbdf%3 == 0 && _gbdf != 0 && _bcc != 0 {
-				_fcg.WriteByte(',')
+		for _gac := 0; _gac < len(_abda); _gac++ {
+			_gbg := (len(_abda) - _gac - _ga)
+			if _gbg%3 == 0 && _gbg != 0 && _gac != 0 {
+				_ebc.WriteByte(',')
 			}
-			_fcg.WriteByte(_ffb[_bcc])
+			_ebc.WriteByte(_abda[_gac])
 		}
-		_ffb = _fcg.Bytes()
+		_abda = _ebc.Bytes()
 	}
-	return _ffb
+	return _abda
 }
-func _geg(_eg []byte) []byte {
-	for _ba := 0; _ba < len(_eg)/2; _ba++ {
-		_bbb := len(_eg) - 1 - _ba
-		_eg[_ba], _eg[_bbb] = _eg[_bbb], _eg[_ba]
-	}
-	return _eg
+func _cfec(_ffdc _fc.Time) _fc.Time {
+	_ffdc = _ffdc.UTC()
+	return _fc.Date(_ffdc.Year(), _ffdc.Month(), _ffdc.Day(), _ffdc.Hour(), _ffdc.Minute(), _ffdc.Second(), _ffdc.Nanosecond(), _fc.Local)
 }
-func (_aca *Lexer) nextFmt() { _aca._aaa = append(_aca._aaa, _aca._ag); _aca._ag = Format{} }
+func Parse(s string) []Format {
+	_geaa := Lexer{}
+	_geaa.Lex(_cd.NewReader(s))
+	_geaa._dddd = append(_geaa._dddd, _geaa._gfab)
+	return _geaa._dddd
+}
+
+const _daa int = -1
+const _cc = 1e11
+
+// FmtType is the type of a format token.
+//
+//go:generate stringer -type=FmtType
+type FmtType byte
+
+const _dcb int = 0
 
 // String returns the string formatted according to the type.  In format strings
 // this is the fourth item, where '@' is used as a placeholder for text.
 func String(v string, f string) string {
-	_cd := Parse(f)
-	var _de Format
-	if len(_cd) == 1 {
-		_de = _cd[0]
-	} else if len(_cd) == 4 {
-		_de = _cd[3]
+	_ba := Parse(f)
+	var _ef Format
+	if len(_ba) == 1 {
+		_ef = _ba[0]
+	} else if len(_ba) == 4 {
+		_ef = _ba[3]
 	}
-	_ge := false
-	for _, _dab := range _de.Whole {
-		if _dab.Type == FmtTypeText {
-			_ge = true
+	_baf := false
+	for _, _abd := range _ef.Whole {
+		if _abd.Type == FmtTypeText {
+			_baf = true
 		}
 	}
-	if !_ge {
+	if !_baf {
 		return v
 	}
-	_adb := _bc.Buffer{}
-	for _, _gec := range _de.Whole {
-		switch _gec.Type {
+	_ae := _g.Buffer{}
+	for _, _abfe := range _ef.Whole {
+		switch _abfe.Type {
 		case FmtTypeLiteral:
-			_adb.WriteByte(_gec.Literal)
+			_ae.WriteByte(_abfe.Literal)
 		case FmtTypeText:
-			_adb.WriteString(v)
+			_ae.WriteString(v)
 		}
 	}
-	return _adb.String()
+	return _ae.String()
 }
 
-const _afabf int = 34
-
-func _cga(_bda float64) string {
-	_acd := _f.FormatFloat(_bda, 'E', -1, 64)
-	_ec := _f.FormatFloat(_bda, 'E', 5, 64)
-	if len(_acd) < len(_ec) {
-		return _f.FormatFloat(_bda, 'E', 2, 64)
+// Value formats a value as a number or string depending on  if it appears to be
+// a number or string.
+func Value(v string, f string) string {
+	if IsNumber(v) {
+		_gc, _ := _fg.ParseFloat(v, 64)
+		return Number(_gc, f)
 	}
-	return _ec
+	return String(v, f)
 }
+
+const _ebg int = 34
 
 // Token is a format token in the Excel format string.
 type Token struct {
@@ -2563,127 +2459,213 @@ type Token struct {
 	DateTime string
 }
 
-func _fag(_ed float64, _dc Format, _gf bool) string {
-	if _dc._fde {
-		return NumberGeneric(_ed)
+const _gafd int = 34
+
+func _bfa(_cab, _dada float64, _ade Format) []byte {
+	if len(_ade.Fractional) == 0 {
+		return nil
 	}
-	_af := make([]byte, 0, 20)
-	_cae := _ca.Signbit(_ed)
-	_dabd := _ca.Abs(_ed)
-	_afa := int64(0)
-	_ce := int64(0)
-	if _dc.IsExponential {
-		for _dabd >= 10 {
-			_ce++
-			_dabd /= 10
-		}
-		for _dabd < 1 {
-			_ce--
-			_dabd *= 10
-		}
-	} else if _dc._fd {
-		_dabd *= 100
-	} else if _dc._dd {
-		if _dc._db == 0 {
-			_cdb := _ca.Pow(10, float64(_dc._bba))
-			_ggd, _ea := 1.0, 1.0
-			_ = _ggd
-			for _bce := 1.0; _bce < _cdb; _bce++ {
-				_, _bbc := _ca.Modf(_dabd * float64(_bce))
-				if _bbc < _ea {
-					_ea = _bbc
-					_ggd = _bce
-					if _bbc == 0 {
-						break
-					}
-				}
+	_aaf := _fg.AppendFloat(nil, _cab, 'f', -1, 64)
+	if len(_aaf) > 2 {
+		_aaf = _aaf[2:]
+	} else {
+		_aaf = nil
+	}
+	_fbf := make([]byte, 0, len(_aaf))
+	_fbf = append(_fbf, '.')
+	_eab := 0
+_gebc:
+	for _dcg := 0; _dcg < len(_ade.Fractional); _dcg++ {
+		_cee := _dcg
+		_aef := _ade.Fractional[_dcg]
+		switch _aef.Type {
+		case FmtTypeDigit:
+			if _cee < len(_aaf) {
+				_fbf = append(_fbf, _aaf[_cee])
+				_eab++
+			} else {
+				_fbf = append(_fbf, '0')
 			}
-			_dc._db = int64(_ggd)
-		}
-		_afa = int64(_dabd*float64(_dc._db) + 0.5)
-		if len(_dc.Whole) > 0 && _afa > _dc._db {
-			_afa = int64(_dabd*float64(_dc._db)) % _dc._db
-			_dabd -= float64(_afa) / float64(_dc._db)
-		} else {
-			_dabd -= float64(_afa) / float64(_dc._db)
-			if _ca.Abs(_dabd) < 1 {
-				_fb := true
-				for _, _ggg := range _dc.Whole {
-					if _ggg.Type == FmtTypeDigitOpt {
-						continue
-					}
-					if _ggg.Type == FmtTypeLiteral && _ggg.Literal == ' ' {
-						continue
-					}
-					_fb = false
-				}
-				if _fb {
-					_dc.Whole = nil
-				}
+		case FmtTypeDigitOpt:
+			if _cee >= 0 {
+				_fbf = append(_fbf, _aaf[_cee])
+				_eab++
+			} else {
+				break _gebc
 			}
+		case FmtTypeLiteral:
+			_fbf = append(_fbf, _aef.Literal)
+		default:
+			_a.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070o\u0072\u0074\u0065\u0064\u0020\u0074\u0079\u0070\u0065\u0020\u0069\u006e\u0020f\u0072\u0061\u0063\u0074\u0069\u006f\u006ea\u006c\u0020\u0025\u0076", _aef)
 		}
 	}
-	_eed := 1
-	for _, _bac := range _dc.Fractional {
-		if _bac.Type == FmtTypeDigit || _bac.Type == FmtTypeDigitOpt {
-			_eed++
-		}
-	}
-	_dabd += 5 * _ca.Pow10(-_eed)
-	_ae, _bbad := _ca.Modf(_dabd)
-	_af = append(_af, _eb(_ae, _ed, _dc)...)
-	_af = append(_af, _adg(_bbad, _ed, _dc)...)
-	_af = append(_af, _bbd(_ce, _dc)...)
-	if _dc._dd {
-		_af = _f.AppendInt(_af, _afa, 10)
-		_af = append(_af, '/')
-		_af = _f.AppendInt(_af, _dc._db, 10)
-	}
-	if !_gf && _cae {
-		return "\u002d" + string(_af)
-	}
-	return string(_af)
+	return _fbf
 }
-func (_fg FmtType) String() string {
-	if _fg >= FmtType(len(_e)-1) {
-		return _b.Sprintf("F\u006d\u0074\u0054\u0079\u0070\u0065\u0028\u0025\u0064\u0029", _fg)
-	}
-	return _fc[_e[_fg]:_e[_fg+1]]
-}
-
-const _eee int = 0
-
-func _ebd(_bdfa []byte) []byte {
-	_cee := len(_bdfa)
-	_bbcf := false
-	_afab := false
-	for _bbaa := len(_bdfa) - 1; _bbaa >= 0; _bbaa-- {
-		if _bdfa[_bbaa] == '0' && !_afab && !_bbcf {
-			_cee = _bbaa
-		} else if _bdfa[_bbaa] == '.' {
-			_bbcf = true
-		} else {
-			_afab = true
-		}
-	}
-	if _bbcf && _afab {
-		if _bdfa[_cee-1] == '.' {
-			_cee--
-		}
-		return _bdfa[0:_cee]
-	}
-	return _bdfa
-}
-
-var _e = [...]uint8{0, 14, 26, 41, 53, 67, 81, 94, 118, 135, 146, 157, 172, 183}
-
-// FmtType is the type of a format token.
-//go:generate stringer -type=FmtType
-type FmtType byte
-
-const _bgc int = 34
 
 type Lexer struct {
-	_ag  Format
-	_aaa []Format
+	_gfab Format
+	_dddd []Format
+}
+
+func _cea(_eed []byte) []byte {
+	_aga := len(_eed)
+	_egg := false
+	_gaf := false
+	for _dfb := len(_eed) - 1; _dfb >= 0; _dfb-- {
+		if _eed[_dfb] == '0' && !_gaf && !_egg {
+			_aga = _dfb
+		} else if _eed[_dfb] == '.' {
+			_egg = true
+		} else {
+			_gaf = true
+		}
+	}
+	if _egg && _gaf {
+		if _eed[_aga-1] == '.' {
+			_aga--
+		}
+		return _eed[0:_aga]
+	}
+	return _eed
+}
+
+const _aee int = -1
+
+func _fffd(_fgg _fc.Time, _ggg float64, _ggb string) []byte {
+	_ccf := []byte{}
+	_eaa := 0
+	for _fbb := 0; _fbb < len(_ggb); _fbb++ {
+		var _bef string
+		if _ggb[_fbb] == ':' {
+			_bef = string(_ggb[_eaa:_fbb])
+			_eaa = _fbb + 1
+		} else if _fbb == len(_ggb)-1 {
+			_bef = string(_ggb[_eaa : _fbb+1])
+		} else {
+			continue
+		}
+		switch _bef {
+		case "\u0064":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0032")
+		case "\u0068":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0033")
+		case "\u0068\u0068":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0031\u0035")
+		case "\u006d":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0034")
+		case "\u006d\u006d":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0030\u0034")
+		case "\u0073":
+			_ccf = _fgg.Round(_fc.Second).AppendFormat(_ccf, "\u0035")
+		case "\u0073\u002e\u0030":
+			_ccf = _fgg.Round(_fc.Second/10).AppendFormat(_ccf, "\u0035\u002e\u0030")
+		case "\u0073\u002e\u0030\u0030":
+			_ccf = _fgg.Round(_fc.Second/100).AppendFormat(_ccf, "\u0035\u002e\u0030\u0030")
+		case "\u0073\u002e\u00300\u0030":
+			_ccf = _fgg.Round(_fc.Second/1000).AppendFormat(_ccf, "\u0035\u002e\u00300\u0030")
+		case "\u0073\u0073":
+			_ccf = _fgg.Round(_fc.Second).AppendFormat(_ccf, "\u0030\u0035")
+		case "\u0073\u0073\u002e\u0030":
+			_ccf = _fgg.Round(_fc.Second/10).AppendFormat(_ccf, "\u0030\u0035\u002e\u0030")
+		case "\u0073\u0073\u002e0\u0030":
+			_ccf = _fgg.Round(_fc.Second/100).AppendFormat(_ccf, "\u0030\u0035\u002e0\u0030")
+		case "\u0073\u0073\u002e\u0030\u0030\u0030":
+			_ccf = _fgg.Round(_fc.Second/1000).AppendFormat(_ccf, "\u0030\u0035\u002e\u0030\u0030\u0030")
+		case "\u0041\u004d\u002fP\u004d":
+			_ccf = _fgg.AppendFormat(_ccf, "\u0050\u004d")
+		case "\u005b\u0068\u005d":
+			_ccf = _fg.AppendInt(_ccf, int64(_ggg*24), 10)
+		case "\u005b\u006d\u005d":
+			_ccf = _fg.AppendInt(_ccf, int64(_ggg*24*60), 10)
+		case "\u005b\u0073\u005d":
+			_ccf = _fg.AppendInt(_ccf, int64(_ggg*24*60*60), 10)
+		case "":
+		default:
+			_a.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0069\u006d\u0065\u0020\u0066\u006f\u0072\u006d\u0061t\u0020\u0025\u0073", _bef)
+		}
+		if _ggb[_fbb] == ':' {
+			_ccf = append(_ccf, ':')
+		}
+	}
+	return _ccf
+}
+func _ec(_fce float64) string {
+	_gbgf := _fg.FormatFloat(_fce, 'E', -1, 64)
+	_bfe := _fg.FormatFloat(_fce, 'E', 5, 64)
+	if len(_gbgf) < len(_bfe) {
+		return _fg.FormatFloat(_fce, 'E', 2, 64)
+	}
+	return _bfe
+}
+
+const _bbd int = 0
+
+func _cgg(_fcgc _fc.Time, _dbf string) []byte {
+	_bfee := []byte{}
+	_bb := 0
+	for _cf := 0; _cf < len(_dbf); _cf++ {
+		var _aea string
+		if _dbf[_cf] == '/' {
+			_aea = string(_dbf[_bb:_cf])
+			_bb = _cf + 1
+		} else if _cf == len(_dbf)-1 {
+			_aea = string(_dbf[_bb : _cf+1])
+		} else {
+			continue
+		}
+		switch _aea {
+		case "\u0079\u0079":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0030\u0036")
+		case "\u0079\u0079\u0079\u0079":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0032\u0030\u0030\u0036")
+		case "\u006d":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0031")
+		case "\u006d\u006d":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0030\u0031")
+		case "\u006d\u006d\u006d":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u004a\u0061\u006e")
+		case "\u006d\u006d\u006d\u006d":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u004aa\u006e\u0075\u0061\u0072\u0079")
+		case "\u006d\u006d\u006dm\u006d":
+			switch _fcgc.Month() {
+			case _fc.January, _fc.July, _fc.June:
+				_bfee = append(_bfee, 'J')
+			case _fc.February:
+				_bfee = append(_bfee, 'M')
+			case _fc.March, _fc.May:
+				_bfee = append(_bfee, 'M')
+			case _fc.April, _fc.August:
+				_bfee = append(_bfee, 'A')
+			case _fc.September:
+				_bfee = append(_bfee, 'S')
+			case _fc.October:
+				_bfee = append(_bfee, 'O')
+			case _fc.November:
+				_bfee = append(_bfee, 'N')
+			case _fc.December:
+				_bfee = append(_bfee, 'D')
+			}
+		case "\u0064":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0032")
+		case "\u0064\u0064":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u0030\u0032")
+		case "\u0064\u0064\u0064":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u004d\u006f\u006e")
+		case "\u0064\u0064\u0064\u0064":
+			_bfee = _fcgc.AppendFormat(_bfee, "\u004d\u006f\u006e\u0064\u0061\u0079")
+		default:
+			_a.Log.Debug("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0064\u0061\u0074\u0065\u0020\u0066\u006f\u0072\u006d\u0061t\u0020\u0025\u0073", _aea)
+		}
+		if _dbf[_cf] == '/' {
+			_bfee = append(_bfee, '/')
+		}
+	}
+	return _bfee
+}
+func _aae(_abe []byte) []byte {
+	for _ge := 0; _ge < len(_abe)/2; _ge++ {
+		_feb := len(_abe) - 1 - _ge
+		_abe[_ge], _abe[_feb] = _abe[_feb], _abe[_ge]
+	}
+	return _abe
 }

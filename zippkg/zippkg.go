@@ -1,233 +1,67 @@
 package zippkg
 
 import (
-	_d "archive/zip"
-	_f "bytes"
-	_gg "encoding/xml"
-	_e "fmt"
+	_a "archive/zip"
+	_g "bytes"
+	_ef "encoding/xml"
+	_fb "fmt"
 	_c "io"
-	_eg "path"
-	_b "sort"
-	_a "strings"
-	_da "time"
+	_fa "path"
+	_df "path/filepath"
+	_d "sort"
+	_ac "strings"
+	_f "time"
 
-	_bg "bitbucket.org/shenghui0779/gooffice"
-	_ff "bitbucket.org/shenghui0779/gooffice/algo"
-	_cg "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_cb "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_dfd "bitbucket.org/shenghui0779/gooffice"
+	_dd "bitbucket.org/shenghui0779/gooffice/algo"
+	_ad "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_ae "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
 )
-
-type Target struct {
-	Path  string
-	Typ   string
-	Ifc   interface{}
-	Index uint32
-}
-
-// RelationsPathFor returns the relations path for a given filename.
-func RelationsPathFor(path string) string {
-	_aae := _a.Split(path, "\u002f")
-	_ge := _a.Join(_aae[0:len(_aae)-1], "\u002f")
-	_ab := _aae[len(_aae)-1]
-	_ge += "\u002f_\u0072\u0065\u006c\u0073\u002f"
-	_ab += "\u002e\u0072\u0065l\u0073"
-	return _ge + _ab
-}
 
 // AddTarget allows documents to register decode targets. Path is a path that
 // will be found in the zip file and ifc is an XML element that the file will be
 // unmarshaled to.  filePath is the absolute path to the target, ifc is the
 // object to decode into, sourceFileType is the type of file that the reference
 // was discovered in, and index is the index of the source file type.
-func (_gf *DecodeMap) AddTarget(filePath string, ifc interface{}, sourceFileType string, idx uint32) bool {
-	if _gf._cgf == nil {
-		_gf._cgf = make(map[string]Target)
-		_gf._bf = make(map[*_cb.Relationships]string)
-		_gf._gd = make(map[string]struct{})
-		_gf._fg = make(map[string]int)
+func (_ab *DecodeMap) AddTarget(filePath string, ifc interface{}, sourceFileType string, idx uint32) bool {
+	if _ab._eba == nil {
+		_ab._eba = make(map[string]Target)
+		_ab._dfdc = make(map[*_ae.Relationships]string)
+		_ab._ca = make(map[string]struct{})
+		_ab._cb = make(map[string]int)
 	}
-	_ba := _eg.Clean(filePath)
-	if _, _ef := _gf._gd[_ba]; _ef {
+	if _fa.IsAbs(filePath) {
+		filePath = _ac.TrimPrefix(filePath, "\u002f")
+	}
+	_cc := _fa.Clean(filePath)
+	if _, _af := _ab._ca[_cc]; _af {
 		return false
 	}
-	_gf._gd[_ba] = struct{}{}
-	_gf._cgf[_ba] = Target{Path: filePath, Typ: sourceFileType, Ifc: ifc, Index: idx}
+	_ab._ca[_cc] = struct{}{}
+	_ab._eba[_cc] = Target{Path: _cc, Typ: sourceFileType, Ifc: ifc, Index: idx}
 	return true
 }
-
-// Decode loops decoding targets registered with AddTarget and calling th
-func (_bff *DecodeMap) Decode(files []*_d.File) error {
-	_dcb := 1
-	for _dcb > 0 {
-		for len(_bff._ed) > 0 {
-			_dcg := _bff._ed[0]
-			_bff._ed = _bff._ed[1:]
-			_cbf := _dcg.Ifc.(*_cb.Relationships)
-			for _, _ga := range _cbf.Relationship {
-				_ffec, _ := _bff._bf[_cbf]
-				_bff._dc(_bff, _ffec+_ga.TargetAttr, _ga.TypeAttr, files, _ga, _dcg)
-			}
-		}
-		for _ea, _ddd := range files {
-			if _ddd == nil {
-				continue
-			}
-			if _ced, _efa := _bff._cgf[_ddd.Name]; _efa {
-				delete(_bff._cgf, _ddd.Name)
-				if _gda := Decode(_ddd, _ced.Ifc); _gda != nil {
-					return _gda
-				}
-				files[_ea] = nil
-				if _fbb, _egd := _ced.Ifc.(*_cb.Relationships); _egd {
-					_bff._ed = append(_bff._ed, _ced)
-					_ac, _ := _eg.Split(_eg.Clean(_ddd.Name + "\u002f\u002e\u002e\u002f"))
-					_bff._bf[_fbb] = _ac
-					_dcb++
-				}
-			}
-		}
-		_dcb--
-	}
-	return nil
-}
-
-// Decode unmarshals the content of a *zip.File as XML to a given destination.
-func Decode(f *_d.File, dest interface{}) error {
-	_dab, _gfd := f.Open()
-	if _gfd != nil {
-		return _e.Errorf("e\u0072r\u006f\u0072\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", f.Name, _gfd)
-	}
-	defer _dab.Close()
-	_fga := _gg.NewDecoder(_dab)
-	if _baf := _fga.Decode(dest); _baf != nil {
-		return _e.Errorf("e\u0072\u0072\u006f\u0072 d\u0065c\u006f\u0064\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", f.Name, _baf)
-	}
-	if _be, _bec := dest.(*_cb.Relationships); _bec {
-		for _gfc, _bc := range _be.Relationship {
-			switch _bc.TypeAttr {
-			case _bg.OfficeDocumentTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.OfficeDocumentType
-			case _bg.StylesTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.StylesType
-			case _bg.ThemeTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ThemeType
-			case _bg.ControlTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ControlType
-			case _bg.SettingsTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.SettingsType
-			case _bg.ImageTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ImageType
-			case _bg.CommentsTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.CommentsType
-			case _bg.ThumbnailTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ThumbnailType
-			case _bg.DrawingTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.DrawingType
-			case _bg.ChartTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ChartType
-			case _bg.ExtendedPropertiesTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.ExtendedPropertiesType
-			case _bg.CustomXMLTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.CustomXMLType
-			case _bg.WorksheetTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.WorksheetType
-			case _bg.SharedStringsTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.SharedStringsType
-			case _bg.TableTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.TableType
-			case _bg.HeaderTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.HeaderType
-			case _bg.FooterTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.FooterType
-			case _bg.NumberingTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.NumberingType
-			case _bg.FontTableTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.FontTableType
-			case _bg.WebSettingsTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.WebSettingsType
-			case _bg.FootNotesTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.FootNotesType
-			case _bg.EndNotesTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.EndNotesType
-			case _bg.SlideTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.SlideType
-			case _bg.VMLDrawingTypeStrict:
-				_be.Relationship[_gfc].TypeAttr = _bg.VMLDrawingType
-			}
-		}
-		_b.Slice(_be.Relationship, func(_fac, _fc int) bool {
-			_acf := _be.Relationship[_fac]
-			_gac := _be.Relationship[_fc]
-			return _ff.NaturalLess(_acf.IdAttr, _gac.IdAttr)
-		})
-	}
-	return nil
-}
-
-// DecodeMap is used to walk a tree of relationships, decoding files and passing
-// control back to the document.
-type DecodeMap struct {
-	_cgf map[string]Target
-	_bf  map[*_cb.Relationships]string
-	_ed  []Target
-	_dc  OnNewRelationshipFunc
-	_gd  map[string]struct{}
-	_fg  map[string]int
-}
+func (_bg *DecodeMap) IndexFor(path string) int { return _bg._cb[path] }
 
 // SelfClosingWriter wraps a writer and replaces XML tags of the
 // type <foo></foo> with <foo/>
 type SelfClosingWriter struct{ W _c.Writer }
 
-var _dcba = []byte{'\r', '\n'}
+// AddFileFromBytes takes a byte array and adds it at a given path to a zip file.
+func AddFileFromBytes(z *_a.Writer, zipPath string, data []byte) error {
+	_dfg, _eea := z.Create(zipPath)
+	if _eea != nil {
+		return _fb.Errorf("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", zipPath, _eea)
+	}
+	_, _eea = _c.Copy(_dfg, _g.NewReader(data))
+	return _eea
+}
 
-func (_egf *DecodeMap) RecordIndex(path string, idx int) { _egf._fg[path] = idx }
+// SetOnNewRelationshipFunc sets the function to be called when a new
+// relationship has been discovered.
+func (_efd *DecodeMap) SetOnNewRelationshipFunc(fn OnNewRelationshipFunc) { _efd._fba = fn }
 
 const XMLHeader = "\u003c\u003f\u0078\u006d\u006c\u0020\u0076e\u0072\u0073\u0069o\u006e\u003d\u00221\u002e\u0030\"\u0020\u0065\u006e\u0063\u006f\u0064i\u006eg=\u0022\u0055\u0054\u0046\u002d\u0038\u0022\u0020\u0073\u0074\u0061\u006e\u0064\u0061\u006c\u006f\u006e\u0065\u003d\u0022\u0079\u0065\u0073\u0022\u003f\u003e" + "\u000a"
-
-func MarshalXMLByTypeIndex(z *_d.Writer, dt _bg.DocType, typ string, idx int, v interface{}) error {
-	_add := _bg.AbsoluteFilename(dt, typ, idx)
-	return MarshalXML(z, _add, v)
-}
-
-// AddFileFromDisk reads a file from internal storage and adds it at a given path to a zip file.
-// TODO: Rename to AddFileFromStorage in next major version release (v2).
-// NOTE: If disk storage cannot be used, memory storage can be used instead by calling memstore.SetAsStorage().
-func AddFileFromDisk(z *_d.Writer, zipPath, storagePath string) error {
-	_aed, _eb := z.Create(zipPath)
-	if _eb != nil {
-		return _e.Errorf("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", zipPath, _eb)
-	}
-	_cf, _eb := _cg.Open(storagePath)
-	if _eb != nil {
-		return _e.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", storagePath, _eb)
-	}
-	defer _cf.Close()
-	_, _eb = _c.Copy(_aed, _cf)
-	return _eb
-}
-
-// MarshalXML creates a file inside of a zip and marshals an object as xml, prefixing it
-// with a standard XML header.
-func MarshalXML(z *_d.Writer, filename string, v interface{}) error {
-	_aag := &_d.FileHeader{}
-	_aag.Method = _d.Deflate
-	_aag.Name = filename
-	_aag.SetModTime(_da.Now())
-	_acfd, _bcd := z.CreateHeader(_aag)
-	if _bcd != nil {
-		return _e.Errorf("\u0063\u0072\u0065\u0061ti\u006e\u0067\u0020\u0025\u0073\u0020\u0069\u006e\u0020\u007a\u0069\u0070\u003a\u0020%\u0073", filename, _bcd)
-	}
-	_, _bcd = _acfd.Write([]byte(XMLHeader))
-	if _bcd != nil {
-		return _e.Errorf("\u0063\u0072e\u0061\u0074\u0069\u006e\u0067\u0020\u0078\u006d\u006c\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0025\u0073: \u0025\u0073", filename, _bcd)
-	}
-	if _bcd = _gg.NewEncoder(SelfClosingWriter{_acfd}).Encode(v); _bcd != nil {
-		return _e.Errorf("\u006d\u0061\u0072\u0073\u0068\u0061\u006c\u0069\u006e\u0067\u0020\u0025s\u003a\u0020\u0025\u0073", filename, _bcd)
-	}
-	_, _bcd = _acfd.Write(_dcba)
-	return _bcd
-}
 
 // OnNewRelationshipFunc is called when a new relationship has been discovered.
 //
@@ -241,90 +75,266 @@ func MarshalXML(z *_d.Writer, filename string, v interface{}) error {
 // target doesn't match where unioffice will write the file (e.g. read in
 // 'xl/worksheets/MyWorksheet.xml' and we'll write out
 // 'xl/worksheets/sheet1.xml')
-type OnNewRelationshipFunc func(_fd *DecodeMap, _fa, _fb string, _aa []*_d.File, _ca *_cb.Relationship, _cbb Target) error
-
-// SetOnNewRelationshipFunc sets the function to be called when a new
-// relationship has been discovered.
-func (_cc *DecodeMap) SetOnNewRelationshipFunc(fn OnNewRelationshipFunc) { _cc._dc = fn }
-func (_ffe *DecodeMap) IndexFor(path string) int                         { return _ffe._fg[path] }
-func MarshalXMLByType(z *_d.Writer, dt _bg.DocType, typ string, v interface{}) error {
-	_gacf := _bg.AbsoluteFilename(dt, typ, 0)
-	return MarshalXML(z, _gacf, v)
-}
-
-var _gfe = []byte{'/', '>'}
+type OnNewRelationshipFunc func(_fbc *DecodeMap, _gc, _eb string, _b []*_a.File, _ag *_ae.Relationship, _da Target) error
 
 // ExtractToDiskTmp extracts a zip file to a temporary file in a given path,
 // returning the name of the file.
-func ExtractToDiskTmp(f *_d.File, path string) (string, error) {
-	_af, _fab := _cg.TempFile(path, "\u007a\u007a")
-	if _fab != nil {
-		return "", _fab
+func ExtractToDiskTmp(f *_a.File, path string) (string, error) {
+	_cf, _gbc := _ad.TempFile(path, "\u007a\u007a")
+	if _gbc != nil {
+		return "", _gbc
 	}
-	defer _af.Close()
-	_ad, _fab := f.Open()
-	if _fab != nil {
-		return "", _fab
+	defer _cf.Close()
+	_ade, _gbc := f.Open()
+	if _gbc != nil {
+		return "", _gbc
 	}
-	defer _ad.Close()
-	_, _fab = _c.Copy(_af, _ad)
-	if _fab != nil {
-		return "", _fab
+	defer _ade.Close()
+	_, _gbc = _c.Copy(_cf, _ade)
+	if _gbc != nil {
+		return "", _gbc
 	}
-	return _af.Name(), nil
+	return _cf.Name(), nil
 }
-func (_cbfc SelfClosingWriter) Write(b []byte) (int, error) {
-	_dg := 0
-	_fef := 0
-	for _ag := 0; _ag < len(b)-2; _ag++ {
-		if b[_ag] == '>' && b[_ag+1] == '<' && b[_ag+2] == '/' {
-			_aee := []byte{}
-			_afe := _ag
-			for _cec := _ag; _cec >= 0; _cec-- {
-				if b[_cec] == ' ' {
-					_afe = _cec
-				} else if b[_cec] == '<' {
-					_aee = b[_cec+1 : _afe]
-					break
+
+// Decode loops decoding targets registered with AddTarget and calling th
+func (_efb *DecodeMap) Decode(files []*_a.File) error {
+	_efbb := 1
+	for _efbb > 0 {
+		for len(_efb._de) > 0 {
+			_add := _efb._de[0]
+			_efb._de = _efb._de[1:]
+			_bd := _add.Ifc.(*_ae.Relationships)
+			for _, _db := range _bd.Relationship {
+				_efdb := _efb._dfdc[_bd]
+				if _df.IsAbs(_db.TargetAttr) {
+					_db.TargetAttr = _ac.TrimPrefix(_db.TargetAttr, "\u002f")
+					if _ac.HasPrefix(_db.TargetAttr, _efdb) {
+						_efdb = ""
+					}
 				}
+				_efb._fba(_efb, _efdb+_db.TargetAttr, _db.TypeAttr, files, _db, _add)
 			}
-			_addf := []byte{}
-			for _fda := _ag + 3; _fda < len(b); _fda++ {
-				if b[_fda] == '>' {
-					_addf = b[_ag+3 : _fda]
-					break
-				}
-			}
-			if !_f.Equal(_aee, _addf) {
+		}
+		for _gf, _efa := range files {
+			if _efa == nil {
 				continue
 			}
-			_afa, _dda := _cbfc.W.Write(b[_dg:_ag])
-			if _dda != nil {
-				return _fef + _afa, _dda
+			if _dad, _ff := _efb._eba[_efa.Name]; _ff {
+				delete(_efb._eba, _efa.Name)
+				if _ea := Decode(_efa, _dad.Ifc); _ea != nil {
+					return _ea
+				}
+				files[_gf] = nil
+				if _ee, _ec := _dad.Ifc.(*_ae.Relationships); _ec {
+					_efb._de = append(_efb._de, _dad)
+					_bde, _ := _fa.Split(_fa.Clean(_efa.Name + "\u002f\u002e\u002e\u002f"))
+					_efb._dfdc[_ee] = _bde
+					_efbb++
+				}
 			}
-			_fef += _afa
-			_, _dda = _cbfc.W.Write(_gfe)
-			if _dda != nil {
-				return _fef, _dda
+		}
+		_efbb--
+	}
+	return nil
+}
+
+var _bge = []byte{'\r', '\n'}
+
+type Target struct {
+	Path  string
+	Typ   string
+	Ifc   interface{}
+	Index uint32
+}
+
+func (_eg *DecodeMap) RecordIndex(path string, idx int) { _eg._cb[path] = idx }
+
+var _dbg = []byte{'/', '>'}
+
+// Decode unmarshals the content of a *zip.File as XML to a given destination.
+func Decode(f *_a.File, dest interface{}) error {
+	_bgd, _ba := f.Open()
+	if _ba != nil {
+		return _fb.Errorf("e\u0072r\u006f\u0072\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", f.Name, _ba)
+	}
+	defer _bgd.Close()
+	_gdb := _ef.NewDecoder(_bgd)
+	if _ffd := _gdb.Decode(dest); _ffd != nil {
+		return _fb.Errorf("e\u0072\u0072\u006f\u0072 d\u0065c\u006f\u0064\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", f.Name, _ffd)
+	}
+	if _bf, _bgf := dest.(*_ae.Relationships); _bgf {
+		for _gb, _gfg := range _bf.Relationship {
+			switch _gfg.TypeAttr {
+			case _dfd.OfficeDocumentTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.OfficeDocumentType
+			case _dfd.StylesTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.StylesType
+			case _dfd.ThemeTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ThemeType
+			case _dfd.ControlTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ControlType
+			case _dfd.SettingsTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.SettingsType
+			case _dfd.ImageTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ImageType
+			case _dfd.CommentsTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.CommentsType
+			case _dfd.ThumbnailTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ThumbnailType
+			case _dfd.DrawingTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.DrawingType
+			case _dfd.ChartTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ChartType
+			case _dfd.ExtendedPropertiesTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.ExtendedPropertiesType
+			case _dfd.CustomXMLTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.CustomXMLType
+			case _dfd.WorksheetTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.WorksheetType
+			case _dfd.SharedStringsTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.SharedStringsType
+			case _dfd.TableTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.TableType
+			case _dfd.HeaderTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.HeaderType
+			case _dfd.FooterTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.FooterType
+			case _dfd.NumberingTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.NumberingType
+			case _dfd.FontTableTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.FontTableType
+			case _dfd.WebSettingsTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.WebSettingsType
+			case _dfd.FootNotesTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.FootNotesType
+			case _dfd.EndNotesTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.EndNotesType
+			case _dfd.SlideTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.SlideType
+			case _dfd.VMLDrawingTypeStrict:
+				_bf.Relationship[_gb].TypeAttr = _dfd.VMLDrawingType
 			}
-			_fef += 3
-			for _db := _ag + 2; _db < len(b) && b[_db] != '>'; _db++ {
-				_fef++
-				_dg = _db + 2
-				_ag = _dg
+		}
+		_d.Slice(_bf.Relationship, func(_bgc, _dag int) bool {
+			_gdg := _bf.Relationship[_bgc]
+			_gdd := _bf.Relationship[_dag]
+			return _dd.NaturalLess(_gdg.IdAttr, _gdd.IdAttr)
+		})
+	}
+	return nil
+}
+func MarshalXMLByTypeIndex(z *_a.Writer, dt _dfd.DocType, typ string, idx int, v interface{}) error {
+	_cbd := _dfd.AbsoluteFilename(dt, typ, idx)
+	return MarshalXML(z, _cbd, v)
+}
+func MarshalXMLByType(z *_a.Writer, dt _dfd.DocType, typ string, v interface{}) error {
+	_dcd := _dfd.AbsoluteFilename(dt, typ, 0)
+	return MarshalXML(z, _dcd, v)
+}
+
+// RelationsPathFor returns the relations path for a given filename.
+func RelationsPathFor(path string) string {
+	_gg := _ac.Split(path, "\u002f")
+	_gd := _ac.Join(_gg[0:len(_gg)-1], "\u002f")
+	_ed := _gg[len(_gg)-1]
+	_gd += "\u002f_\u0072\u0065\u006c\u0073\u002f"
+	_ed += "\u002e\u0072\u0065l\u0073"
+	return _gd + _ed
+}
+
+// AddFileFromDisk reads a file from internal storage and adds it at a given path to a zip file.
+// TODO: Rename to AddFileFromStorage in next major version release (v2).
+// NOTE: If disk storage cannot be used, memory storage can be used instead by calling memstore.SetAsStorage().
+func AddFileFromDisk(z *_a.Writer, zipPath, storagePath string) error {
+	_ddf, _dc := z.Create(zipPath)
+	if _dc != nil {
+		return _fb.Errorf("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", zipPath, _dc)
+	}
+	_ga, _dc := _ad.Open(storagePath)
+	if _dc != nil {
+		return _fb.Errorf("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073", storagePath, _dc)
+	}
+	defer _ga.Close()
+	_, _dc = _c.Copy(_ddf, _ga)
+	return _dc
+}
+
+// DecodeMap is used to walk a tree of relationships, decoding files and passing
+// control back to the document.
+type DecodeMap struct {
+	_eba  map[string]Target
+	_dfdc map[*_ae.Relationships]string
+	_de   []Target
+	_fba  OnNewRelationshipFunc
+	_ca   map[string]struct{}
+	_cb   map[string]int
+}
+
+func (_bc SelfClosingWriter) Write(b []byte) (int, error) {
+	_cde := 0
+	_cag := 0
+	for _aga := 0; _aga < len(b)-2; _aga++ {
+		if b[_aga] == '>' && b[_aga+1] == '<' && b[_aga+2] == '/' {
+			_bac := []byte{}
+			_acf := _aga
+			for _cce := _aga; _cce >= 0; _cce-- {
+				if b[_cce] == ' ' {
+					_acf = _cce
+				} else if b[_cce] == '<' {
+					_bac = b[_cce+1 : _acf]
+					break
+				}
+			}
+			_aeg := []byte{}
+			for _aee := _aga + 3; _aee < len(b); _aee++ {
+				if b[_aee] == '>' {
+					_aeg = b[_aga+3 : _aee]
+					break
+				}
+			}
+			if !_g.Equal(_bac, _aeg) {
+				continue
+			}
+			_gdbg, _cg := _bc.W.Write(b[_cde:_aga])
+			if _cg != nil {
+				return _cag + _gdbg, _cg
+			}
+			_cag += _gdbg
+			_, _cg = _bc.W.Write(_dbg)
+			if _cg != nil {
+				return _cag, _cg
+			}
+			_cag += 3
+			for _efe := _aga + 2; _efe < len(b) && b[_efe] != '>'; _efe++ {
+				_cag++
+				_cde = _efe + 2
+				_aga = _cde
 			}
 		}
 	}
-	_gdad, _beg := _cbfc.W.Write(b[_dg:])
-	return _gdad + _fef, _beg
+	_fd, _gbf := _bc.W.Write(b[_cde:])
+	return _fd + _cag, _gbf
 }
 
-// AddFileFromBytes takes a byte array and adds it at a given path to a zip file.
-func AddFileFromBytes(z *_d.Writer, zipPath string, data []byte) error {
-	_fe, _fgd := z.Create(zipPath)
-	if _fgd != nil {
-		return _e.Errorf("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073", zipPath, _fgd)
+// MarshalXML creates a file inside of a zip and marshals an object as xml, prefixing it
+// with a standard XML header.
+func MarshalXML(z *_a.Writer, filename string, v interface{}) error {
+	_edd := &_a.FileHeader{}
+	_edd.Method = _a.Deflate
+	_edd.Name = filename
+	_edd.SetModTime(_f.Now())
+	_gdc, _gcc := z.CreateHeader(_edd)
+	if _gcc != nil {
+		return _fb.Errorf("\u0063\u0072\u0065\u0061ti\u006e\u0067\u0020\u0025\u0073\u0020\u0069\u006e\u0020\u007a\u0069\u0070\u003a\u0020%\u0073", filename, _gcc)
 	}
-	_, _fgd = _c.Copy(_fe, _f.NewReader(data))
-	return _fgd
+	_, _gcc = _gdc.Write([]byte(XMLHeader))
+	if _gcc != nil {
+		return _fb.Errorf("\u0063\u0072e\u0061\u0074\u0069\u006e\u0067\u0020\u0078\u006d\u006c\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0025\u0073: \u0025\u0073", filename, _gcc)
+	}
+	if _gcc = _ef.NewEncoder(SelfClosingWriter{_gdc}).Encode(v); _gcc != nil {
+		return _fb.Errorf("\u006d\u0061\u0072\u0073\u0068\u0061\u006c\u0069\u006e\u0067\u0020\u0025s\u003a\u0020\u0025\u0073", filename, _gcc)
+	}
+	_, _gcc = _gdc.Write(_bge)
+	return _gcc
 }

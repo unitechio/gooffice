@@ -1,44 +1,44 @@
 package algo
 
-import _g "strconv"
+import _a "strconv"
 
-func _cb(_gc byte) bool { return _gc >= '0' && _gc <= '9' }
+func _f(_af byte) bool { return _af >= '0' && _af <= '9' }
 
 // NaturalLess compares two strings in a human manner so rId2 sorts less than rId10
 func NaturalLess(lhs, rhs string) bool {
-	_e, _d := 0, 0
-	for _e < len(lhs) && _d < len(rhs) {
-		_ge := lhs[_e]
-		_cg := rhs[_d]
-		_f := _cb(_ge)
-		_ee := _cb(_cg)
+	_fb, _dg := 0, 0
+	for _fb < len(lhs) && _dg < len(rhs) {
+		_dd := lhs[_fb]
+		_fa := rhs[_dg]
+		_db := _f(_dd)
+		_fd := _f(_fa)
 		switch {
-		case _f && !_ee:
+		case _db && !_fd:
 			return true
-		case !_f && _ee:
+		case !_db && _fd:
 			return false
-		case !_f && !_ee:
-			if _ge != _cg {
-				return _ge < _cg
+		case !_db && !_fd:
+			if _dd != _fa {
+				return _dd < _fa
 			}
-			_e++
-			_d++
+			_fb++
+			_dg++
 		default:
-			_a := _e + 1
-			_eg := _d + 1
-			for _a < len(lhs) && _cb(lhs[_a]) {
-				_a++
+			_b := _fb + 1
+			_fdf := _dg + 1
+			for _b < len(lhs) && _f(lhs[_b]) {
+				_b++
 			}
-			for _eg < len(rhs) && _cb(rhs[_eg]) {
-				_eg++
+			for _fdf < len(rhs) && _f(rhs[_fdf]) {
+				_fdf++
 			}
-			_cf, _ := _g.ParseUint(lhs[_e:_a], 10, 64)
-			_dg, _ := _g.ParseUint(rhs[_e:_eg], 10, 64)
-			if _cf != _dg {
-				return _cf < _dg
+			_c, _ := _a.ParseUint(lhs[_fb:_b], 10, 64)
+			_fad, _ := _a.ParseUint(rhs[_fb:_fdf], 10, 64)
+			if _c != _fad {
+				return _c < _fad
 			}
-			_e = _a
-			_d = _eg
+			_fb = _b
+			_dg = _fdf
 		}
 	}
 	return len(lhs) < len(rhs)
@@ -47,10 +47,10 @@ func RepeatString(s string, cnt int) string {
 	if cnt <= 0 {
 		return ""
 	}
-	_df := make([]byte, len(s)*cnt)
-	_aa := []byte(s)
-	for _dd := 0; _dd < cnt; _dd++ {
-		copy(_df[_dd:], _aa)
+	_aa := make([]byte, len(s)*cnt)
+	_g := []byte(s)
+	for _fdfg := 0; _fdfg < cnt; _fdfg++ {
+		copy(_aa[_fdfg:], _g)
 	}
-	return string(_df)
+	return string(_aa)
 }

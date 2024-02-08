@@ -1,646 +1,714 @@
 package convert
 
 import (
-	_de "image"
-	_f "strconv"
+	_c "image"
+	_cd "strconv"
 
-	_c "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ce "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_df "bitbucket.org/shenghui0779/gooffice/internal/convertutils"
-	_a "bitbucket.org/shenghui0779/gooffice/measurement"
-	_bb "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_cd "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
-	_dg "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_g "bitbucket.org/shenghui0779/gooffice/schema/soo/sml"
-	_ge "bitbucket.org/shenghui0779/gooffice/spreadsheet"
-	_cb "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
-	_b "bitbucket.org/shenghui0779/gopdf/creator"
-	_db "bitbucket.org/shenghui0779/gopdf/model"
+	_a "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_cf "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_cddd "bitbucket.org/shenghui0779/gooffice/internal/convertutils"
+	_f "bitbucket.org/shenghui0779/gooffice/measurement"
+	_b "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_ea "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_ecc "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_bb "bitbucket.org/shenghui0779/gooffice/schema/soo/sml"
+	_ba "bitbucket.org/shenghui0779/gooffice/spreadsheet"
+	_af "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
+	_cdd "bitbucket.org/shenghui0779/gopdf/creator"
+	_ec "bitbucket.org/shenghui0779/gopdf/model"
 )
 
-const _gc = 1.5
-
-func (_add *convertContext) makeRows() {
-	_efd := []*rowInfo{}
-	_bbga := _add._acg.Rows()
-	_gee := 0
-	for _, _fea := range _bbga {
-		_gee++
-		_bef := int(_fea.RowNumber())
-		if _bef > _gee {
-			for _cbb := _gee; _cbb < _bef; _cbb++ {
-				_efd = append(_efd, &rowInfo{_bdee: 16 / _ba})
-			}
-			_gee = _bef
-		}
-		var _bbf float64
-		if _fea.X().HtAttr == nil {
-			_bbf = 16
-		} else {
-			_bbf = *_fea.X().HtAttr
-		}
-		_efd = append(_efd, &rowInfo{_bdee: _bbf / _ba, _gfff: true, _gcff: _add.getStyle(_fea.X().SAttr)})
-	}
-	for _ac := len(_efd); _ac < _add._bgbb; _ac++ {
-		_efd = append(_efd, &rowInfo{_bdee: 16 / _ba})
-	}
-	_add._defa = _efd
-}
-func (_cbe *convertContext) alignSymbolsHorizontally(_fee *cell, _dcfc _g.ST_HorizontalAlignment) {
-	if _dcfc == _g.ST_HorizontalAlignmentUnset {
-		switch _fee._cega {
-		case _g.ST_CellTypeB:
-			_dcfc = _g.ST_HorizontalAlignmentCenter
-		case _g.ST_CellTypeN:
-			_dcfc = _g.ST_HorizontalAlignmentRight
+func (_eeeg *convertContext) alignSymbolsHorizontally(_afa *cell, _aefdb _bb.ST_HorizontalAlignment) {
+	if _aefdb == _bb.ST_HorizontalAlignmentUnset {
+		switch _afa._fag {
+		case _bb.ST_CellTypeB:
+			_aefdb = _bb.ST_HorizontalAlignmentCenter
+		case _bb.ST_CellTypeN:
+			_aefdb = _bb.ST_HorizontalAlignmentRight
 		default:
-			_dcfc = _g.ST_HorizontalAlignmentLeft
+			_aefdb = _bb.ST_HorizontalAlignmentLeft
 		}
 	}
-	var _bbae float64
-	for _, _dcgb := range _fee._edgf {
-		switch _dcfc {
-		case _g.ST_HorizontalAlignmentLeft:
-			_bbae = _dc
-		case _g.ST_HorizontalAlignmentRight:
-			_affg := _gbgg(_dcgb._edb)
-			_bbae = _fee._afee - _dc - _affg
-		case _g.ST_HorizontalAlignmentCenter:
-			_cda := _gbgg(_dcgb._edb)
-			_bbae = (_fee._afee - _cda) / 2
+	var _gcbd float64
+	for _, _gbbc := range _afa._bbc {
+		switch _aefdb {
+		case _bb.ST_HorizontalAlignmentLeft:
+			_gcbd = _fb
+		case _bb.ST_HorizontalAlignmentRight:
+			_bedd := _cga(_gbbc._ccbe)
+			_gcbd = _afa._efe - _fb - _bedd
+		case _bb.ST_HorizontalAlignmentCenter:
+			_gfag := _cga(_gbbc._ccbe)
+			_gcbd = (_afa._efe - _gfag) / 2
 		}
-		for _, _bfe := range _dcgb._edb {
-			_bfe._gde += _bbae
-		}
-	}
-}
-func (_dfb *convertContext) drawPage(_fgcc *page) {
-	_eace := _dfb._bff
-	_eab := _dfb._ecad
-	for _, _gdff := range _fgcc._ddbg {
-		_bab := _dfb._defa[_gdff._addf]
-		for _, _bga := range _gdff._ccda {
-			_dff := _bga._bgab < _bga._gae
-			_cef := _bga._ebc > _bga._gae+_bga._afee
-			var _efde, _faf bool
-			for _, _cdg := range _bga._edgf {
-				for _, _gbcf := range _cdg._edb {
-					if _dff && !_efde {
-						_efde = _gbcf._gde < 0
-					}
-					if _cef && !_faf {
-						_faf = _bga._afee < _gbcf._gde+_gbcf._aeg
-					}
-					if _bga._gae+_gbcf._gde >= _bga._bgab && _bga._gae+_gbcf._gde+_gbcf._aeg <= _bga._ebc {
-						_bbge := _dfb._ccfc.NewStyledParagraph()
-						_eeb := _eab + _bga._gae + _gbcf._gde
-						_acb := _eace + _bab._babad + _cdg._aeb - _gbcf._dad - _ecf(0.5)
-						_bbge.SetPos(_eeb, _acb)
-						var _aac *_b.TextChunk
-						if _gbcf._dedd != "" {
-							_aac = _bbge.AddExternalLink(_gbcf._cdbg, _gbcf._dedd)
-						} else {
-							_aac = _bbge.Append(_gbcf._cdbg)
-						}
-						if _gbcf._gcbg != nil {
-							_aac.Style = *_gbcf._gcbg
-						}
-						_dfb._ccfc.Draw(_bbge)
-					}
-				}
-			}
-			var _eaab, _abc, _gebd, _fac, _fcca, _cbcf float64
-			var _gad, _abb, _dea, _eeccc _b.Color
-			if _baeb := _bga._dfca; _baeb != nil {
-				_eaab = _baeb._gaeb
-				_gad = _baeb._fcg
-			}
-			if _bcb := _bga._efbe; _bcb != nil {
-				_abc = _bcb._gaeb
-				_abb = _bcb._fcg
-			}
-			if _ebb := _bga._ecdc; _ebb != nil {
-				_gebd = _ebb._gaeb
-				_fcca = _gebd / 2
-				_dea = _ebb._fcg
-			}
-			if _gec := _bga._dag; _gec != nil {
-				_fac = _gec._gaeb
-				_cbcf = _fac / 2
-				_eeccc = _gec._fcg
-			}
-			var _cff float64
-			if _gdff._addf > 1 {
-				_cff = _dfb._defa[_gdff._addf-1]._efgcb
-			}
-			_ggb := _eace + _bab._babad - 0.5*(_cff-_eaab)
-			_abd := _eace + _bab._babad + _bab._bdee + 0.5*(_bab._efgcb+_abc)
-			_dcc := _eab + _bga._gae
-			_gcgdd := _dcc + _bga._gggd
-			_df.DrawLine(_dfb._ccfc, _dcc, _ggb, _gcgdd, _ggb, _eaab, _gad)
-			_df.DrawLine(_dfb._ccfc, _dcc, _abd, _gcgdd, _abd, _abc, _abb)
-			if !_efde {
-				_df.DrawLine(_dfb._ccfc, _dcc-_fcca, _ggb, _dcc-_fcca, _abd, _gebd, _dea)
-			}
-			if !_faf {
-				_df.DrawLine(_dfb._ccfc, _gcgdd-_cbcf, _ggb, _gcgdd-_cbcf, _abd, _fac, _eeccc)
-			}
-		}
-	}
-	for _, _dee := range _fgcc._ffec {
-		if _dee != nil {
-			_dfb._ccfc.Draw(_dee)
-		}
-	}
-}
-func _ggaf(_gef, _dbede *style) {
-	if _dbede == nil {
-		return
-	}
-	if _gef == nil {
-		_gef = _dbede
-		return
-	}
-	if _gef._cea == nil {
-		_gef._cea = _dbede._cea
-	}
-	if _gef._cdcd == nil {
-		_gef._cdcd = _dbede._cdcd
-	}
-	if _gef._ffd == nil {
-		_gef._ffd = _dbede._ffd
-	}
-	if _gef._cbeb == nil {
-		_gef._cbeb = _dbede._cbeb
-	}
-	if _gef._dgbc == nil {
-		_gef._dgbc = _dbede._dgbc
-	}
-	if _gef._afeb == nil {
-		_gef._afeb = _dbede._afeb
-	}
-	if _gef._gcf == nil {
-		_gef._gcf = _dbede._gcf
-	}
-	if _gef._bbab == nil {
-		_gef._bbab = _dbede._bbab
-	}
-	if _gef._fcdf == nil {
-		_gef._fcdf = _dbede._fcdf
-	}
-	if _gef._eaca == nil {
-		_gef._eaca = _dbede._eaca
-	}
-	if _gef._dca == nil {
-		_gef._dca = _dbede._dca
-	}
-	if _gef._bfb == nil {
-		_gef._bfb = _dbede._bfb
-	}
-	if _gef._abec == _g.ST_VerticalAlignmentUnset {
-		_gef._abec = _dbede._abec
-	}
-	if _gef._ecadg == _g.ST_HorizontalAlignmentUnset {
-		_gef._ecadg = _dbede._ecadg
-	}
-}
-func (_gdfc *convertContext) fillPages() {
-	for _fgd, _decd := range _gdfc._dcec {
-		_dfe := _gdfc._defa[_decd._babab:_decd._bddg]
-		for _bdgg, _cga := range _dfe {
-			_bce := 0
-			_eef := 0.0
-			_gdgf := []*cell{}
-			if _cga._gfff {
-				for _, _fgg := range _cga._aad {
-					_gga := _gdfc._cdb[_bce]
-					_gdfc._cab = _gga._gcgdc[_fgd]
-					_gdfc._cab._beaf = true
-					_cge := _fgg._gggd
-					if _eef+_cge > _gga._fgec {
-						_gdfc.addRowToPage(_gdgf, _bdgg)
-						_gdgf = []*cell{_fgg}
-						_eef = _cge
-						_bce++
-					} else {
-						_fgg._gae = _eef
-						_gdgf = append(_gdgf, _fgg)
-						_eef += _cge
-					}
-				}
-				if len(_gdgf) > 0 {
-					_ddaa := _gdfc._cdb[_bce]
-					_gdfc._cab = _ddaa._gcgdc[_fgd]
-					_gdfc._cab._beaf = true
-					_gdfc.addRowToPage(_gdgf, _bdgg)
-				}
-			}
+		for _, _aae := range _gbbc._ccbe {
+			_aae._ebba += _gcbd
 		}
 	}
 }
 
-type pageRow struct {
-	_addf int
-	_ccda []*cell
+var _d = _decd(0.0625)
+
+type colInfo struct {
+	_eca   float64
+	_gfbg  float64
+	_gdacg *style
 }
 
-func (_dde *convertContext) makeRowspans() {
-	var _dgg float64
-	_bgg := 0
-	for _fgf, _aff := range _dde._defa {
-		_faa := _aff._bdee + _aff._efgcb
-		if _dgg+_faa <= _dde._deca {
-			_aff._babad = _dgg
-			_dgg += _faa
-		} else {
-			_dde._dcec = append(_dde._dcec, &rowspan{_bebf: _dgg, _babab: _bgg, _bddg: _fgf})
-			_bgg = _fgf
-			_aff._babad = 0
-			_dgg = _faa
-		}
-	}
-	_dde._dcec = append(_dde._dcec, &rowspan{_bebf: _dgg, _babab: _bgg, _bddg: len(_dde._defa)})
-}
-func (_dgab *convertContext) getSymbolsFromString(_aee string, _dgcg *style) []*symbol {
-	_ccec := []*symbol{}
-	_ddd := _dgab.makeTextStyleFromCellStyle(_dgcg)
-	for _, _eabf := range _aee {
-		_ccec = append(_ccec, &symbol{_cdbg: string(_eabf), _gcbg: _ddd})
-	}
-	return _ccec
-}
-
-type rowInfo struct {
-	_babad float64
-	_gfff  bool
-	_bdee  float64
-	_gcff  *style
-	_aad   []*cell
-	_efgcb float64
-}
-
-func (_ffdd *convertContext) getBorder(_fgbg *_g.CT_BorderPr) *border {
-	_dcb := &border{}
-	switch _fgbg.StyleAttr {
-	case _g.ST_BorderStyleThin:
-		_dcb._gaeb = _bf
-	case _g.ST_BorderStyleMedium:
-		_dcb._gaeb = _bf * 2
-	case _g.ST_BorderStyleThick:
-		_dcb._gaeb = _bf * 4
-	}
-	if _dcb._gaeb == 0.0 {
+func (_fbeg *convertContext) getStyleFromRPrElt(_dbe *_bb.CT_RPrElt) *style {
+	if _dbe == nil {
 		return nil
 	}
-	if _dadg := _fgbg.Color; _dadg != nil {
-		_begcf := _ffdd.getColorStringFromSmlColor(_dadg)
-		if _begcf != nil {
-			_dcb._fcg = _b.ColorRGBFromHex(*_begcf)
-		} else {
-			_dcb._fcg = _b.ColorBlack
+	_dega := &style{}
+	_dega._fee = &_dbe.RFont.ValAttr
+	if _bcab := _dbe.B; _bcab != nil {
+		_acea := _bcab.ValAttr == nil || *_bcab.ValAttr
+		_dega._eeb = &_acea
+	}
+	if _aecb := _dbe.I; _aecb != nil {
+		_cddfe := _aecb.ValAttr == nil || *_aecb.ValAttr
+		_dega._afcc = &_cddfe
+	}
+	if _cae := _dbe.U; _cae != nil {
+		_fgb := _cae.ValAttr == _bb.ST_UnderlineValuesSingle || _cae.ValAttr == _bb.ST_UnderlineValuesUnset
+		_dega._ccf = &_fgb
+	}
+	if _cegd := _dbe.VertAlign; _cegd != nil {
+		_ebdd := _cegd.ValAttr == _ecc.ST_VerticalAlignRunSuperscript
+		_dega._cbda = &_ebdd
+		_age := _cegd.ValAttr == _ecc.ST_VerticalAlignRunSubscript
+		_dega._ggeg = &_age
+	}
+	if _eaad := _dbe.Sz; _eaad != nil {
+		_fgce := _eaad.ValAttr / 12 * _cddd.DefaultFontSize
+		_dega._cbeg = &_fgce
+	}
+	if _ceff := _dbe.Color; _ceff != nil {
+		_dega._gdg = _fbeg.getColorStringFromSmlColor(_ceff)
+	}
+	return _dega
+}
+func (_agdd *convertContext) getSymbolsFromR(_ddg []*_bb.CT_RElt, _cce *style) []*symbol {
+	_dff := []*symbol{}
+	for _, _cbe := range _ddg {
+		_dac := _agdd.combineCellStyleWithRPrElt(_cce, _cbe.RPr)
+		for _, _dbb := range _cbe.T {
+			_dff = append(_dff, &symbol{_gedd: string(_dbb), _bfd: _agdd.makeTextStyleFromCellStyle(_dac)})
 		}
 	}
-	return _dcb
+	return _dff
 }
 
-type colWidthRange struct {
-	_bdf   int
-	_decac int
-	_fcdb  float64
-	_dgf   *style
-}
 type pagespan struct {
-	_fgec  float64
-	_gcgdc []*page
-	_ecd   int
-	_fab   int
+	_eaeg float64
+	_eea  []*page
+	_bddg int
+	_egaf int
 }
 
-var _cgf = []string{"\u0030\u0030\u0030\u0030\u0030\u0030", "\u0066\u0066\u0066\u0066\u0066\u0066", "\u0066\u0066\u0030\u0030\u0030\u0030", "\u0030\u0030\u0066\u0066\u0030\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0030\u0030\u0030\u0030\u0030\u0030", "\u0066\u0066\u0066\u0066\u0066\u0066", "\u0066\u0066\u0030\u0030\u0030\u0030", "\u0030\u0030\u0066\u0066\u0030\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0038\u0030\u0030\u0030\u0030\u0030", "\u0030\u0030\u0038\u0030\u0030\u0030", "\u0030\u0030\u0030\u0030\u0038\u0030", "\u0038\u0030\u0038\u0030\u0030\u0030", "\u0038\u0030\u0030\u0030\u0038\u0030", "\u0030\u0030\u0038\u0030\u0038\u0030", "\u0063\u0030\u0063\u0030\u0063\u0030", "\u0038\u0030\u0038\u0030\u0038\u0030", "\u0039\u0039\u0039\u0039\u0066\u0066", "\u0039\u0039\u0033\u0033\u0036\u0036", "\u0066\u0066\u0066\u0066\u0063\u0063", "\u0063\u0063\u0066\u0066\u0066\u0066", "\u0036\u0036\u0030\u0030\u0036\u0036", "\u0066\u0066\u0038\u0030\u0038\u0030", "\u0030\u0030\u0036\u0036\u0063\u0063", "\u0063\u0063\u0063\u0063\u0066\u0066", "\u0030\u0030\u0030\u0030\u0038\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0038\u0030\u0030\u0030\u0038\u0030", "\u0038\u0030\u0030\u0030\u0030\u0030", "\u0030\u0030\u0038\u0030\u0038\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0030\u0030\u0063\u0063\u0066\u0066", "\u0063\u0063\u0066\u0066\u0066\u0066", "\u0063\u0063\u0066\u0066\u0063\u0063", "\u0066\u0066\u0066\u0066\u0039\u0039", "\u0039\u0039\u0063\u0063\u0066\u0066", "\u0066\u0066\u0039\u0039\u0063\u0063", "\u0063\u0063\u0039\u0039\u0066\u0066", "\u0066\u0066\u0063\u0063\u0039\u0039", "\u0033\u0033\u0036\u0036\u0066\u0066", "\u0033\u0033\u0063\u0063\u0063\u0063", "\u0039\u0039\u0063\u0063\u0030\u0030", "\u0066\u0066\u0063\u0063\u0030\u0030", "\u0066\u0066\u0039\u0039\u0030\u0030", "\u0066\u0066\u0036\u0036\u0030\u0030", "\u0036\u0036\u0036\u0036\u0039\u0039", "\u0039\u0036\u0039\u0036\u0039\u0036", "\u0030\u0030\u0033\u0033\u0036\u0036", "\u0033\u0033\u0039\u0039\u0036\u0036", "\u0030\u0030\u0033\u0033\u0030\u0030", "\u0033\u0033\u0033\u0033\u0030\u0030", "\u0039\u0039\u0033\u0033\u0030\u0030", "\u0039\u0039\u0033\u0033\u0036\u0036", "\u0033\u0033\u0033\u0033\u0039\u0039", "\u0033\u0033\u0033\u0033\u0033\u0033"}
-
-func (_fdg *convertContext) distributeAnchors() {
-	for _, _bbdc := range _fdg._aaf {
-		_bde, _ffg := _bbdc._egb, _bbdc._cfd
-		_eb, _gaa := _bbdc._agcc, _bbdc._bcf
-		_ace, _efbf := _bbdc._cgc, _bbdc._ccee
-		_cfbe, _dfa := _bbdc._gddb, _bbdc._gdb
-		var _bgd, _fb, _ege, _dcd *page
-		for _, _eecc := range _fdg._cdb {
-			for _, _beaa := range _eecc._gcgdc {
-				if _bde >= _beaa._feb._babab && _bde < _beaa._feb._bddg {
-					if _eb >= _beaa._ecac._ecd && _eb < _beaa._ecac._fab {
-						_beaa._beaf = true
-						_bgd = _beaa
-					}
-					if _cfbe >= _beaa._ecac._ecd && _cfbe < _beaa._ecac._fab {
-						_beaa._beaf = true
-						_fb = _beaa
-					}
-				}
-				if _ace >= _beaa._feb._babab && _ace < _beaa._feb._bddg {
-					if _eb >= _beaa._ecac._ecd && _eb < _beaa._ecac._fab {
-						_beaa._beaf = true
-						_dcd = _beaa
-					}
-					if _cfbe >= _beaa._ecac._ecd && _cfbe < _beaa._ecac._fab {
-						_beaa._beaf = true
-						_ege = _beaa
-					}
-				}
-			}
-		}
-		_afb := _bgd != _fb
-		_gfgg := _bgd != _dcd
-		if _afb && _gfgg {
-			_geb := _fdg._fdf[_eb]._gfeee + _a.FromEMU(_gaa)
-			_ggg := _bgd._ecac._fgec
-			_eaf := _fdg._fdf[_cfbe]._gfeee + _a.FromEMU(_dfa)
-			_def := _fdg._defa[_bde]._babad + _a.FromEMU(_ffg)
-			_ddf := float64(_bgd._feb._bebf)
-			_cgaa := _fdg._defa[_ace]._babad + _a.FromEMU(_efbf)
-			_gfee := _eaf + _ggg - _geb
-			_bbc := _cgaa + _ddf - _def
-			_cfac := _fdg.imageFromAnchor(_bbdc, _gfee, _bbc)
-			_bgd._ffec = append(_bgd._ffec, _fdg.getImage(_cfac, _bbc, _gfee, _geb, _def, _ggg-_geb, _ddf-_def, _df.ImgPart_lt))
-			_fb._ffec = append(_fb._ffec, _fdg.getImage(_cfac, _bbc, _gfee, 0, _def, _ggg-_geb, _ddf-_def, _df.ImgPart_rt))
-			_dcd._ffec = append(_dcd._ffec, _fdg.getImage(_cfac, _bbc, _gfee, _geb, 0, _ggg-_geb, _ddf-_def, _df.ImgPart_lb))
-			_ege._ffec = append(_ege._ffec, _fdg.getImage(_cfac, _bbc, _gfee, 0, 0, _ggg-_geb, _ddf-_def, _df.ImgPart_rb))
-		} else if _afb {
-			_ecc := _fdg._defa[_bde]._babad + _a.FromEMU(_ffg)
-			_gfde := _fdg._defa[_ace]._babad + _a.FromEMU(_efbf)
-			_gcb := _fdg._fdf[_eb]._gfeee + _a.FromEMU(_gaa)
-			_bceg := _bgd._ecac._fgec
-			_ae := _fdg._fdf[_cfbe]._gfeee + _a.FromEMU(_dfa)
-			_dbb := _ae + _bceg - _gcb
-			_bba := _gfde - _ecc
-			_eeg := _fdg.imageFromAnchor(_bbdc, _dbb, _bba)
-			_bgd._ffec = append(_bgd._ffec, _fdg.getImage(_eeg, _bba, _dbb, _gcb, _ecc, _bceg-_gcb, 0, _df.ImgPart_l))
-			_fb._ffec = append(_fb._ffec, _fdg.getImage(_eeg, _bba, _dbb, 0, _ecc, _bceg-_gcb, 0, _df.ImgPart_r))
-		} else if _gfgg {
-			_edc := _fdg._fdf[_eb]._gfeee + _a.FromEMU(_gaa)
-			_dbed := _fdg._fdf[_cfbe]._gfeee + _a.FromEMU(_dfa)
-			_decc := _fdg._defa[_bde]._babad + _a.FromEMU(_ffg)
-			_fggf := float64(_bgd._feb._bebf)
-			_agbd := _fdg._defa[_ace]._babad + _a.FromEMU(_efbf)
-			_fgc := _dbed - _edc
-			_fba := _agbd + _fggf - _decc
-			_ggd := _fdg.imageFromAnchor(_bbdc, _fgc, _fba)
-			_bgd._ffec = append(_bgd._ffec, _fdg.getImage(_ggd, _fba, _fgc, _edc, _decc, 0, _fggf-_decc, _df.ImgPart_t))
-			_dcd._ffec = append(_dcd._ffec, _fdg.getImage(_ggd, _fba, _fgc, _edc, 0, 0, _fggf-_decc, _df.ImgPart_b))
-		} else {
-			_fgde := _fdg._fdf[_eb]._gfeee + _a.FromEMU(_gaa)
-			_agda := _fdg._fdf[_cfbe]._gfeee + _a.FromEMU(_dfa)
-			_aba := _fdg._defa[_bde]._babad + _a.FromEMU(_ffg)
-			_fcbf := _fdg._defa[_ace]._babad + _a.FromEMU(_efbf)
-			_bgdg := _agda - _fgde
-			_acc := _fcbf - _aba
-			_cdd := _fdg.imageFromAnchor(_bbdc, _bgdg, _acc)
-			_bgd._ffec = append(_bgd._ffec, _fdg.getImage(_cdd, _acc, _bgdg, _fgde, _aba, 0, 0, _df.ImgPart_whole))
-		}
+func _cea(_acgd, _fbea *style) {
+	if _fbea == nil {
+		return
+	}
+	if _acgd == nil {
+		_acgd = _fbea
+		return
+	}
+	if _acgd._fee == nil {
+		_acgd._fee = _fbea._fee
+	}
+	if _acgd._gdg == nil {
+		_acgd._gdg = _fbea._gdg
+	}
+	if _acgd._cbeg == nil {
+		_acgd._cbeg = _fbea._cbeg
+	}
+	if _acgd._eeb == nil {
+		_acgd._eeb = _fbea._eeb
+	}
+	if _acgd._afcc == nil {
+		_acgd._afcc = _fbea._afcc
+	}
+	if _acgd._ccf == nil {
+		_acgd._ccf = _fbea._ccf
+	}
+	if _acgd._cbda == nil {
+		_acgd._cbda = _fbea._cbda
+	}
+	if _acgd._ggeg == nil {
+		_acgd._ggeg = _fbea._ggeg
+	}
+	if _acgd._gfg == nil {
+		_acgd._gfg = _fbea._gfg
+	}
+	if _acgd._abb == nil {
+		_acgd._abb = _fbea._abb
+	}
+	if _acgd._gga == nil {
+		_acgd._gga = _fbea._gga
+	}
+	if _acgd._efb == nil {
+		_acgd._efb = _fbea._efb
+	}
+	if _acgd._eccc == _bb.ST_VerticalAlignmentUnset {
+		_acgd._eccc = _fbea._eccc
+	}
+	if _acgd._gee == _bb.ST_HorizontalAlignmentUnset {
+		_acgd._gee = _fbea._gee
 	}
 }
-func (_dafg *convertContext) getStyle(_cag *uint32) *style {
-	_efce := &style{}
-	_ccfcg := false
-	if _cag != nil {
-		_bdfb := _dafg._adgc.GetCellStyle(*_cag)
-		_dfcf := _bdfb.GetFont()
-		for _, _cfce := range _dfcf.Name {
-			if _cfce != nil {
-				_efce._cea = &_cfce.ValAttr
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _egaf := range _dfcf.B {
-			if _egaf != nil {
-				_cabc := _egaf.ValAttr == nil || *_egaf.ValAttr
-				_efce._cbeb = &_cabc
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _eaag := range _dfcf.I {
-			if _eaag != nil {
-				_bdea := _eaag.ValAttr == nil || *_eaag.ValAttr
-				_efce._dgbc = &_bdea
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _bbe := range _dfcf.U {
-			if _bbe != nil {
-				_cddf := _bbe.ValAttr == _g.ST_UnderlineValuesSingle || _bbe.ValAttr == _g.ST_UnderlineValuesUnset
-				_efce._afeb = &_cddf
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _affd := range _dfcf.Sz {
-			if _affd != nil {
-				_deg := _affd.ValAttr / 12 * _df.DefaultFontSize
-				_efce._ffd = &_deg
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _agdc := range _dfcf.VertAlign {
-			if _agdc != nil {
-				_ecbf := _agdc.ValAttr == _dg.ST_VerticalAlignRunSuperscript
-				_efce._gcf = &_ecbf
-				_fgeg := _agdc.ValAttr == _dg.ST_VerticalAlignRunSubscript
-				_efce._bbab = &_fgeg
-				_ccfcg = true
-				break
-			}
-		}
-		for _, _dcab := range _dfcf.Color {
-			if _dcab != nil {
-				_efce._cdcd = _dafg.getColorStringFromSmlColor(_dcab)
-				_ccfcg = true
-				break
-			}
-		}
-		_baa := _bdfb.GetBorder()
-		if _baa.Top != nil {
-			_efce._fcdf = _dafg.getBorder(_baa.Top)
-			_ccfcg = true
-		}
-		if _baa.Bottom != nil {
-			_efce._eaca = _dafg.getBorder(_baa.Bottom)
-			_ccfcg = true
-		}
-		if _baa.Left != nil {
-			_efce._dca = _dafg.getBorder(_baa.Left)
-			_ccfcg = true
-		}
-		if _baa.Right != nil {
-			_efce._bfb = _dafg.getBorder(_baa.Right)
-			_ccfcg = true
-		}
-		if _bdfb.Wrapped() {
-			_efce._edcf = true
-			_ccfcg = true
-		}
-		if _fcbe := _bdfb.GetVerticalAlignment(); _fcbe != _g.ST_VerticalAlignmentUnset {
-			_efce._abec = _fcbe
-			_ccfcg = true
-		}
-		if _ecace := _bdfb.GetHorizontalAlignment(); _ecace != _g.ST_HorizontalAlignmentUnset {
-			_efce._ecadg = _ecace
-			_ccfcg = true
-		}
+func (_bgdf *convertContext) getColorStringFromSmlColor(_fdc *_bb.CT_Color) *string {
+	var _gdag string
+	if _fdc.RgbAttr != nil {
+		_gdag = *_fdc.RgbAttr
+	} else if _fdc.IndexedAttr != nil && *_fdc.IndexedAttr < 64 {
+		_gdag = _bbeb[*_fdc.IndexedAttr]
+	} else if _fdc.ThemeAttr != nil {
+		_geg := *_fdc.ThemeAttr
+		_gdag = _bgdf.getColorFromTheme(_geg)
 	}
-	if _ccfcg {
-		return _efce
-	}
-	return nil
-}
-func _gbgg(_egac []*symbol) float64 {
-	_ccd := 0.0
-	for _, _bgad := range _egac {
-		_ccd += _bgad._aeg
-	}
-	return _ccd
-}
-
-type line struct {
-	_aeb   float64
-	_edb   []*symbol
-	_afeab float64
-}
-
-func (_baba *convertContext) getImage(_adc _de.Image, _fdbb, _fbc, _gcc, _aedb, _ccfe, _bfgg float64, _fca _df.ImgPart) *_b.Image {
-	_aedb += _baba._bff
-	_gcc += _baba._ecad
-	_gdd, _ffgd := _df.GetImage(_baba._ccfc, _adc, _fdbb, _fbc, _gcc, _aedb, _ccfe, _bfgg, _fca)
-	if _ffgd != nil {
-		_c.Log.Debug("\u0043\u0061\u006eno\u0074\u0020\u0067\u0065\u0074\u0020\u0061\u006e\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _ffgd)
+	if _gdag == "" {
 		return nil
 	}
-	return _gdd
-}
-func (_bge *convertContext) imageFromAnchor(_deeb *anchor, _bbac, _ebf float64) _de.Image {
-	if _deeb._edcd != nil {
-		return _deeb._edcd
+	if len(_gdag) > 6 {
+		_gdag = _gdag[(len(_gdag) - 6):]
 	}
-	if _deeb._eebd != nil {
-		_gbcfa, _cebb := _df.MakeImageFromChartSpace(_deeb._eebd, _bbac, _ebf, _bge._cba)
-		if _cebb != nil {
-			_c.Log.Debug("C\u0061\u006e\u006e\u006f\u0074\u0020\u006d\u0061\u006b\u0065\u0020\u0061\u006e\u0020\u0069\u006d\u0061\u0067e\u0020\u0066\u0072\u006f\u006d\u0020\u0063\u0068\u0061\u0072tS\u0070\u0061\u0063e\u003a \u0025\u0073", _cebb)
-			return nil
-		}
-		return _gbcfa
+	if _fdc.TintAttr != nil {
+		_ebbg := *_fdc.TintAttr
+		_gdag = _cddd.AdjustColorByTint(_gdag, _ebbg)
 	}
-	return nil
-}
-
-var _efbee = map[uint32]_b.PageSize{1: _b.PageSize{8.5 * _a.Inch, 11 * _a.Inch}, 2: _b.PageSize{8.5 * _a.Inch, 11 * _a.Inch}, 3: _b.PageSize{11 * _a.Inch, 17 * _a.Inch}, 4: _b.PageSize{17 * _a.Inch, 11 * _a.Inch}, 5: _b.PageSize{8.5 * _a.Inch, 14 * _a.Inch}, 6: _b.PageSize{5.5 * _a.Inch, 8.5 * _a.Inch}, 7: _b.PageSize{7.5 * _a.Inch, 10 * _a.Inch}, 8: _b.PageSize{_ecf(297), _ecf(420)}, 9: _b.PageSize{_ecf(210), _ecf(297)}, 10: _b.PageSize{_ecf(210), _ecf(297)}, 11: _b.PageSize{_ecf(148), _ecf(210)}, 70: _b.PageSize{_ecf(105), _ecf(148)}, 12: _b.PageSize{_ecf(250), _ecf(354)}, 13: _b.PageSize{_ecf(182), _ecf(257)}, 14: _b.PageSize{8.5 * _a.Inch, 13 * _a.Inch}, 20: _b.PageSize{4.125 * _a.Inch, 9.5 * _a.Inch}, 27: _b.PageSize{_ecf(110), _ecf(220)}, 28: _b.PageSize{_ecf(162), _ecf(229)}, 34: _b.PageSize{_ecf(250), _ecf(176)}, 29: _b.PageSize{_ecf(324), _ecf(458)}, 30: _b.PageSize{_ecf(229), _ecf(324)}, 31: _b.PageSize{_ecf(114), _ecf(162)}, 37: _b.PageSize{3.88 * _a.Inch, 7.5 * _a.Inch}, 43: _b.PageSize{_ecf(100), _ecf(148)}, 69: _b.PageSize{_ecf(200), _ecf(148)}}
-
-const _dc = 3
-const _e = 0.25
-
-func (_cce *convertContext) makePages() {
-	for _, _gff := range _cce._cdb {
-		for _, _dcef := range _cce._dcec {
-			_gff._gcgdc = append(_gff._gcgdc, &page{_ddbg: []*pageRow{}, _ecac: _gff, _feb: _dcef})
-		}
-	}
-}
-func (_bdd *convertContext) getSymbolsFromR(_effc []*_g.CT_RElt, _eae *style) []*symbol {
-	_ddec := []*symbol{}
-	for _, _fae := range _effc {
-		_gge := _bdd.combineCellStyleWithRPrElt(_eae, _fae.RPr)
-		for _, _dgeg := range _fae.T {
-			_ddec = append(_ddec, &symbol{_cdbg: string(_dgeg), _gcbg: _bdd.makeTextStyleFromCellStyle(_gge)})
-		}
-	}
-	return _ddec
+	_gdag = "\u0023" + _gdag
+	return &_gdag
 }
 
 type anchor struct {
-	_edcd _de.Image
-	_eebd *_cd.ChartSpace
-	_egb  int
-	_cfd  int64
-	_agcc int
-	_bcf  int64
-	_cgc  int
-	_ccee int64
-	_gddb int
-	_gdb  int64
+	_dadb _c.Image
+	_bfda *_ea.ChartSpace
+	_adgd int
+	_baec int64
+	_cbag int
+	_aabc int64
+	_cffa int
+	_cbab int64
+	_ecgg int
+	_aaab int64
+}
+
+func (_dece *convertContext) makePagespans() {
+	_dece._ceg = []*pagespan{}
+	_bab := 0.0
+	_dbd := 0
+	for _gac, _dccg := range _dece._fcdf {
+		_bgd := _dccg._gfbg
+		if _bab+_bgd <= _dece._fggb {
+			_dccg._eca = _bab
+			_bab += _bgd
+		} else {
+			_dccg._eca = 0
+			_dece._ceg = append(_dece._ceg, &pagespan{_eaeg: _bab, _bddg: _dbd, _egaf: _gac})
+			_bab = _bgd
+			_dbd = _gac
+		}
+	}
+	_dece._ceg = append(_dece._ceg, &pagespan{_eaeg: _bab, _bddg: _dbd, _egaf: len(_dece._fcdf)})
+}
+func _gcf(_acga *symbol) {
+	_ebd := _cdd.New()
+	_daba := _ebd.NewStyledParagraph()
+	_daba.SetMargins(0, 0, 0, 0)
+	_gcfd := _daba.Append(_acga._gedd)
+	if _acga._bfd != nil {
+		_gcfd.Style = *_acga._bfd
+	}
+	_acga._fbcg = _daba.Height()
+	if _acga._dbg == 0 {
+		_acga._dbg = _daba.Width()
+	}
+}
+func (_dbc *convertContext) getStyleFromCell(_ggc _ba.Cell, _agda, _cfg *style) *style {
+	_edf := _ggc.X()
+	_bggb := _dbc.getStyle(_edf.SAttr)
+	_cea(_bggb, _agda)
+	_cea(_bggb, _cfg)
+	return _bggb
+}
+
+const _cc = 2
+
+func _cccb(_eed *bool) bool { return _eed != nil && *_eed }
+
+// RegisterFontsFromDirectory registers all fonts from the given directory automatically detecting font families and styles.
+func RegisterFontsFromDirectory(dirName string) error {
+	return _cddd.RegisterFontsFromDirectory(dirName)
+}
+
+type symbol struct {
+	_gedd string
+	_ebba float64
+	_fbcg float64
+	_dbg  float64
+	_bfd  *_cdd.TextStyle
+	_bgc  string
+}
+
+// ConvertToPdf converts a sheet to a PDF file. This package is beta, breaking changes can take place.
+func ConvertToPdf(s *_ba.Sheet) *_cdd.Creator {
+	_ac := s.X()
+	if _ac == nil {
+		return nil
+	}
+	var _df _cdd.PageSize
+	var _acc bool
+	if _bd := _ac.PageSetup; _bd != nil {
+		if _bbg := _bd.PaperSizeAttr; _bbg != nil {
+			_df = _fced[*_bbg]
+		}
+		_acc = _bd.OrientationAttr == _bb.ST_OrientationLandscape
+	}
+	if (_df == _cdd.PageSize{}) {
+		_df = _fced[1]
+	}
+	if _acc {
+		_df[0], _df[1] = _df[1], _df[0]
+	}
+	_cbf := _cdd.New()
+	_cbf.SetPageSize(_df)
+	var _ge, _gd, _gda, _bc float64
+	if _eg := _ac.PageMargins; _eg != nil {
+		_gda = _eg.LeftAttr
+		_bc = _eg.RightAttr
+		_ge = _eg.TopAttr
+		_gd = _eg.BottomAttr
+	}
+	if _gda < 0.25 {
+		_gda = 0.25
+	}
+	if _bc < 0.25 {
+		_bc = 0.25
+	}
+	_ge *= _f.Inch
+	_gd *= _f.Inch
+	_gda *= _f.Inch
+	_bc *= _f.Inch
+	_cbf.SetPageMargins(_gda, _bc, _ge, _gd)
+	_ad := s.Workbook()
+	var _afc *_b.Theme
+	if len(_ad.Themes()) > 0 {
+		_afc = _ad.Themes()[0]
+	}
+	_ff := &convertContext{_fbcf: _cbf, _eced: s, _gede: s.Workbook(), _cbad: _afc, _fae: &s.Workbook().StyleSheet, _bdac: _ge, _fbe: _gda, _gdac: _df[1] - _gd - _ge, _fggb: _df[0] - _bc - _gda}
+	_ff.makeAnchors()
+	_ff.determineMaxIndexes()
+	if _ff._gcgc == 0 && _ff._egcfc == 0 {
+		_cbf.NewPage()
+		return _cbf
+	}
+	_ff.makeCols()
+	_ff.makeRows()
+	_ff.makeMergedCells()
+	_ff.makeCells()
+	_ff.makePagespans()
+	_ff.makeRowspans()
+	_ff.makePages()
+	_ff.fillPages()
+	_ff.distributeAnchors()
+	_ff.drawSheet()
+	return _cbf
+}
+func (_ffef *convertContext) addRowToPage(_ece []*cell, _ffc int) {
+	_ffbe := 0.0
+	_aefa := _ffef._fggb
+	for _, _afcb := range _ece {
+		if len(_afcb._bbc) != 0 {
+			_afcb._bbgf = _ffbe
+			_ffbe = _afcb._fdf + _afcb._efe
+		}
+	}
+	for _gcg := len(_ece) - 1; _gcg >= 0; _gcg-- {
+		_cfba := _ece[_gcg]
+		if len(_cfba._bbc) != 0 {
+			_cfba._efa = _aefa
+			_aefa = _cfba._fdf
+		}
+	}
+	_ffef._dceg._bccf = append(_ffef._dceg._bccf, &pageRow{_bbag: _ffc, _fcg: _ece})
+}
+
+type style struct {
+	_gdg  *string
+	_cbeg *float64
+	_fee  *string
+	_eeb  *bool
+	_afcc *bool
+	_ccf  *bool
+	_cbda *bool
+	_ggeg *bool
+	_gfg  *border
+	_abb  *border
+	_gga  *border
+	_efb  *border
+	_gca  bool
+	_eccc _bb.ST_VerticalAlignment
+	_gee  _bb.ST_HorizontalAlignment
+}
+
+const _cg = 0.64
+
+func (_adcc *convertContext) imageFromAnchor(_dfeb *anchor, _dagf, _bceeb float64) _c.Image {
+	if _dfeb._dadb != nil {
+		return _dfeb._dadb
+	}
+	if _dfeb._bfda != nil {
+		_cdc, _fgcd := _cddd.MakeImageFromChartSpace(_dfeb._bfda, _dagf, _bceeb, _adcc._cbad)
+		if _fgcd != nil {
+			_a.Log.Debug("C\u0061\u006e\u006e\u006f\u0074\u0020\u006d\u0061\u006b\u0065\u0020\u0061\u006e\u0020\u0069\u006d\u0061\u0067e\u0020\u0066\u0072\u006f\u006d\u0020\u0063\u0068\u0061\u0072tS\u0070\u0061\u0063e\u003a \u0025\u0073", _fgcd)
+			return nil
+		}
+		return _cdc
+	}
+	return nil
+}
+func (_gfeb *convertContext) getContentFromCell(_dgc _ba.Cell, _ebfa *style, _gaf float64, _eccf bool) ([]*line, _bb.ST_CellType) {
+	_fgea := _dgc.X()
+	var _gff []*symbol
+	switch _fgea.TAttr {
+	case _bb.ST_CellTypeS:
+		_abad := _fgea.V
+		if _abad != nil {
+			_daa, _adc := _cd.Atoi(*_abad)
+			if _adc == nil {
+				_ffg := _gfeb._gede.SharedStrings.X().Si[_daa]
+				if _ffg.T != nil {
+					_gff = _gfeb.getSymbolsFromString(*_ffg.T, _ebfa)
+				} else if _ffg.R != nil {
+					_gff = _gfeb.getSymbolsFromR(_ffg.R, _ebfa)
+				}
+			}
+		}
+	case _bb.ST_CellTypeB:
+		_bag := _fgea.V
+		if _bag != nil {
+			if *_bag == "\u0030" {
+				_gff = _gfeb.getSymbolsFromString("\u0046\u0041\u004cS\u0045", _ebfa)
+			} else {
+				_gff = _gfeb.getSymbolsFromString("\u0054\u0052\u0055\u0045", _ebfa)
+			}
+		}
+	default:
+		_gff = _gfeb.getSymbolsFromString(_dgc.GetFormattedValue(), _ebfa)
+	}
+	_eaf := 0.0
+	_ged := 0.0
+	var _def []*line
+	var _cba bool
+	if _ebfa != nil {
+		if _ebfa._cbda != nil {
+			if *_ebfa._cbda {
+				_cba = true
+			}
+		}
+		if _ebfa._ggeg != nil {
+			if *_ebfa._ggeg {
+				_cba = true
+			}
+		}
+	}
+	if _eccf {
+		_def = []*line{}
+		_dbf := _gaf - 2*_fb
+		_abcc := []*symbol{}
+		for _, _eggg := range _gff {
+			_gcf(_eggg)
+			if _eaf+_eggg._dbg >= _dbf {
+				_gde := _deda(_abcc)
+				if _cba {
+					_gde /= _cg
+				}
+				_def = append(_def, &line{_egac: _ged, _ccbe: _abcc, _cgb: _gde})
+				_abcc = []*symbol{_eggg}
+				_eaf = _eggg._dbg
+				_ged += _gde
+			} else {
+				_eggg._ebba = _eaf
+				_eaf += _eggg._dbg
+				_abcc = append(_abcc, _eggg)
+			}
+		}
+		_fega := _deda(_abcc)
+		if _cba {
+			_fega /= _cg
+		}
+		if len(_abcc) > 0 {
+			_def = append(_def, &line{_egac: _ged, _ccbe: _abcc, _cgb: _fega})
+		}
+	} else {
+		for _, _fcec := range _gff {
+			_gcf(_fcec)
+			_fcec._ebba = _eaf
+			_eaf += _fcec._dbg
+		}
+		if len(_gff) > 0 {
+			_def = []*line{&line{_ccbe: _gff, _cgb: _deda(_gff)}}
+		}
+	}
+	_befa := _fgea.TAttr
+	if _befa == _bb.ST_CellTypeUnset {
+		_befa = _bb.ST_CellTypeN
+	}
+	return _def, _befa
+}
+func (_cdbf *convertContext) getBorder(_ffba *_bb.CT_BorderPr) *border {
+	_cag := &border{}
+	switch _ffba.StyleAttr {
+	case _bb.ST_BorderStyleThin:
+		_cag._eff = _d
+	case _bb.ST_BorderStyleMedium:
+		_cag._eff = _d * 2
+	case _bb.ST_BorderStyleThick:
+		_cag._eff = _d * 4
+	}
+	if _cag._eff == 0.0 {
+		return nil
+	}
+	if _fbfd := _ffba.Color; _fbfd != nil {
+		_bgcg := _cdbf.getColorStringFromSmlColor(_fbfd)
+		if _bgcg != nil {
+			_cag._adgf = _cdd.ColorRGBFromHex(*_bgcg)
+		} else {
+			_cag._adgf = _cdd.ColorBlack
+		}
+	}
+	return _cag
+}
+func (_aec *convertContext) alignSymbolsVertically(_cfd *cell, _cecg _bb.ST_VerticalAlignment) {
+	var _dgg float64
+	switch _cecg {
+	case _bb.ST_VerticalAlignmentTop:
+		_dgg = _cc
+		if _cfd._bea {
+			_dgg -= _ae
+		} else if _cfd._bgbf {
+			_dgg += 4 * _ae
+		}
+		for _, _fbd := range _cfd._bbc {
+			_dgg += _fbd._cgb
+			_fbd._egac = _dgg
+			_dgg += _g
+		}
+	case _bb.ST_VerticalAlignmentCenter:
+		_cbgc := 0.0
+		for _, _ddb := range _cfd._bbc {
+			_cbgc += _ddb._cgb + _decd(1)
+		}
+		_dgg = 0.5 * (_cfd._eada - _cbgc)
+		if _cfd._bea {
+			_dgg -= 2 * _ae
+		} else if _cfd._bgbf {
+			_dgg += 2 * _ae
+		}
+		for _, _bbgg := range _cfd._bbc {
+			_dgg += _bbgg._cgb + 0.5*_g
+			_bbgg._egac = _dgg
+			_dgg += 0.5 * _g
+		}
+	default:
+		_dgg = _cfd._eada - _cc
+		if _cfd._bea {
+			_dgg -= 4 * _ae
+		} else if _cfd._bgbf {
+			_dgg += _ae
+		}
+		for _bdcf := len(_cfd._bbc) - 1; _bdcf >= 0; _bdcf-- {
+			_cfd._bbc[_bdcf]._egac = _dgg
+			_dgg -= _cfd._bbc[_bdcf]._cgb
+			_dgg -= _g
+		}
+	}
+}
+func (_cdgd *convertContext) getStyle(_dbge *uint32) *style {
+	_bcae := &style{}
+	_edbd := false
+	if _dbge != nil {
+		_ffcf := _cdgd._fae.GetCellStyle(*_dbge)
+		_gaaa := _ffcf.GetFont()
+		for _, _add := range _gaaa.Name {
+			if _add != nil {
+				_bcae._fee = &_add.ValAttr
+				_edbd = true
+				break
+			}
+		}
+		for _, _gecc := range _gaaa.B {
+			if _gecc != nil {
+				_gffc := _gecc.ValAttr == nil || *_gecc.ValAttr
+				_bcae._eeb = &_gffc
+				_edbd = true
+				break
+			}
+		}
+		for _, _gadf := range _gaaa.I {
+			if _gadf != nil {
+				_bfbb := _gadf.ValAttr == nil || *_gadf.ValAttr
+				_bcae._afcc = &_bfbb
+				_edbd = true
+				break
+			}
+		}
+		for _, _ggaa := range _gaaa.U {
+			if _ggaa != nil {
+				_cac := _ggaa.ValAttr == _bb.ST_UnderlineValuesSingle || _ggaa.ValAttr == _bb.ST_UnderlineValuesUnset
+				_bcae._ccf = &_cac
+				_edbd = true
+				break
+			}
+		}
+		for _, _aefg := range _gaaa.Sz {
+			if _aefg != nil {
+				_fbca := _aefg.ValAttr / 12 * _cddd.DefaultFontSize
+				_bcae._cbeg = &_fbca
+				_edbd = true
+				break
+			}
+		}
+		for _, _dgbf := range _gaaa.VertAlign {
+			if _dgbf != nil {
+				_dcd := _dgbf.ValAttr == _ecc.ST_VerticalAlignRunSuperscript
+				_bcae._cbda = &_dcd
+				_dbgg := _dgbf.ValAttr == _ecc.ST_VerticalAlignRunSubscript
+				_bcae._ggeg = &_dbgg
+				_edbd = true
+				break
+			}
+		}
+		for _, _ebdg := range _gaaa.Color {
+			if _ebdg != nil {
+				_bcae._gdg = _cdgd.getColorStringFromSmlColor(_ebdg)
+				_edbd = true
+				break
+			}
+		}
+		_fabf := _ffcf.GetBorder()
+		if _fabf.Top != nil {
+			_bcae._gfg = _cdgd.getBorder(_fabf.Top)
+			_edbd = true
+		}
+		if _fabf.Bottom != nil {
+			_bcae._abb = _cdgd.getBorder(_fabf.Bottom)
+			_edbd = true
+		}
+		if _fabf.Left != nil {
+			_bcae._gga = _cdgd.getBorder(_fabf.Left)
+			_edbd = true
+		}
+		if _fabf.Right != nil {
+			_bcae._efb = _cdgd.getBorder(_fabf.Right)
+			_edbd = true
+		}
+		if _ffcf.Wrapped() {
+			_bcae._gca = true
+			_edbd = true
+		}
+		if _fcaf := _ffcf.GetVerticalAlignment(); _fcaf != _bb.ST_VerticalAlignmentUnset {
+			_bcae._eccc = _fcaf
+			_edbd = true
+		}
+		if _abcb := _ffcf.GetHorizontalAlignment(); _abcb != _bb.ST_HorizontalAlignmentUnset {
+			_bcae._gee = _abcb
+			_edbd = true
+		}
+	}
+	if _edbd {
+		return _bcae
+	}
+	return nil
 }
 
 // FontStyle represents a kind of font styling. It can be FontStyle_Regular, FontStyle_Bold, FontStyle_Italic and FontStyle_BoldItalic.
-type FontStyle = _df.FontStyle
-
-func (_fda *convertContext) alignSymbolsVertically(_gbce *cell, _geeb _g.ST_VerticalAlignment) {
-	var _dgb float64
-	switch _geeb {
-	case _g.ST_VerticalAlignmentTop:
-		_dgb = _dec
-		if _gbce._fgb {
-			_dgb -= _gc
-		} else if _gbce._fgecg {
-			_dgb += 4 * _gc
-		}
-		for _, _gadf := range _gbce._edgf {
-			_dgb += _gadf._afeab
-			_gadf._aeb = _dgb
-			_dgb += _fe
-		}
-	case _g.ST_VerticalAlignmentCenter:
-		_fggff := 0.0
-		for _, _aaaf := range _gbce._edgf {
-			_fggff += _aaaf._afeab + _ecf(1)
-		}
-		_dgb = 0.5 * (_gbce._fgcd - _fggff)
-		if _gbce._fgb {
-			_dgb -= 2 * _gc
-		} else if _gbce._fgecg {
-			_dgb += 2 * _gc
-		}
-		for _, _aeec := range _gbce._edgf {
-			_dgb += _aeec._afeab + 0.5*_fe
-			_aeec._aeb = _dgb
-			_dgb += 0.5 * _fe
-		}
-	default:
-		_dgb = _gbce._fgcd - _dec
-		if _gbce._fgb {
-			_dgb -= 4 * _gc
-		} else if _gbce._fgecg {
-			_dgb += _gc
-		}
-		for _egc := len(_gbce._edgf) - 1; _egc >= 0; _egc-- {
-			_gbce._edgf[_egc]._aeb = _dgb
-			_dgb -= _gbce._edgf[_egc]._afeab
-			_dgb -= _fe
-		}
-	}
+type FontStyle = _cddd.FontStyle
+type rowInfo struct {
+	_acgaa float64
+	_aeb   bool
+	_ebe   float64
+	_fceb  *style
+	_fde   []*cell
+	_ccge  float64
 }
-func (_fcgc *convertContext) getColorStringFromSmlColor(_gccb *_g.CT_Color) *string {
-	var _ggac string
-	if _gccb.RgbAttr != nil {
-		_ggac = *_gccb.RgbAttr
-	} else if _gccb.IndexedAttr != nil && *_gccb.IndexedAttr < 64 {
-		_ggac = _cgf[*_gccb.IndexedAttr]
-	} else if _gccb.ThemeAttr != nil {
-		_aeba := *_gccb.ThemeAttr
-		_ggac = _fcgc.getColorFromTheme(_aeba)
+
+func (_ffa *convertContext) makeCells() {
+	_gbd := _ffa._eced
+	_gbg := _gbd.Rows()
+	_cde := 0
+	for _, _ee := range _ffa._gea {
+		_ee._fde = []*cell{}
+		_bbd := 0.0
+		_eba := _ee._fceb
+		if _ee._aeb {
+			_ce := _gbg[_cde]
+			_cde++
+			_cbg := _ee._ebe
+			for _, _ead := range _ce.Cells() {
+				_deg, _aga := _af.ParseCellReference(_ead.Reference())
+				if _aga != nil {
+					_a.Log.Debug("\u0043\u0061\u006e\u006eo\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0061\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u003a \u0025\u0073", _aga)
+					continue
+				}
+				_bac := _ffa._fcdf[_deg.ColumnIdx]
+				_dba := _bac._gfbg
+				_dec := _dba
+				_efd := _bac._gdacg
+				var _bbf, _bdbf, _dfbd, _afge bool
+				for _, _fbg := range _ffa._bdea {
+					if _deg.RowIdx >= _fbg._fcea && _deg.RowIdx <= _fbg._dgf && _deg.ColumnIdx >= _fbg._ccgb && _deg.ColumnIdx <= _fbg._dae {
+						if _deg.ColumnIdx == _fbg._ccgb && _deg.RowIdx == _fbg._fcea {
+							_dba = _fbg._gdca
+							_cbg = _fbg._deb
+						}
+						_bbf = _deg.RowIdx != _fbg._fcea
+						_bdbf = _deg.RowIdx != _fbg._dgf
+						_dfbd = _deg.ColumnIdx != _fbg._ccgb
+						_afge = _deg.ColumnIdx != _fbg._dae
+					}
+				}
+				_bgf := _ffa.getStyleFromCell(_ead, _eba, _efd)
+				var _cge, _bdf, _fc bool
+				var _cddf, _ced, _dcc, _bge *border
+				var _fg _bb.ST_VerticalAlignment
+				var _fcc _bb.ST_HorizontalAlignment
+				if _bgf != nil {
+					if !_bbf {
+						_cddf = _bgf._gfg
+					}
+					if !_bdbf {
+						_ced = _bgf._abb
+					}
+					if !_dfbd {
+						_dcc = _bgf._gga
+					}
+					if !_afge {
+						_bge = _bgf._efb
+					}
+					if _ced != nil && _ced._eff > _bbd {
+						_bbd = _ced._eff
+					}
+					_fg = _bgf._eccc
+					_fcc = _bgf._gee
+					if _bgf._cbda != nil {
+						_cge = *_bgf._cbda
+					}
+					if _bgf._ggeg != nil {
+						_bdf = *_bgf._ggeg
+					}
+					_fc = _bgf._gca
+				}
+				_bae, _afde := _ffa.getContentFromCell(_ead, _bgf, _dba, _fc)
+				_gba := &cell{_fag: _afde, _efe: _dba, _dedab: _dec, _eada: _cbg, _bbc: _bae, _aefac: _cddf, _dea: _ced, _cdg: _dcc, _faff: _bge, _bea: _cge, _bgbf: _bdf}
+				_ffa.alignSymbolsHorizontally(_gba, _fcc)
+				_ffa.alignSymbolsVertically(_gba, _fg)
+				_ee._fde = append(_ee._fde, _gba)
+			}
+		}
+		_ee._ccge = _bbd
 	}
-	if _ggac == "" {
-		return nil
-	}
-	if len(_ggac) > 6 {
-		_ggac = _ggac[(len(_ggac) - 6):]
-	}
-	if _gccb.TintAttr != nil {
-		_ddge := *_gccb.TintAttr
-		_ggac = _df.AdjustColorByTint(_ggac, _ddge)
-	}
-	_ggac = "\u0023" + _ggac
-	return &_ggac
 }
 
 const (
@@ -649,669 +717,553 @@ const (
 	FontStyle_Italic     FontStyle = 2
 	FontStyle_BoldItalic FontStyle = 3
 )
-
-var _ba = 3.025 / _ecf(1)
-
-func _ecf(_abf float64) float64 { return _abf * _a.Millimeter }
-func _cdeb(_gfab []*symbol) float64 {
-	_feac := 0.0
-	for _, _efcb := range _gfab {
-		if _efcb._dad > _feac {
-			_feac = _efcb._dad
-		}
-	}
-	return _feac
-}
-
-var _fe = _ecf(1)
-
-func (_abg *convertContext) addRowToPage(_eacc []*cell, _efe int) {
-	_afea := 0.0
-	_cdgc := _abg._dba
-	for _, _beba := range _eacc {
-		if len(_beba._edgf) != 0 {
-			_beba._bgab = _afea
-			_afea = _beba._gae + _beba._afee
-		}
-	}
-	for _abae := len(_eacc) - 1; _abae >= 0; _abae-- {
-		_fged := _eacc[_abae]
-		if len(_fged._edgf) != 0 {
-			_fged._ebc = _cdgc
-			_cdgc = _fged._gae
-		}
-	}
-	_abg._cab._ddbg = append(_abg._cab._ddbg, &pageRow{_addf: _efe, _ccda: _eacc})
-}
-func (_ecbg *convertContext) makeTextStyleFromCellStyle(_addc *style) *_b.TextStyle {
-	_fggd := _ecbg._ccfc.NewTextStyle()
-	if _addc == nil {
-		_fggd.FontSize = _df.DefaultFontSize
-		_fggd.Font = _df.AssignStdFontByName(_fggd, _df.StdFontsMap["\u0064e\u0066\u0061\u0075\u006c\u0074"][FontStyle_Regular])
-		return &_fggd
-	}
-	if _ddce(_addc._afeb) {
-		_fggd.Underline = true
-		_fggd.UnderlineStyle = _b.TextDecorationLineStyle{Offset: 0.5, Thickness: _ecf(1 / 32)}
-	}
-	var _begc FontStyle
-	if _ddce(_addc._cbeb) && _ddce(_addc._dgbc) {
-		_begc = FontStyle_BoldItalic
-	} else if _ddce(_addc._cbeb) {
-		_begc = FontStyle_Bold
-	} else if _ddce(_addc._dgbc) {
-		_begc = FontStyle_Italic
-	} else {
-		_begc = FontStyle_Regular
-	}
-	_faee := "\u0064e\u0066\u0061\u0075\u006c\u0074"
-	if _addc._cea != nil {
-		_faee = *_addc._cea
-	}
-	if _febg, _agdf := _df.StdFontsMap[_faee]; _agdf {
-		_fggd.Font = _df.AssignStdFontByName(_fggd, _febg[_begc])
-	} else if _cec := _df.GetRegisteredFont(_faee, _begc); _cec != nil {
-		_fggd.Font = _cec
-	} else {
-		_c.Log.Debug("\u0046\u006f\u006e\u0074\u0020\u0025\u0073\u0020\u0077\u0069\u0074h\u0020\u0073\u0074\u0079\u006c\u0065\u0020\u0025s\u0020i\u0073\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u002c\u0020\u0072\u0065\u0073\u0065\u0074 \u0074\u006f\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u002e", _faee, _begc)
-		_fggd.Font = _df.AssignStdFontByName(_fggd, _df.StdFontsMap["\u0064e\u0066\u0061\u0075\u006c\u0074"][_begc])
-	}
-	if _addc._ffd != nil {
-		_fggd.FontSize = *_addc._ffd
-	}
-	if _addc._cdcd != nil {
-		_fggd.Color = _b.ColorRGBFromHex(*_addc._cdcd)
-	}
-	if _addc._gcf != nil && *_addc._gcf {
-		_fggd.FontSize *= _ag
-	} else if _addc._bbab != nil && *_addc._bbab {
-		_fggd.FontSize *= _ag
-	}
-	return &_fggd
-}
-
-type style struct {
-	_cdcd  *string
-	_ffd   *float64
-	_cea   *string
-	_cbeb  *bool
-	_dgbc  *bool
-	_afeb  *bool
-	_gcf   *bool
-	_bbab  *bool
-	_fcdf  *border
-	_eaca  *border
-	_dca   *border
-	_bfb   *border
-	_edcf  bool
-	_abec  _g.ST_VerticalAlignment
-	_ecadg _g.ST_HorizontalAlignment
-}
-type border struct {
-	_gaeb float64
-	_fcg  _b.Color
-}
-
-func _ddce(_adf *bool) bool { return _adf != nil && *_adf }
-func (_agbg *convertContext) makeMergedCells() {
-	_gg := []*mergedCell{}
-	for _, _gbd := range _agbg._acg.MergedCells() {
-		_efg, _cdc, _dbe := _cb.ParseRangeReference(_gbd.Reference())
-		if _dbe != nil {
-			_c.Log.Debug("\u0065\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c: \u0025\u0073", _dbe)
-			continue
-		}
-		_ddc := mergedCell{_bded: _efg.RowIdx, _defg: _efg.ColumnIdx, _fbfc: _cdc.RowIdx, _cdbgb: _cdc.ColumnIdx}
-		for _gfc := _ddc._defg - 1; _gfc < _ddc._cdbgb; _gfc++ {
-			_ddc._ade += _agbg._fdf[_gfc]._gfb
-		}
-		for _bgf := _ddc._bded - 1; _bgf < _ddc._fbfc; _bgf++ {
-			_ddc._feg += _agbg._defa[_bgf]._bdee
-		}
-		_gg = append(_gg, &_ddc)
-	}
-	_agbg._gfag = _gg
-}
-
-const _dec = 2
-
-func (_gcgd *convertContext) drawSheet() {
-	for _cebe, _begb := range _gcgd._cdb {
-		_bcc := len(_begb._gcgdc)
-		if _cebe == len(_gcgd._cdb)-1 {
-			for _fedd := len(_begb._gcgdc) - 1; _fedd >= 0; _fedd-- {
-				if !_begb._gcgdc[_fedd]._beaf {
-					_bcc = _fedd
-				}
-			}
-		}
-		_aec := _begb._gcgdc[:_bcc]
-		for _, _ega := range _aec {
-			_gcgd._ccfc.NewPage()
-			_gcgd.drawPage(_ega)
-		}
-	}
-}
-
-// RegisterFont makes a PdfFont accessible for using in converting to PDF.
-func RegisterFont(name string, style FontStyle, font *_db.PdfFont) {
-	_df.RegisterFont(name, style, font)
-}
-func (_bbdd *convertContext) makeCells() {
-	_fg := _bbdd._acg
-	_fd := _fg.Rows()
-	_dbfg := 0
-	for _, _dce := range _bbdd._defa {
-		_dce._aad = []*cell{}
-		_fed := 0.0
-		_aga := _dce._gcff
-		if _dce._gfff {
-			_cfc := _fd[_dbfg]
-			_dbfg++
-			_ccf := _dce._bdee
-			for _, _gacd := range _cfc.Cells() {
-				_efa, _agba := _cb.ParseCellReference(_gacd.Reference())
-				if _agba != nil {
-					_c.Log.Debug("\u0043\u0061\u006e\u006eo\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0061\u0020r\u0065f\u0065\u0072\u0065\u006e\u0063\u0065\u003a \u0025\u0073", _agba)
-					continue
-				}
-				_cac := _bbdd._fdf[_efa.ColumnIdx]
-				_gdf := _cac._gfb
-				_cad := _gdf
-				_cbc := _cac._ebbf
-				var _fge, _efb, _dge, _ceg bool
-				for _, _eac := range _bbdd._gfag {
-					if _efa.RowIdx >= _eac._bded && _efa.RowIdx <= _eac._fbfc && _efa.ColumnIdx >= _eac._defg && _efa.ColumnIdx <= _eac._cdbgb {
-						if _efa.ColumnIdx == _eac._defg && _efa.RowIdx == _eac._bded {
-							_gdf = _eac._ade
-							_ccf = _eac._feg
-						}
-						_fge = _efa.RowIdx != _eac._bded
-						_efb = _efa.RowIdx != _eac._fbfc
-						_dge = _efa.ColumnIdx != _eac._defg
-						_ceg = _efa.ColumnIdx != _eac._cdbgb
-					}
-				}
-				_dgaf := _bbdd.getStyleFromCell(_gacd, _aga, _cbc)
-				var _geef, _gaf, _cfaf bool
-				var _eecb, _beg, _bdg, _gbg *border
-				var _gfd _g.ST_VerticalAlignment
-				var _bfg _g.ST_HorizontalAlignment
-				if _dgaf != nil {
-					if !_fge {
-						_eecb = _dgaf._fcdf
-					}
-					if !_efb {
-						_beg = _dgaf._eaca
-					}
-					if !_dge {
-						_bdg = _dgaf._dca
-					}
-					if !_ceg {
-						_gbg = _dgaf._bfb
-					}
-					if _beg != nil && _beg._gaeb > _fed {
-						_fed = _beg._gaeb
-					}
-					_gfd = _dgaf._abec
-					_bfg = _dgaf._ecadg
-					if _dgaf._gcf != nil {
-						_geef = *_dgaf._gcf
-					}
-					if _dgaf._bbab != nil {
-						_gaf = *_dgaf._bbab
-					}
-					_cfaf = _dgaf._edcf
-				}
-				_ced, _cee := _bbdd.getContentFromCell(_gacd, _dgaf, _gdf, _cfaf)
-				_bag := &cell{_cega: _cee, _afee: _gdf, _gggd: _cad, _fgcd: _ccf, _edgf: _ced, _dfca: _eecb, _efbe: _beg, _ecdc: _bdg, _dag: _gbg, _fgb: _geef, _fgecg: _gaf}
-				_bbdd.alignSymbolsHorizontally(_bag, _bfg)
-				_bbdd.alignSymbolsVertically(_bag, _gfd)
-				_dce._aad = append(_dce._aad, _bag)
-			}
-		}
-		_dce._efgcb = _fed
-	}
-}
-func (_fcb *convertContext) determineMaxIndexes() {
-	var _bg, _eg int
-	_bg = int(_fcb._acg.MaxColumnIdx())
-	_edf := _fcb._acg.Rows()
-	if len(_edf) > 0 {
-		_eg = int(_edf[len(_edf)-1].RowNumber())
-	}
-	for _, _agge := range _fcb._aaf {
-		if _agge._cgc >= _eg {
-			_eg = _agge._cgc + 1
-		}
-		if _agge._gddb >= _bg {
-			_bg = _agge._gddb + 1
-		}
-	}
-	_fcb._bgbb = _eg
-	_fcb._gege = _bg
-}
-
-var _bf = _ecf(0.0625)
-
-type convertContext struct {
-	_ccfc *_b.Creator
-	_bgbc *_ge.Workbook
-	_cba  *_bb.Theme
-	_acg  *_ge.Sheet
-	_adgc *_ge.StyleSheet
-	_bgbb int
-	_gege int
-	_cdb  []*pagespan
-	_cab  *page
-	_fdf  []*colInfo
-	_defa []*rowInfo
-	_dcec []*rowspan
-	_bff  float64
-	_ecad float64
-	_deca float64
-	_dba  float64
-	_gfag []*mergedCell
-	_aaf  []*anchor
-}
-
-func (_abeb *convertContext) makePagespans() {
-	_abeb._cdb = []*pagespan{}
-	_eaa := 0.0
-	_cg := 0
-	for _eff, _geeg := range _abeb._fdf {
-		_age := _geeg._gfb
-		if _eaa+_age <= _abeb._dba {
-			_geeg._gfeee = _eaa
-			_eaa += _age
-		} else {
-			_geeg._gfeee = 0
-			_abeb._cdb = append(_abeb._cdb, &pagespan{_fgec: _eaa, _ecd: _cg, _fab: _eff})
-			_eaa = _age
-			_cg = _eff
-		}
-	}
-	_abeb._cdb = append(_abeb._cdb, &pagespan{_fgec: _eaa, _ecd: _cg, _fab: len(_abeb._fdf)})
-}
+const _ae = 1.5
 
 type page struct {
-	_ddbg []*pageRow
-	_beaf bool
-	_ffec []*_b.Image
-	_ecac *pagespan
-	_feb  *rowspan
+	_bccf  []*pageRow
+	_acd   bool
+	_cbfd  []*_cdd.Image
+	_ddacc *pagespan
+	_dabg  *rowspan
 }
 
-// ConvertToPdf converts a sheet to a PDF file. This package is beta, breaking changes can take place.
-func ConvertToPdf(s *_ge.Sheet) *_b.Creator {
-	_da := s.X()
-	if _da == nil {
-		return nil
-	}
-	var _af _b.PageSize
-	var _dd bool
-	if _ed := _da.PageSetup; _ed != nil {
-		if _fa := _ed.PaperSizeAttr; _fa != nil {
-			_af = _efbee[*_fa]
+func (_ddd *convertContext) drawSheet() {
+	for _gdf, _aaa := range _ddd._ceg {
+		_eec := len(_aaa._eea)
+		if _gdf == len(_ddd._ceg)-1 {
+			for _fabc := len(_aaa._eea) - 1; _fabc >= 0; _fabc-- {
+				if !_aaa._eea[_fabc]._acd {
+					_eec = _fabc
+				}
+			}
 		}
-		_dd = _ed.OrientationAttr == _g.ST_OrientationLandscape
+		_gbege := _aaa._eea[:_eec]
+		for _, _dfbg := range _gbege {
+			_ddd._fbcf.NewPage()
+			_ddd.drawPage(_dfbg)
+		}
 	}
-	if (_af == _b.PageSize{}) {
-		_af = _efbee[1]
-	}
-	if _dd {
-		_af[0], _af[1] = _af[1], _af[0]
-	}
-	_agg := _b.New()
-	_agg.SetPageSize(_af)
-	var _bfc, _dga, _ddb, _ca float64
-	if _gb := _da.PageMargins; _gb != nil {
-		_ddb = _gb.LeftAttr
-		_ca = _gb.RightAttr
-		_bfc = _gb.TopAttr
-		_dga = _gb.BottomAttr
-	}
-	if _ddb < 0.25 {
-		_ddb = 0.25
-	}
-	if _ca < 0.25 {
-		_ca = 0.25
-	}
-	_bfc *= _a.Inch
-	_dga *= _a.Inch
-	_ddb *= _a.Inch
-	_ca *= _a.Inch
-	_agg.SetPageMargins(_ddb, _ca, _bfc, _dga)
-	_ec := s.Workbook()
-	var _afe *_bb.Theme
-	if len(_ec.Themes()) > 0 {
-		_afe = _ec.Themes()[0]
-	}
-	_dbg := &convertContext{_ccfc: _agg, _acg: s, _bgbc: s.Workbook(), _cba: _afe, _adgc: &s.Workbook().StyleSheet, _bff: _bfc, _ecad: _ddb, _deca: _af[1] - _dga - _bfc, _dba: _af[0] - _ca - _ddb}
-	_dbg.makeAnchors()
-	_dbg.determineMaxIndexes()
-	if _dbg._bgbb == 0 && _dbg._gege == 0 {
-		_agg.NewPage()
-		return _agg
-	}
-	_dbg.makeCols()
-	_dbg.makeRows()
-	_dbg.makeMergedCells()
-	_dbg.makeCells()
-	_dbg.makePagespans()
-	_dbg.makeRowspans()
-	_dbg.makePages()
-	_dbg.fillPages()
-	_dbg.distributeAnchors()
-	_dbg.drawSheet()
-	return _agg
 }
-func (_bbg *convertContext) makeCols() {
-	_agd := _bbg._acg
-	_gfa := _agd.X()
-	_cfb := []*colInfo{}
-	_bfcd := []colWidthRange{}
-	if _dac := _gfa.Cols; len(_dac) > 0 {
-		for _, _bae := range _dac[0].Col {
-			_daf := 65.0
-			if _be := _bae.WidthAttr; _be != nil {
-				if *_be > 0.83 {
-					*_be -= 0.83
-				}
-				if *_be <= 1 {
-					_daf = *_be * 11
-				} else {
-					_daf = 5 + *_be*6
-				}
-			}
-			_bea := int(_bae.MinAttr - 1)
-			_efc := int(_bae.MaxAttr - 1)
-			_bfcd = append(_bfcd, colWidthRange{_bdf: _bea, _decac: _efc, _fcdb: _daf, _dgf: _bbg.getStyle(_bae.StyleAttr)})
-		}
-	}
-	_dda := 0
-	for _gbc := 0; _gbc <= _bbg._gege; _gbc++ {
-		var _cca float64
-		var _gac *style
-		if _dda >= len(_bfcd) {
-			_cca = 65
-		} else {
-			_bgc := _bfcd[_dda]
-			if _gbc >= _bgc._bdf && _gbc <= _bgc._decac {
-				_cca = _bgc._fcdb
-				_gac = _bgc._dgf
-				if _gbc == _bgc._decac {
-					_dda++
-				}
-			} else {
-				_cca = 65
-			}
-		}
-		_cfb = append(_cfb, &colInfo{_gfb: _cca, _ebbf: _gac})
-	}
-	_bbg._fdf = _cfb
+
+type convertContext struct {
+	_fbcf  *_cdd.Creator
+	_gede  *_ba.Workbook
+	_cbad  *_b.Theme
+	_eced  *_ba.Sheet
+	_fae   *_ba.StyleSheet
+	_gcgc  int
+	_egcfc int
+	_ceg   []*pagespan
+	_dceg  *page
+	_fcdf  []*colInfo
+	_gea   []*rowInfo
+	_cgg   []*rowspan
+	_bdac  float64
+	_fbe   float64
+	_gdac  float64
+	_fggb  float64
+	_bdea  []*mergedCell
+	_ggf   []*anchor
 }
-func (_ecb *convertContext) getContentFromCell(_fbf _ge.Cell, _dfc *style, _addb float64, _dcf bool) ([]*line, _g.ST_CellType) {
-	_eba := _fbf.X()
-	var _aecb []*symbol
-	switch _eba.TAttr {
-	case _g.ST_CellTypeS:
-		_bced := _eba.V
-		if _bced != nil {
-			_edd, _ffb := _f.Atoi(*_bced)
-			if _ffb == nil {
-				_aaa := _ecb._bgbc.SharedStrings.X().Si[_edd]
-				if _aaa.T != nil {
-					_aecb = _ecb.getSymbolsFromString(*_aaa.T, _dfc)
-				} else if _aaa.R != nil {
-					_aecb = _ecb.getSymbolsFromR(_aaa.R, _dfc)
+
+func (_gbe *convertContext) fillPages() {
+	for _dda, _fgd := range _gbe._cgg {
+		_ebg := _gbe._gea[_fgd._gdff:_fgd._ddba]
+		for _gdae, _efc := range _ebg {
+			_ccc := 0
+			_bdc := 0.0
+			_cedc := []*cell{}
+			if _efc._aeb {
+				for _, _ddaa := range _efc._fde {
+					_bed := _gbe._ceg[_ccc]
+					_gbe._dceg = _bed._eea[_dda]
+					_gbe._dceg._acd = true
+					_cbb := _ddaa._dedab
+					if _bdc+_cbb > _bed._eaeg {
+						_gbe.addRowToPage(_cedc, _gdae)
+						_cedc = []*cell{_ddaa}
+						_bdc = _cbb
+						_ccc++
+					} else {
+						_ddaa._fdf = _bdc
+						_cedc = append(_cedc, _ddaa)
+						_bdc += _cbb
+					}
+				}
+				if len(_cedc) > 0 {
+					_fbf := _gbe._ceg[_ccc]
+					_gbe._dceg = _fbf._eea[_dda]
+					_gbe._dceg._acd = true
+					_gbe.addRowToPage(_cedc, _gdae)
 				}
 			}
 		}
-	case _g.ST_CellTypeB:
-		_cede := _eba.V
-		if _cede != nil {
-			if *_cede == "\u0030" {
-				_aecb = _ecb.getSymbolsFromString("\u0046\u0041\u004cS\u0045", _dfc)
-			} else {
-				_aecb = _ecb.getSymbolsFromString("\u0054\u0052\u0055\u0045", _dfc)
-			}
-		}
-	default:
-		_aecb = _ecb.getSymbolsFromString(_fbf.GetFormattedValue(), _dfc)
 	}
-	_ede := 0.0
-	_faad := 0.0
-	var _aed []*line
-	var _cbbf bool
-	if _dfc != nil {
-		if _dfc._gcf != nil {
-			if *_dfc._gcf {
-				_cbbf = true
-			}
-		}
-		if _dfc._bbab != nil {
-			if *_dfc._bbab {
-				_cbbf = true
-			}
-		}
+}
+func (_ddc *convertContext) getSymbolsFromString(_cgec string, _gcba *style) []*symbol {
+	_abf := []*symbol{}
+	_fgc := _ddc.makeTextStyleFromCellStyle(_gcba)
+	for _, _gdb := range _cgec {
+		_abf = append(_abf, &symbol{_gedd: string(_gdb), _bfd: _fgc})
 	}
-	if _dcf {
-		_aed = []*line{}
-		_gced := _addb - 2*_dc
-		_efgc := []*symbol{}
-		for _, _bgfe := range _aecb {
-			_ddca(_bgfe)
-			if _ede+_bgfe._aeg >= _gced {
-				_ebd := _cdeb(_efgc)
-				if _cbbf {
-					_ebd /= _ag
+	return _abf
+}
+
+type colWidthRange struct {
+	_ccec int
+	_degd int
+	_bbaa float64
+	_dcec *style
+}
+
+var _fced = map[uint32]_cdd.PageSize{1: _cdd.PageSize{8.5 * _f.Inch, 11 * _f.Inch}, 2: _cdd.PageSize{8.5 * _f.Inch, 11 * _f.Inch}, 3: _cdd.PageSize{11 * _f.Inch, 17 * _f.Inch}, 4: _cdd.PageSize{17 * _f.Inch, 11 * _f.Inch}, 5: _cdd.PageSize{8.5 * _f.Inch, 14 * _f.Inch}, 6: _cdd.PageSize{5.5 * _f.Inch, 8.5 * _f.Inch}, 7: _cdd.PageSize{7.5 * _f.Inch, 10 * _f.Inch}, 8: _cdd.PageSize{_decd(297), _decd(420)}, 9: _cdd.PageSize{_decd(210), _decd(297)}, 10: _cdd.PageSize{_decd(210), _decd(297)}, 11: _cdd.PageSize{_decd(148), _decd(210)}, 70: _cdd.PageSize{_decd(105), _decd(148)}, 12: _cdd.PageSize{_decd(250), _decd(354)}, 13: _cdd.PageSize{_decd(182), _decd(257)}, 14: _cdd.PageSize{8.5 * _f.Inch, 13 * _f.Inch}, 20: _cdd.PageSize{4.125 * _f.Inch, 9.5 * _f.Inch}, 27: _cdd.PageSize{_decd(110), _decd(220)}, 28: _cdd.PageSize{_decd(162), _decd(229)}, 34: _cdd.PageSize{_decd(250), _decd(176)}, 29: _cdd.PageSize{_decd(324), _decd(458)}, 30: _cdd.PageSize{_decd(229), _decd(324)}, 31: _cdd.PageSize{_decd(114), _decd(162)}, 37: _cdd.PageSize{3.88 * _f.Inch, 7.5 * _f.Inch}, 43: _cdd.PageSize{_decd(100), _decd(148)}, 69: _cdd.PageSize{_decd(200), _decd(148)}}
+
+const _bf = 0.25
+
+var _bbeb = []string{"\u0030\u0030\u0030\u0030\u0030\u0030", "\u0066\u0066\u0066\u0066\u0066\u0066", "\u0066\u0066\u0030\u0030\u0030\u0030", "\u0030\u0030\u0066\u0066\u0030\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0030\u0030\u0030\u0030\u0030\u0030", "\u0066\u0066\u0066\u0066\u0066\u0066", "\u0066\u0066\u0030\u0030\u0030\u0030", "\u0030\u0030\u0066\u0066\u0030\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0038\u0030\u0030\u0030\u0030\u0030", "\u0030\u0030\u0038\u0030\u0030\u0030", "\u0030\u0030\u0030\u0030\u0038\u0030", "\u0038\u0030\u0038\u0030\u0030\u0030", "\u0038\u0030\u0030\u0030\u0038\u0030", "\u0030\u0030\u0038\u0030\u0038\u0030", "\u0063\u0030\u0063\u0030\u0063\u0030", "\u0038\u0030\u0038\u0030\u0038\u0030", "\u0039\u0039\u0039\u0039\u0066\u0066", "\u0039\u0039\u0033\u0033\u0036\u0036", "\u0066\u0066\u0066\u0066\u0063\u0063", "\u0063\u0063\u0066\u0066\u0066\u0066", "\u0036\u0036\u0030\u0030\u0036\u0036", "\u0066\u0066\u0038\u0030\u0038\u0030", "\u0030\u0030\u0036\u0036\u0063\u0063", "\u0063\u0063\u0063\u0063\u0066\u0066", "\u0030\u0030\u0030\u0030\u0038\u0030", "\u0066\u0066\u0030\u0030\u0066\u0066", "\u0066\u0066\u0066\u0066\u0030\u0030", "\u0030\u0030\u0066\u0066\u0066\u0066", "\u0038\u0030\u0030\u0030\u0038\u0030", "\u0038\u0030\u0030\u0030\u0030\u0030", "\u0030\u0030\u0038\u0030\u0038\u0030", "\u0030\u0030\u0030\u0030\u0066\u0066", "\u0030\u0030\u0063\u0063\u0066\u0066", "\u0063\u0063\u0066\u0066\u0066\u0066", "\u0063\u0063\u0066\u0066\u0063\u0063", "\u0066\u0066\u0066\u0066\u0039\u0039", "\u0039\u0039\u0063\u0063\u0066\u0066", "\u0066\u0066\u0039\u0039\u0063\u0063", "\u0063\u0063\u0039\u0039\u0066\u0066", "\u0066\u0066\u0063\u0063\u0039\u0039", "\u0033\u0033\u0036\u0036\u0066\u0066", "\u0033\u0033\u0063\u0063\u0063\u0063", "\u0039\u0039\u0063\u0063\u0030\u0030", "\u0066\u0066\u0063\u0063\u0030\u0030", "\u0066\u0066\u0039\u0039\u0030\u0030", "\u0066\u0066\u0036\u0036\u0030\u0030", "\u0036\u0036\u0036\u0036\u0039\u0039", "\u0039\u0036\u0039\u0036\u0039\u0036", "\u0030\u0030\u0033\u0033\u0036\u0036", "\u0033\u0033\u0039\u0039\u0036\u0036", "\u0030\u0030\u0033\u0033\u0030\u0030", "\u0033\u0033\u0033\u0033\u0030\u0030", "\u0039\u0039\u0033\u0033\u0030\u0030", "\u0039\u0039\u0033\u0033\u0036\u0036", "\u0033\u0033\u0033\u0033\u0039\u0039", "\u0033\u0033\u0033\u0033\u0033\u0033"}
+
+// RegisterFont makes a PdfFont accessible for using in converting to PDF.
+func RegisterFont(name string, style FontStyle, font *_ec.PdfFont) {
+	_cddd.RegisterFont(name, style, font)
+}
+func (_dadca *convertContext) combineCellStyleWithRPrElt(_deed *style, _efad *_bb.CT_RPrElt) *style {
+	_cfe := *_deed
+	_bdae := _dadca.getStyleFromRPrElt(_efad)
+	if _bdae == nil {
+		return &_cfe
+	}
+	if _bdae._gdg != nil {
+		_cfe._gdg = _bdae._gdg
+	}
+	if _bdae._cbeg != nil {
+		_cfe._cbeg = _bdae._cbeg
+	}
+	if _bdae._fee != nil {
+		_cfe._fee = _bdae._fee
+	}
+	if _bdae._eeb != nil {
+		_cfe._eeb = _bdae._eeb
+	}
+	if _bdae._afcc != nil {
+		_cfe._afcc = _bdae._afcc
+	}
+	if _bdae._ccf != nil {
+		_cfe._ccf = _bdae._ccf
+	}
+	if _bdae._cbda != nil {
+		_cfe._cbda = _bdae._cbda
+	}
+	if _bdae._ggeg != nil {
+		_cfe._ggeg = _bdae._ggeg
+	}
+	return &_cfe
+}
+
+const _fb = 3
+
+func _decd(_deab float64) float64 { return _deab * _f.Millimeter }
+
+type line struct {
+	_egac float64
+	_ccbe []*symbol
+	_cgb  float64
+}
+
+func (_abe *convertContext) drawPage(_aac *page) {
+	_cgc := _abe._bdac
+	_dbde := _abe._fbe
+	for _, _bbb := range _aac._bccf {
+		_bcec := _abe._gea[_bbb._bbag]
+		for _, _gdda := range _bbb._fcg {
+			_facf := _gdda._bbgf < _gdda._fdf
+			_bgg := _gdda._efa > _gdda._fdf+_gdda._efe
+			var _aed, _cec bool
+			for _, _bcee := range _gdda._bbc {
+				for _, _cef := range _bcee._ccbe {
+					if _facf && !_aed {
+						_aed = _cef._ebba < 0
+					}
+					if _bgg && !_cec {
+						_cec = _gdda._efe < _cef._ebba+_cef._dbg
+					}
+					if _gdda._fdf+_cef._ebba >= _gdda._bbgf && _gdda._fdf+_cef._ebba+_cef._dbg <= _gdda._efa {
+						_ecge := _abe._fbcf.NewStyledParagraph()
+						_aaaf := _dbde + _gdda._fdf + _cef._ebba
+						_bdgf := _cgc + _bcec._acgaa + _bcee._egac - _cef._fbcg - _decd(0.5)
+						_ecge.SetPos(_aaaf, _bdgf)
+						var _bba *_cdd.TextChunk
+						if _cef._bgc != "" {
+							_bba = _ecge.AddExternalLink(_cef._gedd, _cef._bgc)
+						} else {
+							_bba = _ecge.Append(_cef._gedd)
+						}
+						if _cef._bfd != nil {
+							_bba.Style = *_cef._bfd
+						}
+						_abe._fbcf.Draw(_ecge)
+					}
 				}
-				_aed = append(_aed, &line{_aeb: _faad, _edb: _efgc, _afeab: _ebd})
-				_efgc = []*symbol{_bgfe}
-				_ede = _bgfe._aeg
-				_faad += _ebd
-			} else {
-				_bgfe._gde = _ede
-				_ede += _bgfe._aeg
-				_efgc = append(_efgc, _bgfe)
+			}
+			var _cdfe, _gfdf, _dab, _egcf, _fge, _gbcf float64
+			var _egf, _abce, _fed, _fdg _cdd.Color
+			if _gcb := _gdda._aefac; _gcb != nil {
+				_cdfe = _gcb._eff
+				_egf = _gcb._adgf
+			}
+			if _bde := _gdda._dea; _bde != nil {
+				_gfdf = _bde._eff
+				_abce = _bde._adgf
+			}
+			if _adb := _gdda._cdg; _adb != nil {
+				_dab = _adb._eff
+				_fge = _dab / 2
+				_fed = _adb._adgf
+			}
+			if _fcd := _gdda._faff; _fcd != nil {
+				_egcf = _fcd._eff
+				_gbcf = _egcf / 2
+				_fdg = _fcd._adgf
+			}
+			var _ffdbe float64
+			if _bbb._bbag > 1 {
+				_ffdbe = _abe._gea[_bbb._bbag-1]._ccge
+			}
+			_gad := _cgc + _bcec._acgaa - 0.5*(_ffdbe-_cdfe)
+			_aacb := _cgc + _bcec._acgaa + _bcec._ebe + 0.5*(_bcec._ccge+_gfdf)
+			_eeg := _dbde + _gdda._fdf
+			_gbae := _eeg + _gdda._dedab
+			_cddd.DrawLine(_abe._fbcf, _eeg, _gad, _gbae, _gad, _cdfe, _egf)
+			_cddd.DrawLine(_abe._fbcf, _eeg, _aacb, _gbae, _aacb, _gfdf, _abce)
+			if !_aed {
+				_cddd.DrawLine(_abe._fbcf, _eeg-_fge, _gad, _eeg-_fge, _aacb, _dab, _fed)
+			}
+			if !_cec {
+				_cddd.DrawLine(_abe._fbcf, _gbae-_gbcf, _gad, _gbae-_gbcf, _aacb, _egcf, _fdg)
 			}
 		}
-		_gggc := _cdeb(_efgc)
-		if _cbbf {
-			_gggc /= _ag
+	}
+	for _, _edef := range _aac._cbfd {
+		if _edef != nil {
+			_abe._fbcf.Draw(_edef)
 		}
-		if len(_efgc) > 0 {
-			_aed = append(_aed, &line{_aeb: _faad, _edb: _efgc, _afeab: _gggc})
+	}
+}
+func (_gbb *convertContext) makeMergedCells() {
+	_gge := []*mergedCell{}
+	for _, _bca := range _gbb._eced.MergedCells() {
+		_efg, _ggb, _egb := _af.ParseRangeReference(_bca.Reference())
+		if _egb != nil {
+			_a.Log.Debug("\u0065\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c: \u0025\u0073", _egb)
+			continue
 		}
+		_agge := mergedCell{_fcea: _efg.RowIdx, _ccgb: _efg.ColumnIdx, _dgf: _ggb.RowIdx, _dae: _ggb.ColumnIdx}
+		for _db := _agge._ccgb - 1; _db < _agge._dae; _db++ {
+			_agge._gdca += _gbb._fcdf[_db]._gfbg
+		}
+		for _fba := _agge._fcea - 1; _fba < _agge._dgf; _fba++ {
+			_agge._deb += _gbb._gea[_fba]._ebe
+		}
+		_gge = append(_gge, &_agge)
+	}
+	_gbb._bdea = _gge
+}
+func (_abba *convertContext) makeTextStyleFromCellStyle(_dgd *style) *_cdd.TextStyle {
+	_gdffg := _abba._fbcf.NewTextStyle()
+	if _dgd == nil {
+		_gdffg.FontSize = _cddd.DefaultFontSize
+		_gdffg.Font = _cddd.AssignStdFontByName(_gdffg, _cddd.StdFontsMap["\u0064e\u0066\u0061\u0075\u006c\u0074"][FontStyle_Regular])
+		return &_gdffg
+	}
+	if _cccb(_dgd._ccf) {
+		_gdffg.Underline = true
+		_gdffg.UnderlineStyle = _cdd.TextDecorationLineStyle{Offset: 0.5, Thickness: _decd(1 / 32)}
+	}
+	var _bgcd FontStyle
+	if _cccb(_dgd._eeb) && _cccb(_dgd._afcc) {
+		_bgcd = FontStyle_BoldItalic
+	} else if _cccb(_dgd._eeb) {
+		_bgcd = FontStyle_Bold
+	} else if _cccb(_dgd._afcc) {
+		_bgcd = FontStyle_Italic
 	} else {
-		for _, _fbd := range _aecb {
-			_ddca(_fbd)
-			_fbd._gde = _ede
-			_ede += _fbd._aeg
-		}
-		if len(_aecb) > 0 {
-			_aed = []*line{&line{_edb: _aecb, _afeab: _cdeb(_aecb)}}
-		}
+		_bgcd = FontStyle_Regular
 	}
-	_fce := _eba.TAttr
-	if _fce == _g.ST_CellTypeUnset {
-		_fce = _g.ST_CellTypeN
+	_bec := "\u0064e\u0066\u0061\u0075\u006c\u0074"
+	if _dgd._fee != nil {
+		_bec = *_dgd._fee
 	}
-	return _aed, _fce
-}
-
-type colInfo struct {
-	_gfeee float64
-	_gfb   float64
-	_ebbf  *style
-}
-
-func (_ebda *convertContext) getStyleFromRPrElt(_ffdg *_g.CT_RPrElt) *style {
-	if _ffdg == nil {
-		return nil
+	if _bdab, _aeea := _cddd.StdFontsMap[_bec]; _aeea {
+		_gdffg.Font = _cddd.AssignStdFontByName(_gdffg, _bdab[_bgcd])
+	} else if _dada := _cddd.GetRegisteredFont(_bec, _bgcd); _dada != nil {
+		_gdffg.Font = _dada
+	} else {
+		_a.Log.Debug("\u0046\u006f\u006e\u0074\u0020\u0025\u0073\u0020\u0077\u0069\u0074h\u0020\u0073\u0074\u0079\u006c\u0065\u0020\u0025s\u0020i\u0073\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u002c\u0020\u0072\u0065\u0073\u0065\u0074 \u0074\u006f\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u002e", _bec, _bgcd)
+		_gdffg.Font = _cddd.AssignStdFontByName(_gdffg, _cddd.StdFontsMap["\u0064e\u0066\u0061\u0075\u006c\u0074"][_bgcd])
 	}
-	_eaae := &style{}
-	_eaae._cea = &_ffdg.RFont.ValAttr
-	if _fgbe := _ffdg.B; _fgbe != nil {
-		_deeg := _fgbe.ValAttr == nil || *_fgbe.ValAttr
-		_eaae._cbeb = &_deeg
+	if _dgd._cbeg != nil {
+		_gdffg.FontSize = *_dgd._cbeg
 	}
-	if _gbgf := _ffdg.I; _gbgf != nil {
-		_eefg := _gbgf.ValAttr == nil || *_gbgf.ValAttr
-		_eaae._dgbc = &_eefg
+	if _dgd._gdg != nil {
+		_gdffg.Color = _cdd.ColorRGBFromHex(*_dgd._gdg)
 	}
-	if _eeda := _ffdg.U; _eeda != nil {
-		_gcbb := _eeda.ValAttr == _g.ST_UnderlineValuesSingle || _eeda.ValAttr == _g.ST_UnderlineValuesUnset
-		_eaae._afeb = &_gcbb
+	if _dgd._cbda != nil && *_dgd._cbda {
+		_gdffg.FontSize *= _cg
+	} else if _dgd._ggeg != nil && *_dgd._ggeg {
+		_gdffg.FontSize *= _cg
 	}
-	if _cebbd := _ffdg.VertAlign; _cebbd != nil {
-		_edbc := _cebbd.ValAttr == _dg.ST_VerticalAlignRunSuperscript
-		_eaae._gcf = &_edbc
-		_cgcb := _cebbd.ValAttr == _dg.ST_VerticalAlignRunSubscript
-		_eaae._bbab = &_cgcb
-	}
-	if _ebad := _ffdg.Sz; _ebad != nil {
-		_ebbd := _ebad.ValAttr / 12 * _df.DefaultFontSize
-		_eaae._ffd = &_ebbd
-	}
-	if _dcff := _ffdg.Color; _dcff != nil {
-		_eaae._cdcd = _ebda.getColorStringFromSmlColor(_dcff)
-	}
-	return _eaae
+	return &_gdffg
 }
 
 type rowspan struct {
-	_bebf  float64
-	_babab int
-	_bddg  int
+	_agf  float64
+	_gdff int
+	_ddba int
+}
+type cell struct {
+	_fag   _bb.ST_CellType
+	_eafdb int
+	_fdf   float64
+	_bbc   []*line
+	_efe   float64
+	_dedab float64
+	_eada  float64
+	_bbgf  float64
+	_efa   float64
+	_ecd   *_cdd.TextStyle
+	_aefac *border
+	_dea   *border
+	_cdg   *border
+	_faff  *border
+	_bea   bool
+	_bgbf  bool
 }
 
-func (_ecbb *convertContext) getColorFromTheme(_ada uint32) string {
-	_aaac := _ecbb._bgbc.Themes()
-	if len(_aaac) != 0 {
-		_ffge := _aaac[0]
-		if _bac := _ffge.ThemeElements; _bac != nil {
-			if _dcea := _bac.ClrScheme; _dcea != nil {
-				switch _ada {
+func _deda(_acg []*symbol) float64 {
+	_fea := 0.0
+	for _, _fgdg := range _acg {
+		if _fgdg._fbcg > _fea {
+			_fea = _fgdg._fbcg
+		}
+	}
+	return _fea
+}
+
+type border struct {
+	_eff  float64
+	_adgf _cdd.Color
+}
+
+func (_dcce *convertContext) makePages() {
+	for _, _fff := range _dcce._ceg {
+		for _, _aggd := range _dcce._cgg {
+			_fff._eea = append(_fff._eea, &page{_bccf: []*pageRow{}, _ddacc: _fff, _dabg: _aggd})
+		}
+	}
+}
+func (_ecba *convertContext) getImage(_ceb _c.Image, _ace, _fgg, _ggdc, _eaa, _fca, _gcd float64, _eafd _cddd.ImgPart) *_cdd.Image {
+	_eaa += _ecba._bdac
+	_ggdc += _ecba._fbe
+	_cgeb, _cbdd := _cddd.GetImage(_ecba._fbcf, _ceb, _ace, _fgg, _ggdc, _eaa, _fca, _gcd, _eafd)
+	if _cbdd != nil {
+		_a.Log.Debug("\u0043\u0061\u006eno\u0074\u0020\u0067\u0065\u0074\u0020\u0061\u006e\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073", _cbdd)
+		return nil
+	}
+	return _cgeb
+}
+func _cga(_gec []*symbol) float64 {
+	_cbae := 0.0
+	for _, _fafe := range _gec {
+		_cbae += _fafe._dbg
+	}
+	return _cbae
+}
+func (_ed *convertContext) makeCols() {
+	_dg := _ed._eced
+	_ccb := _dg.X()
+	_ggg := []*colInfo{}
+	_gfd := []colWidthRange{}
+	if _gdd := _ccb.Cols; len(_gdd) > 0 {
+		for _, _adgb := range _gdd[0].Col {
+			_abc := 65.0
+			if _ccbf := _adgb.WidthAttr; _ccbf != nil {
+				if *_ccbf > 0.83 {
+					*_ccbf -= 0.83
+				}
+				if *_ccbf <= 1 {
+					_abc = *_ccbf * 11
+				} else {
+					_abc = 5 + *_ccbf*6
+				}
+			}
+			_fac := int(_adgb.MinAttr - 1)
+			_dfb := int(_adgb.MaxAttr - 1)
+			_gfd = append(_gfd, colWidthRange{_ccec: _fac, _degd: _dfb, _bbaa: _abc, _dcec: _ed.getStyle(_adgb.StyleAttr)})
+		}
+	}
+	_aba := 0
+	for _ffdg := 0; _ffdg <= _ed._egcfc; _ffdg++ {
+		var _ccbd float64
+		var _be *style
+		if _aba >= len(_gfd) {
+			_ccbd = 65
+		} else {
+			_caa := _gfd[_aba]
+			if _ffdg >= _caa._ccec && _ffdg <= _caa._degd {
+				_ccbd = _caa._bbaa
+				_be = _caa._dcec
+				if _ffdg == _caa._degd {
+					_aba++
+				}
+			} else {
+				_ccbd = 65
+			}
+		}
+		_ggg = append(_ggg, &colInfo{_gfbg: _ccbd, _gdacg: _be})
+	}
+	_ed._fcdf = _ggg
+}
+
+type mergedCell struct {
+	_fcea uint32
+	_ccgb uint32
+	_dgf  uint32
+	_dae  uint32
+	_gdca float64
+	_deb  float64
+}
+
+func (_egg *convertContext) makeRows() {
+	_ded := []*rowInfo{}
+	_ccg := _egg._eced.Rows()
+	_eabg := 0
+	for _, _bgb := range _ccg {
+		_eabg++
+		_egc := int(_bgb.RowNumber())
+		if _egc > _eabg {
+			for _ef := _eabg; _ef < _egc; _ef++ {
+				_ded = append(_ded, &rowInfo{_ebe: 16 / _cb})
+			}
+			_eabg = _egc
+		}
+		var _dc float64
+		if _bgb.X().HtAttr == nil {
+			_dc = 16
+		} else {
+			_dc = *_bgb.X().HtAttr
+		}
+		_ded = append(_ded, &rowInfo{_ebe: _dc / _cb, _aeb: true, _fceb: _egg.getStyle(_bgb.X().SAttr)})
+	}
+	for _gfe := len(_ded); _gfe < _egg._gcgc; _gfe++ {
+		_ded = append(_ded, &rowInfo{_ebe: 16 / _cb})
+	}
+	_egg._gea = _ded
+}
+func (_afdb *convertContext) determineMaxIndexes() {
+	var _gdc, _adg int
+	_gdc = int(_afdb._eced.MaxColumnIdx())
+	_bcc := _afdb._eced.Rows()
+	if len(_bcc) > 0 {
+		_adg = int(_bcc[len(_bcc)-1].RowNumber())
+	}
+	for _, _ffdb := range _afdb._ggf {
+		if _ffdb._cffa >= _adg {
+			_adg = _ffdb._cffa + 1
+		}
+		if _ffdb._ecgg >= _gdc {
+			_gdc = _ffdb._ecgg + 1
+		}
+	}
+	_afdb._gcgc = _adg
+	_afdb._egcfc = _gdc
+}
+func (_dbfc *convertContext) getColorFromTheme(_ffdgd uint32) string {
+	_gfdb := _dbfc._gede.Themes()
+	if len(_gfdb) != 0 {
+		_ecad := _gfdb[0]
+		if _gcbb := _ecad.ThemeElements; _gcbb != nil {
+			if _gcfa := _gcbb.ClrScheme; _gcfa != nil {
+				switch _ffdgd {
 				case 0:
-					return _df.GetColorStringFromDmlColor(_dcea.Lt1)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Lt1)
 				case 1:
-					return _df.GetColorStringFromDmlColor(_dcea.Dk1)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Dk1)
 				case 2:
-					return _df.GetColorStringFromDmlColor(_dcea.Lt2)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Lt2)
 				case 3:
-					return _df.GetColorStringFromDmlColor(_dcea.Dk2)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Dk2)
 				case 4:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent1)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent1)
 				case 5:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent2)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent2)
 				case 6:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent3)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent3)
 				case 7:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent4)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent4)
 				case 8:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent5)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent5)
 				case 9:
-					return _df.GetColorStringFromDmlColor(_dcea.Accent6)
+					return _cddd.GetColorStringFromDmlColor(_gcfa.Accent6)
 				}
 			}
 		}
 	}
 	return ""
 }
-
-const _ag = 0.64
-
-type mergedCell struct {
-	_bded  uint32
-	_defg  uint32
-	_fbfc  uint32
-	_cdbgb uint32
-	_ade   float64
-	_feg   float64
+func (_ffdbg *convertContext) makeRowspans() {
+	var _agad float64
+	_acb := 0
+	for _dfe, _dfa := range _ffdbg._gea {
+		_cdf := _dfa._ebe + _dfa._ccge
+		if _agad+_cdf <= _ffdbg._gdac {
+			_dfa._acgaa = _agad
+			_agad += _cdf
+		} else {
+			_ffdbg._cgg = append(_ffdbg._cgg, &rowspan{_agf: _agad, _gdff: _acb, _ddba: _dfe})
+			_acb = _dfe
+			_dfa._acgaa = 0
+			_agad = _cdf
+		}
+	}
+	_ffdbg._cgg = append(_ffdbg._cgg, &rowspan{_agf: _agad, _gdff: _acb, _ddba: len(_ffdbg._gea)})
 }
-
-func (_ead *convertContext) combineCellStyleWithRPrElt(_dab *style, _deed *_g.CT_RPrElt) *style {
-	_cgb := *_dab
-	_agce := _ead.getStyleFromRPrElt(_deed)
-	if _agce == nil {
-		return &_cgb
-	}
-	if _agce._cdcd != nil {
-		_cgb._cdcd = _agce._cdcd
-	}
-	if _agce._ffd != nil {
-		_cgb._ffd = _agce._ffd
-	}
-	if _agce._cea != nil {
-		_cgb._cea = _agce._cea
-	}
-	if _agce._cbeb != nil {
-		_cgb._cbeb = _agce._cbeb
-	}
-	if _agce._dgbc != nil {
-		_cgb._dgbc = _agce._dgbc
-	}
-	if _agce._afeb != nil {
-		_cgb._afeb = _agce._afeb
-	}
-	if _agce._gcf != nil {
-		_cgb._gcf = _agce._gcf
-	}
-	if _agce._bbab != nil {
-		_cgb._bbab = _agce._bbab
-	}
-	return &_cgb
-}
-
-type symbol struct {
-	_cdbg string
-	_gde  float64
-	_dad  float64
-	_aeg  float64
-	_gcbg *_b.TextStyle
-	_dedd string
-}
-
-func (_bfce *convertContext) makeAnchors() {
-	_fc, _ad := _bfce._acg.GetDrawing()
-	if _fc != nil {
-		for _, _dgc := range _fc.EG_Anchor {
-			_ab := &anchor{}
-			if _gcg := _dgc.TwoCellAnchor; _gcg != nil {
-				_bbd, _ga := _gcg.From, _gcg.To
-				if _bbd == nil || _ga == nil {
+func (_aef *convertContext) makeAnchors() {
+	_eb, _eab := _aef._eced.GetDrawing()
+	if _eb != nil {
+		for _, _bdb := range _eb.EG_Anchor {
+			_gb := &anchor{}
+			if _afd := _bdb.TwoCellAnchor; _afd != nil {
+				_da, _gf := _afd.From, _afd.To
+				if _da == nil || _gf == nil {
 					return
 				}
-				_ab._egb = int(_bbd.Row)
-				_ab._cfd = _df.FromSTCoordinate(_bbd.RowOff)
-				_ab._agcc = int(_bbd.Col)
-				_ab._bcf = _df.FromSTCoordinate(_bbd.ColOff)
-				_ab._cgc = int(_ga.Row)
-				_ab._ccee = _df.FromSTCoordinate(_ga.RowOff)
-				_ab._gddb = int(_ga.Col)
-				_ab._gdb = _df.FromSTCoordinate(_ga.ColOff)
-				if _dbf := _gcg.Choice; _dbf != nil {
-					if _bd := _dbf.Pic; _bd != nil {
-						if _afc := _bd.BlipFill; _afc != nil {
-							if _cc := _afc.Blip; _cc != nil {
-								if _adg := _cc.EmbedAttr; _adg != nil {
-									for _, _cf := range _ad.X().Relationship {
-										if _cf.IdAttr == *_adg {
-											for _, _fcc := range _bfce._bgbc.Images {
-												if _fcc.Target() == _cf.TargetAttr {
-													_cbg, _ef := _ce.Open(_fcc.Path())
-													if _ef != nil {
-														_c.Log.Debug("\u004fp\u0065\u006e\u0020\u0069m\u0061\u0067\u0065\u0020\u0066i\u006ce\u0020e\u0072\u0072\u006f\u0072\u003a\u0020\u0025s", _ef)
+				_gb._adgd = int(_da.Row)
+				_gb._baec = _cddd.FromSTCoordinate(_da.RowOff)
+				_gb._cbag = int(_da.Col)
+				_gb._aabc = _cddd.FromSTCoordinate(_da.ColOff)
+				_gb._cffa = int(_gf.Row)
+				_gb._cbab = _cddd.FromSTCoordinate(_gf.RowOff)
+				_gb._ecgg = int(_gf.Col)
+				_gb._aaab = _cddd.FromSTCoordinate(_gf.ColOff)
+				if _faa := _afd.Choice; _faa != nil {
+					if _bda := _faa.Pic; _bda != nil {
+						if _fbb := _bda.BlipFill; _fbb != nil {
+							if _cfb := _fbb.Blip; _cfb != nil {
+								if _ca := _cfb.EmbedAttr; _ca != nil {
+									for _, _bg := range _eab.X().Relationship {
+										if _bg.IdAttr == *_ca {
+											for _, _dad := range _aef._gede.Images {
+												if _dad.Target() == _bg.TargetAttr {
+													_cfc, _faf := _cf.Open(_dad.Path())
+													if _faf != nil {
+														_a.Log.Debug("\u004fp\u0065\u006e\u0020\u0069m\u0061\u0067\u0065\u0020\u0066i\u006ce\u0020e\u0072\u0072\u006f\u0072\u003a\u0020\u0025s", _faf)
 														continue
 													}
-													_edg, _, _ef := _de.Decode(_cbg)
-													if _ef != nil {
-														_c.Log.Debug("\u0044\u0065\u0063\u006fde\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020%\u0073", _ef)
+													_bdg, _, _faf := _c.Decode(_cfc)
+													if _faf != nil {
+														_a.Log.Debug("\u0044\u0065\u0063\u006fde\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020%\u0073", _faf)
 														continue
 													}
-													_ab._edcd = _edg
+													_gb._dadb = _bdg
 												}
 											}
 										}
@@ -1319,16 +1271,16 @@ func (_bfce *convertContext) makeAnchors() {
 								}
 							}
 						}
-					} else if _geg := _dbf.GraphicFrame; _geg != nil {
-						if _ged := _geg.Graphic; _ged != nil {
-							if _agb := _ged.GraphicData; _agb != nil {
-								for _, _ff := range _agb.Any {
-									if _gf, _ee := _ff.(*_cd.Chart); _ee {
-										for _, _eag := range _ad.X().Relationship {
-											if _eag.IdAttr == _gf.IdAttr {
-												_ddg := _bfce._bgbc.GetChartByTargetId(_eag.TargetAttr)
-												if _ddg != nil {
-													_ab._eebd = _ddg
+					} else if _gfb := _faa.GraphicFrame; _gfb != nil {
+						if _adf := _gfb.Graphic; _adf != nil {
+							if _agd := _adf.GraphicData; _agd != nil {
+								for _, _ga := range _agd.Any {
+									if _de, _gg := _ga.(*_ea.Chart); _gg {
+										for _, _ab := range _eab.X().Relationship {
+											if _ab.IdAttr == _de.IdAttr {
+												_gc := _aef._gede.GetChartByTargetId(_ab.TargetAttr)
+												if _gc != nil {
+													_gb._bfda = _gc
 												}
 											}
 										}
@@ -1339,51 +1291,100 @@ func (_bfce *convertContext) makeAnchors() {
 					}
 				}
 			}
-			if _ab._edcd != nil || _ab._eebd != nil {
-				_bfce._aaf = append(_bfce._aaf, _ab)
+			if _gb._dadb != nil || _gb._bfda != nil {
+				_aef._ggf = append(_aef._ggf, _gb)
 			}
 		}
 	}
 }
-func (_dfab *convertContext) getStyleFromCell(_gcbe _ge.Cell, _eed, _eda *style) *style {
-	_adge := _gcbe.X()
-	_cgd := _dfab.getStyle(_adge.SAttr)
-	_ggaf(_cgd, _eed)
-	_ggaf(_cgd, _eda)
-	return _cgd
+
+var _cb = 3.025 / _decd(1)
+
+func (_ggd *convertContext) distributeAnchors() {
+	for _, _bdaa := range _ggd._ggf {
+		_bbec, _ggbg := _bdaa._adgd, _bdaa._baec
+		_cdb, _cdbb := _bdaa._cbag, _bdaa._aabc
+		_agc, _efcd := _bdaa._cffa, _bdaa._cbab
+		_daf, _bgba := _bdaa._ecgg, _bdaa._aaab
+		var _gag, _ega, _gfc, _gaa *page
+		for _, _gfcc := range _ggd._ceg {
+			for _, _ecf := range _gfcc._eea {
+				if _bbec >= _ecf._dabg._gdff && _bbec < _ecf._dabg._ddba {
+					if _cdb >= _ecf._ddacc._bddg && _cdb < _ecf._ddacc._egaf {
+						_ecf._acd = true
+						_gag = _ecf
+					}
+					if _daf >= _ecf._ddacc._bddg && _daf < _ecf._ddacc._egaf {
+						_ecf._acd = true
+						_ega = _ecf
+					}
+				}
+				if _agc >= _ecf._dabg._gdff && _agc < _ecf._dabg._ddba {
+					if _cdb >= _ecf._ddacc._bddg && _cdb < _ecf._ddacc._egaf {
+						_ecf._acd = true
+						_gaa = _ecf
+					}
+					if _daf >= _ecf._ddacc._bddg && _daf < _ecf._ddacc._egaf {
+						_ecf._acd = true
+						_gfc = _ecf
+					}
+				}
+			}
+		}
+		_fe := _gag != _ega
+		_egae := _gag != _gaa
+		if _fe && _egae {
+			_aea := _ggd._fcdf[_cdb]._eca + _f.FromEMU(_cdbb)
+			_aeg := _gag._ddacc._eaeg
+			_dag := _ggd._fcdf[_daf]._eca + _f.FromEMU(_bgba)
+			_gbc := _ggd._gea[_bbec]._acgaa + _f.FromEMU(_ggbg)
+			_dcg := float64(_gag._dabg._agf)
+			_gfa := _ggd._gea[_agc]._acgaa + _f.FromEMU(_efcd)
+			_fcb := _dag + _aeg - _aea
+			_cbd := _gfa + _dcg - _gbc
+			_bfb := _ggd.imageFromAnchor(_bdaa, _fcb, _cbd)
+			_gag._cbfd = append(_gag._cbfd, _ggd.getImage(_bfb, _cbd, _fcb, _aea, _gbc, _aeg-_aea, _dcg-_gbc, _cddd.ImgPart_lt))
+			_ega._cbfd = append(_ega._cbfd, _ggd.getImage(_bfb, _cbd, _fcb, 0, _gbc, _aeg-_aea, _dcg-_gbc, _cddd.ImgPart_rt))
+			_gaa._cbfd = append(_gaa._cbfd, _ggd.getImage(_bfb, _cbd, _fcb, _aea, 0, _aeg-_aea, _dcg-_gbc, _cddd.ImgPart_lb))
+			_gfc._cbfd = append(_gfc._cbfd, _ggd.getImage(_bfb, _cbd, _fcb, 0, 0, _aeg-_aea, _dcg-_gbc, _cddd.ImgPart_rb))
+		} else if _fe {
+			_dadc := _ggd._gea[_bbec]._acgaa + _f.FromEMU(_ggbg)
+			_eae := _ggd._gea[_agc]._acgaa + _f.FromEMU(_efcd)
+			_aa := _ggd._fcdf[_cdb]._eca + _f.FromEMU(_cdbb)
+			_ebf := _gag._ddacc._eaeg
+			_ede := _ggd._fcdf[_daf]._eca + _f.FromEMU(_bgba)
+			_egd := _ede + _ebf - _aa
+			_fda := _eae - _dadc
+			_aee := _ggd.imageFromAnchor(_bdaa, _egd, _fda)
+			_gag._cbfd = append(_gag._cbfd, _ggd.getImage(_aee, _fda, _egd, _aa, _dadc, _ebf-_aa, 0, _cddd.ImgPart_l))
+			_ega._cbfd = append(_ega._cbfd, _ggd.getImage(_aee, _fda, _egd, 0, _dadc, _ebf-_aa, 0, _cddd.ImgPart_r))
+		} else if _egae {
+			_fab := _ggd._fcdf[_cdb]._eca + _f.FromEMU(_cdbb)
+			_feg := _ggd._fcdf[_daf]._eca + _f.FromEMU(_bgba)
+			_bdd := _ggd._gea[_bbec]._acgaa + _f.FromEMU(_ggbg)
+			_eee := float64(_gag._dabg._agf)
+			_ffde := _ggd._gea[_agc]._acgaa + _f.FromEMU(_efcd)
+			_ffaf := _feg - _fab
+			_bce := _ffde + _eee - _bdd
+			_ecg := _ggd.imageFromAnchor(_bdaa, _ffaf, _bce)
+			_gag._cbfd = append(_gag._cbfd, _ggd.getImage(_ecg, _bce, _ffaf, _fab, _bdd, 0, _eee-_bdd, _cddd.ImgPart_t))
+			_gaa._cbfd = append(_gaa._cbfd, _ggd.getImage(_ecg, _bce, _ffaf, _fab, 0, 0, _eee-_bdd, _cddd.ImgPart_b))
+		} else {
+			_bcef := _ggd._fcdf[_cdb]._eca + _f.FromEMU(_cdbb)
+			_dcf := _ggd._fcdf[_daf]._eca + _f.FromEMU(_bgba)
+			_edb := _ggd._gea[_bbec]._acgaa + _f.FromEMU(_ggbg)
+			_ebb := _ggd._gea[_agc]._acgaa + _f.FromEMU(_efcd)
+			_dee := _dcf - _bcef
+			_cff := _ebb - _edb
+			_aefd := _ggd.imageFromAnchor(_bdaa, _dee, _cff)
+			_gag._cbfd = append(_gag._cbfd, _ggd.getImage(_aefd, _cff, _dee, _bcef, _edb, 0, 0, _cddd.ImgPart_whole))
+		}
+	}
 }
 
-// RegisterFontsFromDirectory registers all fonts from the given directory automatically detecting font families and styles.
-func RegisterFontsFromDirectory(dirName string) error { return _df.RegisterFontsFromDirectory(dirName) }
-func _ddca(_ffe *symbol) {
-	_dafc := _b.New()
-	_bdc := _dafc.NewStyledParagraph()
-	_bdc.SetMargins(0, 0, 0, 0)
-	_bgb := _bdc.Append(_ffe._cdbg)
-	if _ffe._gcbg != nil {
-		_bgb.Style = *_ffe._gcbg
-	}
-	_ffe._dad = _bdc.Height()
-	if _ffe._aeg == 0 {
-		_ffe._aeg = _bdc.Width()
-	}
+type pageRow struct {
+	_bbag int
+	_fcg  []*cell
 }
 
-type cell struct {
-	_cega  _g.ST_CellType
-	_ceee  int
-	_gae   float64
-	_edgf  []*line
-	_afee  float64
-	_gggd  float64
-	_fgcd  float64
-	_bgab  float64
-	_ebc   float64
-	_ebdd  *_b.TextStyle
-	_dfca  *border
-	_efbe  *border
-	_ecdc  *border
-	_dag   *border
-	_fgb   bool
-	_fgecg bool
-}
+var _g = _decd(1)

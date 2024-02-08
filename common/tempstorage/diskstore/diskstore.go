@@ -1,38 +1,36 @@
 package diskstore
 
 import (
-	_g "io/ioutil"
-	_gd "os"
-	_ga "strings"
+	_f "io/ioutil"
+	_e "os"
+	_d "strings"
 
-	_c "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_df "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
 )
 
-type diskStorage struct{}
+// Open opens file from disk according to a path
+func (_eg diskStorage) Open(path string) (_df.File, error) { return _e.OpenFile(path, _e.O_RDWR, 0644) }
+
+// Add is not applicable in the diskstore implementation
+func (_a diskStorage) Add(path string) error { return nil }
+
+// SetAsStorage sets temp storage as a disk storage
+func SetAsStorage() { _dd := diskStorage{}; _df.SetAsStorage(&_dd) }
+
+// TempFile creates a new temp file by calling ioutil TempFile
+func (_dg diskStorage) TempFile(dir, pattern string) (_df.File, error) {
+	return _f.TempFile(dir, pattern)
+}
 
 // RemoveAll removes all files in the directory
-func (_d diskStorage) RemoveAll(dir string) error {
-	if _ga.HasPrefix(dir, _gd.TempDir()) {
-		return _gd.RemoveAll(dir)
+func (_egd diskStorage) RemoveAll(dir string) error {
+	if _d.HasPrefix(dir, _e.TempDir()) {
+		return _e.RemoveAll(dir)
 	}
 	return nil
 }
 
+type diskStorage struct{}
+
 // TempFile creates a new temp directory by calling ioutil TempDir
-func (_cc diskStorage) TempDir(pattern string) (string, error) { return _g.TempDir("", pattern) }
-
-// Add is not applicable in the diskstore implementation
-func (_be diskStorage) Add(path string) error { return nil }
-
-// Open opens file from disk according to a path
-func (_ag diskStorage) Open(path string) (_c.File, error) {
-	return _gd.OpenFile(path, _gd.O_RDWR, 0644)
-}
-
-// TempFile creates a new temp file by calling ioutil TempFile
-func (_b diskStorage) TempFile(dir, pattern string) (_c.File, error) {
-	return _g.TempFile(dir, pattern)
-}
-
-// SetAsStorage sets temp storage as a disk storage
-func SetAsStorage() { _a := diskStorage{}; _c.SetAsStorage(&_a) }
+func (_da diskStorage) TempDir(pattern string) (string, error) { return _f.TempDir("", pattern) }

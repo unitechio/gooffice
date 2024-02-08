@@ -16,9 +16,7 @@ type UpdateQuery struct {
 	UpdateCurrentSheet bool
 }
 
+const UpdateActionRemoveColumn UpdateAction = iota
+
 // UpdateAction is the type for update types constants.
 type UpdateAction byte
-
-const (
-	UpdateActionRemoveColumn UpdateAction = iota
-)

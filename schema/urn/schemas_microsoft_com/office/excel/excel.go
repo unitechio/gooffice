@@ -1,16 +1,723 @@
 package excel
 
 import (
-	_g "encoding/xml"
-	_b "fmt"
+	_f "encoding/xml"
+	_g "fmt"
 
 	_e "bitbucket.org/shenghui0779/gooffice"
-	_ce "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_f "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_d "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_ee "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
 )
 
-func (_dcgc ST_ObjectType) String() string {
-	switch _dcgc {
+type ST_ObjectType byte
+
+// Validate validates the CT_ClientData and its children
+func (_fbe *CT_ClientData) Validate() error {
+	return _fbe.ValidateWithPath("\u0043\u0054\u005f\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
+}
+func NewCT_ClientData() *CT_ClientData {
+	_ec := &CT_ClientData{}
+	_ec.ObjectTypeAttr = ST_ObjectType(1)
+	return _ec
+}
+
+// ValidateWithPath validates the ClientData and its children, prefixing error messages with path
+func (_fbce *ClientData) ValidateWithPath(path string) error {
+	if _bdgc := _fbce.CT_ClientData.ValidateWithPath(path); _bdgc != nil {
+		return _bdgc
+	}
+	return nil
+}
+func (_decd ST_ObjectType) MarshalXMLAttr(name _f.Name) (_f.Attr, error) {
+	_edec := _f.Attr{}
+	_edec.Name = name
+	switch _decd {
+	case ST_ObjectTypeUnset:
+		_edec.Value = ""
+	case ST_ObjectTypeButton:
+		_edec.Value = "\u0042\u0075\u0074\u0074\u006f\u006e"
+	case ST_ObjectTypeCheckbox:
+		_edec.Value = "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078"
+	case ST_ObjectTypeDialog:
+		_edec.Value = "\u0044\u0069\u0061\u006c\u006f\u0067"
+	case ST_ObjectTypeDrop:
+		_edec.Value = "\u0044\u0072\u006f\u0070"
+	case ST_ObjectTypeEdit:
+		_edec.Value = "\u0045\u0064\u0069\u0074"
+	case ST_ObjectTypeGBox:
+		_edec.Value = "\u0047\u0042\u006f\u0078"
+	case ST_ObjectTypeLabel:
+		_edec.Value = "\u004c\u0061\u0062e\u006c"
+	case ST_ObjectTypeLineA:
+		_edec.Value = "\u004c\u0069\u006ee\u0041"
+	case ST_ObjectTypeList:
+		_edec.Value = "\u004c\u0069\u0073\u0074"
+	case ST_ObjectTypeMovie:
+		_edec.Value = "\u004d\u006f\u0076i\u0065"
+	case ST_ObjectTypeNote:
+		_edec.Value = "\u004e\u006f\u0074\u0065"
+	case ST_ObjectTypePict:
+		_edec.Value = "\u0050\u0069\u0063\u0074"
+	case ST_ObjectTypeRadio:
+		_edec.Value = "\u0052\u0061\u0064i\u006f"
+	case ST_ObjectTypeRectA:
+		_edec.Value = "\u0052\u0065\u0063t\u0041"
+	case ST_ObjectTypeScroll:
+		_edec.Value = "\u0053\u0063\u0072\u006f\u006c\u006c"
+	case ST_ObjectTypeSpin:
+		_edec.Value = "\u0053\u0070\u0069\u006e"
+	case ST_ObjectTypeShape:
+		_edec.Value = "\u0053\u0068\u0061p\u0065"
+	case ST_ObjectTypeGroup:
+		_edec.Value = "\u0047\u0072\u006fu\u0070"
+	case ST_ObjectTypeRect:
+		_edec.Value = "\u0052\u0065\u0063\u0074"
+	}
+	return _edec, nil
+}
+func (_afea *ST_ObjectType) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
+	_efge, _bfa := d.Token()
+	if _bfa != nil {
+		return _bfa
+	}
+	if _ecde, _dceg := _efge.(_f.EndElement); _dceg && _ecde.Name == start.Name {
+		*_afea = 1
+		return nil
+	}
+	if _adad, _bbcbg := _efge.(_f.CharData); !_bbcbg {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _efge)
+	} else {
+		switch string(_adad) {
+		case "":
+			*_afea = 0
+		case "\u0042\u0075\u0074\u0074\u006f\u006e":
+			*_afea = 1
+		case "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078":
+			*_afea = 2
+		case "\u0044\u0069\u0061\u006c\u006f\u0067":
+			*_afea = 3
+		case "\u0044\u0072\u006f\u0070":
+			*_afea = 4
+		case "\u0045\u0064\u0069\u0074":
+			*_afea = 5
+		case "\u0047\u0042\u006f\u0078":
+			*_afea = 6
+		case "\u004c\u0061\u0062e\u006c":
+			*_afea = 7
+		case "\u004c\u0069\u006ee\u0041":
+			*_afea = 8
+		case "\u004c\u0069\u0073\u0074":
+			*_afea = 9
+		case "\u004d\u006f\u0076i\u0065":
+			*_afea = 10
+		case "\u004e\u006f\u0074\u0065":
+			*_afea = 11
+		case "\u0050\u0069\u0063\u0074":
+			*_afea = 12
+		case "\u0052\u0061\u0064i\u006f":
+			*_afea = 13
+		case "\u0052\u0065\u0063t\u0041":
+			*_afea = 14
+		case "\u0053\u0063\u0072\u006f\u006c\u006c":
+			*_afea = 15
+		case "\u0053\u0070\u0069\u006e":
+			*_afea = 16
+		case "\u0053\u0068\u0061p\u0065":
+			*_afea = 17
+		case "\u0047\u0072\u006fu\u0070":
+			*_afea = 18
+		case "\u0052\u0065\u0063\u0074":
+			*_afea = 19
+		}
+	}
+	_efge, _bfa = d.Token()
+	if _bfa != nil {
+		return _bfa
+	}
+	if _gcg, _fbbf := _efge.(_f.EndElement); _fbbf && _gcg.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _efge)
+}
+func (_aca ST_ObjectType) Validate() error { return _aca.ValidateWithPath("") }
+func (_bdb ST_ObjectType) ValidateWithPath(path string) error {
+	switch _bdb {
+	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bdb))
+	}
+	return nil
+}
+
+type ClientData struct{ CT_ClientData }
+type CT_ClientData struct {
+	ObjectTypeAttr ST_ObjectType
+	MoveWithCells  _ee.ST_TrueFalseBlank
+	SizeWithCells  _ee.ST_TrueFalseBlank
+	Anchor         *string
+	Locked         _ee.ST_TrueFalseBlank
+	DefaultSize    _ee.ST_TrueFalseBlank
+	PrintObject    _ee.ST_TrueFalseBlank
+	Disabled       _ee.ST_TrueFalseBlank
+	AutoFill       _ee.ST_TrueFalseBlank
+	AutoLine       _ee.ST_TrueFalseBlank
+	AutoPict       _ee.ST_TrueFalseBlank
+	FmlaMacro      *string
+	TextHAlign     *string
+	TextVAlign     *string
+	LockText       _ee.ST_TrueFalseBlank
+	JustLastX      _ee.ST_TrueFalseBlank
+	SecretEdit     _ee.ST_TrueFalseBlank
+	Default        _ee.ST_TrueFalseBlank
+	Help           _ee.ST_TrueFalseBlank
+	Cancel         _ee.ST_TrueFalseBlank
+	Dismiss        _ee.ST_TrueFalseBlank
+	Accel          *int64
+	Accel2         *int64
+	Row            *int64
+	Column         *int64
+	Visible        _ee.ST_TrueFalseBlank
+	RowHidden      _ee.ST_TrueFalseBlank
+	ColHidden      _ee.ST_TrueFalseBlank
+	VTEdit         *int64
+	MultiLine      _ee.ST_TrueFalseBlank
+	VScroll        _ee.ST_TrueFalseBlank
+	ValidIds       _ee.ST_TrueFalseBlank
+	FmlaRange      *string
+	WidthMin       *int64
+	Sel            *int64
+	NoThreeD2      _ee.ST_TrueFalseBlank
+	SelType        *string
+	MultiSel       *string
+	LCT            *string
+	ListItem       *string
+	DropStyle      *string
+	Colored        _ee.ST_TrueFalseBlank
+	DropLines      *int64
+	Checked        *int64
+	FmlaLink       *string
+	FmlaPict       *string
+	NoThreeD       _ee.ST_TrueFalseBlank
+	FirstButton    _ee.ST_TrueFalseBlank
+	FmlaGroup      *string
+	Val            *int64
+	Min            *int64
+	Max            *int64
+	Inc            *int64
+	Page           *int64
+	Horiz          _ee.ST_TrueFalseBlank
+	Dx             *int64
+	MapOCX         _ee.ST_TrueFalseBlank
+	CF             []string
+	Camera         _ee.ST_TrueFalseBlank
+	RecalcAlways   _ee.ST_TrueFalseBlank
+	AutoScale      _ee.ST_TrueFalseBlank
+	DDE            _ee.ST_TrueFalseBlank
+	UIObj          _ee.ST_TrueFalseBlank
+	ScriptText     *string
+	ScriptExtended *string
+	ScriptLanguage *uint32
+	ScriptLocation *uint32
+	FmlaTxbx       *string
+}
+
+func (_ggf ST_ObjectType) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
+	return e.EncodeElement(_ggf.String(), start)
+}
+
+// Validate validates the ClientData and its children
+func (_dfcf *ClientData) Validate() error {
+	return _dfcf.ValidateWithPath("\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
+}
+
+// ValidateWithPath validates the CT_ClientData and its children, prefixing error messages with path
+func (_bbcb *CT_ClientData) ValidateWithPath(path string) error {
+	if _bbcb.ObjectTypeAttr == ST_ObjectTypeUnset {
+		return _g.Errorf("\u0025\u0073\u002f\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u0069\u0073\u0020\u0061\u0020\u006da\u006e\u0064\u0061\u0074\u006fr\u0079\u0020f\u0069\u0065\u006c\u0064", path)
+	}
+	if _dbg := _bbcb.ObjectTypeAttr.ValidateWithPath(path + "\u002fO\u0062j\u0065\u0063\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _dbg != nil {
+		return _dbg
+	}
+	if _beb := _bbcb.MoveWithCells.ValidateWithPath(path + "\u002f\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068C\u0065\u006c\u006c\u0073"); _beb != nil {
+		return _beb
+	}
+	if _gbge := _bbcb.SizeWithCells.ValidateWithPath(path + "\u002f\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068C\u0065\u006c\u006c\u0073"); _gbge != nil {
+		return _gbge
+	}
+	if _aaf := _bbcb.Locked.ValidateWithPath(path + "\u002fL\u006f\u0063\u006b\u0065\u0064"); _aaf != nil {
+		return _aaf
+	}
+	if _aab := _bbcb.DefaultSize.ValidateWithPath(path + "\u002f\u0044\u0065f\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"); _aab != nil {
+		return _aab
+	}
+	if _gbb := _bbcb.PrintObject.ValidateWithPath(path + "\u002f\u0050\u0072i\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"); _gbb != nil {
+		return _gbb
+	}
+	if _fbef := _bbcb.Disabled.ValidateWithPath(path + "\u002fD\u0069\u0073\u0061\u0062\u006c\u0065d"); _fbef != nil {
+		return _fbef
+	}
+	if _cgca := _bbcb.AutoFill.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u0046\u0069\u006cl"); _cgca != nil {
+		return _cgca
+	}
+	if _bbf := _bbcb.AutoLine.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u004c\u0069\u006ee"); _bbf != nil {
+		return _bbf
+	}
+	if _fgc := _bbcb.AutoPict.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u0050\u0069\u0063t"); _fgc != nil {
+		return _fgc
+	}
+	if _cea := _bbcb.LockText.ValidateWithPath(path + "\u002fL\u006f\u0063\u006b\u0054\u0065\u0078t"); _cea != nil {
+		return _cea
+	}
+	if _bf := _bbcb.JustLastX.ValidateWithPath(path + "\u002f\u004a\u0075\u0073\u0074\u004c\u0061\u0073\u0074\u0058"); _bf != nil {
+		return _bf
+	}
+	if _bae := _bbcb.SecretEdit.ValidateWithPath(path + "/\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"); _bae != nil {
+		return _bae
+	}
+	if _dce := _bbcb.Default.ValidateWithPath(path + "\u002f\u0044\u0065\u0066\u0061\u0075\u006c\u0074"); _dce != nil {
+		return _dce
+	}
+	if _bgf := _bbcb.Help.ValidateWithPath(path + "\u002f\u0048\u0065l\u0070"); _bgf != nil {
+		return _bgf
+	}
+	if _dbfd := _bbcb.Cancel.ValidateWithPath(path + "\u002fC\u0061\u006e\u0063\u0065\u006c"); _dbfd != nil {
+		return _dbfd
+	}
+	if _gbba := _bbcb.Dismiss.ValidateWithPath(path + "\u002f\u0044\u0069\u0073\u006d\u0069\u0073\u0073"); _gbba != nil {
+		return _gbba
+	}
+	if _gad := _bbcb.Visible.ValidateWithPath(path + "\u002f\u0056\u0069\u0073\u0069\u0062\u006c\u0065"); _gad != nil {
+		return _gad
+	}
+	if _gde := _bbcb.RowHidden.ValidateWithPath(path + "\u002f\u0052\u006f\u0077\u0048\u0069\u0064\u0064\u0065\u006e"); _gde != nil {
+		return _gde
+	}
+	if _fbcb := _bbcb.ColHidden.ValidateWithPath(path + "\u002f\u0043\u006f\u006c\u0048\u0069\u0064\u0064\u0065\u006e"); _fbcb != nil {
+		return _fbcb
+	}
+	if _fc := _bbcb.MultiLine.ValidateWithPath(path + "\u002f\u004d\u0075\u006c\u0074\u0069\u004c\u0069\u006e\u0065"); _fc != nil {
+		return _fc
+	}
+	if _ecb := _bbcb.VScroll.ValidateWithPath(path + "\u002f\u0056\u0053\u0063\u0072\u006f\u006c\u006c"); _ecb != nil {
+		return _ecb
+	}
+	if _eca := _bbcb.ValidIds.ValidateWithPath(path + "\u002fV\u0061\u006c\u0069\u0064\u0049\u0064s"); _eca != nil {
+		return _eca
+	}
+	if _eeb := _bbcb.NoThreeD2.ValidateWithPath(path + "\u002f\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044\u0032"); _eeb != nil {
+		return _eeb
+	}
+	if _feb := _bbcb.Colored.ValidateWithPath(path + "\u002f\u0043\u006f\u006c\u006f\u0072\u0065\u0064"); _feb != nil {
+		return _feb
+	}
+	if _bab := _bbcb.NoThreeD.ValidateWithPath(path + "\u002fN\u006f\u0054\u0068\u0072\u0065\u0065D"); _bab != nil {
+		return _bab
+	}
+	if _gac := _bbcb.FirstButton.ValidateWithPath(path + "\u002f\u0046\u0069r\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"); _gac != nil {
+		return _gac
+	}
+	if _cbbe := _bbcb.Horiz.ValidateWithPath(path + "\u002f\u0048\u006f\u0072\u0069\u007a"); _cbbe != nil {
+		return _cbbe
+	}
+	if _babe := _bbcb.MapOCX.ValidateWithPath(path + "\u002fM\u0061\u0070\u004f\u0043\u0058"); _babe != nil {
+		return _babe
+	}
+	if _gab := _bbcb.Camera.ValidateWithPath(path + "\u002fC\u0061\u006d\u0065\u0072\u0061"); _gab != nil {
+		return _gab
+	}
+	if _feda := _bbcb.RecalcAlways.ValidateWithPath(path + "\u002f\u0052\u0065\u0063\u0061\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"); _feda != nil {
+		return _feda
+	}
+	if _cbe := _bbcb.AutoScale.ValidateWithPath(path + "\u002f\u0041\u0075\u0074\u006f\u0053\u0063\u0061\u006c\u0065"); _cbe != nil {
+		return _cbe
+	}
+	if _aae := _bbcb.DDE.ValidateWithPath(path + "\u002f\u0044\u0044\u0045"); _aae != nil {
+		return _aae
+	}
+	if _efd := _bbcb.UIObj.ValidateWithPath(path + "\u002f\u0055\u0049\u004f\u0062\u006a"); _efd != nil {
+		return _efd
+	}
+	return nil
+}
+func (_gf *CT_ClientData) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
+	_c, _be := _gf.ObjectTypeAttr.MarshalXMLAttr(_f.Name{Local: "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065"})
+	if _be != nil {
+		return _be
+	}
+	start.Attr = append(start.Attr, _c)
+	e.EncodeToken(start)
+	if _gf.MoveWithCells != _ee.ST_TrueFalseBlankUnset {
+		_a := _f.StartElement{Name: _f.Name{Local: "\u0078:\u004do\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}}
+		e.EncodeElement(_gf.MoveWithCells, _a)
+	}
+	if _gf.SizeWithCells != _ee.ST_TrueFalseBlankUnset {
+		_cc := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0053i\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}}
+		e.EncodeElement(_gf.SizeWithCells, _cc)
+	}
+	if _gf.Anchor != nil {
+		_ab := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0041\u006e\u0063\u0068\u006f\u0072"}}
+		_e.AddPreserveSpaceAttr(&_ab, *_gf.Anchor)
+		e.EncodeElement(_gf.Anchor, _ab)
+	}
+	if _gf.Locked != _ee.ST_TrueFalseBlankUnset {
+		_de := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004c\u006f\u0063\u006b\u0065\u0064"}}
+		e.EncodeElement(_gf.Locked, _de)
+	}
+	if _gf.DefaultSize != _ee.ST_TrueFalseBlankUnset {
+		_fg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0044\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}}
+		e.EncodeElement(_gf.DefaultSize, _fg)
+	}
+	if _gf.PrintObject != _ee.ST_TrueFalseBlankUnset {
+		_cb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0050\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}}
+		e.EncodeElement(_gf.PrintObject, _cb)
+	}
+	if _gf.Disabled != _ee.ST_TrueFalseBlankUnset {
+		_eg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}}
+		e.EncodeElement(_gf.Disabled, _eg)
+	}
+	if _gf.AutoFill != _ee.ST_TrueFalseBlankUnset {
+		_ff := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}}
+		e.EncodeElement(_gf.AutoFill, _ff)
+	}
+	if _gf.AutoLine != _ee.ST_TrueFalseBlankUnset {
+		_dd := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}}
+		e.EncodeElement(_gf.AutoLine, _dd)
+	}
+	if _gf.AutoPict != _ee.ST_TrueFalseBlankUnset {
+		_bb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}}
+		e.EncodeElement(_gf.AutoPict, _bb)
+	}
+	if _gf.FmlaMacro != nil {
+		_fd := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u004d\u0061\u0063\u0072\u006f"}}
+		_e.AddPreserveSpaceAttr(&_fd, *_gf.FmlaMacro)
+		e.EncodeElement(_gf.FmlaMacro, _fd)
+	}
+	if _gf.TextHAlign != nil {
+		_dc := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0054e\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}}
+		_e.AddPreserveSpaceAttr(&_dc, *_gf.TextHAlign)
+		e.EncodeElement(_gf.TextHAlign, _dc)
+	}
+	if _gf.TextVAlign != nil {
+		_df := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0054e\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}}
+		_e.AddPreserveSpaceAttr(&_df, *_gf.TextVAlign)
+		e.EncodeElement(_gf.TextVAlign, _df)
+	}
+	if _gf.LockText != _ee.ST_TrueFalseBlankUnset {
+		_dfe := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}}
+		e.EncodeElement(_gf.LockText, _dfe)
+	}
+	if _gf.JustLastX != _ee.ST_TrueFalseBlankUnset {
+		_ffd := _f.StartElement{Name: _f.Name{Local: "x\u003a\u004a\u0075\u0073\u0074\u004c\u0061\u0073\u0074\u0058"}}
+		e.EncodeElement(_gf.JustLastX, _ffd)
+	}
+	if _gf.SecretEdit != _ee.ST_TrueFalseBlankUnset {
+		_fgg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0053e\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}}
+		e.EncodeElement(_gf.SecretEdit, _fgg)
+	}
+	if _gf.Default != _ee.ST_TrueFalseBlankUnset {
+		_fa := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0044\u0065\u0066\u0061\u0075\u006ct"}}
+		e.EncodeElement(_gf.Default, _fa)
+	}
+	if _gf.Help != _ee.ST_TrueFalseBlankUnset {
+		_gfd := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0048\u0065\u006c\u0070"}}
+		e.EncodeElement(_gf.Help, _gfd)
+	}
+	if _gf.Cancel != _ee.ST_TrueFalseBlankUnset {
+		_da := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0043\u0061\u006e\u0063\u0065\u006c"}}
+		e.EncodeElement(_gf.Cancel, _da)
+	}
+	if _gf.Dismiss != _ee.ST_TrueFalseBlankUnset {
+		_gd := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0044\u0069\u0073\u006d\u0069\u0073s"}}
+		e.EncodeElement(_gf.Dismiss, _gd)
+	}
+	if _gf.Accel != nil {
+		_fb := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0041\u0063\u0063\u0065\u006c"}}
+		e.EncodeElement(_gf.Accel, _fb)
+	}
+	if _gf.Accel2 != nil {
+		_gdb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0041\u0063\u0063\u0065\u006c\u0032"}}
+		e.EncodeElement(_gf.Accel2, _gdb)
+	}
+	if _gf.Row != nil {
+		_cg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0052o\u0077"}}
+		e.EncodeElement(_gf.Row, _cg)
+	}
+	if _gf.Column != nil {
+		_eee := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0043\u006f\u006c\u0075\u006d\u006e"}}
+		e.EncodeElement(_gf.Column, _eee)
+	}
+	if _gf.Visible != _ee.ST_TrueFalseBlankUnset {
+		_gfb := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0056\u0069\u0073\u0069\u0062\u006ce"}}
+		e.EncodeElement(_gf.Visible, _gfb)
+	}
+	if _gf.RowHidden != _ee.ST_TrueFalseBlankUnset {
+		_dg := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0052\u006f\u0077\u0048\u0069\u0064\u0064\u0065\u006e"}}
+		e.EncodeElement(_gf.RowHidden, _dg)
+	}
+	if _gf.ColHidden != _ee.ST_TrueFalseBlankUnset {
+		_ea := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0043\u006f\u006c\u0048\u0069\u0064\u0064\u0065\u006e"}}
+		e.EncodeElement(_gf.ColHidden, _ea)
+	}
+	if _gf.VTEdit != nil {
+		_ca := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0056\u0054\u0045\u0064\u0069\u0074"}}
+		e.EncodeElement(_gf.VTEdit, _ca)
+	}
+	if _gf.MultiLine != _ee.ST_TrueFalseBlankUnset {
+		_ge := _f.StartElement{Name: _f.Name{Local: "x\u003a\u004d\u0075\u006c\u0074\u0069\u004c\u0069\u006e\u0065"}}
+		e.EncodeElement(_gf.MultiLine, _ge)
+	}
+	if _gf.VScroll != _ee.ST_TrueFalseBlankUnset {
+		_ed := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0056\u0053\u0063\u0072\u006f\u006cl"}}
+		e.EncodeElement(_gf.VScroll, _ed)
+	}
+	if _gf.ValidIds != _ee.ST_TrueFalseBlankUnset {
+		_ae := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}}
+		e.EncodeElement(_gf.ValidIds, _ae)
+	}
+	if _gf.FmlaRange != nil {
+		_fbc := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u0052\u0061\u006e\u0067\u0065"}}
+		_e.AddPreserveSpaceAttr(&_fbc, *_gf.FmlaRange)
+		e.EncodeElement(_gf.FmlaRange, _fbc)
+	}
+	if _gf.WidthMin != nil {
+		_cgc := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}}
+		e.EncodeElement(_gf.WidthMin, _cgc)
+	}
+	if _gf.Sel != nil {
+		_bg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0053e\u006c"}}
+		e.EncodeElement(_gf.Sel, _bg)
+	}
+	if _gf.NoThreeD2 != _ee.ST_TrueFalseBlankUnset {
+		_fgd := _f.StartElement{Name: _f.Name{Local: "x\u003a\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044\u0032"}}
+		e.EncodeElement(_gf.NoThreeD2, _fgd)
+	}
+	if _gf.SelType != nil {
+		_db := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0053\u0065\u006c\u0054\u0079\u0070e"}}
+		_e.AddPreserveSpaceAttr(&_db, *_gf.SelType)
+		e.EncodeElement(_gf.SelType, _db)
+	}
+	if _gf.MultiSel != nil {
+		_gfde := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}}
+		_e.AddPreserveSpaceAttr(&_gfde, *_gf.MultiSel)
+		e.EncodeElement(_gf.MultiSel, _gfde)
+	}
+	if _gf.LCT != nil {
+		_def := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004cC\u0054"}}
+		_e.AddPreserveSpaceAttr(&_def, *_gf.LCT)
+		e.EncodeElement(_gf.LCT, _def)
+	}
+	if _gf.ListItem != nil {
+		_bgd := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}}
+		_e.AddPreserveSpaceAttr(&_bgd, *_gf.ListItem)
+		e.EncodeElement(_gf.ListItem, _bgd)
+	}
+	if _gf.DropStyle != nil {
+		_ac := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0044\u0072\u006f\u0070\u0053\u0074\u0079\u006c\u0065"}}
+		_e.AddPreserveSpaceAttr(&_ac, *_gf.DropStyle)
+		e.EncodeElement(_gf.DropStyle, _ac)
+	}
+	if _gf.Colored != _ee.ST_TrueFalseBlankUnset {
+		_cbb := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0043\u006f\u006c\u006f\u0072\u0065d"}}
+		e.EncodeElement(_gf.Colored, _cbb)
+	}
+	if _gf.DropLines != nil {
+		_fbd := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0044\u0072\u006f\u0070\u004c\u0069\u006e\u0065\u0073"}}
+		e.EncodeElement(_gf.DropLines, _fbd)
+	}
+	if _gf.Checked != nil {
+		_ef := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0043\u0068\u0065\u0063\u006b\u0065d"}}
+		e.EncodeElement(_gf.Checked, _ef)
+	}
+	if _gf.FmlaLink != nil {
+		_bd := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}}
+		_e.AddPreserveSpaceAttr(&_bd, *_gf.FmlaLink)
+		e.EncodeElement(_gf.FmlaLink, _bd)
+	}
+	if _gf.FmlaPict != nil {
+		_ba := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}}
+		_e.AddPreserveSpaceAttr(&_ba, *_gf.FmlaPict)
+		e.EncodeElement(_gf.FmlaPict, _ba)
+	}
+	if _gf.NoThreeD != _ee.ST_TrueFalseBlankUnset {
+		_bgb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}}
+		e.EncodeElement(_gf.NoThreeD, _bgb)
+	}
+	if _gf.FirstButton != _ee.ST_TrueFalseBlankUnset {
+		_aea := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0046\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}}
+		e.EncodeElement(_gf.FirstButton, _aea)
+	}
+	if _gf.FmlaGroup != nil {
+		_dbd := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u0047\u0072\u006f\u0075\u0070"}}
+		_e.AddPreserveSpaceAttr(&_dbd, *_gf.FmlaGroup)
+		e.EncodeElement(_gf.FmlaGroup, _dbd)
+	}
+	if _gf.Val != nil {
+		_af := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0056a\u006c"}}
+		e.EncodeElement(_gf.Val, _af)
+	}
+	if _gf.Min != nil {
+		_gdg := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004di\u006e"}}
+		e.EncodeElement(_gf.Min, _gdg)
+	}
+	if _gf.Max != nil {
+		_cf := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004da\u0078"}}
+		e.EncodeElement(_gf.Max, _cf)
+	}
+	if _gf.Inc != nil {
+		_gb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0049n\u0063"}}
+		e.EncodeElement(_gf.Inc, _gb)
+	}
+	if _gf.Page != nil {
+		_cbf := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0050\u0061\u0067\u0065"}}
+		e.EncodeElement(_gf.Page, _cbf)
+	}
+	if _gf.Horiz != _ee.ST_TrueFalseBlankUnset {
+		_fbb := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0048\u006f\u0072\u0069\u007a"}}
+		e.EncodeElement(_gf.Horiz, _fbb)
+	}
+	if _gf.Dx != nil {
+		_dbf := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0044\u0078"}}
+		e.EncodeElement(_gf.Dx, _dbf)
+	}
+	if _gf.MapOCX != _ee.ST_TrueFalseBlankUnset {
+		_deb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u004d\u0061\u0070\u004f\u0043\u0058"}}
+		e.EncodeElement(_gf.MapOCX, _deb)
+	}
+	if _gf.CF != nil {
+		_ce := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0043\u0046"}}
+		for _, _acb := range _gf.CF {
+			e.EncodeElement(_acb, _ce)
+		}
+	}
+	if _gf.Camera != _ee.ST_TrueFalseBlankUnset {
+		_fga := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0043\u0061\u006d\u0065\u0072\u0061"}}
+		e.EncodeElement(_gf.Camera, _fga)
+	}
+	if _gf.RecalcAlways != _ee.ST_TrueFalseBlankUnset {
+		_ccc := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0052\u0065\u0063\u0061\u006c\u0063\u0041l\u0077\u0061\u0079\u0073"}}
+		e.EncodeElement(_gf.RecalcAlways, _ccc)
+	}
+	if _gf.AutoScale != _ee.ST_TrueFalseBlankUnset {
+		_fbba := _f.StartElement{Name: _f.Name{Local: "x\u003a\u0041\u0075\u0074\u006f\u0053\u0063\u0061\u006c\u0065"}}
+		e.EncodeElement(_gf.AutoScale, _fbba)
+	}
+	if _gf.DDE != _ee.ST_TrueFalseBlankUnset {
+		_ga := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0044D\u0045"}}
+		e.EncodeElement(_gf.DDE, _ga)
+	}
+	if _gf.UIObj != _ee.ST_TrueFalseBlankUnset {
+		_gg := _f.StartElement{Name: _f.Name{Local: "\u0078:\u0055\u0049\u004f\u0062\u006a"}}
+		e.EncodeElement(_gf.UIObj, _gg)
+	}
+	if _gf.ScriptText != nil {
+		_dbb := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0053c\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}}
+		_e.AddPreserveSpaceAttr(&_dbb, *_gf.ScriptText)
+		e.EncodeElement(_gf.ScriptText, _dbb)
+	}
+	if _gf.ScriptExtended != nil {
+		_dge := _f.StartElement{Name: _f.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u0045\u0078\u0074\u0065\u006e\u0064\u0065\u0064"}}
+		_e.AddPreserveSpaceAttr(&_dge, *_gf.ScriptExtended)
+		e.EncodeElement(_gf.ScriptExtended, _dge)
+	}
+	if _gf.ScriptLanguage != nil {
+		_dgec := _f.StartElement{Name: _f.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u004c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
+		e.EncodeElement(_gf.ScriptLanguage, _dgec)
+	}
+	if _gf.ScriptLocation != nil {
+		_fe := _f.StartElement{Name: _f.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e"}}
+		e.EncodeElement(_gf.ScriptLocation, _fe)
+	}
+	if _gf.FmlaTxbx != nil {
+		_ffda := _f.StartElement{Name: _f.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}}
+		_e.AddPreserveSpaceAttr(&_ffda, *_gf.FmlaTxbx)
+		e.EncodeElement(_gf.FmlaTxbx, _ffda)
+	}
+	e.EncodeToken(_f.EndElement{Name: start.Name})
+	return nil
+}
+func NewClientData() *ClientData {
+	_fec := &ClientData{}
+	_fec.CT_ClientData = *NewCT_ClientData()
+	return _fec
+}
+
+const (
+	ST_ObjectTypeUnset    ST_ObjectType = 0
+	ST_ObjectTypeButton   ST_ObjectType = 1
+	ST_ObjectTypeCheckbox ST_ObjectType = 2
+	ST_ObjectTypeDialog   ST_ObjectType = 3
+	ST_ObjectTypeDrop     ST_ObjectType = 4
+	ST_ObjectTypeEdit     ST_ObjectType = 5
+	ST_ObjectTypeGBox     ST_ObjectType = 6
+	ST_ObjectTypeLabel    ST_ObjectType = 7
+	ST_ObjectTypeLineA    ST_ObjectType = 8
+	ST_ObjectTypeList     ST_ObjectType = 9
+	ST_ObjectTypeMovie    ST_ObjectType = 10
+	ST_ObjectTypeNote     ST_ObjectType = 11
+	ST_ObjectTypePict     ST_ObjectType = 12
+	ST_ObjectTypeRadio    ST_ObjectType = 13
+	ST_ObjectTypeRectA    ST_ObjectType = 14
+	ST_ObjectTypeScroll   ST_ObjectType = 15
+	ST_ObjectTypeSpin     ST_ObjectType = 16
+	ST_ObjectTypeShape    ST_ObjectType = 17
+	ST_ObjectTypeGroup    ST_ObjectType = 18
+	ST_ObjectTypeRect     ST_ObjectType = 19
+)
+
+func (_eb *ClientData) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
+	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
+	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
+	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0078\u003a\u0043l\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"
+	return _eb.CT_ClientData.MarshalXML(e, start)
+}
+func (_bea *ST_ObjectType) UnmarshalXMLAttr(attr _f.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bea = 0
+	case "\u0042\u0075\u0074\u0074\u006f\u006e":
+		*_bea = 1
+	case "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078":
+		*_bea = 2
+	case "\u0044\u0069\u0061\u006c\u006f\u0067":
+		*_bea = 3
+	case "\u0044\u0072\u006f\u0070":
+		*_bea = 4
+	case "\u0045\u0064\u0069\u0074":
+		*_bea = 5
+	case "\u0047\u0042\u006f\u0078":
+		*_bea = 6
+	case "\u004c\u0061\u0062e\u006c":
+		*_bea = 7
+	case "\u004c\u0069\u006ee\u0041":
+		*_bea = 8
+	case "\u004c\u0069\u0073\u0074":
+		*_bea = 9
+	case "\u004d\u006f\u0076i\u0065":
+		*_bea = 10
+	case "\u004e\u006f\u0074\u0065":
+		*_bea = 11
+	case "\u0050\u0069\u0063\u0074":
+		*_bea = 12
+	case "\u0052\u0061\u0064i\u006f":
+		*_bea = 13
+	case "\u0052\u0065\u0063t\u0041":
+		*_bea = 14
+	case "\u0053\u0063\u0072\u006f\u006c\u006c":
+		*_bea = 15
+	case "\u0053\u0070\u0069\u006e":
+		*_bea = 16
+	case "\u0053\u0068\u0061p\u0065":
+		*_bea = 17
+	case "\u0047\u0072\u006fu\u0070":
+		*_bea = 18
+	case "\u0052\u0065\u0063\u0074":
+		*_bea = 19
+	}
+	return nil
+}
+func (_cge ST_ObjectType) String() string {
+	switch _cge {
 	case 0:
 		return ""
 	case 1:
@@ -54,1444 +761,734 @@ func (_dcgc ST_ObjectType) String() string {
 	}
 	return ""
 }
-
-type CT_ClientData struct {
-	ObjectTypeAttr ST_ObjectType
-	MoveWithCells  _f.ST_TrueFalseBlank
-	SizeWithCells  _f.ST_TrueFalseBlank
-	Anchor         *string
-	Locked         _f.ST_TrueFalseBlank
-	DefaultSize    _f.ST_TrueFalseBlank
-	PrintObject    _f.ST_TrueFalseBlank
-	Disabled       _f.ST_TrueFalseBlank
-	AutoFill       _f.ST_TrueFalseBlank
-	AutoLine       _f.ST_TrueFalseBlank
-	AutoPict       _f.ST_TrueFalseBlank
-	FmlaMacro      *string
-	TextHAlign     *string
-	TextVAlign     *string
-	LockText       _f.ST_TrueFalseBlank
-	JustLastX      _f.ST_TrueFalseBlank
-	SecretEdit     _f.ST_TrueFalseBlank
-	Default        _f.ST_TrueFalseBlank
-	Help           _f.ST_TrueFalseBlank
-	Cancel         _f.ST_TrueFalseBlank
-	Dismiss        _f.ST_TrueFalseBlank
-	Accel          *int64
-	Accel2         *int64
-	Row            *int64
-	Column         *int64
-	Visible        _f.ST_TrueFalseBlank
-	RowHidden      _f.ST_TrueFalseBlank
-	ColHidden      _f.ST_TrueFalseBlank
-	VTEdit         *int64
-	MultiLine      _f.ST_TrueFalseBlank
-	VScroll        _f.ST_TrueFalseBlank
-	ValidIds       _f.ST_TrueFalseBlank
-	FmlaRange      *string
-	WidthMin       *int64
-	Sel            *int64
-	NoThreeD2      _f.ST_TrueFalseBlank
-	SelType        *string
-	MultiSel       *string
-	LCT            *string
-	ListItem       *string
-	DropStyle      *string
-	Colored        _f.ST_TrueFalseBlank
-	DropLines      *int64
-	Checked        *int64
-	FmlaLink       *string
-	FmlaPict       *string
-	NoThreeD       _f.ST_TrueFalseBlank
-	FirstButton    _f.ST_TrueFalseBlank
-	FmlaGroup      *string
-	Val            *int64
-	Min            *int64
-	Max            *int64
-	Inc            *int64
-	Page           *int64
-	Horiz          _f.ST_TrueFalseBlank
-	Dx             *int64
-	MapOCX         _f.ST_TrueFalseBlank
-	CF             []string
-	Camera         _f.ST_TrueFalseBlank
-	RecalcAlways   _f.ST_TrueFalseBlank
-	AutoScale      _f.ST_TrueFalseBlank
-	DDE            _f.ST_TrueFalseBlank
-	UIObj          _f.ST_TrueFalseBlank
-	ScriptText     *string
-	ScriptExtended *string
-	ScriptLanguage *uint32
-	ScriptLocation *uint32
-	FmlaTxbx       *string
-}
-
-func (_gda *ClientData) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_gda.CT_ClientData = *NewCT_ClientData()
-	for _, _ffg := range start.Attr {
-		if _ffg.Name.Local == "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065" {
-			_gda.ObjectTypeAttr.UnmarshalXMLAttr(_ffg)
+func (_dba *ClientData) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
+	_dba.CT_ClientData = *NewCT_ClientData()
+	for _, _ebc := range start.Attr {
+		if _ebc.Name.Local == "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065" {
+			_dba.ObjectTypeAttr.UnmarshalXMLAttr(_ebc)
 			continue
 		}
 	}
-_abac:
+_cabf:
 	for {
-		_afgaf, _ceg := d.Token()
-		if _ceg != nil {
-			return _ceg
+		_egaa, _ag := d.Token()
+		if _ag != nil {
+			return _ag
 		}
-		switch _bfc := _afgaf.(type) {
-		case _g.StartElement:
-			switch _bfc.Name {
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
-				_gda.MoveWithCells = _f.ST_TrueFalseBlankUnset
-				if _dgdfd := d.DecodeElement(&_gda.MoveWithCells, &_bfc); _dgdfd != nil {
-					return _dgdfd
+		switch _ccfd := _egaa.(type) {
+		case _f.StartElement:
+			switch _ccfd.Name {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
+				_dba.MoveWithCells = _ee.ST_TrueFalseBlankUnset
+				if _gfa := d.DecodeElement(&_dba.MoveWithCells, &_ccfd); _gfa != nil {
+					return _gfa
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
-				_gda.SizeWithCells = _f.ST_TrueFalseBlankUnset
-				if _afa := d.DecodeElement(&_gda.SizeWithCells, &_bfc); _afa != nil {
-					return _afa
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
+				_dba.SizeWithCells = _ee.ST_TrueFalseBlankUnset
+				if _bbfb := d.DecodeElement(&_dba.SizeWithCells, &_ccfd); _bbfb != nil {
+					return _bbfb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_gda.Anchor = new(string)
-				if _cad := d.DecodeElement(_gda.Anchor, &_bfc); _cad != nil {
-					return _cad
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_dba.Anchor = new(string)
+				if _gc := d.DecodeElement(_dba.Anchor, &_ccfd); _gc != nil {
+					return _gc
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0065\u0064"}:
-				_gda.Locked = _f.ST_TrueFalseBlankUnset
-				if _fgg := d.DecodeElement(&_gda.Locked, &_bfc); _fgg != nil {
-					return _fgg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0065\u0064"}:
+				_dba.Locked = _ee.ST_TrueFalseBlankUnset
+				if _eebe := d.DecodeElement(&_dba.Locked, &_ccfd); _eebe != nil {
+					return _eebe
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "D\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}:
-				_gda.DefaultSize = _f.ST_TrueFalseBlankUnset
-				if _dab := d.DecodeElement(&_gda.DefaultSize, &_bfc); _dab != nil {
-					return _dab
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "P\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}:
-				_gda.PrintObject = _f.ST_TrueFalseBlankUnset
-				if _gdaa := d.DecodeElement(&_gda.PrintObject, &_bfc); _gdaa != nil {
-					return _gdaa
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}:
-				_gda.Disabled = _f.ST_TrueFalseBlankUnset
-				if _acf := d.DecodeElement(&_gda.Disabled, &_bfc); _acf != nil {
-					return _acf
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}:
-				_gda.AutoFill = _f.ST_TrueFalseBlankUnset
-				if _dbfc := d.DecodeElement(&_gda.AutoFill, &_bfc); _dbfc != nil {
-					return _dbfc
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}:
-				_gda.AutoLine = _f.ST_TrueFalseBlankUnset
-				if _gdfd := d.DecodeElement(&_gda.AutoLine, &_bfc); _gdfd != nil {
-					return _gdfd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}:
-				_gda.AutoPict = _f.ST_TrueFalseBlankUnset
-				if _beaa := d.DecodeElement(&_gda.AutoPict, &_bfc); _beaa != nil {
-					return _beaa
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u004d\u0061\u0063\u0072o"}:
-				_gda.FmlaMacro = new(string)
-				if _cfbe := d.DecodeElement(_gda.FmlaMacro, &_bfc); _cfbe != nil {
-					return _cfbe
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}:
-				_gda.TextHAlign = new(string)
-				if _fgf := d.DecodeElement(_gda.TextHAlign, &_bfc); _fgf != nil {
-					return _fgf
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}:
-				_gda.TextVAlign = new(string)
-				if _fef := d.DecodeElement(_gda.TextVAlign, &_bfc); _fef != nil {
-					return _fef
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}:
-				_gda.LockText = _f.ST_TrueFalseBlankUnset
-				if _acbc := d.DecodeElement(&_gda.LockText, &_bfc); _acbc != nil {
-					return _acbc
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004au\u0073\u0074\u004c\u0061\u0073\u0074X"}:
-				_gda.JustLastX = _f.ST_TrueFalseBlankUnset
-				if _bafd := d.DecodeElement(&_gda.JustLastX, &_bfc); _bafd != nil {
-					return _bafd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}:
-				_gda.SecretEdit = _f.ST_TrueFalseBlankUnset
-				if _dbcb := d.DecodeElement(&_gda.SecretEdit, &_bfc); _dbcb != nil {
-					return _dbcb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
-				_gda.Default = _f.ST_TrueFalseBlankUnset
-				if _ad := d.DecodeElement(&_gda.Default, &_bfc); _ad != nil {
-					return _ad
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u0065\u006c\u0070"}:
-				_gda.Help = _f.ST_TrueFalseBlankUnset
-				if _gdgg := d.DecodeElement(&_gda.Help, &_bfc); _gdgg != nil {
-					return _gdgg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006e\u0063\u0065\u006c"}:
-				_gda.Cancel = _f.ST_TrueFalseBlankUnset
-				if _gbde := d.DecodeElement(&_gda.Cancel, &_bfc); _gbde != nil {
-					return _gbde
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044i\u0073\u006d\u0069\u0073\u0073"}:
-				_gda.Dismiss = _f.ST_TrueFalseBlankUnset
-				if _fgfa := d.DecodeElement(&_gda.Dismiss, &_bfc); _fgfa != nil {
-					return _fgfa
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063e\u006c"}:
-				_gda.Accel = new(int64)
-				if _eac := d.DecodeElement(_gda.Accel, &_bfc); _eac != nil {
-					return _eac
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063\u0065\u006c\u0032"}:
-				_gda.Accel2 = new(int64)
-				if _afae := d.DecodeElement(_gda.Accel2, &_bfc); _afae != nil {
-					return _afae
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u006f\u0077"}:
-				_gda.Row = new(int64)
-				if _cfcd := d.DecodeElement(_gda.Row, &_bfc); _cfcd != nil {
-					return _cfcd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u006f\u006c\u0075\u006d\u006e"}:
-				_gda.Column = new(int64)
-				if _dgfg := d.DecodeElement(_gda.Column, &_bfc); _dgfg != nil {
-					return _dgfg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056i\u0073\u0069\u0062\u006c\u0065"}:
-				_gda.Visible = _f.ST_TrueFalseBlankUnset
-				if _gcdb := d.DecodeElement(&_gda.Visible, &_bfc); _gcdb != nil {
-					return _gcdb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052o\u0077\u0048\u0069\u0064\u0064\u0065n"}:
-				_gda.RowHidden = _f.ST_TrueFalseBlankUnset
-				if _cbafd := d.DecodeElement(&_gda.RowHidden, &_bfc); _cbafd != nil {
-					return _cbafd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u0048\u0069\u0064\u0064\u0065n"}:
-				_gda.ColHidden = _f.ST_TrueFalseBlankUnset
-				if _defe := d.DecodeElement(&_gda.ColHidden, &_bfc); _defe != nil {
-					return _defe
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0054\u0045\u0064\u0069\u0074"}:
-				_gda.VTEdit = new(int64)
-				if _ddcg := d.DecodeElement(_gda.VTEdit, &_bfc); _ddcg != nil {
-					return _ddcg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004du\u006c\u0074\u0069\u004c\u0069\u006ee"}:
-				_gda.MultiLine = _f.ST_TrueFalseBlankUnset
-				if _cbe := d.DecodeElement(&_gda.MultiLine, &_bfc); _cbe != nil {
-					return _cbe
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056S\u0063\u0072\u006f\u006c\u006c"}:
-				_gda.VScroll = _f.ST_TrueFalseBlankUnset
-				if _dgdc := d.DecodeElement(&_gda.VScroll, &_bfc); _dgdc != nil {
-					return _dgdc
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}:
-				_gda.ValidIds = _f.ST_TrueFalseBlankUnset
-				if _gdff := d.DecodeElement(&_gda.ValidIds, &_bfc); _gdff != nil {
-					return _gdff
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0052\u0061\u006e\u0067e"}:
-				_gda.FmlaRange = new(string)
-				if _gdgge := d.DecodeElement(_gda.FmlaRange, &_bfc); _gdgge != nil {
-					return _gdgge
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}:
-				_gda.WidthMin = new(int64)
-				if _gfb := d.DecodeElement(_gda.WidthMin, &_bfc); _gfb != nil {
-					return _gfb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u006c"}:
-				_gda.Sel = new(int64)
-				if _bge := d.DecodeElement(_gda.Sel, &_bfc); _bge != nil {
-					return _bge
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004eo\u0054\u0068\u0072\u0065\u0065\u00442"}:
-				_gda.NoThreeD2 = _f.ST_TrueFalseBlankUnset
-				if _edfd := d.DecodeElement(&_gda.NoThreeD2, &_bfc); _edfd != nil {
-					return _edfd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053e\u006c\u0054\u0079\u0070\u0065"}:
-				_gda.SelType = new(string)
-				if _cfgd := d.DecodeElement(_gda.SelType, &_bfc); _cfgd != nil {
-					return _cfgd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}:
-				_gda.MultiSel = new(string)
-				if _cg := d.DecodeElement(_gda.MultiSel, &_bfc); _cg != nil {
-					return _cg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0043\u0054"}:
-				_gda.LCT = new(string)
-				if _fbfa := d.DecodeElement(_gda.LCT, &_bfc); _fbfa != nil {
-					return _fbfa
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}:
-				_gda.ListItem = new(string)
-				if _bfda := d.DecodeElement(_gda.ListItem, &_bfc); _bfda != nil {
-					return _bfda
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u0053\u0074\u0079\u006ce"}:
-				_gda.DropStyle = new(string)
-				if _cag := d.DecodeElement(_gda.DropStyle, &_bfc); _cag != nil {
-					return _cag
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u006f\u0072\u0065\u0064"}:
-				_gda.Colored = _f.ST_TrueFalseBlankUnset
-				if _bba := d.DecodeElement(&_gda.Colored, &_bfc); _bba != nil {
-					return _bba
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u004c\u0069\u006e\u0065s"}:
-				_gda.DropLines = new(int64)
-				if _cfbad := d.DecodeElement(_gda.DropLines, &_bfc); _cfbad != nil {
-					return _cfbad
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043h\u0065\u0063\u006b\u0065\u0064"}:
-				_gda.Checked = new(int64)
-				if _cee := d.DecodeElement(_gda.Checked, &_bfc); _cee != nil {
-					return _cee
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}:
-				_gda.FmlaLink = new(string)
-				if _agg := d.DecodeElement(_gda.FmlaLink, &_bfc); _agg != nil {
-					return _agg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}:
-				_gda.FmlaPict = new(string)
-				if _cec := d.DecodeElement(_gda.FmlaPict, &_bfc); _cec != nil {
-					return _cec
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}:
-				_gda.NoThreeD = _f.ST_TrueFalseBlankUnset
-				if _bee := d.DecodeElement(&_gda.NoThreeD, &_bfc); _bee != nil {
-					return _bee
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "F\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}:
-				_gda.FirstButton = _f.ST_TrueFalseBlankUnset
-				if _bcd := d.DecodeElement(&_gda.FirstButton, &_bfc); _bcd != nil {
-					return _bcd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0047\u0072\u006f\u0075p"}:
-				_gda.FmlaGroup = new(string)
-				if _egd := d.DecodeElement(_gda.FmlaGroup, &_bfc); _egd != nil {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "D\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}:
+				_dba.DefaultSize = _ee.ST_TrueFalseBlankUnset
+				if _egd := d.DecodeElement(&_dba.DefaultSize, &_ccfd); _egd != nil {
 					return _egd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c"}:
-				_gda.Val = new(int64)
-				if _eaff := d.DecodeElement(_gda.Val, &_bfc); _eaff != nil {
-					return _eaff
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "P\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}:
+				_dba.PrintObject = _ee.ST_TrueFalseBlankUnset
+				if _afb := d.DecodeElement(&_dba.PrintObject, &_ccfd); _afb != nil {
+					return _afb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0069\u006e"}:
-				_gda.Min = new(int64)
-				if _fdae := d.DecodeElement(_gda.Min, &_bfc); _fdae != nil {
-					return _fdae
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}:
+				_dba.Disabled = _ee.ST_TrueFalseBlankUnset
+				if _bfd := d.DecodeElement(&_dba.Disabled, &_ccfd); _bfd != nil {
+					return _bfd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0078"}:
-				_gda.Max = new(int64)
-				if _bbf := d.DecodeElement(_gda.Max, &_bfc); _bbf != nil {
-					return _bbf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}:
+				_dba.AutoFill = _ee.ST_TrueFalseBlankUnset
+				if _gbd := d.DecodeElement(&_dba.AutoFill, &_ccfd); _gbd != nil {
+					return _gbd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0049\u006e\u0063"}:
-				_gda.Inc = new(int64)
-				if _acfe := d.DecodeElement(_gda.Inc, &_bfc); _acfe != nil {
-					return _acfe
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}:
+				_dba.AutoLine = _ee.ST_TrueFalseBlankUnset
+				if _ccca := d.DecodeElement(&_dba.AutoLine, &_ccfd); _ccca != nil {
+					return _ccca
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0050\u0061\u0067\u0065"}:
-				_gda.Page = new(int64)
-				if _cbb := d.DecodeElement(_gda.Page, &_bfc); _cbb != nil {
-					return _cbb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}:
+				_dba.AutoPict = _ee.ST_TrueFalseBlankUnset
+				if _cegb := d.DecodeElement(&_dba.AutoPict, &_ccfd); _cegb != nil {
+					return _cegb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u006f\u0072i\u007a"}:
-				_gda.Horiz = _f.ST_TrueFalseBlankUnset
-				if _bdb := d.DecodeElement(&_gda.Horiz, &_bfc); _bdb != nil {
-					return _bdb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u004d\u0061\u0063\u0072o"}:
+				_dba.FmlaMacro = new(string)
+				if _fbf := d.DecodeElement(_dba.FmlaMacro, &_ccfd); _fbf != nil {
+					return _fbf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0078"}:
-				_gda.Dx = new(int64)
-				if _egdg := d.DecodeElement(_gda.Dx, &_bfc); _egdg != nil {
-					return _egdg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}:
+				_dba.TextHAlign = new(string)
+				if _dfed := d.DecodeElement(_dba.TextHAlign, &_ccfd); _dfed != nil {
+					return _dfed
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0070\u004f\u0043\u0058"}:
-				_gda.MapOCX = _f.ST_TrueFalseBlankUnset
-				if _fgfg := d.DecodeElement(&_gda.MapOCX, &_bfc); _fgfg != nil {
-					return _fgfg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}:
+				_dba.TextVAlign = new(string)
+				if _ecd := d.DecodeElement(_dba.TextVAlign, &_ccfd); _ecd != nil {
+					return _ecd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0046"}:
-				var _adb string
-				if _bfgg := d.DecodeElement(&_adb, &_bfc); _bfgg != nil {
-					return _bfgg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}:
+				_dba.LockText = _ee.ST_TrueFalseBlankUnset
+				if _efe := d.DecodeElement(&_dba.LockText, &_ccfd); _efe != nil {
+					return _efe
 				}
-				_gda.CF = append(_gda.CF, _adb)
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006d\u0065\u0072\u0061"}:
-				_gda.Camera = _f.ST_TrueFalseBlankUnset
-				if _abe := d.DecodeElement(&_gda.Camera, &_bfc); _abe != nil {
-					return _abe
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004au\u0073\u0074\u004c\u0061\u0073\u0074X"}:
+				_dba.JustLastX = _ee.ST_TrueFalseBlankUnset
+				if _eec := d.DecodeElement(&_dba.JustLastX, &_ccfd); _eec != nil {
+					return _eec
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u0065\u0063a\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"}:
-				_gda.RecalcAlways = _f.ST_TrueFalseBlankUnset
-				if _egf := d.DecodeElement(&_gda.RecalcAlways, &_bfc); _egf != nil {
-					return _egf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}:
+				_dba.SecretEdit = _ee.ST_TrueFalseBlankUnset
+				if _eba := d.DecodeElement(&_dba.SecretEdit, &_ccfd); _eba != nil {
+					return _eba
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041u\u0074\u006f\u0053\u0063\u0061\u006ce"}:
-				_gda.AutoScale = _f.ST_TrueFalseBlankUnset
-				if _bbc := d.DecodeElement(&_gda.AutoScale, &_bfc); _bbc != nil {
-					return _bbc
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
+				_dba.Default = _ee.ST_TrueFalseBlankUnset
+				if _gca := d.DecodeElement(&_dba.Default, &_ccfd); _gca != nil {
+					return _gca
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0044\u0045"}:
-				_gda.DDE = _f.ST_TrueFalseBlankUnset
-				if _bade := d.DecodeElement(&_gda.DDE, &_bfc); _bade != nil {
-					return _bade
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u0065\u006c\u0070"}:
+				_dba.Help = _ee.ST_TrueFalseBlankUnset
+				if _cbef := d.DecodeElement(&_dba.Help, &_ccfd); _cbef != nil {
+					return _cbef
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0055\u0049\u004fb\u006a"}:
-				_gda.UIObj = _f.ST_TrueFalseBlankUnset
-				if _bfe := d.DecodeElement(&_gda.UIObj, &_bfc); _bfe != nil {
-					return _bfe
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006e\u0063\u0065\u006c"}:
+				_dba.Cancel = _ee.ST_TrueFalseBlankUnset
+				if _bbcba := d.DecodeElement(&_dba.Cancel, &_ccfd); _bbcba != nil {
+					return _bbcba
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}:
-				_gda.ScriptText = new(string)
-				if _geb := d.DecodeElement(_gda.ScriptText, &_bfc); _geb != nil {
-					return _geb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044i\u0073\u006d\u0069\u0073\u0073"}:
+				_dba.Dismiss = _ee.ST_TrueFalseBlankUnset
+				if _gae := d.DecodeElement(&_dba.Dismiss, &_ccfd); _gae != nil {
+					return _gae
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0045\u0078\u0074e\u006e\u0064\u0065\u0064"}:
-				_gda.ScriptExtended = new(string)
-				if _bdc := d.DecodeElement(_gda.ScriptExtended, &_bfc); _bdc != nil {
-					return _bdc
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063e\u006c"}:
+				_dba.Accel = new(int64)
+				if _bdf := d.DecodeElement(_dba.Accel, &_ccfd); _bdf != nil {
+					return _bdf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}:
-				_gda.ScriptLanguage = new(uint32)
-				if _cbag := d.DecodeElement(_gda.ScriptLanguage, &_bfc); _cbag != nil {
-					return _cbag
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063\u0065\u006c\u0032"}:
+				_dba.Accel2 = new(int64)
+				if _acf := d.DecodeElement(_dba.Accel2, &_ccfd); _acf != nil {
+					return _acf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}:
-				_gda.ScriptLocation = new(uint32)
-				if _bbd := d.DecodeElement(_gda.ScriptLocation, &_bfc); _bbd != nil {
-					return _bbd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u006f\u0077"}:
+				_dba.Row = new(int64)
+				if _bgcb := d.DecodeElement(_dba.Row, &_ccfd); _bgcb != nil {
+					return _bgcb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}:
-				_gda.FmlaTxbx = new(string)
-				if _adba := d.DecodeElement(_gda.FmlaTxbx, &_bfc); _adba != nil {
-					return _adba
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u006f\u006c\u0075\u006d\u006e"}:
+				_dba.Column = new(int64)
+				if _egdb := d.DecodeElement(_dba.Column, &_ccfd); _egdb != nil {
+					return _egdb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056i\u0073\u0069\u0062\u006c\u0065"}:
+				_dba.Visible = _ee.ST_TrueFalseBlankUnset
+				if _fab := d.DecodeElement(&_dba.Visible, &_ccfd); _fab != nil {
+					return _fab
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052o\u0077\u0048\u0069\u0064\u0064\u0065n"}:
+				_dba.RowHidden = _ee.ST_TrueFalseBlankUnset
+				if _cac := d.DecodeElement(&_dba.RowHidden, &_ccfd); _cac != nil {
+					return _cac
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u0048\u0069\u0064\u0064\u0065n"}:
+				_dba.ColHidden = _ee.ST_TrueFalseBlankUnset
+				if _efgf := d.DecodeElement(&_dba.ColHidden, &_ccfd); _efgf != nil {
+					return _efgf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0054\u0045\u0064\u0069\u0074"}:
+				_dba.VTEdit = new(int64)
+				if _acg := d.DecodeElement(_dba.VTEdit, &_ccfd); _acg != nil {
+					return _acg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004du\u006c\u0074\u0069\u004c\u0069\u006ee"}:
+				_dba.MultiLine = _ee.ST_TrueFalseBlankUnset
+				if _agg := d.DecodeElement(&_dba.MultiLine, &_ccfd); _agg != nil {
+					return _agg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056S\u0063\u0072\u006f\u006c\u006c"}:
+				_dba.VScroll = _ee.ST_TrueFalseBlankUnset
+				if _fgce := d.DecodeElement(&_dba.VScroll, &_ccfd); _fgce != nil {
+					return _fgce
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}:
+				_dba.ValidIds = _ee.ST_TrueFalseBlankUnset
+				if _aee := d.DecodeElement(&_dba.ValidIds, &_ccfd); _aee != nil {
+					return _aee
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0052\u0061\u006e\u0067e"}:
+				_dba.FmlaRange = new(string)
+				if _eaaf := d.DecodeElement(_dba.FmlaRange, &_ccfd); _eaaf != nil {
+					return _eaaf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}:
+				_dba.WidthMin = new(int64)
+				if _dec := d.DecodeElement(_dba.WidthMin, &_ccfd); _dec != nil {
+					return _dec
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u006c"}:
+				_dba.Sel = new(int64)
+				if _fggc := d.DecodeElement(_dba.Sel, &_ccfd); _fggc != nil {
+					return _fggc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004eo\u0054\u0068\u0072\u0065\u0065\u00442"}:
+				_dba.NoThreeD2 = _ee.ST_TrueFalseBlankUnset
+				if _aggg := d.DecodeElement(&_dba.NoThreeD2, &_ccfd); _aggg != nil {
+					return _aggg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053e\u006c\u0054\u0079\u0070\u0065"}:
+				_dba.SelType = new(string)
+				if _fbca := d.DecodeElement(_dba.SelType, &_ccfd); _fbca != nil {
+					return _fbca
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}:
+				_dba.MultiSel = new(string)
+				if _dcfb := d.DecodeElement(_dba.MultiSel, &_ccfd); _dcfb != nil {
+					return _dcfb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0043\u0054"}:
+				_dba.LCT = new(string)
+				if _dgd := d.DecodeElement(_dba.LCT, &_ccfd); _dgd != nil {
+					return _dgd
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}:
+				_dba.ListItem = new(string)
+				if _cefe := d.DecodeElement(_dba.ListItem, &_ccfd); _cefe != nil {
+					return _cefe
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u0053\u0074\u0079\u006ce"}:
+				_dba.DropStyle = new(string)
+				if _aead := d.DecodeElement(_dba.DropStyle, &_ccfd); _aead != nil {
+					return _aead
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u006f\u0072\u0065\u0064"}:
+				_dba.Colored = _ee.ST_TrueFalseBlankUnset
+				if _gfge := d.DecodeElement(&_dba.Colored, &_ccfd); _gfge != nil {
+					return _gfge
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u004c\u0069\u006e\u0065s"}:
+				_dba.DropLines = new(int64)
+				if _agc := d.DecodeElement(_dba.DropLines, &_ccfd); _agc != nil {
+					return _agc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043h\u0065\u0063\u006b\u0065\u0064"}:
+				_dba.Checked = new(int64)
+				if _dfbf := d.DecodeElement(_dba.Checked, &_ccfd); _dfbf != nil {
+					return _dfbf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}:
+				_dba.FmlaLink = new(string)
+				if _cbba := d.DecodeElement(_dba.FmlaLink, &_ccfd); _cbba != nil {
+					return _cbba
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}:
+				_dba.FmlaPict = new(string)
+				if _aba := d.DecodeElement(_dba.FmlaPict, &_ccfd); _aba != nil {
+					return _aba
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}:
+				_dba.NoThreeD = _ee.ST_TrueFalseBlankUnset
+				if _daaf := d.DecodeElement(&_dba.NoThreeD, &_ccfd); _daaf != nil {
+					return _daaf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "F\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}:
+				_dba.FirstButton = _ee.ST_TrueFalseBlankUnset
+				if _fcc := d.DecodeElement(&_dba.FirstButton, &_ccfd); _fcc != nil {
+					return _fcc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0047\u0072\u006f\u0075p"}:
+				_dba.FmlaGroup = new(string)
+				if _adg := d.DecodeElement(_dba.FmlaGroup, &_ccfd); _adg != nil {
+					return _adg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c"}:
+				_dba.Val = new(int64)
+				if _deg := d.DecodeElement(_dba.Val, &_ccfd); _deg != nil {
+					return _deg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0069\u006e"}:
+				_dba.Min = new(int64)
+				if _dfbe := d.DecodeElement(_dba.Min, &_ccfd); _dfbe != nil {
+					return _dfbe
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0078"}:
+				_dba.Max = new(int64)
+				if _fce := d.DecodeElement(_dba.Max, &_ccfd); _fce != nil {
+					return _fce
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0049\u006e\u0063"}:
+				_dba.Inc = new(int64)
+				if _eag := d.DecodeElement(_dba.Inc, &_ccfd); _eag != nil {
+					return _eag
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0050\u0061\u0067\u0065"}:
+				_dba.Page = new(int64)
+				if _gebc := d.DecodeElement(_dba.Page, &_ccfd); _gebc != nil {
+					return _gebc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u006f\u0072i\u007a"}:
+				_dba.Horiz = _ee.ST_TrueFalseBlankUnset
+				if _bdg := d.DecodeElement(&_dba.Horiz, &_ccfd); _bdg != nil {
+					return _bdg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0078"}:
+				_dba.Dx = new(int64)
+				if _gaf := d.DecodeElement(_dba.Dx, &_ccfd); _gaf != nil {
+					return _gaf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0070\u004f\u0043\u0058"}:
+				_dba.MapOCX = _ee.ST_TrueFalseBlankUnset
+				if _dfba := d.DecodeElement(&_dba.MapOCX, &_ccfd); _dfba != nil {
+					return _dfba
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0046"}:
+				var _ffa string
+				if _bebd := d.DecodeElement(&_ffa, &_ccfd); _bebd != nil {
+					return _bebd
+				}
+				_dba.CF = append(_dba.CF, _ffa)
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006d\u0065\u0072\u0061"}:
+				_dba.Camera = _ee.ST_TrueFalseBlankUnset
+				if _fda := d.DecodeElement(&_dba.Camera, &_ccfd); _fda != nil {
+					return _fda
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u0065\u0063a\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"}:
+				_dba.RecalcAlways = _ee.ST_TrueFalseBlankUnset
+				if _adcc := d.DecodeElement(&_dba.RecalcAlways, &_ccfd); _adcc != nil {
+					return _adcc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041u\u0074\u006f\u0053\u0063\u0061\u006ce"}:
+				_dba.AutoScale = _ee.ST_TrueFalseBlankUnset
+				if _cbc := d.DecodeElement(&_dba.AutoScale, &_ccfd); _cbc != nil {
+					return _cbc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0044\u0045"}:
+				_dba.DDE = _ee.ST_TrueFalseBlankUnset
+				if _dcfcf := d.DecodeElement(&_dba.DDE, &_ccfd); _dcfcf != nil {
+					return _dcfcf
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0055\u0049\u004fb\u006a"}:
+				_dba.UIObj = _ee.ST_TrueFalseBlankUnset
+				if _bgce := d.DecodeElement(&_dba.UIObj, &_ccfd); _bgce != nil {
+					return _bgce
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}:
+				_dba.ScriptText = new(string)
+				if _cdb := d.DecodeElement(_dba.ScriptText, &_ccfd); _cdb != nil {
+					return _cdb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0045\u0078\u0074e\u006e\u0064\u0065\u0064"}:
+				_dba.ScriptExtended = new(string)
+				if _fcb := d.DecodeElement(_dba.ScriptExtended, &_ccfd); _fcb != nil {
+					return _fcb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}:
+				_dba.ScriptLanguage = new(uint32)
+				if _efgfe := d.DecodeElement(_dba.ScriptLanguage, &_ccfd); _efgfe != nil {
+					return _efgfe
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}:
+				_dba.ScriptLocation = new(uint32)
+				if _bed := d.DecodeElement(_dba.ScriptLocation, &_ccfd); _bed != nil {
+					return _bed
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}:
+				_dba.FmlaTxbx = new(string)
+				if _baa := d.DecodeElement(_dba.FmlaTxbx, &_ccfd); _baa != nil {
+					return _baa
 				}
 			default:
-				_ce.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u006c\u0069e\u006e\u0074\u0044\u0061\u0074\u0061\u0020\u0025\u0076", _bfc.Name)
-				if _cce := d.Skip(); _cce != nil {
-					return _cce
+				_d.Log.Debug("\u0073k\u0069\u0070p\u0069\u006e\u0067 \u0075\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006ce\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u006c\u0069e\u006e\u0074\u0044\u0061\u0074\u0061\u0020\u0025\u0076", _ccfd.Name)
+				if _gge := d.Skip(); _gge != nil {
+					return _gge
 				}
 			}
-		case _g.EndElement:
-			break _abac
-		case _g.CharData:
+		case _f.EndElement:
+			break _cabf
+		case _f.CharData:
 		}
 	}
 	return nil
 }
-
-// Validate validates the CT_ClientData and its children
-func (_dbf *CT_ClientData) Validate() error {
-	return _dbf.ValidateWithPath("\u0043\u0054\u005f\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
-}
-func NewCT_ClientData() *CT_ClientData {
-	_fe := &CT_ClientData{}
-	_fe.ObjectTypeAttr = ST_ObjectType(1)
-	return _fe
-}
-func (_gcb ST_ObjectType) MarshalXMLAttr(name _g.Name) (_g.Attr, error) {
-	_dfg := _g.Attr{}
-	_dfg.Name = name
-	switch _gcb {
-	case ST_ObjectTypeUnset:
-		_dfg.Value = ""
-	case ST_ObjectTypeButton:
-		_dfg.Value = "\u0042\u0075\u0074\u0074\u006f\u006e"
-	case ST_ObjectTypeCheckbox:
-		_dfg.Value = "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078"
-	case ST_ObjectTypeDialog:
-		_dfg.Value = "\u0044\u0069\u0061\u006c\u006f\u0067"
-	case ST_ObjectTypeDrop:
-		_dfg.Value = "\u0044\u0072\u006f\u0070"
-	case ST_ObjectTypeEdit:
-		_dfg.Value = "\u0045\u0064\u0069\u0074"
-	case ST_ObjectTypeGBox:
-		_dfg.Value = "\u0047\u0042\u006f\u0078"
-	case ST_ObjectTypeLabel:
-		_dfg.Value = "\u004c\u0061\u0062e\u006c"
-	case ST_ObjectTypeLineA:
-		_dfg.Value = "\u004c\u0069\u006ee\u0041"
-	case ST_ObjectTypeList:
-		_dfg.Value = "\u004c\u0069\u0073\u0074"
-	case ST_ObjectTypeMovie:
-		_dfg.Value = "\u004d\u006f\u0076i\u0065"
-	case ST_ObjectTypeNote:
-		_dfg.Value = "\u004e\u006f\u0074\u0065"
-	case ST_ObjectTypePict:
-		_dfg.Value = "\u0050\u0069\u0063\u0074"
-	case ST_ObjectTypeRadio:
-		_dfg.Value = "\u0052\u0061\u0064i\u006f"
-	case ST_ObjectTypeRectA:
-		_dfg.Value = "\u0052\u0065\u0063t\u0041"
-	case ST_ObjectTypeScroll:
-		_dfg.Value = "\u0053\u0063\u0072\u006f\u006c\u006c"
-	case ST_ObjectTypeSpin:
-		_dfg.Value = "\u0053\u0070\u0069\u006e"
-	case ST_ObjectTypeShape:
-		_dfg.Value = "\u0053\u0068\u0061p\u0065"
-	case ST_ObjectTypeGroup:
-		_dfg.Value = "\u0047\u0072\u006fu\u0070"
-	case ST_ObjectTypeRect:
-		_dfg.Value = "\u0052\u0065\u0063\u0074"
-	}
-	return _dfg, nil
-}
-func (_fdc *ST_ObjectType) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_agcc, _ebdb := d.Token()
-	if _ebdb != nil {
-		return _ebdb
-	}
-	if _bfed, _bag := _agcc.(_g.EndElement); _bag && _bfed.Name == start.Name {
-		*_fdc = 1
-		return nil
-	}
-	if _cacc, _gdggee := _agcc.(_g.CharData); !_gdggee {
-		return _b.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _agcc)
-	} else {
-		switch string(_cacc) {
-		case "":
-			*_fdc = 0
-		case "\u0042\u0075\u0074\u0074\u006f\u006e":
-			*_fdc = 1
-		case "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078":
-			*_fdc = 2
-		case "\u0044\u0069\u0061\u006c\u006f\u0067":
-			*_fdc = 3
-		case "\u0044\u0072\u006f\u0070":
-			*_fdc = 4
-		case "\u0045\u0064\u0069\u0074":
-			*_fdc = 5
-		case "\u0047\u0042\u006f\u0078":
-			*_fdc = 6
-		case "\u004c\u0061\u0062e\u006c":
-			*_fdc = 7
-		case "\u004c\u0069\u006ee\u0041":
-			*_fdc = 8
-		case "\u004c\u0069\u0073\u0074":
-			*_fdc = 9
-		case "\u004d\u006f\u0076i\u0065":
-			*_fdc = 10
-		case "\u004e\u006f\u0074\u0065":
-			*_fdc = 11
-		case "\u0050\u0069\u0063\u0074":
-			*_fdc = 12
-		case "\u0052\u0061\u0064i\u006f":
-			*_fdc = 13
-		case "\u0052\u0065\u0063t\u0041":
-			*_fdc = 14
-		case "\u0053\u0063\u0072\u006f\u006c\u006c":
-			*_fdc = 15
-		case "\u0053\u0070\u0069\u006e":
-			*_fdc = 16
-		case "\u0053\u0068\u0061p\u0065":
-			*_fdc = 17
-		case "\u0047\u0072\u006fu\u0070":
-			*_fdc = 18
-		case "\u0052\u0065\u0063\u0074":
-			*_fdc = 19
-		}
-	}
-	_agcc, _ebdb = d.Token()
-	if _ebdb != nil {
-		return _ebdb
-	}
-	if _efge, _gcdc := _agcc.(_g.EndElement); _gcdc && _efge.Name == start.Name {
-		return nil
-	}
-	return _b.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _agcc)
-}
-func (_dbbe ST_ObjectType) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	return e.EncodeElement(_dbbe.String(), start)
-}
-
-// ValidateWithPath validates the CT_ClientData and its children, prefixing error messages with path
-func (_daa *CT_ClientData) ValidateWithPath(path string) error {
-	if _daa.ObjectTypeAttr == ST_ObjectTypeUnset {
-		return _b.Errorf("\u0025\u0073\u002f\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072\u0020\u0069\u0073\u0020\u0061\u0020\u006da\u006e\u0064\u0061\u0074\u006fr\u0079\u0020f\u0069\u0065\u006c\u0064", path)
-	}
-	if _gf := _daa.ObjectTypeAttr.ValidateWithPath(path + "\u002fO\u0062j\u0065\u0063\u0074\u0054\u0079\u0070\u0065\u0041\u0074\u0074\u0072"); _gf != nil {
-		return _gf
-	}
-	if _gaeg := _daa.MoveWithCells.ValidateWithPath(path + "\u002f\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068C\u0065\u006c\u006c\u0073"); _gaeg != nil {
-		return _gaeg
-	}
-	if _ge := _daa.SizeWithCells.ValidateWithPath(path + "\u002f\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068C\u0065\u006c\u006c\u0073"); _ge != nil {
-		return _ge
-	}
-	if _bcb := _daa.Locked.ValidateWithPath(path + "\u002fL\u006f\u0063\u006b\u0065\u0064"); _bcb != nil {
-		return _bcb
-	}
-	if _gaaa := _daa.DefaultSize.ValidateWithPath(path + "\u002f\u0044\u0065f\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"); _gaaa != nil {
-		return _gaaa
-	}
-	if _dec := _daa.PrintObject.ValidateWithPath(path + "\u002f\u0050\u0072i\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"); _dec != nil {
-		return _dec
-	}
-	if _bddd := _daa.Disabled.ValidateWithPath(path + "\u002fD\u0069\u0073\u0061\u0062\u006c\u0065d"); _bddd != nil {
-		return _bddd
-	}
-	if _aef := _daa.AutoFill.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u0046\u0069\u006cl"); _aef != nil {
-		return _aef
-	}
-	if _dcf := _daa.AutoLine.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u004c\u0069\u006ee"); _dcf != nil {
-		return _dcf
-	}
-	if _ced := _daa.AutoPict.ValidateWithPath(path + "\u002fA\u0075\u0074\u006f\u0050\u0069\u0063t"); _ced != nil {
-		return _ced
-	}
-	if _bbe := _daa.LockText.ValidateWithPath(path + "\u002fL\u006f\u0063\u006b\u0054\u0065\u0078t"); _bbe != nil {
-		return _bbe
-	}
-	if _bfdb := _daa.JustLastX.ValidateWithPath(path + "\u002f\u004a\u0075\u0073\u0074\u004c\u0061\u0073\u0074\u0058"); _bfdb != nil {
-		return _bfdb
-	}
-	if _bad := _daa.SecretEdit.ValidateWithPath(path + "/\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"); _bad != nil {
-		return _bad
-	}
-	if _gdge := _daa.Default.ValidateWithPath(path + "\u002f\u0044\u0065\u0066\u0061\u0075\u006c\u0074"); _gdge != nil {
-		return _gdge
-	}
-	if _cac := _daa.Help.ValidateWithPath(path + "\u002f\u0048\u0065l\u0070"); _cac != nil {
-		return _cac
-	}
-	if _ebdg := _daa.Cancel.ValidateWithPath(path + "\u002fC\u0061\u006e\u0063\u0065\u006c"); _ebdg != nil {
-		return _ebdg
-	}
-	if _cae := _daa.Dismiss.ValidateWithPath(path + "\u002f\u0044\u0069\u0073\u006d\u0069\u0073\u0073"); _cae != nil {
-		return _cae
-	}
-	if _bca := _daa.Visible.ValidateWithPath(path + "\u002f\u0056\u0069\u0073\u0069\u0062\u006c\u0065"); _bca != nil {
-		return _bca
-	}
-	if _bed := _daa.RowHidden.ValidateWithPath(path + "\u002f\u0052\u006f\u0077\u0048\u0069\u0064\u0064\u0065\u006e"); _bed != nil {
-		return _bed
-	}
-	if _afc := _daa.ColHidden.ValidateWithPath(path + "\u002f\u0043\u006f\u006c\u0048\u0069\u0064\u0064\u0065\u006e"); _afc != nil {
-		return _afc
-	}
-	if _cff := _daa.MultiLine.ValidateWithPath(path + "\u002f\u004d\u0075\u006c\u0074\u0069\u004c\u0069\u006e\u0065"); _cff != nil {
-		return _cff
-	}
-	if _eece := _daa.VScroll.ValidateWithPath(path + "\u002f\u0056\u0053\u0063\u0072\u006f\u006c\u006c"); _eece != nil {
-		return _eece
-	}
-	if _egg := _daa.ValidIds.ValidateWithPath(path + "\u002fV\u0061\u006c\u0069\u0064\u0049\u0064s"); _egg != nil {
-		return _egg
-	}
-	if _fbd := _daa.NoThreeD2.ValidateWithPath(path + "\u002f\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044\u0032"); _fbd != nil {
-		return _fbd
-	}
-	if _efg := _daa.Colored.ValidateWithPath(path + "\u002f\u0043\u006f\u006c\u006f\u0072\u0065\u0064"); _efg != nil {
-		return _efg
-	}
-	if _fbg := _daa.NoThreeD.ValidateWithPath(path + "\u002fN\u006f\u0054\u0068\u0072\u0065\u0065D"); _fbg != nil {
-		return _fbg
-	}
-	if _cdb := _daa.FirstButton.ValidateWithPath(path + "\u002f\u0046\u0069r\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"); _cdb != nil {
-		return _cdb
-	}
-	if _cba := _daa.Horiz.ValidateWithPath(path + "\u002f\u0048\u006f\u0072\u0069\u007a"); _cba != nil {
-		return _cba
-	}
-	if _edf := _daa.MapOCX.ValidateWithPath(path + "\u002fM\u0061\u0070\u004f\u0043\u0058"); _edf != nil {
-		return _edf
-	}
-	if _cdac := _daa.Camera.ValidateWithPath(path + "\u002fC\u0061\u006d\u0065\u0072\u0061"); _cdac != nil {
-		return _cdac
-	}
-	if _cbaf := _daa.RecalcAlways.ValidateWithPath(path + "\u002f\u0052\u0065\u0063\u0061\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"); _cbaf != nil {
-		return _cbaf
-	}
-	if _ddd := _daa.AutoScale.ValidateWithPath(path + "\u002f\u0041\u0075\u0074\u006f\u0053\u0063\u0061\u006c\u0065"); _ddd != nil {
-		return _ddd
-	}
-	if _fbfd := _daa.DDE.ValidateWithPath(path + "\u002f\u0044\u0044\u0045"); _fbfd != nil {
-		return _fbfd
-	}
-	if _beg := _daa.UIObj.ValidateWithPath(path + "\u002f\u0055\u0049\u004f\u0062\u006a"); _beg != nil {
-		return _beg
-	}
-	return nil
-}
-func (_ecf ST_ObjectType) ValidateWithPath(path string) error {
-	switch _ecf {
-	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19:
-	default:
-		return _b.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ecf))
-	}
-	return nil
-}
-func (_ccc ST_ObjectType) Validate() error { return _ccc.ValidateWithPath("") }
-
-type ST_ObjectType byte
-
-// Validate validates the ClientData and its children
-func (_agc *ClientData) Validate() error {
-	return _agc.ValidateWithPath("\u0043\u006c\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061")
-}
-func (_dga *ClientData) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
-	start.Attr = append(start.Attr, _g.Attr{Name: _g.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0078\u003a\u0043l\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061"
-	return _dga.CT_ClientData.MarshalXML(e, start)
-}
-
-type ClientData struct{ CT_ClientData }
-
-func (_d *CT_ClientData) MarshalXML(e *_g.Encoder, start _g.StartElement) error {
-	_bg, _a := _d.ObjectTypeAttr.MarshalXMLAttr(_g.Name{Local: "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065"})
-	if _a != nil {
-		return _a
-	}
-	start.Attr = append(start.Attr, _bg)
-	e.EncodeToken(start)
-	if _d.MoveWithCells != _f.ST_TrueFalseBlankUnset {
-		_af := _g.StartElement{Name: _g.Name{Local: "\u0078:\u004do\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}}
-		e.EncodeElement(_d.MoveWithCells, _af)
-	}
-	if _d.SizeWithCells != _f.ST_TrueFalseBlankUnset {
-		_fb := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0053i\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}}
-		e.EncodeElement(_d.SizeWithCells, _fb)
-	}
-	if _d.Anchor != nil {
-		_dc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0041\u006e\u0063\u0068\u006f\u0072"}}
-		_e.AddPreserveSpaceAttr(&_dc, *_d.Anchor)
-		e.EncodeElement(_d.Anchor, _dc)
-	}
-	if _d.Locked != _f.ST_TrueFalseBlankUnset {
-		_fa := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004c\u006f\u0063\u006b\u0065\u0064"}}
-		e.EncodeElement(_d.Locked, _fa)
-	}
-	if _d.DefaultSize != _f.ST_TrueFalseBlankUnset {
-		_fc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0044\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}}
-		e.EncodeElement(_d.DefaultSize, _fc)
-	}
-	if _d.PrintObject != _f.ST_TrueFalseBlankUnset {
-		_ga := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0050\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}}
-		e.EncodeElement(_d.PrintObject, _ga)
-	}
-	if _d.Disabled != _f.ST_TrueFalseBlankUnset {
-		_ee := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}}
-		e.EncodeElement(_d.Disabled, _ee)
-	}
-	if _d.AutoFill != _f.ST_TrueFalseBlankUnset {
-		_df := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}}
-		e.EncodeElement(_d.AutoFill, _df)
-	}
-	if _d.AutoLine != _f.ST_TrueFalseBlankUnset {
-		_bc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}}
-		e.EncodeElement(_d.AutoLine, _bc)
-	}
-	if _d.AutoPict != _f.ST_TrueFalseBlankUnset {
-		_dg := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}}
-		e.EncodeElement(_d.AutoPict, _dg)
-	}
-	if _d.FmlaMacro != nil {
-		_ff := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u004d\u0061\u0063\u0072\u006f"}}
-		_e.AddPreserveSpaceAttr(&_ff, *_d.FmlaMacro)
-		e.EncodeElement(_d.FmlaMacro, _ff)
-	}
-	if _d.TextHAlign != nil {
-		_cf := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0054e\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}}
-		_e.AddPreserveSpaceAttr(&_cf, *_d.TextHAlign)
-		e.EncodeElement(_d.TextHAlign, _cf)
-	}
-	if _d.TextVAlign != nil {
-		_gac := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0054e\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}}
-		_e.AddPreserveSpaceAttr(&_gac, *_d.TextVAlign)
-		e.EncodeElement(_d.TextVAlign, _gac)
-	}
-	if _d.LockText != _f.ST_TrueFalseBlankUnset {
-		_faa := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}}
-		e.EncodeElement(_d.LockText, _faa)
-	}
-	if _d.JustLastX != _f.ST_TrueFalseBlankUnset {
-		_gb := _g.StartElement{Name: _g.Name{Local: "x\u003a\u004a\u0075\u0073\u0074\u004c\u0061\u0073\u0074\u0058"}}
-		e.EncodeElement(_d.JustLastX, _gb)
-	}
-	if _d.SecretEdit != _f.ST_TrueFalseBlankUnset {
-		_gae := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0053e\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}}
-		e.EncodeElement(_d.SecretEdit, _gae)
-	}
-	if _d.Default != _f.ST_TrueFalseBlankUnset {
-		_ab := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0044\u0065\u0066\u0061\u0075\u006ct"}}
-		e.EncodeElement(_d.Default, _ab)
-	}
-	if _d.Help != _f.ST_TrueFalseBlankUnset {
-		_fca := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0048\u0065\u006c\u0070"}}
-		e.EncodeElement(_d.Help, _fca)
-	}
-	if _d.Cancel != _f.ST_TrueFalseBlankUnset {
-		_ca := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0043\u0061\u006e\u0063\u0065\u006c"}}
-		e.EncodeElement(_d.Cancel, _ca)
-	}
-	if _d.Dismiss != _f.ST_TrueFalseBlankUnset {
-		_cd := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0044\u0069\u0073\u006d\u0069\u0073s"}}
-		e.EncodeElement(_d.Dismiss, _cd)
-	}
-	if _d.Accel != nil {
-		_be := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0041\u0063\u0063\u0065\u006c"}}
-		e.EncodeElement(_d.Accel, _be)
-	}
-	if _d.Accel2 != nil {
-		_fcc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0041\u0063\u0063\u0065\u006c\u0032"}}
-		e.EncodeElement(_d.Accel2, _fcc)
-	}
-	if _d.Row != nil {
-		_bcf := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0052o\u0077"}}
-		e.EncodeElement(_d.Row, _bcf)
-	}
-	if _d.Column != nil {
-		_dd := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0043\u006f\u006c\u0075\u006d\u006e"}}
-		e.EncodeElement(_d.Column, _dd)
-	}
-	if _d.Visible != _f.ST_TrueFalseBlankUnset {
-		_gad := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0056\u0069\u0073\u0069\u0062\u006ce"}}
-		e.EncodeElement(_d.Visible, _gad)
-	}
-	if _d.RowHidden != _f.ST_TrueFalseBlankUnset {
-		_ef := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0052\u006f\u0077\u0048\u0069\u0064\u0064\u0065\u006e"}}
-		e.EncodeElement(_d.RowHidden, _ef)
-	}
-	if _d.ColHidden != _f.ST_TrueFalseBlankUnset {
-		_cdc := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0043\u006f\u006c\u0048\u0069\u0064\u0064\u0065\u006e"}}
-		e.EncodeElement(_d.ColHidden, _cdc)
-	}
-	if _d.VTEdit != nil {
-		_ec := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0056\u0054\u0045\u0064\u0069\u0074"}}
-		e.EncodeElement(_d.VTEdit, _ec)
-	}
-	if _d.MultiLine != _f.ST_TrueFalseBlankUnset {
-		_cfg := _g.StartElement{Name: _g.Name{Local: "x\u003a\u004d\u0075\u006c\u0074\u0069\u004c\u0069\u006e\u0065"}}
-		e.EncodeElement(_d.MultiLine, _cfg)
-	}
-	if _d.VScroll != _f.ST_TrueFalseBlankUnset {
-		_feg := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0056\u0053\u0063\u0072\u006f\u006cl"}}
-		e.EncodeElement(_d.VScroll, _feg)
-	}
-	if _d.ValidIds != _f.ST_TrueFalseBlankUnset {
-		_da := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}}
-		e.EncodeElement(_d.ValidIds, _da)
-	}
-	if _d.FmlaRange != nil {
-		_cfa := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u0052\u0061\u006e\u0067\u0065"}}
-		_e.AddPreserveSpaceAttr(&_cfa, *_d.FmlaRange)
-		e.EncodeElement(_d.FmlaRange, _cfa)
-	}
-	if _d.WidthMin != nil {
-		_bd := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}}
-		e.EncodeElement(_d.WidthMin, _bd)
-	}
-	if _d.Sel != nil {
-		_ddc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0053e\u006c"}}
-		e.EncodeElement(_d.Sel, _ddc)
-	}
-	if _d.NoThreeD2 != _f.ST_TrueFalseBlankUnset {
-		_ac := _g.StartElement{Name: _g.Name{Local: "x\u003a\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044\u0032"}}
-		e.EncodeElement(_d.NoThreeD2, _ac)
-	}
-	if _d.SelType != nil {
-		_gbe := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0053\u0065\u006c\u0054\u0079\u0070e"}}
-		_e.AddPreserveSpaceAttr(&_gbe, *_d.SelType)
-		e.EncodeElement(_d.SelType, _gbe)
-	}
-	if _d.MultiSel != nil {
-		_cfc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}}
-		_e.AddPreserveSpaceAttr(&_cfc, *_d.MultiSel)
-		e.EncodeElement(_d.MultiSel, _cfc)
-	}
-	if _d.LCT != nil {
-		_dgd := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004cC\u0054"}}
-		_e.AddPreserveSpaceAttr(&_dgd, *_d.LCT)
-		e.EncodeElement(_d.LCT, _dgd)
-	}
-	if _d.ListItem != nil {
-		_gc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}}
-		_e.AddPreserveSpaceAttr(&_gc, *_d.ListItem)
-		e.EncodeElement(_d.ListItem, _gc)
-	}
-	if _d.DropStyle != nil {
-		_ed := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0044\u0072\u006f\u0070\u0053\u0074\u0079\u006c\u0065"}}
-		_e.AddPreserveSpaceAttr(&_ed, *_d.DropStyle)
-		e.EncodeElement(_d.DropStyle, _ed)
-	}
-	if _d.Colored != _f.ST_TrueFalseBlankUnset {
-		_db := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0043\u006f\u006c\u006f\u0072\u0065d"}}
-		e.EncodeElement(_d.Colored, _db)
-	}
-	if _d.DropLines != nil {
-		_aa := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0044\u0072\u006f\u0070\u004c\u0069\u006e\u0065\u0073"}}
-		e.EncodeElement(_d.DropLines, _aa)
-	}
-	if _d.Checked != nil {
-		_gadb := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0043\u0068\u0065\u0063\u006b\u0065d"}}
-		e.EncodeElement(_d.Checked, _gadb)
-	}
-	if _d.FmlaLink != nil {
-		_ae := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}}
-		_e.AddPreserveSpaceAttr(&_ae, *_d.FmlaLink)
-		e.EncodeElement(_d.FmlaLink, _ae)
-	}
-	if _d.FmlaPict != nil {
-		_efb := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}}
-		_e.AddPreserveSpaceAttr(&_efb, *_d.FmlaPict)
-		e.EncodeElement(_d.FmlaPict, _efb)
-	}
-	if _d.NoThreeD != _f.ST_TrueFalseBlankUnset {
-		_ba := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}}
-		e.EncodeElement(_d.NoThreeD, _ba)
-	}
-	if _d.FirstButton != _f.ST_TrueFalseBlankUnset {
-		_ddg := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0046\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}}
-		e.EncodeElement(_d.FirstButton, _ddg)
-	}
-	if _d.FmlaGroup != nil {
-		_cc := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0046\u006d\u006c\u0061\u0047\u0072\u006f\u0075\u0070"}}
-		_e.AddPreserveSpaceAttr(&_cc, *_d.FmlaGroup)
-		e.EncodeElement(_d.FmlaGroup, _cc)
-	}
-	if _d.Val != nil {
-		_acc := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0056a\u006c"}}
-		e.EncodeElement(_d.Val, _acc)
-	}
-	if _d.Min != nil {
-		_ea := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004di\u006e"}}
-		e.EncodeElement(_d.Min, _ea)
-	}
-	if _d.Max != nil {
-		_dfb := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004da\u0078"}}
-		e.EncodeElement(_d.Max, _dfb)
-	}
-	if _d.Inc != nil {
-		_afg := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0049n\u0063"}}
-		e.EncodeElement(_d.Inc, _afg)
-	}
-	if _d.Page != nil {
-		_fbf := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0050\u0061\u0067\u0065"}}
-		e.EncodeElement(_d.Page, _fbf)
-	}
-	if _d.Horiz != _f.ST_TrueFalseBlankUnset {
-		_eeb := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0048\u006f\u0072\u0069\u007a"}}
-		e.EncodeElement(_d.Horiz, _eeb)
-	}
-	if _d.Dx != nil {
-		_cfb := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0044\u0078"}}
-		e.EncodeElement(_d.Dx, _cfb)
-	}
-	if _d.MapOCX != _f.ST_TrueFalseBlankUnset {
-		_aba := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u004d\u0061\u0070\u004f\u0043\u0058"}}
-		e.EncodeElement(_d.MapOCX, _aba)
-	}
-	if _d.CF != nil {
-		_eb := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0043\u0046"}}
-		for _, _cda := range _d.CF {
-			e.EncodeElement(_cda, _eb)
-		}
-	}
-	if _d.Camera != _f.ST_TrueFalseBlankUnset {
-		_fbb := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0043\u0061\u006d\u0065\u0072\u0061"}}
-		e.EncodeElement(_d.Camera, _fbb)
-	}
-	if _d.RecalcAlways != _f.ST_TrueFalseBlankUnset {
-		_gd := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0052\u0065\u0063\u0061\u006c\u0063\u0041l\u0077\u0061\u0079\u0073"}}
-		e.EncodeElement(_d.RecalcAlways, _gd)
-	}
-	if _d.AutoScale != _f.ST_TrueFalseBlankUnset {
-		_dgdf := _g.StartElement{Name: _g.Name{Local: "x\u003a\u0041\u0075\u0074\u006f\u0053\u0063\u0061\u006c\u0065"}}
-		e.EncodeElement(_d.AutoScale, _dgdf)
-	}
-	if _d.DDE != _f.ST_TrueFalseBlankUnset {
-		_eda := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0044D\u0045"}}
-		e.EncodeElement(_d.DDE, _eda)
-	}
-	if _d.UIObj != _f.ST_TrueFalseBlankUnset {
-		_eec := _g.StartElement{Name: _g.Name{Local: "\u0078:\u0055\u0049\u004f\u0062\u006a"}}
-		e.EncodeElement(_d.UIObj, _eec)
-	}
-	if _d.ScriptText != nil {
-		_fege := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0053c\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}}
-		_e.AddPreserveSpaceAttr(&_fege, *_d.ScriptText)
-		e.EncodeElement(_d.ScriptText, _fege)
-	}
-	if _d.ScriptExtended != nil {
-		_fae := _g.StartElement{Name: _g.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u0045\u0078\u0074\u0065\u006e\u0064\u0065\u0064"}}
-		_e.AddPreserveSpaceAttr(&_fae, *_d.ScriptExtended)
-		e.EncodeElement(_d.ScriptExtended, _fae)
-	}
-	if _d.ScriptLanguage != nil {
-		_dgf := _g.StartElement{Name: _g.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u004c\u0061\u006e\u0067\u0075\u0061\u0067\u0065"}}
-		e.EncodeElement(_d.ScriptLanguage, _dgf)
-	}
-	if _d.ScriptLocation != nil {
-		_ebf := _g.StartElement{Name: _g.Name{Local: "\u0078\u003aS\u0063\u0072\u0069p\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e"}}
-		e.EncodeElement(_d.ScriptLocation, _ebf)
-	}
-	if _d.FmlaTxbx != nil {
-		_aec := _g.StartElement{Name: _g.Name{Local: "\u0078\u003a\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}}
-		_e.AddPreserveSpaceAttr(&_aec, *_d.FmlaTxbx)
-		e.EncodeElement(_d.FmlaTxbx, _aec)
-	}
-	e.EncodeToken(_g.EndElement{Name: start.Name})
-	return nil
-}
-func (_gcde *ST_ObjectType) UnmarshalXMLAttr(attr _g.Attr) error {
-	switch attr.Value {
-	case "":
-		*_gcde = 0
-	case "\u0042\u0075\u0074\u0074\u006f\u006e":
-		*_gcde = 1
-	case "\u0043\u0068\u0065\u0063\u006b\u0062\u006f\u0078":
-		*_gcde = 2
-	case "\u0044\u0069\u0061\u006c\u006f\u0067":
-		*_gcde = 3
-	case "\u0044\u0072\u006f\u0070":
-		*_gcde = 4
-	case "\u0045\u0064\u0069\u0074":
-		*_gcde = 5
-	case "\u0047\u0042\u006f\u0078":
-		*_gcde = 6
-	case "\u004c\u0061\u0062e\u006c":
-		*_gcde = 7
-	case "\u004c\u0069\u006ee\u0041":
-		*_gcde = 8
-	case "\u004c\u0069\u0073\u0074":
-		*_gcde = 9
-	case "\u004d\u006f\u0076i\u0065":
-		*_gcde = 10
-	case "\u004e\u006f\u0074\u0065":
-		*_gcde = 11
-	case "\u0050\u0069\u0063\u0074":
-		*_gcde = 12
-	case "\u0052\u0061\u0064i\u006f":
-		*_gcde = 13
-	case "\u0052\u0065\u0063t\u0041":
-		*_gcde = 14
-	case "\u0053\u0063\u0072\u006f\u006c\u006c":
-		*_gcde = 15
-	case "\u0053\u0070\u0069\u006e":
-		*_gcde = 16
-	case "\u0053\u0068\u0061p\u0065":
-		*_gcde = 17
-	case "\u0047\u0072\u006fu\u0070":
-		*_gcde = 18
-	case "\u0052\u0065\u0063\u0074":
-		*_gcde = 19
-	}
-	return nil
-}
-
-// ValidateWithPath validates the ClientData and its children, prefixing error messages with path
-func (_fba *ClientData) ValidateWithPath(path string) error {
-	if _bfef := _fba.CT_ClientData.ValidateWithPath(path); _bfef != nil {
-		return _bfef
-	}
-	return nil
-}
-func NewClientData() *ClientData {
-	_bfg := &ClientData{}
-	_bfg.CT_ClientData = *NewCT_ClientData()
-	return _bfg
-}
-
-const (
-	ST_ObjectTypeUnset    ST_ObjectType = 0
-	ST_ObjectTypeButton   ST_ObjectType = 1
-	ST_ObjectTypeCheckbox ST_ObjectType = 2
-	ST_ObjectTypeDialog   ST_ObjectType = 3
-	ST_ObjectTypeDrop     ST_ObjectType = 4
-	ST_ObjectTypeEdit     ST_ObjectType = 5
-	ST_ObjectTypeGBox     ST_ObjectType = 6
-	ST_ObjectTypeLabel    ST_ObjectType = 7
-	ST_ObjectTypeLineA    ST_ObjectType = 8
-	ST_ObjectTypeList     ST_ObjectType = 9
-	ST_ObjectTypeMovie    ST_ObjectType = 10
-	ST_ObjectTypeNote     ST_ObjectType = 11
-	ST_ObjectTypePict     ST_ObjectType = 12
-	ST_ObjectTypeRadio    ST_ObjectType = 13
-	ST_ObjectTypeRectA    ST_ObjectType = 14
-	ST_ObjectTypeScroll   ST_ObjectType = 15
-	ST_ObjectTypeSpin     ST_ObjectType = 16
-	ST_ObjectTypeShape    ST_ObjectType = 17
-	ST_ObjectTypeGroup    ST_ObjectType = 18
-	ST_ObjectTypeRect     ST_ObjectType = 19
-)
-
-func (_dag *CT_ClientData) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {
-	_dag.ObjectTypeAttr = ST_ObjectType(1)
-	for _, _fd := range start.Attr {
-		if _fd.Name.Local == "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065" {
-			_dag.ObjectTypeAttr.UnmarshalXMLAttr(_fd)
+func (_ad *CT_ClientData) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
+	_ad.ObjectTypeAttr = ST_ObjectType(1)
+	for _, _afe := range start.Attr {
+		if _afe.Name.Local == "\u004f\u0062\u006a\u0065\u0063\u0074\u0054\u0079\u0070\u0065" {
+			_ad.ObjectTypeAttr.UnmarshalXMLAttr(_afe)
 			continue
 		}
 	}
-_fcb:
+_cfe:
 	for {
-		_eg, _dfbc := d.Token()
-		if _dfbc != nil {
-			return _dfbc
+		_fba, _aec := d.Token()
+		if _aec != nil {
+			return _aec
 		}
-		switch _dfe := _eg.(type) {
-		case _g.StartElement:
-			switch _dfe.Name {
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
-				_dag.MoveWithCells = _f.ST_TrueFalseBlankUnset
-				if _bea := d.DecodeElement(&_dag.MoveWithCells, &_dfe); _bea != nil {
-					return _bea
+		switch _fge := _fba.(type) {
+		case _f.StartElement:
+			switch _fge.Name {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u006f\u0076\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
+				_ad.MoveWithCells = _ee.ST_TrueFalseBlankUnset
+				if _gbg := d.DecodeElement(&_ad.MoveWithCells, &_fge); _gbg != nil {
+					return _gbg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
-				_dag.SizeWithCells = _f.ST_TrueFalseBlankUnset
-				if _ebd := d.DecodeElement(&_dag.SizeWithCells, &_dfe); _ebd != nil {
-					return _ebd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0069\u007a\u0065\u0057\u0069\u0074\u0068\u0043\u0065\u006c\u006c\u0073"}:
+				_ad.SizeWithCells = _ee.ST_TrueFalseBlankUnset
+				if _cgd := d.DecodeElement(&_ad.SizeWithCells, &_fge); _cgd != nil {
+					return _cgd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u006e\u0063\u0068\u006f\u0072"}:
-				_dag.Anchor = new(string)
-				if _fcba := d.DecodeElement(_dag.Anchor, &_dfe); _fcba != nil {
-					return _fcba
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u006e\u0063\u0068\u006f\u0072"}:
+				_ad.Anchor = new(string)
+				if _feg := d.DecodeElement(_ad.Anchor, &_fge); _feg != nil {
+					return _feg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0065\u0064"}:
-				_dag.Locked = _f.ST_TrueFalseBlankUnset
-				if _gdf := d.DecodeElement(&_dag.Locked, &_dfe); _gdf != nil {
-					return _gdf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0065\u0064"}:
+				_ad.Locked = _ee.ST_TrueFalseBlankUnset
+				if _fea := d.DecodeElement(&_ad.Locked, &_fge); _fea != nil {
+					return _fea
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "D\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}:
-				_dag.DefaultSize = _f.ST_TrueFalseBlankUnset
-				if _gbd := d.DecodeElement(&_dag.DefaultSize, &_dfe); _gbd != nil {
-					return _gbd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "D\u0065\u0066\u0061\u0075\u006c\u0074\u0053\u0069\u007a\u0065"}:
+				_ad.DefaultSize = _ee.ST_TrueFalseBlankUnset
+				if _ccf := d.DecodeElement(&_ad.DefaultSize, &_fge); _ccf != nil {
+					return _ccf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "P\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}:
-				_dag.PrintObject = _f.ST_TrueFalseBlankUnset
-				if _eaf := d.DecodeElement(&_dag.PrintObject, &_dfe); _eaf != nil {
-					return _eaf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "P\u0072\u0069\u006e\u0074\u004f\u0062\u006a\u0065\u0063\u0074"}:
+				_ad.PrintObject = _ee.ST_TrueFalseBlankUnset
+				if _cef := d.DecodeElement(&_ad.PrintObject, &_fge); _cef != nil {
+					return _cef
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}:
-				_dag.Disabled = _f.ST_TrueFalseBlankUnset
-				if _de := d.DecodeElement(&_dag.Disabled, &_dfe); _de != nil {
-					return _de
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0069\u0073\u0061\u0062\u006c\u0065\u0064"}:
+				_ad.Disabled = _ee.ST_TrueFalseBlankUnset
+				if _add := d.DecodeElement(&_ad.Disabled, &_fge); _add != nil {
+					return _add
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}:
-				_dag.AutoFill = _f.ST_TrueFalseBlankUnset
-				if _gbf := d.DecodeElement(&_dag.AutoFill, &_dfe); _gbf != nil {
-					return _gbf
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}:
-				_dag.AutoLine = _f.ST_TrueFalseBlankUnset
-				if _bga := d.DecodeElement(&_dag.AutoLine, &_dfe); _bga != nil {
-					return _bga
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}:
-				_dag.AutoPict = _f.ST_TrueFalseBlankUnset
-				if _cfba := d.DecodeElement(&_dag.AutoPict, &_dfe); _cfba != nil {
-					return _cfba
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u004d\u0061\u0063\u0072o"}:
-				_dag.FmlaMacro = new(string)
-				if _aed := d.DecodeElement(_dag.FmlaMacro, &_dfe); _aed != nil {
-					return _aed
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}:
-				_dag.TextHAlign = new(string)
-				if _aeda := d.DecodeElement(_dag.TextHAlign, &_dfe); _aeda != nil {
-					return _aeda
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}:
-				_dag.TextVAlign = new(string)
-				if _ddb := d.DecodeElement(_dag.TextVAlign, &_dfe); _ddb != nil {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0046\u0069\u006c\u006c"}:
+				_ad.AutoFill = _ee.ST_TrueFalseBlankUnset
+				if _ddb := d.DecodeElement(&_ad.AutoFill, &_fge); _ddb != nil {
 					return _ddb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}:
-				_dag.LockText = _f.ST_TrueFalseBlankUnset
-				if _gcd := d.DecodeElement(&_dag.LockText, &_dfe); _gcd != nil {
-					return _gcd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u004c\u0069\u006e\u0065"}:
+				_ad.AutoLine = _ee.ST_TrueFalseBlankUnset
+				if _bgc := d.DecodeElement(&_ad.AutoLine, &_fge); _bgc != nil {
+					return _bgc
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004au\u0073\u0074\u004c\u0061\u0073\u0074X"}:
-				_dag.JustLastX = _f.ST_TrueFalseBlankUnset
-				if _ded := d.DecodeElement(&_dag.JustLastX, &_dfe); _ded != nil {
-					return _ded
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0075\u0074\u006f\u0050\u0069\u0063\u0074"}:
+				_ad.AutoPict = _ee.ST_TrueFalseBlankUnset
+				if _dae := d.DecodeElement(&_ad.AutoPict, &_fge); _dae != nil {
+					return _dae
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}:
-				_dag.SecretEdit = _f.ST_TrueFalseBlankUnset
-				if _bf := d.DecodeElement(&_dag.SecretEdit, &_dfe); _bf != nil {
-					return _bf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u004d\u0061\u0063\u0072o"}:
+				_ad.FmlaMacro = new(string)
+				if _dcb := d.DecodeElement(_ad.FmlaMacro, &_fge); _dcb != nil {
+					return _dcb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
-				_dag.Default = _f.ST_TrueFalseBlankUnset
-				if _bgb := d.DecodeElement(&_dag.Default, &_dfe); _bgb != nil {
-					return _bgb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u0065\u006c\u0070"}:
-				_dag.Help = _f.ST_TrueFalseBlankUnset
-				if _ece := d.DecodeElement(&_dag.Help, &_dfe); _ece != nil {
-					return _ece
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006e\u0063\u0065\u006c"}:
-				_dag.Cancel = _f.ST_TrueFalseBlankUnset
-				if _caf := d.DecodeElement(&_dag.Cancel, &_dfe); _caf != nil {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0048\u0041\u006c\u0069\u0067\u006e"}:
+				_ad.TextHAlign = new(string)
+				if _caf := d.DecodeElement(_ad.TextHAlign, &_fge); _caf != nil {
 					return _caf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044i\u0073\u006d\u0069\u0073\u0073"}:
-				_dag.Dismiss = _f.ST_TrueFalseBlankUnset
-				if _bda := d.DecodeElement(&_dag.Dismiss, &_dfe); _bda != nil {
-					return _bda
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0054\u0065\u0078\u0074\u0056\u0041\u006c\u0069\u0067\u006e"}:
+				_ad.TextVAlign = new(string)
+				if _ede := d.DecodeElement(_ad.TextVAlign, &_fge); _ede != nil {
+					return _ede
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063e\u006c"}:
-				_dag.Accel = new(int64)
-				if _bb := d.DecodeElement(_dag.Accel, &_dfe); _bb != nil {
-					return _bb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u006f\u0063\u006b\u0054\u0065\u0078\u0074"}:
+				_ad.LockText = _ee.ST_TrueFalseBlankUnset
+				if _ceb := d.DecodeElement(&_ad.LockText, &_fge); _ceb != nil {
+					return _ceb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063\u0065\u006c\u0032"}:
-				_dag.Accel2 = new(int64)
-				if _ag := d.DecodeElement(_dag.Accel2, &_dfe); _ag != nil {
-					return _ag
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004au\u0073\u0074\u004c\u0061\u0073\u0074X"}:
+				_ad.JustLastX = _ee.ST_TrueFalseBlankUnset
+				if _adb := d.DecodeElement(&_ad.JustLastX, &_fge); _adb != nil {
+					return _adb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u006f\u0077"}:
-				_dag.Row = new(int64)
-				if _ace := d.DecodeElement(_dag.Row, &_dfe); _ace != nil {
-					return _ace
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u0063\u0072\u0065\u0074\u0045\u0064\u0069\u0074"}:
+				_ad.SecretEdit = _ee.ST_TrueFalseBlankUnset
+				if _ada := d.DecodeElement(&_ad.SecretEdit, &_fge); _ada != nil {
+					return _ada
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u006f\u006c\u0075\u006d\u006e"}:
-				_dag.Column = new(int64)
-				if _bdd := d.DecodeElement(_dag.Column, &_dfe); _bdd != nil {
-					return _bdd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044e\u0066\u0061\u0075\u006c\u0074"}:
+				_ad.Default = _ee.ST_TrueFalseBlankUnset
+				if _adc := d.DecodeElement(&_ad.Default, &_fge); _adc != nil {
+					return _adc
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056i\u0073\u0069\u0062\u006c\u0065"}:
-				_dag.Visible = _f.ST_TrueFalseBlankUnset
-				if _afga := d.DecodeElement(&_dag.Visible, &_dfe); _afga != nil {
-					return _afga
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u0065\u006c\u0070"}:
+				_ad.Help = _ee.ST_TrueFalseBlankUnset
+				if _bbc := d.DecodeElement(&_ad.Help, &_fge); _bbc != nil {
+					return _bbc
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052o\u0077\u0048\u0069\u0064\u0064\u0065n"}:
-				_dag.RowHidden = _f.ST_TrueFalseBlankUnset
-				if _bff := d.DecodeElement(&_dag.RowHidden, &_dfe); _bff != nil {
-					return _bff
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006e\u0063\u0065\u006c"}:
+				_ad.Cancel = _ee.ST_TrueFalseBlankUnset
+				if _cfd := d.DecodeElement(&_ad.Cancel, &_fge); _cfd != nil {
+					return _cfd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u0048\u0069\u0064\u0064\u0065n"}:
-				_dag.ColHidden = _f.ST_TrueFalseBlankUnset
-				if _fcaf := d.DecodeElement(&_dag.ColHidden, &_dfe); _fcaf != nil {
-					return _fcaf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044i\u0073\u006d\u0069\u0073\u0073"}:
+				_ad.Dismiss = _ee.ST_TrueFalseBlankUnset
+				if _efg := d.DecodeElement(&_ad.Dismiss, &_fge); _efg != nil {
+					return _efg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0054\u0045\u0064\u0069\u0074"}:
-				_dag.VTEdit = new(int64)
-				if _bfd := d.DecodeElement(_dag.VTEdit, &_dfe); _bfd != nil {
-					return _bfd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063e\u006c"}:
+				_ad.Accel = new(int64)
+				if _fff := d.DecodeElement(_ad.Accel, &_fge); _fff != nil {
+					return _fff
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004du\u006c\u0074\u0069\u004c\u0069\u006ee"}:
-				_dag.MultiLine = _f.ST_TrueFalseBlankUnset
-				if _deg := d.DecodeElement(&_dag.MultiLine, &_dfe); _deg != nil {
-					return _deg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041\u0063\u0063\u0065\u006c\u0032"}:
+				_ad.Accel2 = new(int64)
+				if _gef := d.DecodeElement(_ad.Accel2, &_fge); _gef != nil {
+					return _gef
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056S\u0063\u0072\u006f\u006c\u006c"}:
-				_dag.VScroll = _f.ST_TrueFalseBlankUnset
-				if _ecb := d.DecodeElement(&_dag.VScroll, &_dfe); _ecb != nil {
-					return _ecb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u006f\u0077"}:
+				_ad.Row = new(int64)
+				if _dee := d.DecodeElement(_ad.Row, &_fge); _dee != nil {
+					return _dee
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}:
-				_dag.ValidIds = _f.ST_TrueFalseBlankUnset
-				if _fcd := d.DecodeElement(&_dag.ValidIds, &_dfe); _fcd != nil {
-					return _fcd
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u006f\u006c\u0075\u006d\u006e"}:
+				_ad.Column = new(int64)
+				if _caa := d.DecodeElement(_ad.Column, &_fge); _caa != nil {
+					return _caa
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0052\u0061\u006e\u0067e"}:
-				_dag.FmlaRange = new(string)
-				if _aee := d.DecodeElement(_dag.FmlaRange, &_dfe); _aee != nil {
-					return _aee
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056i\u0073\u0069\u0062\u006c\u0065"}:
+				_ad.Visible = _ee.ST_TrueFalseBlankUnset
+				if _dbbd := d.DecodeElement(&_ad.Visible, &_fge); _dbbd != nil {
+					return _dbbd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}:
-				_dag.WidthMin = new(int64)
-				if _eff := d.DecodeElement(_dag.WidthMin, &_dfe); _eff != nil {
-					return _eff
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052o\u0077\u0048\u0069\u0064\u0064\u0065n"}:
+				_ad.RowHidden = _ee.ST_TrueFalseBlankUnset
+				if _dbfg := d.DecodeElement(&_ad.RowHidden, &_fge); _dbfg != nil {
+					return _dbfg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u006c"}:
-				_dag.Sel = new(int64)
-				if _eag := d.DecodeElement(_dag.Sel, &_dfe); _eag != nil {
-					return _eag
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u0048\u0069\u0064\u0064\u0065n"}:
+				_ad.ColHidden = _ee.ST_TrueFalseBlankUnset
+				if _fag := d.DecodeElement(&_ad.ColHidden, &_fge); _fag != nil {
+					return _fag
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004eo\u0054\u0068\u0072\u0065\u0065\u00442"}:
-				_dag.NoThreeD2 = _f.ST_TrueFalseBlankUnset
-				if _eeea := d.DecodeElement(&_dag.NoThreeD2, &_dfe); _eeea != nil {
-					return _eeea
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0054\u0045\u0064\u0069\u0074"}:
+				_ad.VTEdit = new(int64)
+				if _ffb := d.DecodeElement(_ad.VTEdit, &_fge); _ffb != nil {
+					return _ffb
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053e\u006c\u0054\u0079\u0070\u0065"}:
-				_dag.SelType = new(string)
-				if _aeed := d.DecodeElement(_dag.SelType, &_dfe); _aeed != nil {
-					return _aeed
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004du\u006c\u0074\u0069\u004c\u0069\u006ee"}:
+				_ad.MultiLine = _ee.ST_TrueFalseBlankUnset
+				if _gefa := d.DecodeElement(&_ad.MultiLine, &_fge); _gefa != nil {
+					return _gefa
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}:
-				_dag.MultiSel = new(string)
-				if _acb := d.DecodeElement(_dag.MultiSel, &_dfe); _acb != nil {
-					return _acb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056S\u0063\u0072\u006f\u006c\u006c"}:
+				_ad.VScroll = _ee.ST_TrueFalseBlankUnset
+				if _dcf := d.DecodeElement(&_ad.VScroll, &_fge); _dcf != nil {
+					return _dcf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0043\u0054"}:
-				_dag.LCT = new(string)
-				if _cb := d.DecodeElement(_dag.LCT, &_dfe); _cb != nil {
-					return _cb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c\u0069\u0064\u0049\u0064\u0073"}:
+				_ad.ValidIds = _ee.ST_TrueFalseBlankUnset
+				if _ccd := d.DecodeElement(&_ad.ValidIds, &_fge); _ccd != nil {
+					return _ccd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}:
-				_dag.ListItem = new(string)
-				if _cbd := d.DecodeElement(_dag.ListItem, &_dfe); _cbd != nil {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0052\u0061\u006e\u0067e"}:
+				_ad.FmlaRange = new(string)
+				if _dfc := d.DecodeElement(_ad.FmlaRange, &_fge); _dfc != nil {
+					return _dfc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0057\u0069\u0064\u0074\u0068\u004d\u0069\u006e"}:
+				_ad.WidthMin = new(int64)
+				if _bc := d.DecodeElement(_ad.WidthMin, &_fge); _bc != nil {
+					return _bc
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0065\u006c"}:
+				_ad.Sel = new(int64)
+				if _cba := d.DecodeElement(_ad.Sel, &_fge); _cba != nil {
+					return _cba
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004eo\u0054\u0068\u0072\u0065\u0065\u00442"}:
+				_ad.NoThreeD2 = _ee.ST_TrueFalseBlankUnset
+				if _aef := d.DecodeElement(&_ad.NoThreeD2, &_fge); _aef != nil {
+					return _aef
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053e\u006c\u0054\u0079\u0070\u0065"}:
+				_ad.SelType = new(string)
+				if _bcd := d.DecodeElement(_ad.SelType, &_fge); _bcd != nil {
+					return _bcd
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0075\u006c\u0074\u0069\u0053\u0065\u006c"}:
+				_ad.MultiSel = new(string)
+				if _eaa := d.DecodeElement(_ad.MultiSel, &_fge); _eaa != nil {
+					return _eaa
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0043\u0054"}:
+				_ad.LCT = new(string)
+				if _fggg := d.DecodeElement(_ad.LCT, &_fge); _fggg != nil {
+					return _fggg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004c\u0069\u0073\u0074\u0049\u0074\u0065\u006d"}:
+				_ad.ListItem = new(string)
+				if _fac := d.DecodeElement(_ad.ListItem, &_fge); _fac != nil {
+					return _fac
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u0053\u0074\u0079\u006ce"}:
+				_ad.DropStyle = new(string)
+				if _aed := d.DecodeElement(_ad.DropStyle, &_fge); _aed != nil {
+					return _aed
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u006f\u0072\u0065\u0064"}:
+				_ad.Colored = _ee.ST_TrueFalseBlankUnset
+				if _dff := d.DecodeElement(&_ad.Colored, &_fge); _dff != nil {
+					return _dff
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u004c\u0069\u006e\u0065s"}:
+				_ad.DropLines = new(int64)
+				if _fdb := d.DecodeElement(_ad.DropLines, &_fge); _fdb != nil {
+					return _fdb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043h\u0065\u0063\u006b\u0065\u0064"}:
+				_ad.Checked = new(int64)
+				if _acba := d.DecodeElement(_ad.Checked, &_fge); _acba != nil {
+					return _acba
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}:
+				_ad.FmlaLink = new(string)
+				if _aff := d.DecodeElement(_ad.FmlaLink, &_fge); _aff != nil {
+					return _aff
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}:
+				_ad.FmlaPict = new(string)
+				if _bga := d.DecodeElement(_ad.FmlaPict, &_fge); _bga != nil {
+					return _bga
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}:
+				_ad.NoThreeD = _ee.ST_TrueFalseBlankUnset
+				if _ade := d.DecodeElement(&_ad.NoThreeD, &_fge); _ade != nil {
+					return _ade
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "F\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}:
+				_ad.FirstButton = _ee.ST_TrueFalseBlankUnset
+				if _dfb := d.DecodeElement(&_ad.FirstButton, &_fge); _dfb != nil {
+					return _dfb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0047\u0072\u006f\u0075p"}:
+				_ad.FmlaGroup = new(string)
+				if _aa := d.DecodeElement(_ad.FmlaGroup, &_fge); _aa != nil {
+					return _aa
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c"}:
+				_ad.Val = new(int64)
+				if _cccb := d.DecodeElement(_ad.Val, &_fge); _cccb != nil {
+					return _cccb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0069\u006e"}:
+				_ad.Min = new(int64)
+				if _cab := d.DecodeElement(_ad.Min, &_fge); _cab != nil {
+					return _cab
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0078"}:
+				_ad.Max = new(int64)
+				if _ded := d.DecodeElement(_ad.Max, &_fge); _ded != nil {
+					return _ded
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0049\u006e\u0063"}:
+				_ad.Inc = new(int64)
+				if _ged := d.DecodeElement(_ad.Inc, &_fge); _ged != nil {
+					return _ged
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0050\u0061\u0067\u0065"}:
+				_ad.Page = new(int64)
+				if _cbd := d.DecodeElement(_ad.Page, &_fge); _cbd != nil {
 					return _cbd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u0053\u0074\u0079\u006ce"}:
-				_dag.DropStyle = new(string)
-				if _fccf := d.DecodeElement(_dag.DropStyle, &_dfe); _fccf != nil {
-					return _fccf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u006f\u0072i\u007a"}:
+				_ad.Horiz = _ee.ST_TrueFalseBlankUnset
+				if _daa := d.DecodeElement(&_ad.Horiz, &_fge); _daa != nil {
+					return _daa
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043o\u006c\u006f\u0072\u0065\u0064"}:
-				_dag.Colored = _f.ST_TrueFalseBlankUnset
-				if _eca := d.DecodeElement(&_dag.Colored, &_dfe); _eca != nil {
-					return _eca
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0078"}:
+				_ad.Dx = new(int64)
+				if _ffg := d.DecodeElement(_ad.Dx, &_fge); _ffg != nil {
+					return _ffg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044r\u006f\u0070\u004c\u0069\u006e\u0065s"}:
-				_dag.DropLines = new(int64)
-				if _cbf := d.DecodeElement(_dag.DropLines, &_dfe); _cbf != nil {
-					return _cbf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0070\u004f\u0043\u0058"}:
+				_ad.MapOCX = _ee.ST_TrueFalseBlankUnset
+				if _cd := d.DecodeElement(&_ad.MapOCX, &_fge); _cd != nil {
+					return _cd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043h\u0065\u0063\u006b\u0065\u0064"}:
-				_dag.Checked = new(int64)
-				if _ebb := d.DecodeElement(_dag.Checked, &_dfe); _ebb != nil {
-					return _ebb
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0046"}:
+				var _dcc string
+				if _abd := d.DecodeElement(&_dcc, &_fge); _abd != nil {
+					return _abd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u004c\u0069\u006e\u006b"}:
-				_dag.FmlaLink = new(string)
-				if _gdg := d.DecodeElement(_dag.FmlaLink, &_dfe); _gdg != nil {
-					return _gdg
+				_ad.CF = append(_ad.CF, _dcc)
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006d\u0065\u0072\u0061"}:
+				_ad.Camera = _ee.ST_TrueFalseBlankUnset
+				if _cbdd := d.DecodeElement(&_ad.Camera, &_fge); _cbdd != nil {
+					return _cbdd
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0050\u0069\u0063\u0074"}:
-				_dag.FmlaPict = new(string)
-				if _fbe := d.DecodeElement(_dag.FmlaPict, &_dfe); _fbe != nil {
-					return _fbe
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u0065\u0063a\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"}:
+				_ad.RecalcAlways = _ee.ST_TrueFalseBlankUnset
+				if _ecf := d.DecodeElement(&_ad.RecalcAlways, &_fge); _ecf != nil {
+					return _ecf
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004e\u006f\u0054\u0068\u0072\u0065\u0065\u0044"}:
-				_dag.NoThreeD = _f.ST_TrueFalseBlankUnset
-				if _fcf := d.DecodeElement(&_dag.NoThreeD, &_dfe); _fcf != nil {
-					return _fcf
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041u\u0074\u006f\u0053\u0063\u0061\u006ce"}:
+				_ad.AutoScale = _ee.ST_TrueFalseBlankUnset
+				if _ggg := d.DecodeElement(&_ad.AutoScale, &_fge); _ggg != nil {
+					return _ggg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "F\u0069\u0072\u0073\u0074\u0042\u0075\u0074\u0074\u006f\u006e"}:
-				_dag.FirstButton = _f.ST_TrueFalseBlankUnset
-				if _cde := d.DecodeElement(&_dag.FirstButton, &_dfe); _cde != nil {
-					return _cde
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0044\u0045"}:
+				_ad.DDE = _ee.ST_TrueFalseBlankUnset
+				if _ceg := d.DecodeElement(&_ad.DDE, &_fge); _ceg != nil {
+					return _ceg
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046m\u006c\u0061\u0047\u0072\u006f\u0075p"}:
-				_dag.FmlaGroup = new(string)
-				if _dcg := d.DecodeElement(_dag.FmlaGroup, &_dfe); _dcg != nil {
-					return _dcg
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0055\u0049\u004fb\u006a"}:
+				_ad.UIObj = _ee.ST_TrueFalseBlankUnset
+				if _dcfc := d.DecodeElement(&_ad.UIObj, &_fge); _dcfc != nil {
+					return _dcfc
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0056\u0061\u006c"}:
-				_dag.Val = new(int64)
-				if _ega := d.DecodeElement(_dag.Val, &_dfe); _ega != nil {
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}:
+				_ad.ScriptText = new(string)
+				if _egg := d.DecodeElement(_ad.ScriptText, &_fge); _egg != nil {
+					return _egg
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0045\u0078\u0074e\u006e\u0064\u0065\u0064"}:
+				_ad.ScriptExtended = new(string)
+				if _eeea := d.DecodeElement(_ad.ScriptExtended, &_fge); _eeea != nil {
+					return _eeea
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}:
+				_ad.ScriptLanguage = new(uint32)
+				if _efb := d.DecodeElement(_ad.ScriptLanguage, &_fge); _efb != nil {
+					return _efb
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}:
+				_ad.ScriptLocation = new(uint32)
+				if _fed := d.DecodeElement(_ad.ScriptLocation, &_fge); _fed != nil {
+					return _fed
+				}
+			case _f.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}:
+				_ad.FmlaTxbx = new(string)
+				if _ega := d.DecodeElement(_ad.FmlaTxbx, &_fge); _ega != nil {
 					return _ega
 				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0069\u006e"}:
-				_dag.Min = new(int64)
-				if _ddcb := d.DecodeElement(_dag.Min, &_dfe); _ddcb != nil {
-					return _ddcb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0078"}:
-				_dag.Max = new(int64)
-				if _dagd := d.DecodeElement(_dag.Max, &_dfe); _dagd != nil {
-					return _dagd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0049\u006e\u0063"}:
-				_dag.Inc = new(int64)
-				if _baf := d.DecodeElement(_dag.Inc, &_dfe); _baf != nil {
-					return _baf
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0050\u0061\u0067\u0065"}:
-				_dag.Page = new(int64)
-				if _dea := d.DecodeElement(_dag.Page, &_dfe); _dea != nil {
-					return _dea
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0048\u006f\u0072i\u007a"}:
-				_dag.Horiz = _f.ST_TrueFalseBlankUnset
-				if _gcdd := d.DecodeElement(&_dag.Horiz, &_dfe); _gcdd != nil {
-					return _gcdd
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0078"}:
-				_dag.Dx = new(int64)
-				if _dfef := d.DecodeElement(_dag.Dx, &_dfe); _dfef != nil {
-					return _dfef
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u004d\u0061\u0070\u004f\u0043\u0058"}:
-				_dag.MapOCX = _f.ST_TrueFalseBlankUnset
-				if _fg := d.DecodeElement(&_dag.MapOCX, &_dfe); _fg != nil {
-					return _fg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0046"}:
-				var _aeb string
-				if _acg := d.DecodeElement(&_aeb, &_dfe); _acg != nil {
-					return _acg
-				}
-				_dag.CF = append(_dag.CF, _aeb)
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0043\u0061\u006d\u0065\u0072\u0061"}:
-				_dag.Camera = _f.ST_TrueFalseBlankUnset
-				if _gaa := d.DecodeElement(&_dag.Camera, &_dfe); _gaa != nil {
-					return _gaa
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0052\u0065\u0063a\u006c\u0063\u0041\u006c\u0077\u0061\u0079\u0073"}:
-				_dag.RecalcAlways = _f.ST_TrueFalseBlankUnset
-				if _fbc := d.DecodeElement(&_dag.RecalcAlways, &_dfe); _fbc != nil {
-					return _fbc
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0041u\u0074\u006f\u0053\u0063\u0061\u006ce"}:
-				_dag.AutoScale = _f.ST_TrueFalseBlankUnset
-				if _def := d.DecodeElement(&_dag.AutoScale, &_dfe); _def != nil {
-					return _def
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0044\u0044\u0045"}:
-				_dag.DDE = _f.ST_TrueFalseBlankUnset
-				if _aab := d.DecodeElement(&_dag.DDE, &_dfe); _aab != nil {
-					return _aab
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0055\u0049\u004fb\u006a"}:
-				_dag.UIObj = _f.ST_TrueFalseBlankUnset
-				if _dfbe := d.DecodeElement(&_dag.UIObj, &_dfe); _dfbe != nil {
-					return _dfbe
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0054\u0065\u0078\u0074"}:
-				_dag.ScriptText = new(string)
-				if _dbb := d.DecodeElement(_dag.ScriptText, &_dfe); _dbb != nil {
-					return _dbb
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u0045\u0078\u0074e\u006e\u0064\u0065\u0064"}:
-				_dag.ScriptExtended = new(string)
-				if _dbc := d.DecodeElement(_dag.ScriptExtended, &_dfe); _dbc != nil {
-					return _dbc
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}:
-				_dag.ScriptLanguage = new(uint32)
-				if _gg := d.DecodeElement(_dag.ScriptLanguage, &_dfe); _gg != nil {
-					return _gg
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0053\u0063\u0072\u0069\u0070\u0074\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}:
-				_dag.ScriptLocation = new(uint32)
-				if _fda := d.DecodeElement(_dag.ScriptLocation, &_dfe); _fda != nil {
-					return _fda
-				}
-			case _g.Name{Space: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c", Local: "\u0046\u006d\u006c\u0061\u0054\u0078\u0062\u0078"}:
-				_dag.FmlaTxbx = new(string)
-				if _aac := d.DecodeElement(_dag.FmlaTxbx, &_dfe); _aac != nil {
-					return _aac
-				}
 			default:
-				_ce.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043l\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061 \u0025\u0076", _dfe.Name)
-				if _cafb := d.Skip(); _cafb != nil {
-					return _cafb
+				_d.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0043l\u0069\u0065\u006e\u0074\u0044\u0061\u0074\u0061 \u0025\u0076", _fge.Name)
+				if _cbg := d.Skip(); _cbg != nil {
+					return _cbg
 				}
 			}
-		case _g.EndElement:
-			break _fcb
-		case _g.CharData:
+		case _f.EndElement:
+			break _cfe
+		case _f.CharData:
 		}
 	}
 	return nil

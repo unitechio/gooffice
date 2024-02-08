@@ -1,362 +1,362 @@
 package vmldrawing
 
 import (
-	_gd "encoding/xml"
-	_f "fmt"
-	_d "strconv"
-	_g "strings"
+	_a "encoding/xml"
+	_g "fmt"
+	_gc "strconv"
+	_ga "strings"
 
-	_b "bitbucket.org/shenghui0779/gooffice"
-	_fb "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_fbf "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_bc "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/office/excel"
-	_gc "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
+	_c "bitbucket.org/shenghui0779/gooffice"
+	_f "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_e "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_bf "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/office/excel"
+	_ae "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
 )
 
-// SetHeight set height of shape.
-func (_cga *ShapeStyle) SetHeight(height float64) { _cga._bg = height }
+// Width return width of shape.
+func (_cb *ShapeStyle) Width() float64 { return _cb._ed }
 
-// ShapeStyle is style attribute of v:shape element.
-type ShapeStyle struct {
-	_bca string
-	_agb float64
-	_gfb float64
-	_c   float64
-	_ae  float64
-	_fbb float64
-	_gcd float64
-	_cg  float64
-	_ee  float64
-	_db  float64
-	_bg  float64
-	_fbg int64
-	_gcb string
-	_agf string
-	_dcc string
-	_gg  string
+// FontSize returns fontSize of the text.
+func (_aag *TextpathStyle) FontSize() int64 { return _aag._bfa }
+
+// Margins get margin top, left, bottom, and right of shape style.
+func (_gbac *ShapeStyle) Margins() (float64, float64, float64, float64) {
+	return _gbac._cd, _gbac._eeg, _gbac._bfd, _gbac._fd
 }
-
-// Height return height of shape.
-func (_fa *ShapeStyle) Height() float64 { return _fa._bg }
-func (_gad *Container) MarshalXML(e *_gd.Encoder, start _gd.StartElement) error {
-	start.Attr = append(start.Attr, _gd.Attr{Name: _gd.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0076"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d:v\u006d\u006c"})
-	start.Attr = append(start.Attr, _gd.Attr{Name: _gd.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u006f"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006di\u0063\u0072\u006f\u0073\u006f\u0066t\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u006ff\u0066\u0069\u0063\u0065"})
-	start.Attr = append(start.Attr, _gd.Attr{Name: _gd.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
-	start.Name.Local = "\u0078\u006d\u006c"
-	e.EncodeToken(start)
-	if _gad.Layout != nil {
-		_ag := _gd.StartElement{Name: _gd.Name{Local: "\u006f\u003a\u0073\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074"}}
-		e.EncodeElement(_gad.Layout, _ag)
-	}
-	if _gad.ShapeType != nil {
-		_dg := _gd.StartElement{Name: _gd.Name{Local: "v\u003a\u0073\u0068\u0061\u0070\u0065\u0074\u0079\u0070\u0065"}}
-		e.EncodeElement(_gad.ShapeType, _dg)
-	}
-	for _, _dd := range _gad.Shape {
-		_gf := _gd.StartElement{Name: _gd.Name{Local: "\u0076:\u0073\u0068\u0061\u0070\u0065"}}
-		e.EncodeElement(_dd, _gf)
-	}
-	return e.EncodeToken(_gd.EndElement{Name: start.Name})
-}
-
-// MSOPositionHorizontalRelative get `mso-position-horizontal-relative` attribute of shape style.
-func (_ecf *ShapeStyle) MSOPositionHorizontalRelative() string { return _ecf._agf }
 
 // CreateFormula creates F element for typeFormulas.
-func CreateFormula(s string) *_gc.CT_F { _bcc := _gc.NewCT_F(); _bcc.EqnAttr = &s; return _bcc }
-
-// Top get top attribute of shape style.
-func (_bf *ShapeStyle) Top() float64 { return _bf._fbb }
-func NewContainer() *Container       { return &Container{} }
-
-// Left get left attribute of shape style.
-func (_dbe *ShapeStyle) Left() float64 { return _dbe._gcd }
+func CreateFormula(s string) *_ae.CT_F { _bae := _ae.NewCT_F(); _bae.EqnAttr = &s; return _bae }
 
 // NewCommentShape creates a new comment shape for a given cell index.  The
 // indices here are zero based.
-func NewCommentShape(col, row int64) *_gc.Shape {
-	_eb := _gc.NewShape()
-	_eb.IdAttr = _b.String(_f.Sprintf("\u0063\u0073\u005f\u0025\u0064\u005f\u0025\u0064", col, row))
-	_eb.TypeAttr = _b.String("\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032")
-	_eb.StyleAttr = _b.String("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006cu\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074:\u0038\u0030\u0070\u0074;\u006d\u0061\u0072\u0067\u0069n-\u0074o\u0070\u003a\u0032pt\u003b\u0077\u0069\u0064\u0074\u0068\u003a1\u0030\u0034\u0070\u0074\u003b\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0037\u0036\u0070\u0074\u003b\u007a\u002d\u0069\u006e\u0064\u0065x\u003a\u0031\u003bv\u0069\u0073\u0069\u0062\u0069\u006c\u0069t\u0079\u003a\u0068\u0069\u0064\u0064\u0065\u006e")
-	_eb.FillcolorAttr = _b.String("\u0023f\u0062\u0066\u0036\u0064\u0036")
-	_eb.StrokecolorAttr = _b.String("\u0023e\u0064\u0065\u0061\u0061\u0031")
-	_ef := _gc.NewEG_ShapeElements()
-	_ef.Fill = _gc.NewFill()
-	_ef.Fill.Color2Attr = _b.String("\u0023f\u0062\u0066\u0065\u0038\u0032")
-	_ef.Fill.AngleAttr = _b.Float64(-180)
-	_ef.Fill.TypeAttr = _gc.ST_FillTypeGradient
-	_ef.Fill.Fill = _gc.NewOfcFill()
-	_ef.Fill.Fill.ExtAttr = _gc.ST_ExtView
-	_ef.Fill.Fill.TypeAttr = _gc.OfcST_FillTypeGradientUnscaled
-	_eb.EG_ShapeElements = append(_eb.EG_ShapeElements, _ef)
-	_ga := _gc.NewEG_ShapeElements()
-	_ga.Shadow = _gc.NewShadow()
-	_ga.Shadow.OnAttr = _fbf.ST_TrueFalseT
-	_ga.Shadow.ObscuredAttr = _fbf.ST_TrueFalseT
-	_eb.EG_ShapeElements = append(_eb.EG_ShapeElements, _ga)
-	_ea := _gc.NewEG_ShapeElements()
-	_ea.Path = _gc.NewPath()
-	_ea.Path.ConnecttypeAttr = _gc.OfcST_ConnectTypeNone
-	_eb.EG_ShapeElements = append(_eb.EG_ShapeElements, _ea)
-	_ec := _gc.NewEG_ShapeElements()
-	_ec.Textbox = _gc.NewTextbox()
-	_ec.Textbox.StyleAttr = _b.String("\u006d\u0073\u006f\u002ddi\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u002d\u0061\u006c\u0074\u003a\u0061\u0075t\u006f")
-	_eb.EG_ShapeElements = append(_eb.EG_ShapeElements, _ec)
-	_fc := _gc.NewEG_ShapeElements()
-	_fc.ClientData = _bc.NewClientData()
-	_fc.ClientData.ObjectTypeAttr = _bc.ST_ObjectTypeNote
-	_fc.ClientData.MoveWithCells = _fbf.ST_TrueFalseBlankT
-	_fc.ClientData.SizeWithCells = _fbf.ST_TrueFalseBlankT
-	_fc.ClientData.Anchor = _b.String("\u0031,\u0020\u0031\u0035\u002c\u0020\u0030\u002c\u0020\u0032\u002c\u00202\u002c\u0020\u0035\u0034\u002c\u0020\u0035\u002c\u0020\u0033")
-	_fc.ClientData.AutoFill = _fbf.ST_TrueFalseBlankFalse
-	_fc.ClientData.Row = _b.Int64(row)
-	_fc.ClientData.Column = _b.Int64(col)
-	_eb.EG_ShapeElements = append(_eb.EG_ShapeElements, _fc)
-	return _eb
+func NewCommentShape(col, row int64) *_ae.Shape {
+	_ff := _ae.NewShape()
+	_ff.IdAttr = _c.String(_g.Sprintf("\u0063\u0073\u005f\u0025\u0064\u005f\u0025\u0064", col, row))
+	_ff.TypeAttr = _c.String("\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032")
+	_ff.StyleAttr = _c.String("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006cu\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074:\u0038\u0030\u0070\u0074;\u006d\u0061\u0072\u0067\u0069n-\u0074o\u0070\u003a\u0032pt\u003b\u0077\u0069\u0064\u0074\u0068\u003a1\u0030\u0034\u0070\u0074\u003b\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0037\u0036\u0070\u0074\u003b\u007a\u002d\u0069\u006e\u0064\u0065x\u003a\u0031\u003bv\u0069\u0073\u0069\u0062\u0069\u006c\u0069t\u0079\u003a\u0068\u0069\u0064\u0064\u0065\u006e")
+	_ff.FillcolorAttr = _c.String("\u0023f\u0062\u0066\u0036\u0064\u0036")
+	_ff.StrokecolorAttr = _c.String("\u0023e\u0064\u0065\u0061\u0061\u0031")
+	_gf := _ae.NewEG_ShapeElements()
+	_gf.Fill = _ae.NewFill()
+	_gf.Fill.Color2Attr = _c.String("\u0023f\u0062\u0066\u0065\u0038\u0032")
+	_gf.Fill.AngleAttr = _c.Float64(-180)
+	_gf.Fill.TypeAttr = _ae.ST_FillTypeGradient
+	_gf.Fill.Fill = _ae.NewOfcFill()
+	_gf.Fill.Fill.ExtAttr = _ae.ST_ExtView
+	_gf.Fill.Fill.TypeAttr = _ae.OfcST_FillTypeGradientUnscaled
+	_ff.EG_ShapeElements = append(_ff.EG_ShapeElements, _gf)
+	_fa := _ae.NewEG_ShapeElements()
+	_fa.Shadow = _ae.NewShadow()
+	_fa.Shadow.OnAttr = _e.ST_TrueFalseT
+	_fa.Shadow.ObscuredAttr = _e.ST_TrueFalseT
+	_ff.EG_ShapeElements = append(_ff.EG_ShapeElements, _fa)
+	_gca := _ae.NewEG_ShapeElements()
+	_gca.Path = _ae.NewPath()
+	_gca.Path.ConnecttypeAttr = _ae.OfcST_ConnectTypeNone
+	_ff.EG_ShapeElements = append(_ff.EG_ShapeElements, _gca)
+	_eg := _ae.NewEG_ShapeElements()
+	_eg.Textbox = _ae.NewTextbox()
+	_eg.Textbox.StyleAttr = _c.String("\u006d\u0073\u006f\u002ddi\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u002d\u0061\u006c\u0074\u003a\u0061\u0075t\u006f")
+	_ff.EG_ShapeElements = append(_ff.EG_ShapeElements, _eg)
+	_d := _ae.NewEG_ShapeElements()
+	_d.ClientData = _bf.NewClientData()
+	_d.ClientData.ObjectTypeAttr = _bf.ST_ObjectTypeNote
+	_d.ClientData.MoveWithCells = _e.ST_TrueFalseBlankT
+	_d.ClientData.SizeWithCells = _e.ST_TrueFalseBlankT
+	_d.ClientData.Anchor = _c.String("\u0031,\u0020\u0031\u0035\u002c\u0020\u0030\u002c\u0020\u0032\u002c\u00202\u002c\u0020\u0035\u0034\u002c\u0020\u0035\u002c\u0020\u0033")
+	_d.ClientData.AutoFill = _e.ST_TrueFalseBlankFalse
+	_d.ClientData.Row = _c.Int64(row)
+	_d.ClientData.Column = _c.Int64(col)
+	_ff.EG_ShapeElements = append(_ff.EG_ShapeElements, _d)
+	return _ff
 }
 
-type Container struct {
-	Layout    *_gc.OfcShapelayout
-	ShapeType *_gc.Shapetype
-	Shape     []*_gc.Shape
-}
-
-// ToString formatting ShapeStyle to string.
-func (_cce *ShapeStyle) String() string {
-	_fg := ""
-	_fg += _f.Sprintf("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0025\u0073\u003b", _cce._bca)
-	_fg += _f.Sprintf("\u006da\u0072g\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0025\u0064\u003b", int64(_cce._gfb))
-	_fg += _f.Sprintf("\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006fp\u003a\u0025\u0064\u003b", int64(_cce._agb))
-	_fg += _f.Sprintf("w\u0069\u0064\u0074\u0068\u003a\u0025\u0064\u0070\u0074\u003b", int64(_cce._db))
-	_fg += _f.Sprintf("\u0068\u0065\u0069g\u0068\u0074\u003a\u0025\u0064\u0070\u0074\u003b", int64(_cce._bg))
-	_fg += _f.Sprintf("z\u002d\u0069\u006e\u0064\u0065\u0078\u003a\u0025\u0064\u003b", _cce._fbg)
-	_fg += _f.Sprintf("m\u0073\u006f\u002d\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069z\u006f\u006e\u0074a\u006c:\u0025\u0073\u003b", _cce._gcb)
-	_fg += _f.Sprintf("\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-ho\u0072iz\u006f\u006e\u0074\u0061\u006c\u002d\u0072el\u0061\u0074\u0069\u0076\u0065\u003a\u0025s\u003b", _cce._agf)
-	_fg += _f.Sprintf("\u006ds\u006f\u002d\u0070\u006fs\u0069\u0074\u0069\u006f\u006e-\u0076e\u0072t\u0069\u0063\u0061\u006c\u003a\u0025\u0073;", _cce._dcc)
-	_fg += _f.Sprintf("\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076e\u0072t\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065\u003a\u0025\u0073\u003b", _cce._gg)
-	return _fg
-}
+// MSOPositionVerticalRelative get `mso-position-vertical-relative` attribute of shape style.
+func (_bc *ShapeStyle) MSOPositionVerticalRelative() string { return _bc._gd }
 
 // SetWidth set width of shape.
-func (_ed *ShapeStyle) SetWidth(width float64) { _ed._db = width }
+func (_fcf *ShapeStyle) SetWidth(width float64) { _fcf._ed = width }
 
-// NewShapeStyle accept value of string style attribute in v:shape and format it to generate ShapeStyle.
-func NewShapeStyle(style string) ShapeStyle {
-	_ggf := ShapeStyle{_db: 0, _bg: 0}
-	_cgd := _g.Split(style, "\u003b")
-	for _, _fce := range _cgd {
-		_ecg := _g.Split(_fce, "\u003a")
-		if len(_ecg) != 2 {
-			continue
-		}
-		var _cf error
-		switch _ecg[0] {
-		case "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e":
-			_ggf._bca = _ecg[1]
-			break
-		case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070":
-			_ggf._agb, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "m\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074":
-			_ggf._gfb, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0062\u006f\u0074\u0074\u006f\u006d":
-			_ggf._c, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u006d\u0061\u0072g\u0069\u006e\u002d\u0072\u0069\u0067\u0068\u0074":
-			_ggf._ae, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u0074\u006f\u0070":
-			_ggf._fbb, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u006c\u0065\u0066\u0074":
-			_ggf._gcd, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u0062\u006f\u0074\u0074\u006f\u006d":
-			_ggf._cg, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u0072\u0069\u0067h\u0074":
-			_ggf._ee, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u0077\u0069\u0064t\u0068":
-			_ggf._db, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u0068\u0065\u0069\u0067\u0068\u0074":
-			_ggf._bg, _cf = _d.ParseFloat(_g.ReplaceAll(_ecg[1], "\u0070\u0074", ""), 64)
-			break
-		case "\u007a-\u0069\u006e\u0064\u0065\u0078":
-			_ggf._fbg, _cf = _d.ParseInt(_ecg[1], 10, 64)
-			break
-		case "\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c":
-			_ggf._gcb = _ecg[1]
-			break
-		case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006fr\u0069z\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":
-			_ggf._agf = _ecg[1]
-			break
-		case "m\u0073\u006f\u002d\u0070os\u0069t\u0069\u006f\u006e\u002d\u0076e\u0072\u0074\u0069\u0063\u0061\u006c":
-			_ggf._dcc = _ecg[1]
-			break
-		case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e\u002d\u0076\u0065\u0072\u0074\u0069c\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":
-			_ggf._gg = _ecg[1]
-			break
-		}
-		if _cf != nil {
-			_fb.Log.Debug("\u0055n\u0061\u0062l\u0065\u0020\u0074o\u0020\u0070\u0061\u0072\u0073\u0065\u0020s\u0074\u0079\u006c\u0065\u0020\u0061t\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u003a\u0020\u0025\u0073 \u0076\u0061\u006c\u0075\u0065\u003a\u0020\u0025\u0076", _ecg[0], _ecg[1])
-		}
-	}
-	return _ggf
-}
+// SetItalic sets text to italic.
+func (_ecf *TextpathStyle) SetItalic(italic bool) { _ecf._aa = italic }
+
+// MSOPositionHorizontalRelative get `mso-position-horizontal-relative` attribute of shape style.
+func (_cbf *ShapeStyle) MSOPositionHorizontalRelative() string { return _cbf._cdf }
 
 const (
 	ShapeStylePositionAbsolute = "\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065"
 	ShapeStylePositionRelative = "\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065"
 )
 
-// SetFontFamily sets text's fontFamily.
-func (_ba *TextpathStyle) SetFontFamily(fontFamily string) { _ba._bfe = fontFamily }
-func (_ddf *Container) UnmarshalXML(d *_gd.Decoder, start _gd.StartElement) error {
-	_ddf.Shape = nil
-_eag:
-	for {
-		_eg, _bcd := d.Token()
-		if _bcd != nil {
-			return _bcd
+// NewCommentDrawing constructs a new comment drawing.
+func NewCommentDrawing() *Container {
+	_ee := NewContainer()
+	_ee.Layout = _ae.NewOfcShapelayout()
+	_ee.Layout.ExtAttr = _ae.ST_ExtEdit
+	_ee.Layout.Idmap = _ae.NewOfcCT_IdMap()
+	_ee.Layout.Idmap.DataAttr = _c.String("\u0031")
+	_ee.Layout.Idmap.ExtAttr = _ae.ST_ExtEdit
+	_ee.ShapeType = _ae.NewShapetype()
+	_ee.ShapeType.IdAttr = _c.String("_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032")
+	_ee.ShapeType.CoordsizeAttr = _c.String("2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030")
+	_ee.ShapeType.SptAttr = _c.Float32(202)
+	_ee.ShapeType.PathAttr = _c.String("\u006d\u0030\u002c0l\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u00321\u00360\u0030,\u00321\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u0030\u0078\u0065")
+	_gb := _ae.NewEG_ShapeElements()
+	_ee.ShapeType.EG_ShapeElements = append(_ee.ShapeType.EG_ShapeElements, _gb)
+	_gb.Path = _ae.NewPath()
+	_gb.Path.GradientshapeokAttr = _e.ST_TrueFalseT
+	_gb.Path.ConnecttypeAttr = _ae.OfcST_ConnectTypeRect
+	return _ee
+}
+func NewContainer() *Container { return &Container{} }
+
+// TextpathStyle is style attribute of element v:textpath.
+type TextpathStyle struct {
+	_ddc string
+	_bfa int64
+	_df  bool
+	_aa  bool
+}
+
+// NewShapeStyle accept value of string style attribute in v:shape and format it to generate ShapeStyle.
+func NewShapeStyle(style string) ShapeStyle {
+	_bde := ShapeStyle{_ed: 0, _gcg: 0}
+	_aff := _ga.Split(style, "\u003b")
+	for _, _fcc := range _aff {
+		_ea := _ga.Split(_fcc, "\u003a")
+		if len(_ea) != 2 {
+			continue
 		}
-		switch _bb := _eg.(type) {
-		case _gd.StartElement:
-			switch _bb.Name.Local {
+		var _eegb error
+		switch _ea[0] {
+		case "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e":
+			_bde._ad = _ea[1]
+			break
+		case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070":
+			_bde._cd, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "m\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074":
+			_bde._eeg, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0062\u006f\u0074\u0074\u006f\u006d":
+			_bde._bfd, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u006d\u0061\u0072g\u0069\u006e\u002d\u0072\u0069\u0067\u0068\u0074":
+			_bde._fd, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u0074\u006f\u0070":
+			_bde._adf, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u006c\u0065\u0066\u0074":
+			_bde._da, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u0062\u006f\u0074\u0074\u006f\u006d":
+			_bde._aga, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u0072\u0069\u0067h\u0074":
+			_bde._dde, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u0077\u0069\u0064t\u0068":
+			_bde._ed, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u0068\u0065\u0069\u0067\u0068\u0074":
+			_bde._gcg, _eegb = _gc.ParseFloat(_ga.ReplaceAll(_ea[1], "\u0070\u0074", ""), 64)
+			break
+		case "\u007a-\u0069\u006e\u0064\u0065\u0078":
+			_bde._gad, _eegb = _gc.ParseInt(_ea[1], 10, 64)
+			break
+		case "\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c":
+			_bde._af = _ea[1]
+			break
+		case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006fr\u0069z\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":
+			_bde._cdf = _ea[1]
+			break
+		case "m\u0073\u006f\u002d\u0070os\u0069t\u0069\u006f\u006e\u002d\u0076e\u0072\u0074\u0069\u0063\u0061\u006c":
+			_bde._ca = _ea[1]
+			break
+		case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e\u002d\u0076\u0065\u0072\u0074\u0069c\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":
+			_bde._gd = _ea[1]
+			break
+		}
+		if _eegb != nil {
+			_f.Log.Debug("\u0055n\u0061\u0062l\u0065\u0020\u0074o\u0020\u0070\u0061\u0072\u0073\u0065\u0020s\u0074\u0079\u006c\u0065\u0020\u0061t\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u003a\u0020\u0025\u0073 \u0076\u0061\u006c\u0075\u0065\u003a\u0020\u0025\u0076", _ea[0], _ea[1])
+		}
+	}
+	return _bde
+}
+
+// Top get top attribute of shape style.
+func (_ec *ShapeStyle) Top() float64 { return _ec._adf }
+
+// SetHeight set height of shape.
+func (_gba *ShapeStyle) SetHeight(height float64) { _gba._gcg = height }
+
+// FontFamily returns fontFamily of the text.
+func (_gfb *TextpathStyle) FontFamily() string { return _gfb._ddc }
+func (_ba *Container) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	_ba.Shape = nil
+_gg:
+	for {
+		_bdg, _fab := d.Token()
+		if _fab != nil {
+			return _fab
+		}
+		switch _ef := _bdg.(type) {
+		case _a.StartElement:
+			switch _ef.Name.Local {
 			case "s\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074":
-				_ddf.Layout = _gc.NewOfcShapelayout()
-				if _aa := d.DecodeElement(_ddf.Layout, &_bb); _aa != nil {
-					return _aa
+				_ba.Layout = _ae.NewOfcShapelayout()
+				if _fc := d.DecodeElement(_ba.Layout, &_ef); _fc != nil {
+					return _fc
 				}
 			case "\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e":
-				_ddf.ShapeType = _gc.NewShapetype()
-				if _da := d.DecodeElement(_ddf.ShapeType, &_bb); _da != nil {
-					return _da
+				_ba.ShapeType = _ae.NewShapetype()
+				if _baa := d.DecodeElement(_ba.ShapeType, &_ef); _baa != nil {
+					return _baa
 				}
 			case "\u0073\u0068\u0061p\u0065":
-				_fd := _gc.NewShape()
-				if _eaa := d.DecodeElement(_fd, &_bb); _eaa != nil {
-					return _eaa
+				_dc := _ae.NewShape()
+				if _dd := d.DecodeElement(_dc, &_ef); _dd != nil {
+					return _dd
 				}
-				_ddf.Shape = append(_ddf.Shape, _fd)
+				_ba.Shape = append(_ba.Shape, _dc)
 			}
-		case _gd.EndElement:
-			break _eag
+		case _a.EndElement:
+			break _gg
 		}
 	}
 	return nil
 }
 
-// Margins get margin top, left, bottom, and right of shape style.
-func (_bge *ShapeStyle) Margins() (float64, float64, float64, float64) {
-	return _bge._agb, _bge._gfb, _bge._c, _bge._ae
+// ShapeStyle is style attribute of v:shape element.
+type ShapeStyle struct {
+	_ad  string
+	_cd  float64
+	_eeg float64
+	_bfd float64
+	_fd  float64
+	_adf float64
+	_da  float64
+	_aga float64
+	_dde float64
+	_ed  float64
+	_gcg float64
+	_gad int64
+	_af  string
+	_cdf string
+	_ca  string
+	_gd  string
+}
+
+// Right get right attribute of shape style.
+func (_fe *ShapeStyle) Right() float64 { return _fe._dde }
+
+type Container struct {
+	Layout    *_ae.OfcShapelayout
+	ShapeType *_ae.Shapetype
+	Shape     []*_ae.Shape
 }
 
 // NewTextpathStyle accept value of string style attribute of element v:textpath and format it to generate TextpathStyle.
 func NewTextpathStyle(style string) TextpathStyle {
-	_bdb := TextpathStyle{_bfe: "\u0022C\u0061\u006c\u0069\u0062\u0072\u0069\"", _eca: 44, _aeb: false, _ab: false}
-	_dcb := _g.Split(style, "\u003b")
-	for _, _ce := range _dcb {
-		_ecc := _g.Split(_ce, "\u003a")
-		if len(_ecc) != 2 {
+	_ede := TextpathStyle{_ddc: "\u0022C\u0061\u006c\u0069\u0062\u0072\u0069\"", _bfa: 44, _df: false, _aa: false}
+	_be := _ga.Split(style, "\u003b")
+	for _, _gbf := range _be {
+		_gdf := _ga.Split(_gbf, "\u003a")
+		if len(_gdf) != 2 {
 			continue
 		}
-		switch _ecc[0] {
+		switch _gdf[0] {
 		case "f\u006f\u006e\u0074\u002d\u0066\u0061\u006d\u0069\u006c\u0079":
-			_bdb._bfe = _ecc[1]
+			_ede._ddc = _gdf[1]
 			break
 		case "\u0066o\u006e\u0074\u002d\u0073\u0069\u007ae":
-			_bdb._eca, _ = _d.ParseInt(_g.ReplaceAll(_ecc[1], "\u0070\u0074", ""), 10, 64)
+			_ede._bfa, _ = _gc.ParseInt(_ga.ReplaceAll(_gdf[1], "\u0070\u0074", ""), 10, 64)
 			break
 		case "f\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074":
-			_bdb._aeb = _ecc[1] == "\u0062\u006f\u006c\u0064"
+			_ede._df = _gdf[1] == "\u0062\u006f\u006c\u0064"
 			break
 		case "\u0066\u006f\u006e\u0074\u002d\u0073\u0074\u0079\u006c\u0065":
-			_bdb._ab = _ecc[1] == "\u0069\u0074\u0061\u006c\u0069\u0063"
+			_ede._aa = _gdf[1] == "\u0069\u0074\u0061\u006c\u0069\u0063"
 			break
 		}
 	}
-	return _bdb
+	return _ede
+}
+
+// IsBold returns true if text is bold.
+func (_eae *TextpathStyle) IsBold() bool { return _eae._df }
+
+// IsItalic returns true if text is italic.
+func (_fff *TextpathStyle) IsItalic() bool { return _fff._aa }
+
+// Position get position attribute of shape style.
+func (_gdc *ShapeStyle) Position() string { return _gdc._ad }
+
+// ToString formatting ShapeStyle to string.
+func (_bded *ShapeStyle) String() string {
+	_cg := ""
+	_cg += _g.Sprintf("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0025\u0073\u003b", _bded._ad)
+	_cg += _g.Sprintf("\u006da\u0072g\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0025\u0064\u003b", int64(_bded._eeg))
+	_cg += _g.Sprintf("\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006fp\u003a\u0025\u0064\u003b", int64(_bded._cd))
+	_cg += _g.Sprintf("w\u0069\u0064\u0074\u0068\u003a\u0025\u0064\u0070\u0074\u003b", int64(_bded._ed))
+	_cg += _g.Sprintf("\u0068\u0065\u0069g\u0068\u0074\u003a\u0025\u0064\u0070\u0074\u003b", int64(_bded._gcg))
+	_cg += _g.Sprintf("z\u002d\u0069\u006e\u0064\u0065\u0078\u003a\u0025\u0064\u003b", _bded._gad)
+	_cg += _g.Sprintf("m\u0073\u006f\u002d\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069z\u006f\u006e\u0074a\u006c:\u0025\u0073\u003b", _bded._af)
+	_cg += _g.Sprintf("\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-ho\u0072iz\u006f\u006e\u0074\u0061\u006c\u002d\u0072el\u0061\u0074\u0069\u0076\u0065\u003a\u0025s\u003b", _bded._cdf)
+	_cg += _g.Sprintf("\u006ds\u006f\u002d\u0070\u006fs\u0069\u0074\u0069\u006f\u006e-\u0076e\u0072t\u0069\u0063\u0061\u006c\u003a\u0025\u0073;", _bded._ca)
+	_cg += _g.Sprintf("\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076e\u0072t\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065\u003a\u0025\u0073\u003b", _bded._gd)
+	return _cg
 }
 
 // SetFontSize sets text's fontSize.
-func (_ggg *TextpathStyle) SetFontSize(fontSize int64) { _ggg._eca = fontSize }
+func (_db *TextpathStyle) SetFontSize(fontSize int64) { _db._bfa = fontSize }
+
+// Left get left attribute of shape style.
+func (_fac *ShapeStyle) Left() float64 { return _fac._da }
 
 // Bottom get bottom attribute of shape style.
-func (_fcec *ShapeStyle) Bottom() float64 { return _fcec._cg }
+func (_ggg *ShapeStyle) Bottom() float64 { return _ggg._aga }
+func (_bg *Container) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0076"}, Value: "\u0075\u0072n\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d:v\u006d\u006c"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u006f"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006di\u0063\u0072\u006f\u0073\u006f\u0066t\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u006ff\u0066\u0069\u0063\u0065"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078"}, Value: "\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"})
+	start.Name.Local = "\u0078\u006d\u006c"
+	e.EncodeToken(start)
+	if _bg.Layout != nil {
+		_ge := _a.StartElement{Name: _a.Name{Local: "\u006f\u003a\u0073\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074"}}
+		e.EncodeElement(_bg.Layout, _ge)
+	}
+	if _bg.ShapeType != nil {
+		_bd := _a.StartElement{Name: _a.Name{Local: "v\u003a\u0073\u0068\u0061\u0070\u0065\u0074\u0079\u0070\u0065"}}
+		e.EncodeElement(_bg.ShapeType, _bd)
+	}
+	for _, _ag := range _bg.Shape {
+		_ffc := _a.StartElement{Name: _a.Name{Local: "\u0076:\u0073\u0068\u0061\u0070\u0065"}}
+		e.EncodeElement(_ag, _ffc)
+	}
+	return e.EncodeToken(_a.EndElement{Name: start.Name})
+}
 
-// Right get right attribute of shape style.
-func (_cc *ShapeStyle) Right() float64 { return _cc._ee }
-
-// IsItalic returns true if text is italic.
-func (_fe *TextpathStyle) IsItalic() bool { return _fe._ab }
-
-// SetItalic sets text to italic.
-func (_dbd *TextpathStyle) SetItalic(italic bool) { _dbd._ab = italic }
-
-// IsBold returns true if text is bold.
-func (_gge *TextpathStyle) IsBold() bool { return _gge._aeb }
+// SetFontFamily sets text's fontFamily.
+func (_baag *TextpathStyle) SetFontFamily(fontFamily string) { _baag._ddc = fontFamily }
 
 // SetBold sets text to bold.
-func (_efa *TextpathStyle) SetBold(bold bool) { _efa._aeb = bold }
+func (_ddf *TextpathStyle) SetBold(bold bool) { _ddf._df = bold }
 
-// FontFamily returns fontFamily of the text.
-func (_ebd *TextpathStyle) FontFamily() string { return _ebd._bfe }
-
-// NewCommentDrawing constructs a new comment drawing.
-func NewCommentDrawing() *Container {
-	_de := NewContainer()
-	_de.Layout = _gc.NewOfcShapelayout()
-	_de.Layout.ExtAttr = _gc.ST_ExtEdit
-	_de.Layout.Idmap = _gc.NewOfcCT_IdMap()
-	_de.Layout.Idmap.DataAttr = _b.String("\u0031")
-	_de.Layout.Idmap.ExtAttr = _gc.ST_ExtEdit
-	_de.ShapeType = _gc.NewShapetype()
-	_de.ShapeType.IdAttr = _b.String("_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032")
-	_de.ShapeType.CoordsizeAttr = _b.String("2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030")
-	_de.ShapeType.SptAttr = _b.Float32(202)
-	_de.ShapeType.PathAttr = _b.String("\u006d\u0030\u002c0l\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u00321\u00360\u0030,\u00321\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u0030\u0078\u0065")
-	_e := _gc.NewEG_ShapeElements()
-	_de.ShapeType.EG_ShapeElements = append(_de.ShapeType.EG_ShapeElements, _e)
-	_e.Path = _gc.NewPath()
-	_e.Path.GradientshapeokAttr = _fbf.ST_TrueFalseT
-	_e.Path.ConnecttypeAttr = _gc.OfcST_ConnectTypeRect
-	return _de
-}
-
-// TextpathStyle is style attribute of element v:textpath.
-type TextpathStyle struct {
-	_bfe string
-	_eca int64
-	_aeb bool
-	_ab  bool
-}
-
-// MSOPositionVerticalRelative get `mso-position-vertical-relative` attribute of shape style.
-func (_agd *ShapeStyle) MSOPositionVerticalRelative() string { return _agd._gg }
-
-// Position get position attribute of shape style.
-func (_bd *ShapeStyle) Position() string { return _bd._bca }
+// Height return height of shape.
+func (_fdg *ShapeStyle) Height() float64 { return _fdg._gcg }
 
 // ToString generate string of TextpathStyle.
-func (_bgf *TextpathStyle) String() string {
-	_dbda := ""
-	_dbda += _f.Sprintf("\u0066o\u006et\u002d\u0066\u0061\u006d\u0069\u006c\u0079\u003a\u0025\u0073\u003b", _bgf._bfe)
-	_dbda += _f.Sprintf("\u0066o\u006et\u002d\u0073\u0069\u007a\u0065\u003a\u0025\u0064\u0070\u0074\u003b", _bgf._eca)
-	if _bgf._ab {
-		_dbda += _f.Sprintf("\u0066o\u006et\u002d\u0073\u0074\u0079\u006ce\u003a\u0069t\u0061\u006c\u0069\u0063\u003b")
+func (_de *TextpathStyle) String() string {
+	_aae := ""
+	_aae += _g.Sprintf("\u0066o\u006et\u002d\u0066\u0061\u006d\u0069\u006c\u0079\u003a\u0025\u0073\u003b", _de._ddc)
+	_aae += _g.Sprintf("\u0066o\u006et\u002d\u0073\u0069\u007a\u0065\u003a\u0025\u0064\u0070\u0074\u003b", _de._bfa)
+	if _de._aa {
+		_aae += _g.Sprintf("\u0066o\u006et\u002d\u0073\u0074\u0079\u006ce\u003a\u0069t\u0061\u006c\u0069\u0063\u003b")
 	}
-	if _bgf._aeb {
-		_dbda += _f.Sprintf("\u0066\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003ab\u006f\u006c\u0064\u003b")
+	if _de._df {
+		_aae += _g.Sprintf("\u0066\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003ab\u006f\u006c\u0064\u003b")
 	}
-	return _dbda
+	return _aae
 }
-
-// Width return width of shape.
-func (_eagb *ShapeStyle) Width() float64 { return _eagb._db }
-
-// FontSize returns fontSize of the text.
-func (_gff *TextpathStyle) FontSize() int64 { return _gff._eca }

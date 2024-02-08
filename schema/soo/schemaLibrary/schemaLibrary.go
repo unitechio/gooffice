@@ -1,199 +1,14 @@
 package schemaLibrary
 
 import (
-	_f "encoding/xml"
-	_fb "fmt"
+	_a "encoding/xml"
+	_b "fmt"
 
-	_c "bitbucket.org/shenghui0779/gooffice"
-	_fd "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_bg "bitbucket.org/shenghui0779/gooffice"
+	_c "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
-func NewCT_Schema() *CT_Schema { _d := &CT_Schema{}; return _d }
-
-// ValidateWithPath validates the SchemaLibrary and its children, prefixing error messages with path
-func (_fdg *SchemaLibrary) ValidateWithPath(path string) error {
-	if _bb := _fdg.CT_SchemaLibrary.ValidateWithPath(path); _bb != nil {
-		return _bb
-	}
-	return nil
-}
-func NewSchemaLibrary() *SchemaLibrary {
-	_eg := &SchemaLibrary{}
-	_eg.CT_SchemaLibrary = *NewCT_SchemaLibrary()
-	return _eg
-}
-
-// Validate validates the CT_SchemaLibrary and its children
-func (_ca *CT_SchemaLibrary) Validate() error {
-	return _ca.ValidateWithPath("\u0043\u0054_\u0053\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079")
-}
-func (_fa *SchemaLibrary) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
-	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u006d\u0061"}, Value: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
-	start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u006d\u0061:\u0073\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079"
-	return _fa.CT_SchemaLibrary.MarshalXML(e, start)
-}
-
-type SchemaLibrary struct{ CT_SchemaLibrary }
-
-func (_a *CT_Schema) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
-	if _a.UriAttr != nil {
-		start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u006d\u0061\u003a\u0075\u0072\u0069"}, Value: _fb.Sprintf("\u0025\u0076", *_a.UriAttr)})
-	}
-	if _a.ManifestLocationAttr != nil {
-		start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u006d\u0061\u003a\u006dan\u0069\u0066\u0065\u0073\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e"}, Value: _fb.Sprintf("\u0025\u0076", *_a.ManifestLocationAttr)})
-	}
-	if _a.SchemaLocationAttr != nil {
-		start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u006d\u0061\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}, Value: _fb.Sprintf("\u0025\u0076", *_a.SchemaLocationAttr)})
-	}
-	if _a.SchemaLanguageAttr != nil {
-		start.Attr = append(start.Attr, _f.Attr{Name: _f.Name{Local: "\u006d\u0061\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}, Value: _fb.Sprintf("\u0025\u0076", *_a.SchemaLanguageAttr)})
-	}
-	e.EncodeToken(start)
-	e.EncodeToken(_f.EndElement{Name: start.Name})
-	return nil
-}
-func (_bc *CT_SchemaLibrary) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
-_bcg:
-	for {
-		_bge, _addc := d.Token()
-		if _addc != nil {
-			return _addc
-		}
-		switch _gac := _bge.(type) {
-		case _f.StartElement:
-			switch _gac.Name {
-			case _f.Name{Space: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0063\u0068\u0065\u006d\u0061"}:
-				_bdg := NewCT_Schema()
-				if _eb := d.DecodeElement(_bdg, &_gac); _eb != nil {
-					return _eb
-				}
-				_bc.Schema = append(_bc.Schema, _bdg)
-			default:
-				_fd.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u0020\u0025v", _gac.Name)
-				if _aa := d.Skip(); _aa != nil {
-					return _aa
-				}
-			}
-		case _f.EndElement:
-			break _bcg
-		case _f.CharData:
-		}
-	}
-	return nil
-}
-func NewCT_SchemaLibrary() *CT_SchemaLibrary { _ed := &CT_SchemaLibrary{}; return _ed }
-
-// ValidateWithPath validates the CT_SchemaLibrary and its children, prefixing error messages with path
-func (_cgb *CT_SchemaLibrary) ValidateWithPath(path string) error {
-	for _aae, _dg := range _cgb.Schema {
-		if _dd := _dg.ValidateWithPath(_fb.Sprintf("\u0025\u0073\u002f\u0053\u0063\u0068\u0065\u006d\u0061\u005b\u0025\u0064\u005d", path, _aae)); _dd != nil {
-			return _dd
-		}
-	}
-	return nil
-}
-
-// ValidateWithPath validates the CT_Schema and its children, prefixing error messages with path
-func (_cee *CT_Schema) ValidateWithPath(path string) error { return nil }
-func (_cd *CT_SchemaLibrary) MarshalXML(e *_f.Encoder, start _f.StartElement) error {
-	e.EncodeToken(start)
-	if _cd.Schema != nil {
-		_agb := _f.StartElement{Name: _f.Name{Local: "\u006da\u003a\u0073\u0063\u0068\u0065\u006da"}}
-		for _, _cg := range _cd.Schema {
-			e.EncodeElement(_cg, _agb)
-		}
-	}
-	e.EncodeToken(_f.EndElement{Name: start.Name})
-	return nil
-}
-func (_daf *SchemaLibrary) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
-	_daf.CT_SchemaLibrary = *NewCT_SchemaLibrary()
-_ae:
-	for {
-		_gg, _dgc := d.Token()
-		if _dgc != nil {
-			return _dgc
-		}
-		switch _ea := _gg.(type) {
-		case _f.StartElement:
-			switch _ea.Name {
-			case _f.Name{Space: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0063\u0068\u0065\u006d\u0061"}:
-				_cdf := NewCT_Schema()
-				if _bfa := d.DecodeElement(_cdf, &_ea); _bfa != nil {
-					return _bfa
-				}
-				_daf.Schema = append(_daf.Schema, _cdf)
-			default:
-				_fd.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0053\u0063\u0068\u0065m\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079 \u0025\u0076", _ea.Name)
-				if _gc := d.Skip(); _gc != nil {
-					return _gc
-				}
-			}
-		case _f.EndElement:
-			break _ae
-		case _f.CharData:
-		}
-	}
-	return nil
-}
-func (_fbe *CT_Schema) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {
-	for _, _e := range start.Attr {
-		if _e.Name.Local == "\u0075\u0072\u0069" {
-			_g, _bg := _e.Value, error(nil)
-			if _bg != nil {
-				return _bg
-			}
-			_fbe.UriAttr = &_g
-			continue
-		}
-		if _e.Name.Local == "\u006d\u0061n\u0069\u0066\u0065s\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e" {
-			_ce, _bd := _e.Value, error(nil)
-			if _bd != nil {
-				return _bd
-			}
-			_fbe.ManifestLocationAttr = &_ce
-			continue
-		}
-		if _e.Name.Local == "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u006f\u0063a\u0074\u0069\u006f\u006e" {
-			_ag, _bf := _e.Value, error(nil)
-			if _bf != nil {
-				return _bf
-			}
-			_fbe.SchemaLocationAttr = &_ag
-			continue
-		}
-		if _e.Name.Local == "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0061\u006eg\u0075\u0061\u0067\u0065" {
-			_ba, _cf := _e.Value, error(nil)
-			if _cf != nil {
-				return _cf
-			}
-			_fbe.SchemaLanguageAttr = &_ba
-			continue
-		}
-	}
-	for {
-		_add, _gf := d.Token()
-		if _gf != nil {
-			return _fb.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0053\u0063\u0068e\u006d\u0061\u003a\u0020\u0025\u0073", _gf)
-		}
-		if _ga, _da := _add.(_f.EndElement); _da && _ga.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
-
-// Validate validates the CT_Schema and its children
-func (_be *CT_Schema) Validate() error {
-	return _be.ValidateWithPath("\u0043T\u005f\u0053\u0063\u0068\u0065\u006da")
-}
-
-// Validate validates the SchemaLibrary and its children
-func (_bed *SchemaLibrary) Validate() error {
-	return _bed.ValidateWithPath("\u0053\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079")
-}
+func NewCT_SchemaLibrary() *CT_SchemaLibrary { _eb := &CT_SchemaLibrary{}; return _eb }
 
 type CT_Schema struct {
 	UriAttr              *string
@@ -201,10 +16,196 @@ type CT_Schema struct {
 	SchemaLocationAttr   *string
 	SchemaLanguageAttr   *string
 }
+
+// ValidateWithPath validates the CT_Schema and its children, prefixing error messages with path
+func (_db *CT_Schema) ValidateWithPath(path string) error { return nil }
+func NewSchemaLibrary() *SchemaLibrary {
+	_dc := &SchemaLibrary{}
+	_dc.CT_SchemaLibrary = *NewCT_SchemaLibrary()
+	return _dc
+}
+func (_ab *CT_Schema) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	if _ab.UriAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u006d\u0061\u003a\u0075\u0072\u0069"}, Value: _b.Sprintf("\u0025\u0076", *_ab.UriAttr)})
+	}
+	if _ab.ManifestLocationAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u006d\u0061\u003a\u006dan\u0069\u0066\u0065\u0073\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e"}, Value: _b.Sprintf("\u0025\u0076", *_ab.ManifestLocationAttr)})
+	}
+	if _ab.SchemaLocationAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u006d\u0061\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u006f\u0063a\u0074\u0069\u006f\u006e"}, Value: _b.Sprintf("\u0025\u0076", *_ab.SchemaLocationAttr)})
+	}
+	if _ab.SchemaLanguageAttr != nil {
+		start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u006d\u0061\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0061\u006eg\u0075\u0061\u0067\u0065"}, Value: _b.Sprintf("\u0025\u0076", *_ab.SchemaLanguageAttr)})
+	}
+	e.EncodeToken(start)
+	e.EncodeToken(_a.EndElement{Name: start.Name})
+	return nil
+}
+
+type SchemaLibrary struct{ CT_SchemaLibrary }
+
+func NewCT_Schema() *CT_Schema { _d := &CT_Schema{}; return _d }
+
+// ValidateWithPath validates the SchemaLibrary and its children, prefixing error messages with path
+func (_fad *SchemaLibrary) ValidateWithPath(path string) error {
+	if _aaf := _fad.CT_SchemaLibrary.ValidateWithPath(path); _aaf != nil {
+		return _aaf
+	}
+	return nil
+}
+
+// Validate validates the CT_Schema and its children
+func (_ac *CT_Schema) Validate() error {
+	return _ac.ValidateWithPath("\u0043T\u005f\u0053\u0063\u0068\u0065\u006da")
+}
+
+// Validate validates the CT_SchemaLibrary and its children
+func (_ge *CT_SchemaLibrary) Validate() error {
+	return _ge.ValidateWithPath("\u0043\u0054_\u0053\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079")
+}
+func (_cf *CT_Schema) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	for _, _cff := range start.Attr {
+		if _cff.Name.Local == "\u0075\u0072\u0069" {
+			_de, _af := _cff.Value, error(nil)
+			if _af != nil {
+				return _af
+			}
+			_cf.UriAttr = &_de
+			continue
+		}
+		if _cff.Name.Local == "\u006d\u0061n\u0069\u0066\u0065s\u0074\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e" {
+			_e, _dd := _cff.Value, error(nil)
+			if _dd != nil {
+				return _dd
+			}
+			_cf.ManifestLocationAttr = &_e
+			continue
+		}
+		if _cff.Name.Local == "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u006f\u0063a\u0074\u0069\u006f\u006e" {
+			_gd, _bf := _cff.Value, error(nil)
+			if _bf != nil {
+				return _bf
+			}
+			_cf.SchemaLocationAttr = &_gd
+			continue
+		}
+		if _cff.Name.Local == "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0061\u006eg\u0075\u0061\u0067\u0065" {
+			_ea, _f := _cff.Value, error(nil)
+			if _f != nil {
+				return _f
+			}
+			_cf.SchemaLanguageAttr = &_ea
+			continue
+		}
+	}
+	for {
+		_bb, _cb := d.Token()
+		if _cb != nil {
+			return _b.Errorf("p\u0061\u0072\u0073\u0069ng\u0020C\u0054\u005f\u0053\u0063\u0068e\u006d\u0061\u003a\u0020\u0025\u0073", _cb)
+		}
+		if _cg, _aa := _bb.(_a.EndElement); _aa && _cg.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_acf *SchemaLibrary) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a\u006d\u0061"}, Value: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"})
+	start.Attr = append(start.Attr, _a.Attr{Name: _a.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u006d\u0061:\u0073\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079"
+	return _acf.CT_SchemaLibrary.MarshalXML(e, start)
+}
+func (_fa *CT_SchemaLibrary) MarshalXML(e *_a.Encoder, start _a.StartElement) error {
+	e.EncodeToken(start)
+	if _fa.Schema != nil {
+		_dba := _a.StartElement{Name: _a.Name{Local: "\u006da\u003a\u0073\u0063\u0068\u0065\u006da"}}
+		for _, _bbe := range _fa.Schema {
+			e.EncodeElement(_bbe, _dba)
+		}
+	}
+	e.EncodeToken(_a.EndElement{Name: start.Name})
+	return nil
+}
+
+// Validate validates the SchemaLibrary and its children
+func (_ed *SchemaLibrary) Validate() error {
+	return _ed.ValidateWithPath("\u0053\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079")
+}
+func (_fe *SchemaLibrary) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+	_fe.CT_SchemaLibrary = *NewCT_SchemaLibrary()
+_bgf:
+	for {
+		_bbfg, _ae := d.Token()
+		if _ae != nil {
+			return _ae
+		}
+		switch _ace := _bbfg.(type) {
+		case _a.StartElement:
+			switch _ace.Name {
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0063\u0068\u0065\u006d\u0061"}:
+				_cae := NewCT_Schema()
+				if _ag := d.DecodeElement(_cae, &_ace); _ag != nil {
+					return _ag
+				}
+				_fe.Schema = append(_fe.Schema, _cae)
+			default:
+				_c.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0053\u0063\u0068\u0065m\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079 \u0025\u0076", _ace.Name)
+				if _geg := d.Skip(); _geg != nil {
+					return _geg
+				}
+			}
+		case _a.EndElement:
+			break _bgf
+		case _a.CharData:
+		}
+	}
+	return nil
+}
+
+// ValidateWithPath validates the CT_SchemaLibrary and its children, prefixing error messages with path
+func (_bbb *CT_SchemaLibrary) ValidateWithPath(path string) error {
+	for _gb, _dda := range _bbb.Schema {
+		if _dg := _dda.ValidateWithPath(_b.Sprintf("\u0025\u0073\u002f\u0053\u0063\u0068\u0065\u006d\u0061\u005b\u0025\u0064\u005d", path, _gb)); _dg != nil {
+			return _dg
+		}
+	}
+	return nil
+}
+func (_ca *CT_SchemaLibrary) UnmarshalXML(d *_a.Decoder, start _a.StartElement) error {
+_caf:
+	for {
+		_bag, _cfa := d.Token()
+		if _cfa != nil {
+			return _cfa
+		}
+		switch _bbf := _bag.(type) {
+		case _a.StartElement:
+			switch _bbf.Name {
+			case _a.Name{Space: "\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", Local: "\u0073\u0063\u0068\u0065\u006d\u0061"}:
+				_fc := NewCT_Schema()
+				if _ebb := d.DecodeElement(_fc, &_bbf); _ebb != nil {
+					return _ebb
+				}
+				_ca.Schema = append(_ca.Schema, _fc)
+			default:
+				_c.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0053\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u0020\u0025v", _bbf.Name)
+				if _eg := d.Skip(); _eg != nil {
+					return _eg
+				}
+			}
+		case _a.EndElement:
+			break _caf
+		case _a.CharData:
+		}
+	}
+	return nil
+}
+
 type CT_SchemaLibrary struct{ Schema []*CT_Schema }
 
 func init() {
-	_c.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0043T\u005f\u0053\u0063\u0068\u0065\u006da", NewCT_Schema)
-	_c.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0043\u0054_\u0053\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079", NewCT_SchemaLibrary)
-	_c.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079", NewSchemaLibrary)
+	_bg.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0043T\u005f\u0053\u0063\u0068\u0065\u006da", NewCT_Schema)
+	_bg.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0043\u0054_\u0053\u0063\u0068e\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079", NewCT_SchemaLibrary)
+	_bg.RegisterConstructor("\u0068\u0074\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u0073\u0063\u0068\u0065\u006da\u004c\u0069\u0062\u0072\u0061\u0072\u0079\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0073\u0063\u0068\u0065\u006d\u0061\u004c\u0069\u0062\u0072\u0061\u0072\u0079", NewSchemaLibrary)
 }

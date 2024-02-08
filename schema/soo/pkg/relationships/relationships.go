@@ -1,17 +1,121 @@
 package relationships
 
 import (
-	_c "encoding/xml"
-	_b "fmt"
+	_fg "encoding/xml"
+	_g "fmt"
 
-	_bd "bitbucket.org/shenghui0779/gooffice"
-	_bf "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_gc "bitbucket.org/shenghui0779/gooffice"
+	_ff "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
-type ST_TargetMode byte
+func (_cbg *ST_TargetMode) UnmarshalXML(d *_fg.Decoder, start _fg.StartElement) error {
+	_efb, _eg := d.Token()
+	if _eg != nil {
+		return _eg
+	}
+	if _bacf, _eb := _efb.(_fg.EndElement); _eb && _bacf.Name == start.Name {
+		*_cbg = 1
+		return nil
+	}
+	if _dea, _bbf := _efb.(_fg.CharData); !_bbf {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _efb)
+	} else {
+		switch string(_dea) {
+		case "":
+			*_cbg = 0
+		case "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c":
+			*_cbg = 1
+		case "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c":
+			*_cbg = 2
+		}
+	}
+	_efb, _eg = d.Token()
+	if _eg != nil {
+		return _eg
+	}
+	if _bda, _ab := _efb.(_fg.EndElement); _ab && _bda.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _efb)
+}
 
-func (_fad ST_TargetMode) String() string {
-	switch _fad {
+// Validate validates the CT_Relationships and its children
+func (_cb *CT_Relationships) Validate() error {
+	return _cb.ValidateWithPath("\u0043\u0054_\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073")
+}
+func (_ag *Relationship) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {
+	return _ag.CT_Relationship.MarshalXML(e, start)
+}
+
+// ValidateWithPath validates the CT_Relationship and its children, prefixing error messages with path
+func (_dg *CT_Relationship) ValidateWithPath(path string) error {
+	if _cace := _dg.TargetModeAttr.ValidateWithPath(path + "\u002fT\u0061r\u0067\u0065\u0074\u004d\u006f\u0064\u0065\u0041\u0074\u0074\u0072"); _cace != nil {
+		return _cace
+	}
+	return nil
+}
+
+const (
+	ST_TargetModeUnset    ST_TargetMode = 0
+	ST_TargetModeExternal ST_TargetMode = 1
+	ST_TargetModeInternal ST_TargetMode = 2
+)
+
+type Relationships struct{ CT_Relationships }
+
+func NewCT_Relationships() *CT_Relationships { _cgf := &CT_Relationships{}; return _cgf }
+func (_bac ST_TargetMode) MarshalXMLAttr(name _fg.Name) (_fg.Attr, error) {
+	_df := _fg.Attr{}
+	_df.Name = name
+	switch _bac {
+	case ST_TargetModeUnset:
+		_df.Value = ""
+	case ST_TargetModeExternal:
+		_df.Value = "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c"
+	case ST_TargetModeInternal:
+		_df.Value = "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c"
+	}
+	return _df, nil
+}
+
+// Validate validates the Relationship and its children
+func (_bef *Relationship) Validate() error {
+	return _bef.ValidateWithPath("\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070")
+}
+func (_gf *CT_Relationships) UnmarshalXML(d *_fg.Decoder, start _fg.StartElement) error {
+_bf:
+	for {
+		_baf, _bc := d.Token()
+		if _bc != nil {
+			return _bc
+		}
+		switch _ad := _baf.(type) {
+		case _fg.StartElement:
+			switch _ad.Name {
+			case _fg.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}:
+				_fc := NewRelationship()
+				if _ffg := d.DecodeElement(_fc, &_ad); _ffg != nil {
+					return _ffg
+				}
+				_gf.Relationship = append(_gf.Relationship, _fc)
+			default:
+				_ff.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u0020\u0025v", _ad.Name)
+				if _gfb := d.Skip(); _gfb != nil {
+					return _gfb
+				}
+			}
+		case _fg.EndElement:
+			break _bf
+		case _fg.CharData:
+		}
+	}
+	return nil
+}
+
+type CT_Relationships struct{ Relationship []*Relationship }
+
+func (_fda ST_TargetMode) String() string {
+	switch _fda {
 	case 0:
 		return ""
 	case 1:
@@ -21,322 +125,220 @@ func (_fad ST_TargetMode) String() string {
 	}
 	return ""
 }
-func NewCT_Relationship() *CT_Relationship { _d := &CT_Relationship{}; return _d }
-func (_fb *Relationship) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
-	_fb.CT_Relationship = *NewCT_Relationship()
-	for _, _adb := range start.Attr {
-		if _adb.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065" {
-			_fb.TargetModeAttr.UnmarshalXMLAttr(_adb)
-			continue
-		}
-		if _adb.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074" {
-			_ae, _ddc := _adb.Value, error(nil)
-			if _ddc != nil {
-				return _ddc
-			}
-			_fb.TargetAttr = _ae
-			continue
-		}
-		if _adb.Name.Local == "\u0054\u0079\u0070\u0065" {
-			_bdf, _gce := _adb.Value, error(nil)
-			if _gce != nil {
-				return _gce
-			}
-			_fb.TypeAttr = _bdf
-			continue
-		}
-		if _adb.Name.Local == "\u0049\u0064" {
-			_bc, _cac := _adb.Value, error(nil)
-			if _cac != nil {
-				return _cac
-			}
-			_fb.IdAttr = _bc
-			continue
-		}
-	}
-	for {
-		_af, _ddd := d.Token()
-		if _ddd != nil {
-			return _b.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0052\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069\u0070\u003a\u0020\u0025\u0073", _ddd)
-		}
-		if _ec, _afc := _af.(_c.EndElement); _afc && _ec.Name == start.Name {
-			break
-		}
-	}
-	return nil
-}
 
-// Validate validates the Relationship and its children
-func (_dbe *Relationship) Validate() error {
-	return _dbe.ValidateWithPath("\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070")
-}
-
-// ValidateWithPath validates the Relationship and its children, prefixing error messages with path
-func (_cec *Relationship) ValidateWithPath(path string) error {
-	if _bfc := _cec.CT_Relationship.ValidateWithPath(path); _bfc != nil {
-		return _bfc
-	}
-	return nil
-}
-func (_gf *CT_Relationship) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
-	for _, _gdb := range start.Attr {
-		if _gdb.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065" {
-			_gf.TargetModeAttr.UnmarshalXMLAttr(_gdb)
-			continue
-		}
-		if _gdb.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074" {
-			_a, _dg := _gdb.Value, error(nil)
-			if _dg != nil {
-				return _dg
-			}
-			_gf.TargetAttr = _a
-			continue
-		}
-		if _gdb.Name.Local == "\u0054\u0079\u0070\u0065" {
-			_bg, _ag := _gdb.Value, error(nil)
-			if _ag != nil {
-				return _ag
-			}
-			_gf.TypeAttr = _bg
-			continue
-		}
-		if _gdb.Name.Local == "\u0049\u0064" {
-			_cf, _gc := _gdb.Value, error(nil)
-			if _gc != nil {
-				return _gc
-			}
-			_gf.IdAttr = _cf
-			continue
-		}
-	}
-	for {
-		_gfc, _cd := d.Token()
-		if _cd != nil {
-			return _b.Errorf("p\u0061\u0072\u0073\u0069\u006e\u0067 \u0043\u0054\u005f\u0052\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068i\u0070:\u0020\u0025\u0073", _cd)
-		}
-		if _cg, _ca := _gfc.(_c.CharData); _ca {
-			_gf.Content = string(_cg)
-		}
-		if _ce, _dd := _gfc.(_c.EndElement); _dd && _ce.Name == start.Name {
-			break
-		}
-	}
-	return nil
+// Validate validates the CT_Relationship and its children
+func (_e *CT_Relationship) Validate() error {
+	return _e.ValidateWithPath("\u0043T\u005fR\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070")
 }
 
 // ValidateWithPath validates the CT_Relationships and its children, prefixing error messages with path
-func (_fa *CT_Relationships) ValidateWithPath(path string) error {
-	for _ff, _ad := range _fa.Relationship {
-		if _fgg := _ad.ValidateWithPath(_b.Sprintf("\u0025\u0073\u002f\u0052el\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u005b\u0025\u0064\u005d", path, _ff)); _fgg != nil {
-			return _fgg
+func (_dge *CT_Relationships) ValidateWithPath(path string) error {
+	for _ddb, _faa := range _dge.Relationship {
+		if _de := _faa.ValidateWithPath(_g.Sprintf("\u0025\u0073\u002f\u0052el\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u005b\u0025\u0064\u005d", path, _ddb)); _de != nil {
+			return _de
 		}
 	}
 	return nil
 }
-func (_bb *CT_Relationships) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
-	e.EncodeToken(start)
-	if _bb.Relationship != nil {
-		_ge := _c.StartElement{Name: _c.Name{Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}}
-		for _, _fg := range _bb.Relationship {
-			e.EncodeElement(_fg, _ge)
-		}
-	}
-	e.EncodeToken(_c.EndElement{Name: start.Name})
-	return nil
-}
-
-// Validate validates the CT_Relationship and its children
-func (_ac *CT_Relationship) Validate() error {
-	return _ac.ValidateWithPath("\u0043T\u005fR\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070")
-}
-func (_gdg ST_TargetMode) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
-	return e.EncodeElement(_gdg.String(), start)
-}
-func (_ffd *Relationships) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
-	_ffd.CT_Relationships = *NewCT_Relationships()
-_bdc:
-	for {
-		_cdb, _dc := d.Token()
-		if _dc != nil {
-			return _dc
-		}
-		switch _fab := _cdb.(type) {
-		case _c.StartElement:
-			switch _fab.Name {
-			case _c.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}:
-				_cag := NewRelationship()
-				if _cgg := d.DecodeElement(_cag, &_fab); _cgg != nil {
-					return _cgg
-				}
-				_ffd.Relationship = append(_ffd.Relationship, _cag)
-			default:
-				_bf.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0052\u0065\u006c\u0061t\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073 \u0025\u0076", _fab.Name)
-				if _ggb := d.Skip(); _ggb != nil {
-					return _ggb
-				}
-			}
-		case _c.EndElement:
-			break _bdc
-		case _c.CharData:
-		}
-	}
-	return nil
-}
-func NewCT_Relationships() *CT_Relationships { _cfc := &CT_Relationships{}; return _cfc }
-func (_da *Relationships) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
-	start.Attr = append(start.Attr, _c.Attr{Name: _c.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s"})
-	start.Attr = append(start.Attr, _c.Attr{Name: _c.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
-	start.Name.Local = "\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073"
-	return _da.CT_Relationships.MarshalXML(e, start)
-}
-
-// ValidateWithPath validates the CT_Relationship and its children, prefixing error messages with path
-func (_bgb *CT_Relationship) ValidateWithPath(path string) error {
-	if _edb := _bgb.TargetModeAttr.ValidateWithPath(path + "\u002fT\u0061r\u0067\u0065\u0074\u004d\u006f\u0064\u0065\u0041\u0074\u0074\u0072"); _edb != nil {
-		return _edb
-	}
-	return nil
-}
-func (_ea *CT_Relationships) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
-_eb:
-	for {
-		_gg, _ab := d.Token()
-		if _ab != nil {
-			return _ab
-		}
-		switch _fga := _gg.(type) {
-		case _c.StartElement:
-			switch _fga.Name {
-			case _c.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}:
-				_cdg := NewRelationship()
-				if _db := d.DecodeElement(_cdg, &_fga); _db != nil {
-					return _db
-				}
-				_ea.Relationship = append(_ea.Relationship, _cdg)
-			default:
-				_bf.Log.Debug("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0043\u0054\u005f\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u0020\u0025v", _fga.Name)
-				if _aa := d.Skip(); _aa != nil {
-					return _aa
-				}
-			}
-		case _c.EndElement:
-			break _eb
-		case _c.CharData:
-		}
-	}
-	return nil
-}
-func NewRelationships() *Relationships {
-	_gdbd := &Relationships{}
-	_gdbd.CT_Relationships = *NewCT_Relationships()
-	return _gdbd
-}
-func (_fc *ST_TargetMode) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
-	_ffa, _dbg := d.Token()
-	if _dbg != nil {
-		return _dbg
-	}
-	if _cea, _ga := _ffa.(_c.EndElement); _ga && _cea.Name == start.Name {
-		*_fc = 1
-		return nil
-	}
-	if _dab, _gb := _ffa.(_c.CharData); !_gb {
-		return _b.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ffa)
-	} else {
-		switch string(_dab) {
-		case "":
-			*_fc = 0
-		case "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c":
-			*_fc = 1
-		case "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c":
-			*_fc = 2
-		}
-	}
-	_ffa, _dbg = d.Token()
-	if _dbg != nil {
-		return _dbg
-	}
-	if _afg, _abe := _ffa.(_c.EndElement); _abe && _afg.Name == start.Name {
-		return nil
-	}
-	return _b.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ffa)
-}
-func (_gcc ST_TargetMode) ValidateWithPath(path string) error {
-	switch _gcc {
+func (_gcd ST_TargetMode) ValidateWithPath(path string) error {
+	switch _gcd {
 	case 0, 1, 2:
 	default:
-		return _b.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gcc))
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gcd))
 	}
 	return nil
 }
-func (_cge *ST_TargetMode) UnmarshalXMLAttr(attr _c.Attr) error {
-	switch attr.Value {
-	case "":
-		*_cge = 0
-	case "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c":
-		*_cge = 1
-	case "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c":
-		*_cge = 2
-	}
-	return nil
-}
-func (_ef *Relationship) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
-	return _ef.CT_Relationship.MarshalXML(e, start)
+func (_gfbd ST_TargetMode) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {
+	return e.EncodeElement(_gfbd.String(), start)
 }
 
-// ValidateWithPath validates the Relationships and its children, prefixing error messages with path
-func (_gff *Relationships) ValidateWithPath(path string) error {
-	if _geb := _gff.CT_Relationships.ValidateWithPath(path); _geb != nil {
-		return _geb
+// Validate validates the Relationships and its children
+func (_cea *Relationships) Validate() error {
+	return _cea.ValidateWithPath("\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073")
+}
+func NewRelationships() *Relationships {
+	_cfa := &Relationships{}
+	_cfa.CT_Relationships = *NewCT_Relationships()
+	return _cfa
+}
+
+// ValidateWithPath validates the Relationship and its children, prefixing error messages with path
+func (_bff *Relationship) ValidateWithPath(path string) error {
+	if _gddc := _bff.CT_Relationship.ValidateWithPath(path); _gddc != nil {
+		return _gddc
 	}
+	return nil
+}
+func (_d *CT_Relationship) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {
+	if _d.TargetModeAttr != ST_TargetModeUnset {
+		_fe, _b := _d.TargetModeAttr.MarshalXMLAttr(_fg.Name{Local: "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065"})
+		if _b != nil {
+			return _b
+		}
+		start.Attr = append(start.Attr, _fe)
+	}
+	start.Attr = append(start.Attr, _fg.Attr{Name: _fg.Name{Local: "\u0054\u0061\u0072\u0067\u0065\u0074"}, Value: _g.Sprintf("\u0025\u0076", _d.TargetAttr)})
+	start.Attr = append(start.Attr, _fg.Attr{Name: _fg.Name{Local: "\u0054\u0079\u0070\u0065"}, Value: _g.Sprintf("\u0025\u0076", _d.TypeAttr)})
+	start.Attr = append(start.Attr, _fg.Attr{Name: _fg.Name{Local: "\u0049\u0064"}, Value: _g.Sprintf("\u0025\u0076", _d.IdAttr)})
+	e.EncodeElement(_d.Content, start)
+	e.EncodeToken(_fg.EndElement{Name: start.Name})
+	return nil
+}
+func (_ade *Relationships) UnmarshalXML(d *_fg.Decoder, start _fg.StartElement) error {
+	_ade.CT_Relationships = *NewCT_Relationships()
+_gce:
+	for {
+		_ddgf, _fdf := d.Token()
+		if _fdf != nil {
+			return _fdf
+		}
+		switch _bbb := _ddgf.(type) {
+		case _fg.StartElement:
+			switch _bbb.Name {
+			case _fg.Name{Space: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}:
+				_cacf := NewRelationship()
+				if _ffa := d.DecodeElement(_cacf, &_bbb); _ffa != nil {
+					return _ffa
+				}
+				_ade.Relationship = append(_ade.Relationship, _cacf)
+			default:
+				_ff.Log.Debug("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0052\u0065\u006c\u0061t\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073 \u0025\u0076", _bbb.Name)
+				if _fge := d.Skip(); _fge != nil {
+					return _fge
+				}
+			}
+		case _fg.EndElement:
+			break _gce
+		case _fg.CharData:
+		}
+	}
+	return nil
+}
+func (_ec *CT_Relationships) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {
+	e.EncodeToken(start)
+	if _ec.Relationship != nil {
+		_fd := _fg.StartElement{Name: _fg.Name{Local: "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070"}}
+		for _, _ddg := range _ec.Relationship {
+			e.EncodeElement(_ddg, _fd)
+		}
+	}
+	e.EncodeToken(_fg.EndElement{Name: start.Name})
 	return nil
 }
 func NewRelationship() *Relationship {
-	_gga := &Relationship{}
-	_gga.CT_Relationship = *NewCT_Relationship()
-	return _gga
+	_ddd := &Relationship{}
+	_ddd.CT_Relationship = *NewCT_Relationship()
+	return _ddd
 }
-func (_bbf ST_TargetMode) MarshalXMLAttr(name _c.Name) (_c.Attr, error) {
-	_adbf := _c.Attr{}
-	_adbf.Name = name
-	switch _bbf {
-	case ST_TargetModeUnset:
-		_adbf.Value = ""
-	case ST_TargetModeExternal:
-		_adbf.Value = "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c"
-	case ST_TargetModeInternal:
-		_adbf.Value = "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c"
-	}
-	return _adbf, nil
+
+type Relationship struct{ CT_Relationship }
+
+func (_ea *Relationships) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {
+	start.Attr = append(start.Attr, _fg.Attr{Name: _fg.Name{Local: "\u0078\u006d\u006cn\u0073"}, Value: "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s"})
+	start.Attr = append(start.Attr, _fg.Attr{Name: _fg.Name{Local: "\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"}, Value: "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"})
+	start.Name.Local = "\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073"
+	return _ea.CT_Relationships.MarshalXML(e, start)
 }
-func (_e *CT_Relationship) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
-	if _e.TargetModeAttr != ST_TargetModeUnset {
-		_f, _gd := _e.TargetModeAttr.MarshalXMLAttr(_c.Name{Local: "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065"})
-		if _gd != nil {
-			return _gd
-		}
-		start.Attr = append(start.Attr, _f)
+func NewCT_Relationship() *CT_Relationship { _ge := &CT_Relationship{}; return _ge }
+func (_cgg *ST_TargetMode) UnmarshalXMLAttr(attr _fg.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cgg = 0
+	case "\u0045\u0078\u0074\u0065\u0072\u006e\u0061\u006c":
+		*_cgg = 1
+	case "\u0049\u006e\u0074\u0065\u0072\u006e\u0061\u006c":
+		*_cgg = 2
 	}
-	start.Attr = append(start.Attr, _c.Attr{Name: _c.Name{Local: "\u0054\u0061\u0072\u0067\u0065\u0074"}, Value: _b.Sprintf("\u0025\u0076", _e.TargetAttr)})
-	start.Attr = append(start.Attr, _c.Attr{Name: _c.Name{Local: "\u0054\u0079\u0070\u0065"}, Value: _b.Sprintf("\u0025\u0076", _e.TypeAttr)})
-	start.Attr = append(start.Attr, _c.Attr{Name: _c.Name{Local: "\u0049\u0064"}, Value: _b.Sprintf("\u0025\u0076", _e.IdAttr)})
-	e.EncodeElement(_e.Content, start)
-	e.EncodeToken(_c.EndElement{Name: start.Name})
 	return nil
 }
-func (_ebe ST_TargetMode) Validate() error { return _ebe.ValidateWithPath("") }
-
-type Relationships struct{ CT_Relationships }
-
-const (
-	ST_TargetModeUnset    ST_TargetMode = 0
-	ST_TargetModeExternal ST_TargetMode = 1
-	ST_TargetModeInternal ST_TargetMode = 2
-)
-
-// Validate validates the Relationships and its children
-func (_dgc *Relationships) Validate() error {
-	return _dgc.ValidateWithPath("\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073")
+func (_fgg ST_TargetMode) Validate() error { return _fgg.ValidateWithPath("") }
+func (_fgf *Relationship) UnmarshalXML(d *_fg.Decoder, start _fg.StartElement) error {
+	_fgf.CT_Relationship = *NewCT_Relationship()
+	for _, _ecc := range start.Attr {
+		if _ecc.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065" {
+			_fgf.TargetModeAttr.UnmarshalXMLAttr(_ecc)
+			continue
+		}
+		if _ecc.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074" {
+			_be, _geag := _ecc.Value, error(nil)
+			if _geag != nil {
+				return _geag
+			}
+			_fgf.TargetAttr = _be
+			continue
+		}
+		if _ecc.Name.Local == "\u0054\u0079\u0070\u0065" {
+			_geb, _bed := _ecc.Value, error(nil)
+			if _bed != nil {
+				return _bed
+			}
+			_fgf.TypeAttr = _geb
+			continue
+		}
+		if _ecc.Name.Local == "\u0049\u0064" {
+			_aca, _ef := _ecc.Value, error(nil)
+			if _ef != nil {
+				return _ef
+			}
+			_fgf.IdAttr = _aca
+			continue
+		}
+	}
+	for {
+		_ada, _gdg := d.Token()
+		if _gdg != nil {
+			return _g.Errorf("\u0070a\u0072\u0073\u0069\u006e\u0067\u0020\u0052\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069\u0070\u003a\u0020\u0025\u0073", _gdg)
+		}
+		if _ffb, _bd := _ada.(_fg.EndElement); _bd && _ffb.Name == start.Name {
+			break
+		}
+	}
+	return nil
+}
+func (_dd *CT_Relationship) UnmarshalXML(d *_fg.Decoder, start _fg.StartElement) error {
+	for _, _gd := range start.Attr {
+		if _gd.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074\u004d\u006f\u0064\u0065" {
+			_dd.TargetModeAttr.UnmarshalXMLAttr(_gd)
+			continue
+		}
+		if _gd.Name.Local == "\u0054\u0061\u0072\u0067\u0065\u0074" {
+			_cg, _gea := _gd.Value, error(nil)
+			if _gea != nil {
+				return _gea
+			}
+			_dd.TargetAttr = _cg
+			continue
+		}
+		if _gd.Name.Local == "\u0054\u0079\u0070\u0065" {
+			_cf, _ca := _gd.Value, error(nil)
+			if _ca != nil {
+				return _ca
+			}
+			_dd.TypeAttr = _cf
+			continue
+		}
+		if _gd.Name.Local == "\u0049\u0064" {
+			_cc, _a := _gd.Value, error(nil)
+			if _a != nil {
+				return _a
+			}
+			_dd.IdAttr = _cc
+			continue
+		}
+	}
+	for {
+		_bb, _ac := d.Token()
+		if _ac != nil {
+			return _g.Errorf("p\u0061\u0072\u0073\u0069\u006e\u0067 \u0043\u0054\u005f\u0052\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068i\u0070:\u0020\u0025\u0073", _ac)
+		}
+		if _ba, _gdd := _bb.(_fg.CharData); _gdd {
+			_dd.Content = string(_ba)
+		}
+		if _ce, _cac := _bb.(_fg.EndElement); _cac && _ce.Name == start.Name {
+			break
+		}
+	}
+	return nil
 }
 
 type CT_Relationship struct {
@@ -346,18 +348,20 @@ type CT_Relationship struct {
 	IdAttr         string
 	Content        string
 }
-type CT_Relationships struct{ Relationship []*Relationship }
 
-// Validate validates the CT_Relationships and its children
-func (_ee *CT_Relationships) Validate() error {
-	return _ee.ValidateWithPath("\u0043\u0054_\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073")
+// ValidateWithPath validates the Relationships and its children, prefixing error messages with path
+func (_da *Relationships) ValidateWithPath(path string) error {
+	if _baa := _da.CT_Relationships.ValidateWithPath(path); _baa != nil {
+		return _baa
+	}
+	return nil
 }
 
-type Relationship struct{ CT_Relationship }
+type ST_TargetMode byte
 
 func init() {
-	_bd.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0043\u0054_\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073", NewCT_Relationships)
-	_bd.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0043T\u005fR\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070", NewCT_Relationship)
-	_bd.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073", NewRelationships)
-	_bd.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070", NewRelationship)
+	_gc.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0043\u0054_\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073", NewCT_Relationships)
+	_gc.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0043T\u005fR\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070", NewCT_Relationship)
+	_gc.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0052\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073", NewRelationships)
+	_gc.RegisterConstructor("ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006b\u0061\u0067\u0065\u002f\u00320\u00306\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073h\u0069\u0070s", "\u0052\u0065\u006ca\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070", NewRelationship)
 }

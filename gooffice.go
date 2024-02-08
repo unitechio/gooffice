@@ -1,233 +1,43 @@
-package unioffice
+/*
+Package gooffice provides creation, reading, and writing of ECMA 376 Office Open
+XML documents, spreadsheets and presentations.  It is still early in
+development, but is progressing quickly.  This library takes a slightly
+different approach from others, in that it starts by trying to support all of
+the ECMA-376 standard when marshaling/unmarshaling XML documents.  From there it
+adds wrappers around the ECMA-376 derived types that provide a more convenient
+interface.
+
+The raw XML based types reside in the `schema/“ directory. These types are
+always accessible from the wrapper types via a `X() method that returns the
+raw type.  Except for the base documents (document.Document,
+spreadsheet.Workbook and presentation.Presentation), the other wrapper types are
+value types with non-pointer methods.  They exist solely to modify and return
+data from one or more XML types.
+*/
+package gooffice
 
 import (
-	_d "encoding/xml"
+	_c "encoding/xml"
 	_g "errors"
-	_bc "fmt"
-	_ab "log"
-	_c "reflect"
-	_b "strings"
-	_a "unicode"
+	_bg "fmt"
+	_f "log"
+	_d "reflect"
+	_ab "strings"
+	_b "unicode"
 
-	_bb "bitbucket.org/shenghui0779/gooffice/algo"
+	_fe "bitbucket.org/shenghui0779/gooffice/algo"
 	_fc "bitbucket.org/shenghui0779/gooffice/common/logger"
 )
 
-var _ee = map[string]interface{}{}
+const (
+	ContentTypesFilename = "\u005b\u0043\u006f\u006ete\u006e\u0074\u005f\u0054\u0079\u0070\u0065\u0073\u005d\u002e\u0078\u006d\u006c"
+	BaseRelsFilename     = "_\u0072\u0065\u006c\u0073\u002f\u002e\u0072\u0065\u006c\u0073"
+)
 
-func (_dg *XSDAny) collectNS(_cbf *nsSet) {
-	if _dg.XMLName.Space != "" {
-		_cbf.getPrefix(_dg.XMLName.Space)
-	}
-	for _, _da := range _dg.Attrs {
-		if _da.Name.Space != "" && _da.Name.Space != "\u0078\u006d\u006cn\u0073" {
-			_cbf.getPrefix(_da.Name.Space)
-		}
-	}
-	for _, _ba := range _dg.Nodes {
-		_ba.collectNS(_cbf)
-	}
-}
-func _dda(_egc []*XSDAny) []*any {
-	_bdg := []*any{}
-	for _, _dbg := range _egc {
-		_dga := &any{}
-		_dga.XMLName = _dbg.XMLName
-		_dbc := []_d.Attr{}
-		for _, _ccee := range _dbg.Attrs {
-			if _ccee.Name.Local != "\u0078\u006d\u006cn\u0073" {
-				_dbc = append(_dbc, _ccee)
-			}
-		}
-		_dga.Attrs = _dbc
-		_dga.Data = _dbg.Data
-		_dga.Nodes = _dda(_dbg.Nodes)
-		_bdg = append(_bdg, _dga)
-	}
-	return _bdg
-}
+// Uint16 returns a copy of v as a pointer.
+func Uint16(v uint16) *uint16 { _bd := v; return &_bd }
 
-// String returns a copy of v as a pointer.
-func String(v string) *string { _cce := v; return &_cce }
-
-const _aee = true
-
-// Int32 returns a copy of v as a pointer.
-func Int32(v int32) *int32 { _gb := v; return &_gb }
-
-// DisableLogging sets the Log function to a no-op so that any log messages are
-// silently discarded.
-func DisableLogging() { Log = func(string, ...interface{}) {} }
-
-type nsSet struct {
-	_ed map[string]string
-	_bd map[string]string
-	_af []string
-}
-
-func _gag(_gbg *any) {
-	for _, _ag := range _gbg.Nodes {
-		_gag(_ag)
-	}
-}
-
-// MarshalXML implements the xml.Marshaler interface.
-func (_gee *XSDAny) MarshalXML(e *_d.Encoder, start _d.StartElement) error {
-	start.Name = _gee.XMLName
-	start.Attr = _gee.Attrs
-	_bba := any{}
-	_bba.XMLName = _gee.XMLName
-	_bba.Attrs = _gee.Attrs
-	_bba.Data = _gee.Data
-	_bba.Nodes = _dda(_gee.Nodes)
-	_cea := []string{}
-	_bfc := false
-	_gca := nsSet{_ed: map[string]string{}, _bd: map[string]string{}}
-	_gee.collectNS(&_gca)
-	_gca.applyToNode(&_bba)
-	for _, _gcg := range _gca._af {
-		if _, _bcb := _dc[_gcg]; _bcb {
-			_cea = append(_cea, _gcg)
-		}
-		_aff := _gca._bd[_gcg]
-		_bba.Attrs = append(_bba.Attrs, _d.Attr{Name: _d.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a" + _gcg}, Value: _aff})
-		if _gcg == "\u006d\u0063" {
-			_bfc = true
-		}
-	}
-	for _, _aecg := range _bba.Attrs {
-		if _aecg.Name.Local == "\u006d\u0063\u003aI\u0067\u006e\u006f\u0072\u0061\u0062\u006c\u0065" {
-			_bfc = false
-			break
-		}
-	}
-	if _bfc && len(_cea) > 0 {
-		_bba.Attrs = append(_bba.Attrs, _d.Attr{Name: _d.Name{Local: "\u006d\u0063\u003aI\u0067\u006e\u006f\u0072\u0061\u0062\u006c\u0065"}, Value: _b.Join(_cea, "\u0020")})
-	}
-	return e.Encode(&_bba)
-}
-
-// AbsoluteImageFilename returns the full path to an image from the root of the
-// zip container.
-func AbsoluteImageFilename(dt DocType, index int, fileExtension string) string {
-	_abe := AbsoluteFilename(dt, ImageType, index)
-	return _abe[0:len(_abe)-3] + fileExtension
-}
-func _dbd(_afc []*any) []*XSDAny {
-	_fb := []*XSDAny{}
-	for _, _ccef := range _afc {
-		_ggge := &XSDAny{}
-		_ggge.XMLName = _ccef.XMLName
-		_ggge.Attrs = _ccef.Attrs
-		_ggge.Data = _ccef.Data
-		_ggge.Nodes = _dbd(_ccef.Nodes)
-		_fb = append(_fb, _ggge)
-	}
-	return _fb
-}
-
-// Int8 returns a copy of v as a pointer.
-func Int8(v int8) *int8 { _ef := v; return &_ef }
-
-// RelativeFilename returns a filename relative to the source file referenced
-// from a relationships file. Index is used in some cases for files which there
-// may be more than one of (e.g. worksheets/drawings/charts)
-func RelativeFilename(dt DocType, relToTyp, typ string, index int) string {
-	_db := AbsoluteFilename(dt, typ, index)
-	if relToTyp == "" {
-		return _db
-	}
-	_egd := AbsoluteFilename(dt, relToTyp, index)
-	_ff := _b.Split(_egd, "\u002f")
-	_gea := _b.Split(_db, "\u002f")
-	_ga := 0
-	for _fe := 0; _fe < len(_ff); _fe++ {
-		if _ff[_fe] == _gea[_fe] {
-			_ga++
-		}
-		if _fe+1 == len(_gea) {
-			break
-		}
-	}
-	_ff = _ff[_ga:]
-	_gea = _gea[_ga:]
-	_fd := len(_ff) - 1
-	if _fd > 0 {
-		return _bb.RepeatString("\u002e\u002e\u002f", _fd) + _b.Join(_gea, "\u002f")
-	}
-	return _b.Join(_gea, "\u002f")
-}
-
-// AddPreserveSpaceAttr adds an xml:space="preserve" attribute to a start
-// element if it is required for the string s.
-func AddPreserveSpaceAttr(se *_d.StartElement, s string) {
-	if NeedsSpacePreserve(s) {
-		se.Attr = append(se.Attr, _d.Attr{Name: _d.Name{Local: "\u0078m\u006c\u003a\u0073\u0070\u0061\u0063e"}, Value: "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"})
-	}
-}
-
-// RelativeImageFilename returns an image filename relative to the source file referenced
-// from a relationships file. It is identical to RelativeFilename but is used particularly for images
-// in order to handle different image formats.
-func RelativeImageFilename(dt DocType, relToTyp, typ string, index int, fileExtension string) string {
-	_gc := RelativeFilename(dt, relToTyp, typ, index)
-	return _gc[0:len(_gc)-3] + fileExtension
-}
-
-// UnmarshalXML implements the xml.Unmarshaler interface.
-func (_gda *XSDAny) UnmarshalXML(d *_d.Decoder, start _d.StartElement) error {
-	_bf := any{}
-	if _abg := d.DecodeElement(&_bf, &start); _abg != nil {
-		return _abg
-	}
-	_gag(&_bf)
-	_gda.XMLName = _bf.XMLName
-	_gda.Attrs = _bf.Attrs
-	_gda.Data = _bf.Data
-	_gda.Nodes = _dbd(_bf.Nodes)
-	return nil
-}
-
-// Uint32 returns a copy of v as a pointer.
-func Uint32(v uint32) *uint32 { _dbb := v; return &_dbb }
-
-// NeedsSpacePreserve returns true if the string has leading or trailing space.
-func NeedsSpacePreserve(s string) bool {
-	if len(s) == 0 {
-		return false
-	}
-	switch s[0] {
-	case '\t', '\n', '\v', '\f', '\r', ' ', 0x85, 0xA0:
-		return true
-	}
-	switch s[len(s)-1] {
-	case '\t', '\n', '\v', '\f', '\r', ' ', 0x85, 0xA0:
-		return true
-	}
-	return false
-}
-
-// CreateElement creates an element with the given namespace and name. It is
-// used to unmarshal some xsd:any elements to the appropriate concrete type.
-func CreateElement(start _d.StartElement) (Any, error) {
-	_ad, _eg := _ee[start.Name.Space+"\u002f"+start.Name.Local]
-	if !_eg {
-		_ae := &XSDAny{}
-		return _ae, nil
-	}
-	_cc := _c.ValueOf(_ad)
-	_fa := _cc.Call(nil)
-	if len(_fa) != 1 {
-		return nil, _bc.Errorf("\u0063\u006fn\u0073\u0074\u0072\u0075\u0063t\u006f\u0072\u0020\u0066\u0075n\u0063\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0020\u006f\u006e\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u002c\u0020\u0067\u006f\u0074\u0020\u0025\u0064", len(_fa))
-	}
-	_fcc, _eg := _fa[0].Interface().(Any)
-	if !_eg {
-		return nil, _g.New("\u0063o\u006e\u0073t\u0072\u0075\u0063\u0074o\u0072\u0020\u0066u\u006e\u0063\u0074\u0069\u006f\u006e\u0020\u0073\u0068ou\u006c\u0064\u0020r\u0065\u0074u\u0072\u006e\u0020\u0061\u006e\u0079 \u0027\u0041n\u0079\u0027")
-	}
-	return _fcc, nil
-}
-
-var Log = _ab.Printf
+var Log = _f.Printf
 
 // AbsoluteFilename returns the full path to a file from the root of the zip
 // container. Index is used in some cases for files which there may be more than
@@ -243,7 +53,7 @@ func AbsoluteFilename(dt DocType, typ string, index int) string {
 	case ThumbnailType, ThumbnailTypeStrict:
 		return "\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067"
 	case CustomXMLType:
-		return _bc.Sprintf("c\u0075s\u0074\u006f\u006d\u0058\u006d\u006c\u002f\u0069t\u0065\u006d\u0025\u0064.x\u006d\u006c", index)
+		return _bg.Sprintf("c\u0075s\u0074\u006f\u006d\u0058\u006d\u006c\u002f\u0069t\u0065\u006d\u0025\u0064.x\u006d\u006c", index)
 	case PresentationPropertiesType:
 		return "\u0070\u0070\u0074\u002f\u0070\u0072\u0065\u0073\u0050\u0072\u006f\u0070s\u002e\u0078\u006d\u006c"
 	case ViewPropertiesType:
@@ -280,11 +90,11 @@ func AbsoluteFilename(dt DocType, typ string, index int) string {
 	case ThemeType, ThemeTypeStrict, ThemeContentType:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("x\u006c/\u0074\u0068\u0065\u006d\u0065\u002f\u0074\u0068e\u006d\u0065\u0025\u0064.x\u006d\u006c", index)
+			return _bg.Sprintf("x\u006c/\u0074\u0068\u0065\u006d\u0065\u002f\u0074\u0068e\u006d\u0065\u0025\u0064.x\u006d\u006c", index)
 		case DocTypeDocument:
-			return _bc.Sprintf("\u0077\u006f\u0072\u0064/t\u0068\u0065\u006d\u0065\u002f\u0074\u0068\u0065\u006d\u0065\u0025\u0064\u002e\u0078m\u006c", index)
+			return _bg.Sprintf("\u0077\u006f\u0072\u0064/t\u0068\u0065\u006d\u0065\u002f\u0074\u0068\u0065\u006d\u0065\u0025\u0064\u002e\u0078m\u006c", index)
 		case DocTypePresentation:
-			return _bc.Sprintf("p\u0070\u0074\u002f\u0074he\u006de\u002f\u0074\u0068\u0065\u006de\u0025\u0064\u002e\u0078\u006d\u006c", index)
+			return _bg.Sprintf("p\u0070\u0074\u002f\u0074he\u006de\u002f\u0074\u0068\u0065\u006de\u0025\u0064\u002e\u0078\u006d\u006c", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
@@ -302,50 +112,50 @@ func AbsoluteFilename(dt DocType, typ string, index int) string {
 	case ChartType, ChartTypeStrict, ChartContentType:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("x\u006c\u002f\u0063\u0068ar\u0074s\u002f\u0063\u0068\u0061\u0072t\u0025\u0064\u002e\u0078\u006d\u006c", index)
+			return _bg.Sprintf("x\u006c\u002f\u0063\u0068ar\u0074s\u002f\u0063\u0068\u0061\u0072t\u0025\u0064\u002e\u0078\u006d\u006c", index)
 		case DocTypeDocument:
-			return _bc.Sprintf("\u0077\u006f\u0072d/\u0063\u0068\u0061\u0072\u0074\u0073\u002f\u0063\u0068\u0061\u0072\u0074\u0025\u0064\u002e\u0078\u006d\u006c", index)
+			return _bg.Sprintf("\u0077\u006f\u0072d/\u0063\u0068\u0061\u0072\u0074\u0073\u002f\u0063\u0068\u0061\u0072\u0074\u0025\u0064\u002e\u0078\u006d\u006c", index)
 		case DocTypePresentation:
-			return _bc.Sprintf("\u0070\u0070\u0074\u002fch\u0061\u0072\u0074\u0073\u002f\u0063\u0068\u0061\u0072\u0074\u0025\u0064\u002e\u0078m\u006c", index)
+			return _bg.Sprintf("\u0070\u0070\u0074\u002fch\u0061\u0072\u0074\u0073\u002f\u0063\u0068\u0061\u0072\u0074\u0025\u0064\u002e\u0078m\u006c", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case TableType, TableTypeStrict, TableContentType:
-		return _bc.Sprintf("x\u006c\u002f\u0074\u0061bl\u0065s\u002f\u0074\u0061\u0062\u006ce\u0025\u0064\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("x\u006c\u002f\u0074\u0061bl\u0065s\u002f\u0074\u0061\u0062\u006ce\u0025\u0064\u002e\u0078\u006d\u006c", index)
 	case DrawingType, DrawingTypeStrict, DrawingContentType:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("\u0078l\u002f\u0064\u0072\u0061w\u0069\u006e\u0067\u0073\u002fd\u0072a\u0077i\u006e\u0067\u0025\u0064\u002e\u0078\u006dl", index)
+			return _bg.Sprintf("\u0078l\u002f\u0064\u0072\u0061w\u0069\u006e\u0067\u0073\u002fd\u0072a\u0077i\u006e\u0067\u0025\u0064\u002e\u0078\u006dl", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case CommentsType, CommentsTypeStrict, CommentsContentType:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("\u0078\u006c\u002f\u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0025d\u002e\u0078\u006d\u006c", index)
+			return _bg.Sprintf("\u0078\u006c\u002f\u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0025d\u002e\u0078\u006d\u006c", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case VMLDrawingType, VMLDrawingTypeStrict, VMLDrawingContentType:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("\u0078\u006c\u002f\u0064r\u0061\u0077\u0069\u006e\u0067\u0073\u002f\u0076\u006d\u006cD\u0072a\u0077\u0069\u006e\u0067\u0025\u0064\u002ev\u006d\u006c", index)
+			return _bg.Sprintf("\u0078\u006c\u002f\u0064r\u0061\u0077\u0069\u006e\u0067\u0073\u002f\u0076\u006d\u006cD\u0072a\u0077\u0069\u006e\u0067\u0025\u0064\u002ev\u006d\u006c", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case ImageType, ImageTypeStrict:
 		switch dt {
 		case DocTypeDocument:
-			return _bc.Sprintf("\u0077\u006f\u0072\u0064/m\u0065\u0064\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0070n\u0067", index)
+			return _bg.Sprintf("\u0077\u006f\u0072\u0064/m\u0065\u0064\u0069\u0061\u002f\u0069\u006d\u0061\u0067\u0065\u0025\u0064\u002e\u0070n\u0067", index)
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("x\u006c/\u006d\u0065\u0064\u0069\u0061\u002f\u0069\u006da\u0067\u0065\u0025\u0064.p\u006e\u0067", index)
+			return _bg.Sprintf("x\u006c/\u006d\u0065\u0064\u0069\u0061\u002f\u0069\u006da\u0067\u0065\u0025\u0064.p\u006e\u0067", index)
 		case DocTypePresentation:
-			return _bc.Sprintf("p\u0070\u0074\u002f\u006ded\u0069a\u002f\u0069\u006d\u0061\u0067e\u0025\u0064\u002e\u0070\u006e\u0067", index)
+			return _bg.Sprintf("p\u0070\u0074\u002f\u006ded\u0069a\u002f\u0069\u006d\u0061\u0067e\u0025\u0064\u002e\u0070\u006e\u0067", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case WorksheetType, WorksheetTypeStrict, WorksheetContentType:
-		return _bc.Sprintf("\u0078l\u002f\u0077\u006f\u0072k\u0073\u0068\u0065\u0065\u0074s\u002fs\u0068e\u0065\u0074\u0025\u0064\u002e\u0078\u006dl", index)
+		return _bg.Sprintf("\u0078l\u002f\u0077\u006f\u0072k\u0073\u0068\u0065\u0065\u0074s\u002fs\u0068e\u0065\u0074\u0025\u0064\u002e\u0078\u006dl", index)
 	case SharedStringsType, SharedStringsTypeStrict, SharedStringsContentType:
 		return "x\u006c/\u0073\u0068\u0061\u0072\u0065\u0064\u0053\u0074r\u0069\u006e\u0067\u0073.x\u006d\u006c"
 	case FontTableType, FontTableTypeStrict:
@@ -361,123 +171,262 @@ func AbsoluteFilename(dt DocType, typ string, index int) string {
 	case SettingsType, SettingsTypeStrict:
 		return "\u0077\u006f\u0072\u0064\u002f\u0073\u0065\u0074\u0074\u0069\u006e\u0067s\u002e\u0078\u006d\u006c"
 	case HeaderType, HeaderTypeStrict:
-		return _bc.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0068\u0065\u0061\u0064\u0065\u0072\u0025d\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0068\u0065\u0061\u0064\u0065\u0072\u0025d\u002e\u0078\u006d\u006c", index)
 	case FooterType, FooterTypeStrict:
-		return _bc.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0066\u006f\u006f\u0074\u0065\u0072\u0025d\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0066\u006f\u006f\u0074\u0065\u0072\u0025d\u002e\u0078\u006d\u006c", index)
 	case ControlType, ControlTypeStrict:
 		switch dt {
 		case DocTypeSpreadsheet:
-			return _bc.Sprintf("\u0078l\u002f\u0061\u0063\u0074\u0069\u0076\u0065\u0058\u002f\u0061\u0063t\u0069\u0076\u0065\u0058\u0025\u0064\u002e\u0078\u006d\u006c", index)
+			return _bg.Sprintf("\u0078l\u002f\u0061\u0063\u0074\u0069\u0076\u0065\u0058\u002f\u0061\u0063t\u0069\u0076\u0065\u0058\u0025\u0064\u002e\u0078\u006d\u006c", index)
 		case DocTypeDocument:
-			return _bc.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0061\u0063\u0074\u0069\u0076\u0065X\u002f\u0061\u0063\u0074\u0069\u0076\u0065\u0058\u0025\u0064.\u0078\u006d\u006c", index)
+			return _bg.Sprintf("\u0077\u006f\u0072\u0064\u002f\u0061\u0063\u0074\u0069\u0076\u0065X\u002f\u0061\u0063\u0074\u0069\u0076\u0065\u0058\u0025\u0064.\u0078\u006d\u006c", index)
 		case DocTypePresentation:
-			return _bc.Sprintf("\u0070p\u0074\u002f\u0061\u0063t\u0069\u0076\u0065\u0058\u002fa\u0063t\u0069v\u0065\u0058\u0025\u0064\u002e\u0078\u006dl", index)
+			return _bg.Sprintf("\u0070p\u0074\u002f\u0061\u0063t\u0069\u0076\u0065\u0058\u002fa\u0063t\u0069v\u0065\u0058\u0025\u0064\u002e\u0078\u006dl", index)
 		default:
 			_fc.Log.Debug("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0074\u0079\u0070\u0065 \u0025\u0073\u0020\u0070\u0061\u0069\u0072\u0020\u0061\u006e\u0064\u0020\u0025\u0076", typ, dt)
 		}
 	case SlideType, SlideTypeStrict:
-		return _bc.Sprintf("\u0070\u0070\u0074\u002fsl\u0069\u0064\u0065\u0073\u002f\u0073\u006c\u0069\u0064\u0065\u0025\u0064\u002e\u0078m\u006c", index)
+		return _bg.Sprintf("\u0070\u0070\u0074\u002fsl\u0069\u0064\u0065\u0073\u002f\u0073\u006c\u0069\u0064\u0065\u0025\u0064\u002e\u0078m\u006c", index)
 	case SlideLayoutType:
-		return _bc.Sprintf("\u0070\u0070\u0074/s\u006c\u0069\u0064\u0065\u004c\u0061\u0079\u006f\u0075t\u0073/\u0073l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u0025\u0064\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0070\u0070\u0074/s\u006c\u0069\u0064\u0065\u004c\u0061\u0079\u006f\u0075t\u0073/\u0073l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u0025\u0064\u002e\u0078\u006d\u006c", index)
 	case SlideMasterType:
-		return _bc.Sprintf("\u0070\u0070\u0074/s\u006c\u0069\u0064\u0065\u004d\u0061\u0073\u0074\u0065r\u0073/\u0073l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0070\u0070\u0074/s\u006c\u0069\u0064\u0065\u004d\u0061\u0073\u0074\u0065r\u0073/\u0073l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", index)
 	case HandoutMasterType:
-		return _bc.Sprintf("\u0070\u0070\u0074\u002f\u0068\u0061\u006e\u0064\u006f\u0075\u0074\u004d\u0061\u0073\u0074\u0065\u0072\u0073\u002f\u0068\u0061\u006e\u0064\u006fu\u0074\u004d\u0061\u0073\u0074e\u0072\u0025d\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0070\u0070\u0074\u002f\u0068\u0061\u006e\u0064\u006f\u0075\u0074\u004d\u0061\u0073\u0074\u0065\u0072\u0073\u002f\u0068\u0061\u006e\u0064\u006fu\u0074\u004d\u0061\u0073\u0074e\u0072\u0025d\u002e\u0078\u006d\u006c", index)
 	case NotesMasterType:
-		return _bc.Sprintf("\u0070\u0070\u0074/n\u006f\u0074\u0065\u0073\u004d\u0061\u0073\u0074\u0065r\u0073/\u006eo\u0074e\u0073\u004d\u0061\u0073\u0074\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", index)
+		return _bg.Sprintf("\u0070\u0070\u0074/n\u006f\u0074\u0065\u0073\u004d\u0061\u0073\u0074\u0065r\u0073/\u006eo\u0074e\u0073\u004d\u0061\u0073\u0074\u0065\u0072\u0025\u0064\u002e\u0078\u006d\u006c", index)
 	default:
 		_fc.Log.Debug("\u0075\u006e\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073", typ)
 	}
 	return ""
 }
 
-// XSDAny  is used to marshal/unmarshal xsd:any types in the OOXML schema.
-type XSDAny struct {
-	XMLName _d.Name
-	Attrs   []_d.Attr
-	Data    []byte
-	Nodes   []*XSDAny
+// Any is the interface used for marshaling/unmarshaling xsd:any
+type Any interface {
+	MarshalXML(_e *_c.Encoder, _fd _c.StartElement) error
+	UnmarshalXML(_gg *_c.Decoder, _eg _c.StartElement) error
 }
 
-// Uint16 returns a copy of v as a pointer.
-func Uint16(v uint16) *uint16 { _gg := v; return &_gg }
+// Int32 returns a copy of v as a pointer.
+func Int32(v int32) *int32 { _df := v; return &_df }
 
-var _dc = map[string]bool{"\u0077\u0031\u0030": true, "\u0077\u0031\u0034": true, "\u0077\u0070\u0031\u0034": true, "\u0077\u0031\u0035": true, "\u0078\u0031\u0035a\u0063": true, "\u0077\u0031\u0036s\u0065": true, "\u0077\u0031\u0036\u0063\u0069\u0064": true, "\u0077\u0031\u0036": true, "\u0077\u0031\u0036\u0063\u0065\u0078": true}
+const _bga = true
 
-// Int64 returns a copy of v as a pointer.
-func Int64(v int64) *int64 { _cb := v; return &_cb }
+type nsSet struct {
+	_be  map[string]string
+	_eb  map[string]string
+	_bac []string
+}
 
-const (
-	Unknown DocType = iota
-	DocTypeSpreadsheet
-	DocTypeDocument
-	DocTypePresentation
-)
-const (
-	ContentTypesFilename = "\u005b\u0043\u006f\u006ete\u006e\u0074\u005f\u0054\u0079\u0070\u0065\u0073\u005d\u002e\u0078\u006d\u006c"
-	BaseRelsFilename     = "_\u0072\u0065\u006c\u0073\u002f\u002e\u0072\u0065\u006c\u0073"
-)
-
-func (_ffd nsSet) applyToNode(_eag *any) {
-	if _eag.XMLName.Space == "" {
-		return
-	}
-	_ffg := _ffd.getPrefix(_eag.XMLName.Space)
-	_eag.XMLName.Space = ""
-	_eag.XMLName.Local = _ffg + "\u003a" + _eag.XMLName.Local
-	_bcg := _eag.Attrs
-	_eag.Attrs = nil
-	for _, _ddf := range _bcg {
-		if _ddf.Name.Space == "\u0078\u006d\u006cn\u0073" {
-			continue
+func _cbcd(_gcb []*XSDAny) []*any {
+	_fda := []*any{}
+	for _, _dga := range _gcb {
+		_cce := &any{}
+		_cce.XMLName = _dga.XMLName
+		_beg := []_c.Attr{}
+		for _, _bfa := range _dga.Attrs {
+			if _bfa.Name.Local != "\u0078\u006d\u006cn\u0073" {
+				_beg = append(_beg, _bfa)
+			}
 		}
-		if _ddf.Name.Space != "" {
-			_eagf := _ffd.getPrefix(_ddf.Name.Space)
-			_ddf.Name.Space = ""
-			_ddf.Name.Local = _eagf + "\u003a" + _ddf.Name.Local
-		}
-		_eag.Attrs = append(_eag.Attrs, _ddf)
+		_cce.Attrs = _beg
+		_cce.Data = _dga.Data
+		_cce.Nodes = _cbcd(_dga.Nodes)
+		_fda = append(_fda, _cce)
 	}
-	for _, _eda := range _eag.Nodes {
-		_ffd.applyToNode(_eda)
+	return _fda
+}
+
+// DisableLogging sets the Log function to a no-op so that any log messages are
+// silently discarded.
+func DisableLogging() { Log = func(string, ...interface{}) {} }
+
+// AbsoluteImageFilename returns the full path to an image from the root of the
+// zip container.
+func AbsoluteImageFilename(dt DocType, index int, fileExtension string) string {
+	_cgb := AbsoluteFilename(dt, ImageType, index)
+	return _cgb[0:len(_cgb)-3] + fileExtension
+}
+
+// RelativeFilename returns a filename relative to the source file referenced
+// from a relationships file. Index is used in some cases for files which there
+// may be more than one of (e.g. worksheets/drawings/charts)
+func RelativeFilename(dt DocType, relToTyp, typ string, index int) string {
+	_cc := AbsoluteFilename(dt, typ, index)
+	if relToTyp == "" {
+		return _cc
+	}
+	_ccf := AbsoluteFilename(dt, relToTyp, index)
+	_af := _ab.Split(_ccf, "\u002f")
+	_cg := _ab.Split(_cc, "\u002f")
+	_gb := 0
+	for _cca := 0; _cca < len(_af); _cca++ {
+		if _af[_cca] == _cg[_cca] {
+			_gb++
+		}
+		if _cca+1 == len(_cg) {
+			break
+		}
+	}
+	_af = _af[_gb:]
+	_cg = _cg[_gb:]
+	_fca := len(_af) - 1
+	if _fca > 0 {
+		return _fe.RepeatString("\u002e\u002e\u002f", _fca) + _ab.Join(_cg, "\u002f")
+	}
+	return _ab.Join(_cg, "\u002f")
+}
+func _fce(_aag *any) {
+	for _, _ggc := range _aag.Nodes {
+		_fce(_ggc)
 	}
 }
 
-var _bg = func() map[string]string {
-	_eec := map[string]string{}
-	for _ggc, _dd := range _dfb {
-		_eec[_dd] = _ggc
+// CreateElement creates an element with the given namespace and name. It is
+// used to unmarshal some xsd:any elements to the appropriate concrete type.
+func CreateElement(start _c.StartElement) (Any, error) {
+	_aa, _de := _feg[start.Name.Space+"\u002f"+start.Name.Local]
+	if !_de {
+		_ae := &XSDAny{}
+		return _ae, nil
 	}
-	return _eec
-}()
+	_gf := _d.ValueOf(_aa)
+	_ad := _gf.Call(nil)
+	if len(_ad) != 1 {
+		return nil, _bg.Errorf("\u0063\u006fn\u0073\u0074\u0072\u0075\u0063t\u006f\u0072\u0020\u0066\u0075n\u0063\u0074\u0069\u006f\u006e\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0020\u006f\u006e\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u002c\u0020\u0067\u006f\u0074\u0020\u0025\u0064", len(_ad))
+	}
+	_feb, _de := _ad[0].Interface().(Any)
+	if !_de {
+		return nil, _g.New("\u0063o\u006e\u0073t\u0072\u0075\u0063\u0074o\u0072\u0020\u0066u\u006e\u0063\u0074\u0069\u006f\u006e\u0020\u0073\u0068ou\u006c\u0064\u0020r\u0065\u0074u\u0072\u006e\u0020\u0061\u006e\u0079 \u0027\u0041n\u0079\u0027")
+	}
+	return _feb, nil
+}
 
 // Bool returns a copy of v as a pointer.
-func Bool(v bool) *bool { _gge := v; return &_gge }
+func Bool(v bool) *bool { _ba := v; return &_ba }
+
+const MinGoVersion = _bga
 
 // RegisterConstructor registers a constructor function used for unmarshaling
 // xsd:any elements.
-func RegisterConstructor(ns, name string, fn interface{}) { _ee[ns+"\u002f"+name] = fn }
-
-// Any is the interface used for marshaling/unmarshaling xsd:any
-type Any interface {
-	MarshalXML(_ge *_d.Encoder, _df _d.StartElement) error
-	UnmarshalXML(_e *_d.Decoder, _cg _d.StartElement) error
-}
+func RegisterConstructor(ns, name string, fn interface{}) { _feg[ns+"\u002f"+name] = fn }
 
 // Uint8 returns a copy of v as a pointer.
-func Uint8(v uint8) *uint8 { _ce := v; return &_ce }
+func Uint8(v uint8) *uint8 { _cb := v; return &_cb }
 
-// DocType represents one of the three document types supported (docx/xlsx/pptx)
-type DocType byte
-type any struct {
-	XMLName _d.Name
-	Attrs   []_d.Attr `xml:",any,attr"`
-	Nodes   []*any    `xml:",any"`
-	Data    []byte    `xml:",chardata"`
+// NeedsSpacePreserve returns true if the string has leading or trailing space.
+func NeedsSpacePreserve(s string) bool {
+	if len(s) == 0 {
+		return false
+	}
+	switch s[0] {
+	case '\t', '\n', '\v', '\f', '\r', ' ', 0x85, 0xA0:
+		return true
+	}
+	switch s[len(s)-1] {
+	case '\t', '\n', '\v', '\f', '\r', ' ', 0x85, 0xA0:
+		return true
+	}
+	return false
+}
+
+// Int64 returns a copy of v as a pointer.
+func Int64(v int64) *int64 { _egb := v; return &_egb }
+
+// Float64 returns a copy of v as a pointer.
+func Float64(v float64) *float64 { _fcae := v; return &_fcae }
+
+var _cgc = map[string]string{"\u0061": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0064\u0063": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", "\u0064c\u0074\u0065\u0072\u006d\u0073": "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u006d\u0063": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006d\u0061\u0072\u006b\u0075\u0070\u002d\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006ci\u0074\u0079\u002f\u0032\u00300\u0036", "\u006d\u006f": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u006d\u0061\u0063\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0032\u0030\u0030\u0038\u002f\u006d\u0061\u0069\u006e", "\u0077": "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065s\u0073i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u00306\u002fm\u0061\u0069n", "\u0077\u0031\u0030": "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0077\u0031\u0034": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0031\u0035": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0032\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u006e\u0065": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0030\u0036\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0070": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072a\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0044\u0072\u0061\u0077i\u006e\u0067", "\u0077\u0070\u0031\u0034": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006fr\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0077\u0070\u0063": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002e\u0063\u006f\u006d\u002fo\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u00310\u002f\u0077o\u0072\u0064\u0070\u0072o\u0063\u0065\u0073\u0073\u0069n\u0067\u0043\u0061\u006e\u0076\u0061\u0073", "\u0077\u0070\u0067": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069c\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0047\u0072\u006f\u0075\u0070", "\u0077\u0070\u0069": "\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d/\u006f\u0066\u0066i\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072d\u0070\u0072oc\u0065\u0073\u0073i\u006e\u0067\u0049\u006e\u006b", "\u0077\u0070\u0073": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069c\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0053\u0068\u0061\u0070\u0065", "\u0078\u0073\u0069": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0077\u0077\u0077\u002e\u0077\u0033\u002e\u006f\u0072\u0067\u002f\u00320\u0030\u0031\u002f\u0058\u004d\u004c\u0053\u0063\u0068\u0065\u006d\u0061\u002d\u0069\u006e\u0073\u0074\u0061\u006e\u0063\u0065", "\u0078\u0031\u0035a\u0063": "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073h\u0065e\u0074\u006d\u006c\u002f\u0032\u0030\u0031\u0030/\u00311\u002f\u0061c", "\u0077\u0031\u0036s\u0065": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006ff\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u00315\u002f\u0077\u006f\u0072\u0064\u006dl\u002f\u0073\u0079m\u0065\u0078", "\u0077\u0031\u0036\u0063\u0069\u0064": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0036\u002f\u0077\u006f\u0072\u0064\u006d\u006c\u002f\u0063\u0069\u0064", "\u0077\u0031\u0036": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0038\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0031\u0036\u0063\u0065\u0078": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0038\u002f\u0077\u006f\u0072\u0064\u006d\u006c\u002f\u0063\u0065\u0078", "\u0078\u006d\u006c": "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"}
+
+// Uint64 returns a copy of v as a pointer.
+func Uint64(v uint64) *uint64 { _gc := v; return &_gc }
+
+// MarshalXML implements the xml.Marshaler interface.
+func (_ggcf *XSDAny) MarshalXML(e *_c.Encoder, start _c.StartElement) error {
+	start.Name = _ggcf.XMLName
+	start.Attr = _ggcf.Attrs
+	_dgeg := any{}
+	_dgeg.XMLName = _ggcf.XMLName
+	_dgeg.Attrs = _ggcf.Attrs
+	_dgeg.Data = _ggcf.Data
+	_dgeg.Nodes = _cbcd(_ggcf.Nodes)
+	_acc := []string{}
+	_cdc := false
+	_ef := nsSet{_be: map[string]string{}, _eb: map[string]string{}}
+	_ggcf.collectNS(&_ef)
+	_ef.applyToNode(&_dgeg)
+	for _, _acaa := range _ef._bac {
+		if _, _ade := _ege[_acaa]; _ade {
+			_acc = append(_acc, _acaa)
+		}
+		_febf := _ef._eb[_acaa]
+		_dgeg.Attrs = append(_dgeg.Attrs, _c.Attr{Name: _c.Name{Local: "\u0078\u006d\u006c\u006e\u0073\u003a" + _acaa}, Value: _febf})
+		if _acaa == "\u006d\u0063" {
+			_cdc = true
+		}
+	}
+	for _, _dbb := range _dgeg.Attrs {
+		if _dbb.Name.Local == "\u006d\u0063\u003aI\u0067\u006e\u006f\u0072\u0061\u0062\u006c\u0065" {
+			_cdc = false
+			break
+		}
+	}
+	if _cdc && len(_acc) > 0 {
+		_dgeg.Attrs = append(_dgeg.Attrs, _c.Attr{Name: _c.Name{Local: "\u006d\u0063\u003aI\u0067\u006e\u006f\u0072\u0061\u0062\u006c\u0065"}, Value: _ab.Join(_acc, "\u0020")})
+	}
+	return e.Encode(&_dgeg)
+}
+func (_dec *XSDAny) collectNS(_abc *nsSet) {
+	if _dec.XMLName.Space != "" {
+		_abc.getPrefix(_dec.XMLName.Space)
+	}
+	for _, _eag := range _dec.Attrs {
+		if _eag.Name.Space != "" && _eag.Name.Space != "\u0078\u006d\u006cn\u0073" {
+			_abc.getPrefix(_eag.Name.Space)
+		}
+	}
+	for _, _cba := range _dec.Nodes {
+		_cba.collectNS(_abc)
+	}
+}
+func (_ebf nsSet) applyToNode(_aca *any) {
+	if _aca.XMLName.Space == "" {
+		return
+	}
+	_bb := _ebf.getPrefix(_aca.XMLName.Space)
+	_aca.XMLName.Space = ""
+	_aca.XMLName.Local = _bb + "\u003a" + _aca.XMLName.Local
+	_bde := _aca.Attrs
+	_aca.Attrs = nil
+	for _, _dcc := range _bde {
+		if _dcc.Name.Space == "\u0078\u006d\u006cn\u0073" {
+			continue
+		}
+		if _dcc.Name.Space != "" {
+			_cga := _ebf.getPrefix(_dcc.Name.Space)
+			_dcc.Name.Space = ""
+			_dcc.Name.Local = _cga + "\u003a" + _dcc.Name.Local
+		}
+		_aca.Attrs = append(_aca.Attrs, _dcc)
+	}
+	for _, _geb := range _aca.Nodes {
+		_ebf.applyToNode(_geb)
+	}
 }
 
 // Float32 returns a copy of v as a pointer.
-func Float32(v float32) *float32 { _ccf := v; return &_ccf }
+func Float32(v float32) *float32 { _cgbc := v; return &_cgbc }
+
+// RelativeImageFilename returns an image filename relative to the source file referenced
+// from a relationships file. It is identical to RelativeFilename but is used particularly for images
+// in order to handle different image formats.
+func RelativeImageFilename(dt DocType, relToTyp, typ string, index int, fileExtension string) string {
+	_fa := RelativeFilename(dt, relToTyp, typ, index)
+	return _fa[0:len(_fa)-3] + fileExtension
+}
+
+// Uint32 returns a copy of v as a pointer.
+func Uint32(v uint32) *uint32 { _ec := v; return &_ec }
 
 const (
 	OfficeDocumentTypeStrict     = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072g\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063u\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006f\u0066\u0066\u0069\u0063e\u0044\u006f\u0063\u0075\u006de\u006e\u0074"
@@ -522,6 +471,7 @@ const (
 	HyperLinkType                = "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0068\u0079\u0070\u0065\u0072\u006c\u0069\u006e\u006b"
 	ExtendedPropertiesType       = "\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073.\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069p\u0073\u002f\u0065x\u0074\u0065\u006e\u0064\u0065d\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073"
 	CorePropertiesType           = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006ba\u0067\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065\u0074\u0061\u0064\u0061\u0074\u0061/\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073"
+	CorePropertiesAltType        = "h\u0074\u0074\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070e\u006e\u0078\u006dl\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006ff\u0066\u0069c\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u00300\u0036/\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065t\u0061\u0064\u0061\u0074\u0061\u002f\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073"
 	CustomPropertiesType         = "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u0063u\u0073\u0074\u006f\u006d\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073"
 	CustomXMLType                = "ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u0058\u006d\u006c"
 	TableStylesType              = "\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006cf\u006fr\u006d\u0061\u0074\u0073\u002e\u006fr\u0067\u002f\u006f\u0066\u0066\u0069\u0063e\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073\u002f\u0074\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006ce\u0073"
@@ -554,50 +504,117 @@ const (
 	VMLDrawingContentType        = "\u0061\u0070\u0070\u006c\u0069\u0063a\u0074\u0069\u006fn\u002f\u0076\u006ed\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006fr\u006d\u0061\u0074\u0073\u002dof\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0076\u006d\u006c\u0044\u0072\u0061\u0077\u0069\u006e\u0067"
 )
 
-var _dfb = map[string]string{"\u0061": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e", "\u0064\u0063": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f", "\u0064c\u0074\u0065\u0072\u006d\u0073": "\u0068t\u0074\u0070\u003a\u002f/\u0070\u0075\u0072\u006c\u002eo\u0072g\u002fd\u0063\u002f\u0074\u0065\u0072\u006d\u0073/", "\u006d\u0063": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006d\u0061\u0072\u006b\u0075\u0070\u002d\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006ci\u0074\u0079\u002f\u0032\u00300\u0036", "\u006d\u006f": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u006d\u0061\u0063\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0032\u0030\u0030\u0038\u002f\u006d\u0061\u0069\u006e", "\u0077": "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065s\u0073i\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u00306\u002fm\u0061\u0069n", "\u0077\u0031\u0030": "\u0075\u0072n\u003a\u0073\u0063\u0068e\u006d\u0061s\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065:\u0077\u006f\u0072\u0064", "\u0077\u0031\u0034": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0031\u0035": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0032\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u006e\u0065": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0030\u0036\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0070": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072a\u0077\u0069\u006e\u0067\u006d\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0044\u0072\u0061\u0077i\u006e\u0067", "\u0077\u0070\u0031\u0034": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006fr\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063e\u0073\u0073\u0069\u006e\u0067\u0044\u0072\u0061w\u0069\u006e\u0067", "\u0077\u0070\u0063": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002e\u0063\u006f\u006d\u002fo\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u00310\u002f\u0077o\u0072\u0064\u0070\u0072o\u0063\u0065\u0073\u0073\u0069n\u0067\u0043\u0061\u006e\u0076\u0061\u0073", "\u0077\u0070\u0067": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069c\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0047\u0072\u006f\u0075\u0070", "\u0077\u0070\u0069": "\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d/\u006f\u0066\u0066i\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072d\u0070\u0072oc\u0065\u0073\u0073i\u006e\u0067\u0049\u006e\u006b", "\u0077\u0070\u0073": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069c\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0030\u002f\u0077\u006f\u0072\u0064\u0070\u0072\u006f\u0063\u0065\u0073\u0073\u0069n\u0067\u0053\u0068\u0061\u0070\u0065", "\u0078\u0073\u0069": "\u0068\u0074\u0074\u0070\u003a/\u002f\u0077\u0077\u0077\u002e\u0077\u0033\u002e\u006f\u0072\u0067\u002f\u00320\u0030\u0031\u002f\u0058\u004d\u004c\u0053\u0063\u0068\u0065\u006d\u0061\u002d\u0069\u006e\u0073\u0074\u0061\u006e\u0063\u0065", "\u0078\u0031\u0035a\u0063": "ht\u0074\u0070:\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0073\u0070\u0072\u0065\u0061\u0064\u0073h\u0065e\u0074\u006d\u006c\u002f\u0032\u0030\u0031\u0030/\u00311\u002f\u0061c", "\u0077\u0031\u0036s\u0065": "\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006fs\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006ff\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u00315\u002f\u0077\u006f\u0072\u0064\u006dl\u002f\u0073\u0079m\u0065\u0078", "\u0077\u0031\u0036\u0063\u0069\u0064": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0036\u002f\u0077\u006f\u0072\u0064\u006d\u006c\u002f\u0063\u0069\u0064", "\u0077\u0031\u0036": "\u0068\u0074t\u0070\u003a\u002f\u002f\u0073c\u0068\u0065\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0038\u002f\u0077\u006f\u0072\u0064\u006d\u006c", "\u0077\u0031\u0036\u0063\u0065\u0078": "\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068e\u006d\u0061\u0073.\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002ec\u006f\u006d\u002f\u006f\u0066fi\u0063\u0065\u002f\u0077\u006f\u0072\u0064\u002f\u0032\u0030\u0031\u0038\u002f\u0077\u006f\u0072\u0064\u006d\u006c\u002f\u0063\u0065\u0078", "\u0078\u006d\u006c": "\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"}
+var _fab = func() map[string]string {
+	_bf := map[string]string{}
+	for _eca, _ca := range _cgc {
+		_bf[_ca] = _eca
+	}
+	return _bf
+}()
 
-func (_adc *nsSet) getPrefix(_abea string) string {
-	if _ffc, _aec := _bg[_abea]; _aec {
-		if _, _fdf := _adc._bd[_ffc]; !_fdf {
-			_adc._bd[_ffc] = _abea
-			_adc._ed[_abea] = _ffc
-			_adc._af = append(_adc._af, _ffc)
+// Stringf formats according to a format specifier and returns a pointer to the
+// resulting string.
+func Stringf(f string, args ...interface{}) *string { _ge := _bg.Sprintf(f, args...); return &_ge }
+
+// DocType represents one of the three document types supported (docx/xlsx/pptx)
+type DocType byte
+
+// AddPreserveSpaceAttr adds an xml:space="preserve" attribute to a start
+// element if it is required for the string s.
+func AddPreserveSpaceAttr(se *_c.StartElement, s string) {
+	if NeedsSpacePreserve(s) {
+		se.Attr = append(se.Attr, _c.Attr{Name: _c.Name{Local: "\u0078m\u006c\u003a\u0073\u0070\u0061\u0063e"}, Value: "\u0070\u0072\u0065\u0073\u0065\u0072\u0076\u0065"})
+	}
+}
+
+// UnmarshalXML implements the xml.Unmarshaler interface.
+func (_fdg *XSDAny) UnmarshalXML(d *_c.Decoder, start _c.StartElement) error {
+	_cd := any{}
+	if _ea := d.DecodeElement(&_cd, &start); _ea != nil {
+		return _ea
+	}
+	_fce(&_cd)
+	_fdg.XMLName = _cd.XMLName
+	_fdg.Attrs = _cd.Attrs
+	_fdg.Data = _cd.Data
+	_fdg.Nodes = _adf(_cd.Nodes)
+	return nil
+}
+
+var _ege = map[string]bool{"\u0077\u0031\u0030": true, "\u0077\u0031\u0034": true, "\u0077\u0070\u0031\u0034": true, "\u0077\u0031\u0035": true, "\u0078\u0031\u0035a\u0063": true, "\u0077\u0031\u0036s\u0065": true, "\u0077\u0031\u0036\u0063\u0069\u0064": true, "\u0077\u0031\u0036": true, "\u0077\u0031\u0036\u0063\u0065\u0078": true}
+
+func (_aad *nsSet) getPrefix(_dc string) string {
+	if _cbc, _cdd := _fab[_dc]; _cdd {
+		if _, _gd := _aad._eb[_cbc]; !_gd {
+			_aad._eb[_cbc] = _dc
+			_aad._be[_dc] = _cbc
+			_aad._bac = append(_aad._bac, _cbc)
 		}
-		return _ffc
+		return _cbc
 	}
-	_abea = _b.TrimFunc(_abea, func(_ged rune) bool { return !_a.IsLetter(_ged) })
-	if _ggg, _fg := _adc._ed[_abea]; _fg {
-		return _ggg
+	_dc = _ab.TrimFunc(_dc, func(_dfd rune) bool { return !_b.IsLetter(_dfd) })
+	if _aeg, _cf := _aad._be[_dc]; _cf {
+		return _aeg
 	}
-	_cgf := _b.Split(_abea, "\u002f")
-	_cgf = _b.Split(_cgf[len(_cgf)-1], "\u003a")
-	_edg := _cgf[len(_cgf)-1]
-	_ac := 0
-	_cf := []byte{}
+	_fg := _ab.Split(_dc, "\u002f")
+	_fg = _ab.Split(_fg[len(_fg)-1], "\u003a")
+	_dg := _fg[len(_fg)-1]
+	_fea := 0
+	_gbc := []byte{}
 	for {
-		if _ac < len(_edg) {
-			_cf = append(_cf, _edg[_ac])
+		if _fea < len(_dg) {
+			_gbc = append(_gbc, _dg[_fea])
 		} else {
-			_cf = append(_cf, '_')
+			_gbc = append(_gbc, '_')
 		}
-		_ac++
-		if _, _gcb := _adc._bd[string(_cf)]; !_gcb {
-			_adc._bd[string(_cf)] = _abea
-			_adc._ed[_abea] = string(_cf)
-			_adc._af = append(_adc._af, string(_cf))
-			return string(_cf)
+		_fea++
+		if _, _dge := _aad._eb[string(_gbc)]; !_dge {
+			_aad._eb[string(_gbc)] = _dc
+			_aad._be[_dc] = string(_gbc)
+			_aad._bac = append(_aad._bac, string(_gbc))
+			return string(_gbc)
 		}
 	}
 }
 
-// Uint64 returns a copy of v as a pointer.
-func Uint64(v uint64) *uint64 { _gcd := v; return &_gcd }
+var _feg = map[string]interface{}{}
 
-// Stringf formats according to a format specifier and returns a pointer to the
-// resulting string.
-func Stringf(f string, args ...interface{}) *string { _cec := _bc.Sprintf(f, args...); return &_cec }
+const (
+	Unknown DocType = iota
+	DocTypeSpreadsheet
+	DocTypeDocument
+	DocTypePresentation
+)
 
-const MinGoVersion = _aee
+type any struct {
+	XMLName _c.Name
+	Attrs   []_c.Attr `xml:",any,attr"`
+	Nodes   []*any    `xml:",any"`
+	Data    []byte    `xml:",chardata"`
+}
 
-// Float64 returns a copy of v as a pointer.
-func Float64(v float64) *float64 { _ea := v; return &_ea }
+// String returns a copy of v as a pointer.
+func String(v string) *string { _db := v; return &_db }
+
+// XSDAny  is used to marshal/unmarshal xsd:any types in the OOXML schema.
+type XSDAny struct {
+	XMLName _c.Name
+	Attrs   []_c.Attr
+	Data    []byte
+	Nodes   []*XSDAny
+}
+
+// Int8 returns a copy of v as a pointer.
+func Int8(v int8) *int8 { _ac := v; return &_ac }
+func _adf(_ebfe []*any) []*XSDAny {
+	_dbd := []*XSDAny{}
+	for _, _dba := range _ebfe {
+		_ce := &XSDAny{}
+		_ce.XMLName = _dba.XMLName
+		_ce.Attrs = _dba.Attrs
+		_ce.Data = _dba.Data
+		_ce.Nodes = _adf(_dba.Nodes)
+		_dbd = append(_dbd, _ce)
+	}
+	return _dbd
+}

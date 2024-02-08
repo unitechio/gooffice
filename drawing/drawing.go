@@ -1,299 +1,28 @@
 package drawing
 
 import (
-	_d "bitbucket.org/shenghui0779/gooffice"
-	_e "bitbucket.org/shenghui0779/gooffice/color"
-	_fb "bitbucket.org/shenghui0779/gooffice/measurement"
-	_g "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_g "bitbucket.org/shenghui0779/gooffice"
+	_f "bitbucket.org/shenghui0779/gooffice/color"
+	_b "bitbucket.org/shenghui0779/gooffice/measurement"
+	_d "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
 )
 
-func (_bfg ShapeProperties) clearFill() {
-	_bfg._cfc.NoFill = nil
-	_bfg._cfc.BlipFill = nil
-	_bfg._cfc.GradFill = nil
-	_bfg._cfc.GrpFill = nil
-	_bfg._cfc.SolidFill = nil
-	_bfg._cfc.PattFill = nil
-}
-
-// SetLevel sets the level of indentation of a paragraph.
-func (_gd ParagraphProperties) SetLevel(idx int32) { _gd._ff.LvlAttr = _d.Int32(idx) }
+// X returns the inner wrapped XML type.
+func (_ca Run) X() *_d.EG_TextRun { return _ca._gc }
 
 // SetAlign controls the paragraph alignment
-func (_cfd ParagraphProperties) SetAlign(a _g.ST_TextAlignType) { _cfd._ff.AlgnAttr = a }
-
-// Run is a run within a paragraph.
-type Run struct{ _ga *_g.EG_TextRun }
-
-// X returns the inner wrapped XML type.
-func (_c LineProperties) X() *_g.CT_LineProperties { return _c._b }
-
-// GetPosition gets the position of the shape in EMU.
-func (_fce ShapeProperties) GetPosition() (int64, int64) {
-	_fce.ensureXfrm()
-	if _fce._cfc.Xfrm.Off == nil {
-		_fce._cfc.Xfrm.Off = _g.NewCT_Point2D()
-	}
-	return *_fce._cfc.Xfrm.Off.XAttr.ST_CoordinateUnqualified, *_fce._cfc.Xfrm.Off.YAttr.ST_CoordinateUnqualified
-}
-
-// SetGeometry sets the shape type of the shape
-func (_cec ShapeProperties) SetGeometry(g _g.ST_ShapeType) {
-	if _cec._cfc.PrstGeom == nil {
-		_cec._cfc.PrstGeom = _g.NewCT_PresetGeometry2D()
-	}
-	_cec._cfc.PrstGeom.PrstAttr = g
-}
-func (_ae ShapeProperties) ensureXfrm() {
-	if _ae._cfc.Xfrm == nil {
-		_ae._cfc.Xfrm = _g.NewCT_Transform2D()
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_cf ParagraphProperties) X() *_g.CT_TextParagraphProperties { return _cf._ff }
-
-// SetText sets the run's text contents.
-func (_fc Run) SetText(s string) {
-	_fc._ga.Br = nil
-	_fc._ga.Fld = nil
-	if _fc._ga.R == nil {
-		_fc._ga.R = _g.NewCT_RegularTextRun()
-	}
-	_fc._ga.R.T = s
-}
-
-// X returns the inner wrapped XML type.
-func (_aa Paragraph) X() *_g.CT_TextParagraph { return _aa._fe }
-
-// SetFlipVertical controls if the shape is flipped vertically.
-func (_bg ShapeProperties) SetFlipVertical(b bool) {
-	_bg.ensureXfrm()
-	if !b {
-		_bg._cfc.Xfrm.FlipVAttr = nil
-	} else {
-		_bg._cfc.Xfrm.FlipVAttr = _d.Bool(true)
-	}
-}
-func (_fg LineProperties) SetSolidFill(c _e.Color) {
-	_fg.clearFill()
-	_fg._b.SolidFill = _g.NewCT_SolidColorFillProperties()
-	_fg._b.SolidFill.SrgbClr = _g.NewCT_SRgbColor()
-	_fg._b.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
-}
-
-// SetNumbered controls if bullets are numbered or not.
-func (_dc ParagraphProperties) SetNumbered(scheme _g.ST_TextAutonumberScheme) {
-	if scheme == _g.ST_TextAutonumberSchemeUnset {
-		_dc._ff.BuAutoNum = nil
-	} else {
-		_dc._ff.BuAutoNum = _g.NewCT_TextAutonumberBullet()
-		_dc._ff.BuAutoNum.TypeAttr = scheme
-	}
-}
-
-// X returns the inner wrapped XML type.
-func (_dec ShapeProperties) X() *_g.CT_ShapeProperties { return _dec._cfc }
-
-// SetBold controls the bolding of a run.
-func (_ecd RunProperties) SetBold(b bool) { _ecd._fff.BAttr = _d.Bool(b) }
-
-// MakeRunProperties constructs a new RunProperties wrapper.
-func MakeRunProperties(x *_g.CT_TextCharacterProperties) RunProperties { return RunProperties{x} }
-func (_ce ShapeProperties) LineProperties() LineProperties {
-	if _ce._cfc.Ln == nil {
-		_ce._cfc.Ln = _g.NewCT_LineProperties()
-	}
-	return LineProperties{_ce._cfc.Ln}
-}
-
-// MakeParagraphProperties constructs a new ParagraphProperties wrapper.
-func MakeParagraphProperties(x *_g.CT_TextParagraphProperties) ParagraphProperties {
-	return ParagraphProperties{x}
-}
-
-// RunProperties controls the run properties.
-type RunProperties struct {
-	_fff *_g.CT_TextCharacterProperties
-}
-
-// SetSize sets the font size of the run text
-func (_aag RunProperties) SetSize(sz _fb.Distance) {
-	_aag._fff.SzAttr = _d.Int32(int32(sz / _fb.HundredthPoint))
-}
-
-// SetFlipHorizontal controls if the shape is flipped horizontally.
-func (_db ShapeProperties) SetFlipHorizontal(b bool) {
-	_db.ensureXfrm()
-	if !b {
-		_db._cfc.Xfrm.FlipHAttr = nil
-	} else {
-		_db._cfc.Xfrm.FlipHAttr = _d.Bool(true)
-	}
-}
-
-// SetSize sets the width and height of the shape.
-func (_fac ShapeProperties) SetSize(w, h _fb.Distance) { _fac.SetWidth(w); _fac.SetHeight(h) }
-
-// SetFont controls the font of a run.
-func (_fa RunProperties) SetFont(s string) {
-	_fa._fff.Latin = _g.NewCT_TextFont()
-	_fa._fff.Latin.TypefaceAttr = s
-}
-
-// SetBulletChar sets the bullet character for the paragraph.
-func (_ab ParagraphProperties) SetBulletChar(c string) {
-	if c == "" {
-		_ab._ff.BuChar = nil
-	} else {
-		_ab._ff.BuChar = _g.NewCT_TextCharBullet()
-		_ab._ff.BuChar.CharAttr = c
-	}
-}
-
-// SetJoin sets the line join style.
-func (_bf LineProperties) SetJoin(e LineJoin) {
-	_bf._b.Round = nil
-	_bf._b.Miter = nil
-	_bf._b.Bevel = nil
-	switch e {
-	case LineJoinRound:
-		_bf._b.Round = _g.NewCT_LineJoinRound()
-	case LineJoinBevel:
-		_bf._b.Bevel = _g.NewCT_LineJoinBevel()
-	case LineJoinMiter:
-		_bf._b.Miter = _g.NewCT_LineJoinMiterProperties()
-	}
-}
-
-// SetPosition sets the position of the shape.
-func (_bc ShapeProperties) SetPosition(x, y _fb.Distance) {
-	_bc.ensureXfrm()
-	if _bc._cfc.Xfrm.Off == nil {
-		_bc._cfc.Xfrm.Off = _g.NewCT_Point2D()
-	}
-	_bc._cfc.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _d.Int64(int64(x / _fb.EMU))
-	_bc._cfc.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _d.Int64(int64(y / _fb.EMU))
-}
-
-// X returns the inner wrapped XML type.
-func (_ag Run) X() *_g.EG_TextRun { return _ag._ga }
-
-// SetWidth sets the width of the shape.
-func (_ge ShapeProperties) SetWidth(w _fb.Distance) {
-	_ge.ensureXfrm()
-	if _ge._cfc.Xfrm.Ext == nil {
-		_ge._cfc.Xfrm.Ext = _g.NewCT_PositiveSize2D()
-	}
-	_ge._cfc.Xfrm.Ext.CxAttr = int64(w / _fb.EMU)
-}
-
-// ParagraphProperties allows controlling paragraph properties.
-type ParagraphProperties struct {
-	_ff *_g.CT_TextParagraphProperties
-}
-
-// SetHeight sets the height of the shape.
-func (_bde ShapeProperties) SetHeight(h _fb.Distance) {
-	_bde.ensureXfrm()
-	if _bde._cfc.Xfrm.Ext == nil {
-		_bde._cfc.Xfrm.Ext = _g.NewCT_PositiveSize2D()
-	}
-	_bde._cfc.Xfrm.Ext.CyAttr = int64(h / _fb.EMU)
-}
-func (_a LineProperties) clearFill() {
-	_a._b.NoFill = nil
-	_a._b.GradFill = nil
-	_a._b.SolidFill = nil
-	_a._b.PattFill = nil
-}
-
-type ShapeProperties struct{ _cfc *_g.CT_ShapeProperties }
-
-// AddRun adds a new run to a paragraph.
-func (_bd Paragraph) AddRun() Run {
-	_ec := MakeRun(_g.NewEG_TextRun())
-	_bd._fe.EG_TextRun = append(_bd._fe.EG_TextRun, _ec.X())
-	return _ec
-}
-
-// MakeParagraph constructs a new paragraph wrapper.
-func MakeParagraph(x *_g.CT_TextParagraph) Paragraph { return Paragraph{x} }
-
-// SetWidth sets the line width, MS products treat zero as the minimum width
-// that can be displayed.
-func (_de LineProperties) SetWidth(w _fb.Distance) { _de._b.WAttr = _d.Int32(int32(w / _fb.EMU)) }
-
-// AddBreak adds a new line break to a paragraph.
-func (_df Paragraph) AddBreak() {
-	_gf := _g.NewEG_TextRun()
-	_gf.Br = _g.NewCT_TextLineBreak()
-	_df._fe.EG_TextRun = append(_df._fe.EG_TextRun, _gf)
-}
-func (_ca LineProperties) SetNoFill() { _ca.clearFill(); _ca._b.NoFill = _g.NewCT_NoFillProperties() }
-
-type LineProperties struct{ _b *_g.CT_LineProperties }
-
-// Paragraph is a paragraph within a document.
-type Paragraph struct{ _fe *_g.CT_TextParagraph }
-
-func (_fea ShapeProperties) SetSolidFill(c _e.Color) {
-	_fea.clearFill()
-	_fea._cfc.SolidFill = _g.NewCT_SolidColorFillProperties()
-	_fea._cfc.SolidFill.SrgbClr = _g.NewCT_SRgbColor()
-	_fea._cfc.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
-}
-func MakeShapeProperties(x *_g.CT_ShapeProperties) ShapeProperties { return ShapeProperties{x} }
-func (_bb ShapeProperties) SetNoFill() {
-	_bb.clearFill()
-	_bb._cfc.NoFill = _g.NewCT_NoFillProperties()
-}
-
-// MakeRun constructs a new Run wrapper.
-func MakeRun(x *_g.EG_TextRun) Run { return Run{x} }
+func (_gfb ParagraphProperties) SetAlign(a _d.ST_TextAlignType) { _gfb._gd.AlgnAttr = a }
 
 // SetSolidFill controls the text color of a run.
-func (_gg RunProperties) SetSolidFill(c _e.Color) {
-	_gg._fff.NoFill = nil
-	_gg._fff.BlipFill = nil
-	_gg._fff.GradFill = nil
-	_gg._fff.GrpFill = nil
-	_gg._fff.PattFill = nil
-	_gg._fff.SolidFill = _g.NewCT_SolidColorFillProperties()
-	_gg._fff.SolidFill.SrgbClr = _g.NewCT_SRgbColor()
-	_gg._fff.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
-}
-
-// LineJoin is the type of line join
-type LineJoin byte
-
-// Properties returns the paragraph properties.
-func (_gc Paragraph) Properties() ParagraphProperties {
-	if _gc._fe.PPr == nil {
-		_gc._fe.PPr = _g.NewCT_TextParagraphProperties()
-	}
-	return MakeParagraphProperties(_gc._fe.PPr)
-}
-
-// SetBulletFont controls the font for the bullet character.
-func (_ba ParagraphProperties) SetBulletFont(f string) {
-	if f == "" {
-		_ba._ff.BuFont = nil
-	} else {
-		_ba._ff.BuFont = _g.NewCT_TextFont()
-		_ba._ff.BuFont.TypefaceAttr = f
-	}
-}
-
-// Properties returns the run's properties.
-func (_cb Run) Properties() RunProperties {
-	if _cb._ga.R == nil {
-		_cb._ga.R = _g.NewCT_RegularTextRun()
-	}
-	if _cb._ga.R.RPr == nil {
-		_cb._ga.R.RPr = _g.NewCT_TextCharacterProperties()
-	}
-	return RunProperties{_cb._ga.R.RPr}
+func (_ba RunProperties) SetSolidFill(c _f.Color) {
+	_ba._adc.NoFill = nil
+	_ba._adc.BlipFill = nil
+	_ba._adc.GradFill = nil
+	_ba._adc.GrpFill = nil
+	_ba._adc.PattFill = nil
+	_ba._adc.SolidFill = _d.NewCT_SolidColorFillProperties()
+	_ba._adc.SolidFill.SrgbClr = _d.NewCT_SRgbColor()
+	_ba._adc.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
 }
 
 const (
@@ -301,3 +30,275 @@ const (
 	LineJoinBevel
 	LineJoinMiter
 )
+
+// Properties returns the paragraph properties.
+func (_a Paragraph) Properties() ParagraphProperties {
+	if _a._fc.PPr == nil {
+		_a._fc.PPr = _d.NewCT_TextParagraphProperties()
+	}
+	return MakeParagraphProperties(_a._fc.PPr)
+}
+func (_c LineProperties) clearFill() {
+	_c._dd.NoFill = nil
+	_c._dd.GradFill = nil
+	_c._dd.SolidFill = nil
+	_c._dd.PattFill = nil
+}
+func (_cgb ShapeProperties) clearFill() {
+	_cgb._de.NoFill = nil
+	_cgb._de.BlipFill = nil
+	_cgb._de.GradFill = nil
+	_cgb._de.GrpFill = nil
+	_cgb._de.SolidFill = nil
+	_cgb._de.PattFill = nil
+}
+
+// Paragraph is a paragraph within a document.
+type Paragraph struct{ _fc *_d.CT_TextParagraph }
+
+// SetWidth sets the width of the shape.
+func (_dfd ShapeProperties) SetWidth(w _b.Distance) {
+	_dfd.ensureXfrm()
+	if _dfd._de.Xfrm.Ext == nil {
+		_dfd._de.Xfrm.Ext = _d.NewCT_PositiveSize2D()
+	}
+	_dfd._de.Xfrm.Ext.CxAttr = int64(w / _b.EMU)
+}
+
+// MakeParagraphProperties constructs a new ParagraphProperties wrapper.
+func MakeParagraphProperties(x *_d.CT_TextParagraphProperties) ParagraphProperties {
+	return ParagraphProperties{x}
+}
+
+// X returns the inner wrapped XML type.
+func (_dc LineProperties) X() *_d.CT_LineProperties { return _dc._dd }
+
+// SetFlipHorizontal controls if the shape is flipped horizontally.
+func (_fcc ShapeProperties) SetFlipHorizontal(b bool) {
+	_fcc.ensureXfrm()
+	if !b {
+		_fcc._de.Xfrm.FlipHAttr = nil
+	} else {
+		_fcc._de.Xfrm.FlipHAttr = _g.Bool(true)
+	}
+}
+
+// SetWidth sets the line width, MS products treat zero as the minimum width
+// that can be displayed.
+func (_dg LineProperties) SetWidth(w _b.Distance) { _dg._dd.WAttr = _g.Int32(int32(w / _b.EMU)) }
+
+// SetBulletChar sets the bullet character for the paragraph.
+func (_ff ParagraphProperties) SetBulletChar(c string) {
+	if c == "" {
+		_ff._gd.BuChar = nil
+	} else {
+		_ff._gd.BuChar = _d.NewCT_TextCharBullet()
+		_ff._gd.BuChar.CharAttr = c
+	}
+}
+
+// ParagraphProperties allows controlling paragraph properties.
+type ParagraphProperties struct {
+	_gd *_d.CT_TextParagraphProperties
+}
+
+// SetText sets the run's text contents.
+func (_fd Run) SetText(s string) {
+	_fd._gc.Br = nil
+	_fd._gc.Fld = nil
+	if _fd._gc.R == nil {
+		_fd._gc.R = _d.NewCT_RegularTextRun()
+	}
+	_fd._gc.R.T = s
+}
+
+// SetFlipVertical controls if the shape is flipped vertically.
+func (_bf ShapeProperties) SetFlipVertical(b bool) {
+	_bf.ensureXfrm()
+	if !b {
+		_bf._de.Xfrm.FlipVAttr = nil
+	} else {
+		_bf._de.Xfrm.FlipVAttr = _g.Bool(true)
+	}
+}
+
+// MakeParagraph constructs a new paragraph wrapper.
+func MakeParagraph(x *_d.CT_TextParagraph) Paragraph { return Paragraph{x} }
+
+// SetSize sets the width and height of the shape.
+func (_dfb ShapeProperties) SetSize(w, h _b.Distance) { _dfb.SetWidth(w); _dfb.SetHeight(h) }
+func (_dcd LineProperties) SetNoFill() {
+	_dcd.clearFill()
+	_dcd._dd.NoFill = _d.NewCT_NoFillProperties()
+}
+
+// SetLevel sets the level of indentation of a paragraph.
+func (_ab ParagraphProperties) SetLevel(idx int32) { _ab._gd.LvlAttr = _g.Int32(idx) }
+
+// SetJoin sets the line join style.
+func (_df LineProperties) SetJoin(e LineJoin) {
+	_df._dd.Round = nil
+	_df._dd.Miter = nil
+	_df._dd.Bevel = nil
+	switch e {
+	case LineJoinRound:
+		_df._dd.Round = _d.NewCT_LineJoinRound()
+	case LineJoinBevel:
+		_df._dd.Bevel = _d.NewCT_LineJoinBevel()
+	case LineJoinMiter:
+		_df._dd.Miter = _d.NewCT_LineJoinMiterProperties()
+	}
+}
+
+// X returns the inner wrapped XML type.
+func (_dbe ParagraphProperties) X() *_d.CT_TextParagraphProperties { return _dbe._gd }
+
+// X returns the inner wrapped XML type.
+func (_db Paragraph) X() *_d.CT_TextParagraph { return _db._fc }
+
+// X returns the inner wrapped XML type.
+func (_bd ShapeProperties) X() *_d.CT_ShapeProperties { return _bd._de }
+func (_ce ShapeProperties) ensureXfrm() {
+	if _ce._de.Xfrm == nil {
+		_ce._de.Xfrm = _d.NewCT_Transform2D()
+	}
+}
+
+// SetBold controls the bolding of a run.
+func (_ffe RunProperties) SetBold(b bool) { _ffe._adc.BAttr = _g.Bool(b) }
+
+// SetSize sets the font size of the run text
+func (_ae RunProperties) SetSize(sz _b.Distance) {
+	_ae._adc.SzAttr = _g.Int32(int32(sz / _b.HundredthPoint))
+}
+func MakeShapeProperties(x *_d.CT_ShapeProperties) ShapeProperties { return ShapeProperties{x} }
+
+// SetBulletFont controls the font for the bullet character.
+func (_ad ParagraphProperties) SetBulletFont(f string) {
+	if f == "" {
+		_ad._gd.BuFont = nil
+	} else {
+		_ad._gd.BuFont = _d.NewCT_TextFont()
+		_ad._gd.BuFont.TypefaceAttr = f
+	}
+}
+
+// SetGeometry sets the shape type of the shape
+func (_ffa ShapeProperties) SetGeometry(g _d.ST_ShapeType) {
+	if _ffa._de.PrstGeom == nil {
+		_ffa._de.PrstGeom = _d.NewCT_PresetGeometry2D()
+	}
+	_ffa._de.PrstGeom.PrstAttr = g
+}
+
+// Properties returns the run's properties.
+func (_gg Run) Properties() RunProperties {
+	if _gg._gc.R == nil {
+		_gg._gc.R = _d.NewCT_RegularTextRun()
+	}
+	if _gg._gc.R.RPr == nil {
+		_gg._gc.R.RPr = _d.NewCT_TextCharacterProperties()
+	}
+	return RunProperties{_gg._gc.R.RPr}
+}
+
+// SetFont controls the font of a run.
+func (_eea RunProperties) SetFont(s string) {
+	_eea._adc.Latin = _d.NewCT_TextFont()
+	_eea._adc.Latin.TypefaceAttr = s
+}
+
+// SetPosition sets the position of the shape.
+func (_gcb ShapeProperties) SetPosition(x, y _b.Distance) {
+	_gcb.ensureXfrm()
+	if _gcb._de.Xfrm.Off == nil {
+		_gcb._de.Xfrm.Off = _d.NewCT_Point2D()
+	}
+	_gcb._de.Xfrm.Off.XAttr.ST_CoordinateUnqualified = _g.Int64(int64(x / _b.EMU))
+	_gcb._de.Xfrm.Off.YAttr.ST_CoordinateUnqualified = _g.Int64(int64(y / _b.EMU))
+}
+
+// MakeRun constructs a new Run wrapper.
+func MakeRun(x *_d.EG_TextRun) Run { return Run{x} }
+
+// Run is a run within a paragraph.
+type Run struct{ _gc *_d.EG_TextRun }
+type ShapeProperties struct{ _de *_d.CT_ShapeProperties }
+
+// SetHeight sets the height of the shape.
+func (_dgc ShapeProperties) SetHeight(h _b.Distance) {
+	_dgc.ensureXfrm()
+	if _dgc._de.Xfrm.Ext == nil {
+		_dgc._de.Xfrm.Ext = _d.NewCT_PositiveSize2D()
+	}
+	_dgc._de.Xfrm.Ext.CyAttr = int64(h / _b.EMU)
+}
+
+// RunProperties controls the run properties.
+type RunProperties struct {
+	_adc *_d.CT_TextCharacterProperties
+}
+
+// AddRun adds a new run to a paragraph.
+func (_cd Paragraph) AddRun() Run {
+	_eb := MakeRun(_d.NewEG_TextRun())
+	_cd._fc.EG_TextRun = append(_cd._fc.EG_TextRun, _eb.X())
+	return _eb
+}
+
+// SetNumbered controls if bullets are numbered or not.
+func (_be ParagraphProperties) SetNumbered(scheme _d.ST_TextAutonumberScheme) {
+	if scheme == _d.ST_TextAutonumberSchemeUnset {
+		_be._gd.BuAutoNum = nil
+	} else {
+		_be._gd.BuAutoNum = _d.NewCT_TextAutonumberBullet()
+		_be._gd.BuAutoNum.TypeAttr = scheme
+	}
+}
+func (_cg LineProperties) SetSolidFill(c _f.Color) {
+	_cg.clearFill()
+	_cg._dd.SolidFill = _d.NewCT_SolidColorFillProperties()
+	_cg._dd.SolidFill.SrgbClr = _d.NewCT_SRgbColor()
+	_cg._dd.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
+}
+
+type LineProperties struct{ _dd *_d.CT_LineProperties }
+
+// MakeRunProperties constructs a new RunProperties wrapper.
+func MakeRunProperties(x *_d.CT_TextCharacterProperties) RunProperties { return RunProperties{x} }
+
+// GetPosition gets the position of the shape in EMU.
+func (_ec ShapeProperties) GetPosition() (int64, int64) {
+	_ec.ensureXfrm()
+	if _ec._de.Xfrm.Off == nil {
+		_ec._de.Xfrm.Off = _d.NewCT_Point2D()
+	}
+	return *_ec._de.Xfrm.Off.XAttr.ST_CoordinateUnqualified, *_ec._de.Xfrm.Off.YAttr.ST_CoordinateUnqualified
+}
+
+// LineJoin is the type of line join
+type LineJoin byte
+
+func (_ga ShapeProperties) LineProperties() LineProperties {
+	if _ga._de.Ln == nil {
+		_ga._de.Ln = _d.NewCT_LineProperties()
+	}
+	return LineProperties{_ga._de.Ln}
+}
+func (_fcf ShapeProperties) SetNoFill() {
+	_fcf.clearFill()
+	_fcf._de.NoFill = _d.NewCT_NoFillProperties()
+}
+func (_cdf ShapeProperties) SetSolidFill(c _f.Color) {
+	_cdf.clearFill()
+	_cdf._de.SolidFill = _d.NewCT_SolidColorFillProperties()
+	_cdf._de.SolidFill.SrgbClr = _d.NewCT_SRgbColor()
+	_cdf._de.SolidFill.SrgbClr.ValAttr = *c.AsRGBString()
+}
+
+// AddBreak adds a new line break to a paragraph.
+func (_gf Paragraph) AddBreak() {
+	_ee := _d.NewEG_TextRun()
+	_ee.Br = _d.NewCT_TextLineBreak()
+	_gf._fc.EG_TextRun = append(_gf._fc.EG_TextRun, _ee)
+}

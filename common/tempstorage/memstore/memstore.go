@@ -1,133 +1,135 @@
 package memstore
 
 import (
-	_f "encoding/hex"
-	_cd "errors"
-	_cg "fmt"
-	_b "io"
-	_e "io/ioutil"
-	_c "math/rand"
-	_ga "sync"
+	_bd "encoding/hex"
+	_ega "errors"
+	_f "fmt"
+	_g "io"
+	_b "io/ioutil"
+	_eg "math/rand"
+	_e "sync"
 
-	_gb "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_ee "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
 )
 
-// Open returns tempstorage File object by name
-func (_aee *memStorage) Open(path string) (_gb.File, error) {
-	_cdg, _gbd := _aee._ea.Load(path)
-	if !_gbd {
-		return nil, _cd.New(_cg.Sprintf("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073", path))
-	}
-	return &memFile{_cf: _cdg.(*memDataCell)}, nil
+type memDataCell struct {
+	_bdfg string
+	_bc   []byte
+	_cc   int64
 }
-
-// TempDir creates a name for a new temp directory using a pattern argument
-func (_aec *memStorage) TempDir(pattern string) (string, error) { return _afa(pattern), nil }
+type memStorage struct{ _gge _e.Map }
 
 // TempFile creates a new empty file in the storage and returns it
-func (_ad *memStorage) TempFile(dir, pattern string) (_gb.File, error) {
-	_ba := dir + "\u002f" + _afa(pattern)
-	_cgb := &memDataCell{_d: _ba, _de: []byte{}}
-	_bfb := &memFile{_cf: _cgb}
-	_ad._ea.Store(_ba, _cgb)
-	return _bfb, nil
-}
-
-type memStorage struct{ _ea _ga.Map }
-
-func _aa(_bb int) (string, error) {
-	_eee := make([]byte, _bb)
-	if _, _df := _c.Read(_eee); _df != nil {
-		return "", _df
-	}
-	return _f.EncodeToString(_eee), nil
-}
-
-// Read reads from the underlying memDataCell in order to implement Reader interface
-func (_cde *memFile) Read(p []byte) (int, error) {
-	_cfg := _cde._ge
-	_ef := _cde._cf._bf
-	_ca := int64(len(p))
-	if _ca > _ef {
-		_ca = _ef
-		p = p[:_ca]
-	}
-	if _cfg >= _ef {
-		return 0, _b.EOF
-	}
-	_cae := _cfg + _ca
-	if _cae >= _ef {
-		_cae = _ef
-	}
-	_a := copy(p, _cde._cf._de[_cfg:_cae])
-	_cde._ge = _cae
-	return _a, nil
-}
-
-// Add reads a file from a disk and adds it to the storage
-func (_cga *memStorage) Add(path string) error {
-	_, _af := _cga._ea.Load(path)
-	if _af {
-		return nil
-	}
-	_ee, _ebg := _e.ReadFile(path)
-	if _ebg != nil {
-		return _ebg
-	}
-	_cga._ea.Store(path, &memDataCell{_d: path, _de: _ee, _bf: int64(len(_ee))})
-	return nil
+func (_fcf *memStorage) TempFile(dir, pattern string) (_ee.File, error) {
+	_gb := dir + "\u002f" + _fcg(pattern)
+	_dc := &memDataCell{_bdfg: _gb, _bc: []byte{}}
+	_af := &memFile{_fc: _dc}
+	_fcf._gge.Store(_gb, _dc)
+	return _af, nil
 }
 
 // SetAsStorage sets temp storage as a memory storage
-func SetAsStorage() { _ce := memStorage{_ea: _ga.Map{}}; _gb.SetAsStorage(&_ce) }
-
-type memDataCell struct {
-	_d  string
-	_de []byte
-	_bf int64
-}
+func SetAsStorage() { _ca := memStorage{_gge: _e.Map{}}; _ee.SetAsStorage(&_ca) }
 
 // ReadAt reads from the underlying memDataCell at an offset provided in order to implement ReaderAt interface.
 // It does not affect f.readOffset.
-func (_fc *memFile) ReadAt(p []byte, readOffset int64) (int, error) {
-	_cb := _fc._cf._bf
-	_eb := int64(len(p))
-	if _eb > _cb {
-		_eb = _cb
-		p = p[:_eb]
+func (_be *memFile) ReadAt(p []byte, readOffset int64) (int, error) {
+	_ba := _be._fc._cc
+	_fa := int64(len(p))
+	if _fa > _ba {
+		_fa = _ba
+		p = p[:_fa]
 	}
-	if readOffset >= _cb {
-		return 0, _b.EOF
+	if readOffset >= _ba {
+		return 0, _g.EOF
 	}
-	_gc := readOffset + _eb
-	if _gc >= _cb {
-		_gc = _cb
+	_bec := readOffset + _fa
+	if _bec >= _ba {
+		_bec = _ba
 	}
-	_gcf := copy(p, _fc._cf._de[readOffset:_gc])
-	return _gcf, nil
-}
-
-// RemoveAll removes all files according to the dir argument prefix
-func (_eg *memStorage) RemoveAll(dir string) error {
-	_eg._ea.Range(func(_efb, _bfba interface{}) bool { _eg._ea.Delete(_efb); return true })
-	return nil
+	_fd := copy(p, _be._fc._bc[readOffset:_bec])
+	return _fd, nil
 }
 
 type memFile struct {
-	_cf *memDataCell
-	_ge int64
+	_fc *memDataCell
+	_c  int64
 }
 
-// Write writes to the end of the underlying memDataCell in order to implement Writer interface
-func (_cag *memFile) Write(p []byte) (int, error) {
-	_cag._cf._de = append(_cag._cf._de, p...)
-	_cag._cf._bf += int64(len(p))
-	return len(p), nil
+func _ab(_ec int) (string, error) {
+	_aa := make([]byte, _ec)
+	if _, _fbf := _eg.Read(_aa); _fbf != nil {
+		return "", _fbf
+	}
+	return _bd.EncodeToString(_aa), nil
 }
-func _afa(_dg string) string { _aecf, _ := _aa(6); return _dg + _aecf }
+func _fcg(_beb string) string {
+	_cg, _ := _ab(6)
+	return _beb + _cg
+}
 
 // Name returns the filename of the underlying memDataCell
-func (_ae *memFile) Name() string { return _ae._cf._d }
+func (_gc *memFile) Name() string { return _gc._fc._bdfg }
 
 // Close is not applicable in this implementation
-func (_gea *memFile) Close() error { return nil }
+func (_fde *memFile) Close() error { return nil }
+
+// Write writes to the end of the underlying memDataCell in order to implement Writer interface
+func (_a *memFile) Write(p []byte) (int, error) {
+	_a._fc._bc = append(_a._fc._bc, p...)
+	_a._fc._cc += int64(len(p))
+	return len(p), nil
+}
+
+// Read reads from the underlying memDataCell in order to implement Reader interface
+func (_gg *memFile) Read(p []byte) (int, error) {
+	_bdf := _gg._c
+	_fb := _gg._fc._cc
+	_gf := int64(len(p))
+	if _gf > _fb {
+		_gf = _fb
+		p = p[:_gf]
+	}
+	if _bdf >= _fb {
+		return 0, _g.EOF
+	}
+	_fce := _bdf + _gf
+	if _fce >= _fb {
+		_fce = _fb
+	}
+	_gff := copy(p, _gg._fc._bc[_bdf:_fce])
+	_gg._c = _fce
+	return _gff, nil
+}
+
+// RemoveAll removes all files according to the dir argument prefix
+func (_fg *memStorage) RemoveAll(dir string) error {
+	_fg._gge.Range(func(_fcb, _cd interface{}) bool { _fg._gge.Delete(_fcb); return true })
+	return nil
+}
+
+// Open returns tempstorage File object by name
+func (_ae *memStorage) Open(path string) (_ee.File, error) {
+	_ga, _cad := _ae._gge.Load(path)
+	if !_cad {
+		return nil, _ega.New(_f.Sprintf("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073", path))
+	}
+	return &memFile{_fc: _ga.(*memDataCell)}, nil
+}
+
+// Add reads a file from a disk and adds it to the storage
+func (_da *memStorage) Add(path string) error {
+	_, _afef := _da._gge.Load(path)
+	if _afef {
+		return nil
+	}
+	_gcf, _fcc := _b.ReadFile(path)
+	if _fcc != nil {
+		return _fcc
+	}
+	_da._gge.Store(path, &memDataCell{_bdfg: path, _bc: _gcf, _cc: int64(len(_gcf))})
+	return nil
+}
+
+// TempDir creates a name for a new temp directory using a pattern argument
+func (_afe *memStorage) TempDir(pattern string) (string, error) { return _fcg(pattern), nil }

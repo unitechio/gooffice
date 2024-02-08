@@ -1,82 +1,242 @@
 package sharedTypes
 
 import (
-	_df "encoding/xml"
-	_da "fmt"
-	_g "regexp"
+	_e "encoding/xml"
+	_g "fmt"
+	_f "regexp"
 )
+
+func (_acfa ST_OnOff1) ValidateWithPath(path string) error {
+	switch _acfa {
+	case 0, 1, 2:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_acfa))
+	}
+	return nil
+}
+func (_ebg ST_XAlign) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_deb := _e.Attr{}
+	_deb.Name = name
+	switch _ebg {
+	case ST_XAlignUnset:
+		_deb.Value = ""
+	case ST_XAlignLeft:
+		_deb.Value = "\u006c\u0065\u0066\u0074"
+	case ST_XAlignCenter:
+		_deb.Value = "\u0063\u0065\u006e\u0074\u0065\u0072"
+	case ST_XAlignRight:
+		_deb.Value = "\u0072\u0069\u0067h\u0074"
+	case ST_XAlignInside:
+		_deb.Value = "\u0069\u006e\u0073\u0069\u0064\u0065"
+	case ST_XAlignOutside:
+		_deb.Value = "\u006fu\u0074\u0073\u0069\u0064\u0065"
+	}
+	return _deb, nil
+}
+func (_b ST_TwipsMeasure) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	e.EncodeToken(start)
+	if _b.ST_UnsignedDecimalNumber != nil {
+		e.EncodeToken(_e.CharData(_g.Sprintf("\u0025\u0064", *_b.ST_UnsignedDecimalNumber)))
+	}
+	if _b.ST_PositiveUniversalMeasure != nil {
+		e.EncodeToken(_e.CharData(*_b.ST_PositiveUniversalMeasure))
+	}
+	return e.EncodeToken(_e.EndElement{Name: start.Name})
+}
+
+type ST_AlgClass byte
+
+func (_fegd ST_ConformanceClass) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_fde := _e.Attr{}
+	_fde.Name = name
+	switch _fegd {
+	case ST_ConformanceClassUnset:
+		_fde.Value = ""
+	case ST_ConformanceClassStrict:
+		_fde.Value = "\u0073\u0074\u0072\u0069\u0063\u0074"
+	case ST_ConformanceClassTransitional:
+		_fde.Value = "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c"
+	}
+	return _fde, nil
+}
+func (_dde ST_VerticalAlignRun) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_gdef := _e.Attr{}
+	_gdef.Name = name
+	switch _dde {
+	case ST_VerticalAlignRunUnset:
+		_gdef.Value = ""
+	case ST_VerticalAlignRunBaseline:
+		_gdef.Value = "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065"
+	case ST_VerticalAlignRunSuperscript:
+		_gdef.Value = "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074"
+	case ST_VerticalAlignRunSubscript:
+		_gdef.Value = "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t"
+	}
+	return _gdef, nil
+}
+func (_dgg ST_AlgClass) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_gag := _e.Attr{}
+	_gag.Name = name
+	switch _dgg {
+	case ST_AlgClassUnset:
+		_gag.Value = ""
+	case ST_AlgClassHash:
+		_gag.Value = "\u0068\u0061\u0073\u0068"
+	case ST_AlgClassCustom:
+		_gag.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
+	}
+	return _gag, nil
+}
+func (_cbc *ST_ConformanceClass) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_fdab, _ffcg := d.Token()
+	if _ffcg != nil {
+		return _ffcg
+	}
+	if _bfff, _gbc := _fdab.(_e.EndElement); _gbc && _bfff.Name == start.Name {
+		*_cbc = 1
+		return nil
+	}
+	if _edga, _gba := _fdab.(_e.CharData); !_gba {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fdab)
+	} else {
+		switch string(_edga) {
+		case "":
+			*_cbc = 0
+		case "\u0073\u0074\u0072\u0069\u0063\u0074":
+			*_cbc = 1
+		case "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c":
+			*_cbc = 2
+		}
+	}
+	_fdab, _ffcg = d.Token()
+	if _ffcg != nil {
+		return _ffcg
+	}
+	if _ced, _ccgd := _fdab.(_e.EndElement); _ccgd && _ced.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fdab)
+}
+func (_ccg ST_CryptProv) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_ccg.String(), start)
+}
 
 const ST_PercentagePattern = "-\u003f[\u0030\u002d\u0039\u005d\u002b\u0028\u005c\u002e[\u0030\u002d\u0039\u005d+)\u003f\u0025"
 
-type ST_AlgType byte
+func (_abf ST_XAlign) Validate() error        { return _abf.ValidateWithPath("") }
+func (_eae *ST_TwipsMeasure) Validate() error { return _eae.ValidateWithPath("") }
+func (_cc *ST_CalendarType) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_bfb, _eab := d.Token()
+	if _eab != nil {
+		return _eab
+	}
+	if _eaa, _ba := _bfb.(_e.EndElement); _ba && _eaa.Name == start.Name {
+		*_cc = 1
+		return nil
+	}
+	if _ae, _dg := _bfb.(_e.CharData); !_dg {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bfb)
+	} else {
+		switch string(_ae) {
+		case "":
+			*_cc = 0
+		case "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n":
+			*_cc = 1
+		case "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073":
+			*_cc = 2
+		case "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068":
+			*_cc = 3
+		case "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063":
+			*_cc = 4
+		case "\u0068\u0069\u006ar\u0069":
+			*_cc = 5
+		case "\u0068\u0065\u0062\u0072\u0065\u0077":
+			*_cc = 6
+		case "\u0074\u0061\u0069\u0077\u0061\u006e":
+			*_cc = 7
+		case "\u006a\u0061\u0070a\u006e":
+			*_cc = 8
+		case "\u0074\u0068\u0061\u0069":
+			*_cc = 9
+		case "\u006b\u006f\u0072e\u0061":
+			*_cc = 10
+		case "\u0073\u0061\u006b\u0061":
+			*_cc = 11
+		case "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068":
+			*_cc = 12
+		case "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068":
+			*_cc = 13
+		case "\u006e\u006f\u006e\u0065":
+			*_cc = 14
+		}
+	}
+	_bfb, _eab = d.Token()
+	if _eab != nil {
+		return _eab
+	}
+	if _gad, _ce := _bfb.(_e.EndElement); _ce && _gad.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bfb)
+}
 
-func (_ecb ST_TrueFalse) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_ecb.String(), start)
+const (
+	ST_AlgClassUnset  ST_AlgClass = 0
+	ST_AlgClassHash   ST_AlgClass = 1
+	ST_AlgClassCustom ST_AlgClass = 2
+)
+
+func (_ad *ST_TrueFalseBlank) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_ad = 0
+	case "\u0074":
+		*_ad = 1
+	case "\u0066":
+		*_ad = 2
+	case "\u0074\u0072\u0075\u0065":
+		*_ad = 3
+	case "\u0066\u0061\u006cs\u0065":
+		*_ad = 4
+	case "\u0054\u0072\u0075\u0065":
+		*_ad = 6
+	case "\u0046\u0061\u006cs\u0065":
+		*_ad = 7
+	}
+	return nil
 }
-func (_fbdd *ST_AlgType) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_fbg, _cbb := d.Token()
-	if _cbb != nil {
-		return _cbb
+
+var ST_FixedPercentagePatternRe = _f.MustCompile(ST_FixedPercentagePattern)
+
+func (_bb ST_OnOff1) Validate() error { return _bb.ValidateWithPath("") }
+func (_cdbg *ST_VerticalAlignRun) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cdbg = 0
+	case "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065":
+		*_cdbg = 1
+	case "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074":
+		*_cdbg = 2
+	case "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t":
+		*_cdbg = 3
 	}
-	if _ec, _eeb := _fbg.(_df.EndElement); _eeb && _ec.Name == start.Name {
-		*_fbdd = 1
-		return nil
-	}
-	if _dfd, _dab := _fbg.(_df.CharData); !_dab {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _fbg)
-	} else {
-		switch string(_dfd) {
-		case "":
-			*_fbdd = 0
-		case "\u0074y\u0070\u0065\u0041\u006e\u0079":
-			*_fbdd = 1
-		case "\u0063\u0075\u0073\u0074\u006f\u006d":
-			*_fbdd = 2
-		}
-	}
-	_fbg, _cbb = d.Token()
-	if _cbb != nil {
-		return _cbb
-	}
-	if _cfa, _geb := _fbg.(_df.EndElement); _geb && _cfa.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _fbg)
+	return nil
 }
-func (_ddef *ST_VerticalAlignRun) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_ebg, _bae := d.Token()
-	if _bae != nil {
-		return _bae
+func (_aebb *ST_CryptProv) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_aebb = 0
+	case "\u0072\u0073\u0061\u0041\u0045\u0053":
+		*_aebb = 1
+	case "\u0072s\u0061\u0046\u0075\u006c\u006c":
+		*_aebb = 2
+	case "\u0063\u0075\u0073\u0074\u006f\u006d":
+		*_aebb = 3
 	}
-	if _bgb, _bcc := _ebg.(_df.EndElement); _bcc && _bgb.Name == start.Name {
-		*_ddef = 1
-		return nil
-	}
-	if _aafg, _gdg := _ebg.(_df.CharData); !_gdg {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ebg)
-	} else {
-		switch string(_aafg) {
-		case "":
-			*_ddef = 0
-		case "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065":
-			*_ddef = 1
-		case "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074":
-			*_ddef = 2
-		case "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t":
-			*_ddef = 3
-		}
-	}
-	_ebg, _bae = d.Token()
-	if _bae != nil {
-		return _bae
-	}
-	if _gcd, _cda := _ebg.(_df.EndElement); _cda && _gcd.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ebg)
+	return nil
 }
-func (_gcb ST_AlgClass) String() string {
-	switch _gcb {
+func (_aeb ST_AlgClass) String() string {
+	switch _aeb {
 	case 0:
 		return ""
 	case 1:
@@ -86,320 +246,150 @@ func (_gcb ST_AlgClass) String() string {
 	}
 	return ""
 }
-func (_fe ST_AlgType) Validate() error { return _fe.ValidateWithPath("") }
-
-type ST_VerticalAlignRun byte
-type ST_TrueFalseBlank byte
-
-func (_ccd *ST_CalendarType) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_dfb, _fb := d.Token()
-	if _fb != nil {
-		return _fb
-	}
-	if _eg, _ae := _dfb.(_df.EndElement); _ae && _eg.Name == start.Name {
-		*_ccd = 1
-		return nil
-	}
-	if _abc, _dde := _dfb.(_df.CharData); !_dde {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dfb)
-	} else {
-		switch string(_abc) {
-		case "":
-			*_ccd = 0
-		case "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n":
-			*_ccd = 1
-		case "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073":
-			*_ccd = 2
-		case "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068":
-			*_ccd = 3
-		case "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063":
-			*_ccd = 4
-		case "\u0068\u0069\u006ar\u0069":
-			*_ccd = 5
-		case "\u0068\u0065\u0062\u0072\u0065\u0077":
-			*_ccd = 6
-		case "\u0074\u0061\u0069\u0077\u0061\u006e":
-			*_ccd = 7
-		case "\u006a\u0061\u0070a\u006e":
-			*_ccd = 8
-		case "\u0074\u0068\u0061\u0069":
-			*_ccd = 9
-		case "\u006b\u006f\u0072e\u0061":
-			*_ccd = 10
-		case "\u0073\u0061\u006b\u0061":
-			*_ccd = 11
-		case "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068":
-			*_ccd = 12
-		case "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068":
-			*_ccd = 13
-		case "\u006e\u006f\u006e\u0065":
-			*_ccd = 14
-		}
-	}
-	_dfb, _fb = d.Token()
-	if _fb != nil {
-		return _fb
-	}
-	if _cg, _ad := _dfb.(_df.EndElement); _ad && _cg.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dfb)
-}
-func (_fbbd ST_ConformanceClass) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_eeeg := _df.Attr{}
-	_eeeg.Name = name
-	switch _fbbd {
-	case ST_ConformanceClassUnset:
-		_eeeg.Value = ""
-	case ST_ConformanceClassStrict:
-		_eeeg.Value = "\u0073\u0074\u0072\u0069\u0063\u0074"
-	case ST_ConformanceClassTransitional:
-		_eeeg.Value = "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c"
-	}
-	return _eeeg, nil
-}
-func (_egg *ST_YAlign) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_egg = 0
-	case "\u0069\u006e\u006c\u0069\u006e\u0065":
-		*_egg = 1
-	case "\u0074\u006f\u0070":
-		*_egg = 2
-	case "\u0063\u0065\u006e\u0074\u0065\u0072":
-		*_egg = 3
-	case "\u0062\u006f\u0074\u0074\u006f\u006d":
-		*_egg = 4
-	case "\u0069\u006e\u0073\u0069\u0064\u0065":
-		*_egg = 5
-	case "\u006fu\u0074\u0073\u0069\u0064\u0065":
-		*_egg = 6
-	}
-	return nil
-}
-
-var ST_GuidPatternRe = _g.MustCompile(ST_GuidPattern)
-
-func (_adgf *ST_CryptProv) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_adgf = 0
-	case "\u0072\u0073\u0061\u0041\u0045\u0053":
-		*_adgf = 1
-	case "\u0072s\u0061\u0046\u0075\u006c\u006c":
-		*_adgf = 2
-	case "\u0063\u0075\u0073\u0074\u006f\u006d":
-		*_adgf = 3
-	}
-	return nil
-}
-
-type ST_YAlign byte
-
-var ST_PercentagePatternRe = _g.MustCompile(ST_PercentagePattern)
-
-func (_egb ST_CryptProv) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_egb.String(), start)
-}
-
-const ST_PositiveFixedPercentagePattern = "\u0028\u0028\u0031\u0030\u0030\u0029\u007c\u0028\u005b\u0030\u002d\u0039\u005d\u005b\u0030\u002d\u0039\u005d\u003f\u0029\u0029\u0028\u005c\u002e[\u0030\u002d\u0039\u005d\u005b0\u002d\u0039]\u003f\u0029\u003f\u0025"
-
-func (_faa *ST_ConformanceClass) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_faa = 0
-	case "\u0073\u0074\u0072\u0069\u0063\u0074":
-		*_faa = 1
-	case "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c":
-		*_faa = 2
-	}
-	return nil
-}
-func (_de ST_CalendarType) ValidateWithPath(path string) error {
-	switch _de {
+func (_cb ST_CalendarType) ValidateWithPath(path string) error {
+	switch _cb {
 	case 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14:
 	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_de))
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cb))
 	}
 	return nil
 }
-func (_dg ST_ConformanceClass) Validate() error { return _dg.ValidateWithPath("") }
-func (_dc ST_OnOff1) ValidateWithPath(path string) error {
-	switch _dc {
-	case 0, 1, 2:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_dc))
-	}
-	return nil
-}
-func (_bf ST_CryptProv) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_ac := _df.Attr{}
-	_ac.Name = name
-	switch _bf {
-	case ST_CryptProvUnset:
-		_ac.Value = ""
-	case ST_CryptProvRsaAES:
-		_ac.Value = "\u0072\u0073\u0061\u0041\u0045\u0053"
-	case ST_CryptProvRsaFull:
-		_ac.Value = "\u0072s\u0061\u0046\u0075\u006c\u006c"
-	case ST_CryptProvCustom:
-		_ac.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
-	}
-	return _ac, nil
-}
-func (_ddg ST_ConformanceClass) ValidateWithPath(path string) error {
-	switch _ddg {
-	case 0, 1, 2:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ddg))
-	}
-	return nil
-}
-func (_ab ST_TwipsMeasure) String() string {
-	if _ab.ST_UnsignedDecimalNumber != nil {
-		return _da.Sprintf("\u0025\u0076", *_ab.ST_UnsignedDecimalNumber)
-	}
-	if _ab.ST_PositiveUniversalMeasure != nil {
-		return _da.Sprintf("\u0025\u0076", *_ab.ST_PositiveUniversalMeasure)
-	}
-	return ""
-}
-
-// ST_OnOff is a union type
-type ST_OnOff struct {
-	Bool      *bool
-	ST_OnOff1 ST_OnOff1
-}
-
-var ST_FixedPercentagePatternRe = _g.MustCompile(ST_FixedPercentagePattern)
-
-const (
-	ST_AlgClassUnset  ST_AlgClass = 0
-	ST_AlgClassHash   ST_AlgClass = 1
-	ST_AlgClassCustom ST_AlgClass = 2
-)
-
-func (_adgd ST_YAlign) String() string {
-	switch _adgd {
+func (_gcb ST_XAlign) String() string {
+	switch _gcb {
 	case 0:
 		return ""
 	case 1:
-		return "\u0069\u006e\u006c\u0069\u006e\u0065"
+		return "\u006c\u0065\u0066\u0074"
 	case 2:
-		return "\u0074\u006f\u0070"
-	case 3:
 		return "\u0063\u0065\u006e\u0074\u0065\u0072"
+	case 3:
+		return "\u0072\u0069\u0067h\u0074"
 	case 4:
-		return "\u0062\u006f\u0074\u0074\u006f\u006d"
-	case 5:
 		return "\u0069\u006e\u0073\u0069\u0064\u0065"
-	case 6:
+	case 5:
 		return "\u006fu\u0074\u0073\u0069\u0064\u0065"
 	}
 	return ""
 }
-func (_cfc ST_TrueFalseBlank) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_cfc.String(), start)
+func (_dge ST_TrueFalse) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_dbc := _e.Attr{}
+	_dbc.Name = name
+	switch _dge {
+	case ST_TrueFalseUnset:
+		_dbc.Value = ""
+	case ST_TrueFalseT:
+		_dbc.Value = "\u0074"
+	case ST_TrueFalseF:
+		_dbc.Value = "\u0066"
+	case ST_TrueFalseTrue:
+		_dbc.Value = "\u0074\u0072\u0075\u0065"
+	case ST_TrueFalseFalse:
+		_dbc.Value = "\u0066\u0061\u006cs\u0065"
+	}
+	return _dbc, nil
+}
+func (_bbg *ST_YAlign) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_edg, _gdd := d.Token()
+	if _gdd != nil {
+		return _gdd
+	}
+	if _def, _gaa := _edg.(_e.EndElement); _gaa && _def.Name == start.Name {
+		*_bbg = 1
+		return nil
+	}
+	if _caf, _agb := _edg.(_e.CharData); !_agb {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _edg)
+	} else {
+		switch string(_caf) {
+		case "":
+			*_bbg = 0
+		case "\u0069\u006e\u006c\u0069\u006e\u0065":
+			*_bbg = 1
+		case "\u0074\u006f\u0070":
+			*_bbg = 2
+		case "\u0063\u0065\u006e\u0074\u0065\u0072":
+			*_bbg = 3
+		case "\u0062\u006f\u0074\u0074\u006f\u006d":
+			*_bbg = 4
+		case "\u0069\u006e\u0073\u0069\u0064\u0065":
+			*_bbg = 5
+		case "\u006fu\u0074\u0073\u0069\u0064\u0065":
+			*_bbg = 6
+		}
+	}
+	_edg, _gdd = d.Token()
+	if _gdd != nil {
+		return _gdd
+	}
+	if _cba, _ffc := _edg.(_e.EndElement); _ffc && _cba.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _edg)
+}
+func (_ec ST_AlgClass) ValidateWithPath(path string) error {
+	switch _ec {
+	case 0, 1, 2:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ec))
+	}
+	return nil
+}
+func (_cgb ST_TrueFalseBlank) Validate() error { return _cgb.ValidateWithPath("") }
+func (_bg ST_TrueFalse) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_bg.String(), start)
 }
 
 const (
-	ST_ConformanceClassUnset        ST_ConformanceClass = 0
-	ST_ConformanceClassStrict       ST_ConformanceClass = 1
-	ST_ConformanceClassTransitional ST_ConformanceClass = 2
+	ST_TrueFalseUnset ST_TrueFalse = 0
+	ST_TrueFalseT     ST_TrueFalse = 1
+	ST_TrueFalseF     ST_TrueFalse = 2
+	ST_TrueFalseTrue  ST_TrueFalse = 3
+	ST_TrueFalseFalse ST_TrueFalse = 4
 )
 
-func _gc(_f bool) uint8 {
-	if _f {
-		return 1
+func (_fgf *ST_CalendarType) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fgf = 0
+	case "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n":
+		*_fgf = 1
+	case "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073":
+		*_fgf = 2
+	case "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068":
+		*_fgf = 3
+	case "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063":
+		*_fgf = 4
+	case "\u0068\u0069\u006ar\u0069":
+		*_fgf = 5
+	case "\u0068\u0065\u0062\u0072\u0065\u0077":
+		*_fgf = 6
+	case "\u0074\u0061\u0069\u0077\u0061\u006e":
+		*_fgf = 7
+	case "\u006a\u0061\u0070a\u006e":
+		*_fgf = 8
+	case "\u0074\u0068\u0061\u0069":
+		*_fgf = 9
+	case "\u006b\u006f\u0072e\u0061":
+		*_fgf = 10
+	case "\u0073\u0061\u006b\u0061":
+		*_fgf = 11
+	case "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068":
+		*_fgf = 12
+	case "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068":
+		*_fgf = 13
+	case "\u006e\u006f\u006e\u0065":
+		*_fgf = 14
 	}
-	return 0
+	return nil
 }
 
-const (
-	ST_AlgTypeUnset   ST_AlgType = 0
-	ST_AlgTypeTypeAny ST_AlgType = 1
-	ST_AlgTypeCustom  ST_AlgType = 2
-)
+type ST_XAlign byte
 
-func (_fdd ST_XAlign) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_gfg := _df.Attr{}
-	_gfg.Name = name
-	switch _fdd {
-	case ST_XAlignUnset:
-		_gfg.Value = ""
-	case ST_XAlignLeft:
-		_gfg.Value = "\u006c\u0065\u0066\u0074"
-	case ST_XAlignCenter:
-		_gfg.Value = "\u0063\u0065\u006e\u0074\u0065\u0072"
-	case ST_XAlignRight:
-		_gfg.Value = "\u0072\u0069\u0067h\u0074"
-	case ST_XAlignInside:
-		_gfg.Value = "\u0069\u006e\u0073\u0069\u0064\u0065"
-	case ST_XAlignOutside:
-		_gfg.Value = "\u006fu\u0074\u0073\u0069\u0064\u0065"
-	}
-	return _gfg, nil
-}
-func (_a ST_OnOff) String() string {
-	if _a.Bool != nil {
-		return _da.Sprintf("\u0025\u0076", *_a.Bool)
-	}
-	if _a.ST_OnOff1 != ST_OnOff1Unset {
-		return _a.ST_OnOff1.String()
-	}
-	return ""
-}
-func (_dff ST_CalendarType) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_gac := _df.Attr{}
-	_gac.Name = name
-	switch _dff {
-	case ST_CalendarTypeUnset:
-		_gac.Value = ""
-	case ST_CalendarTypeGregorian:
-		_gac.Value = "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n"
-	case ST_CalendarTypeGregorianUs:
-		_gac.Value = "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073"
-	case ST_CalendarTypeGregorianMeFrench:
-		_gac.Value = "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068"
-	case ST_CalendarTypeGregorianArabic:
-		_gac.Value = "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063"
-	case ST_CalendarTypeHijri:
-		_gac.Value = "\u0068\u0069\u006ar\u0069"
-	case ST_CalendarTypeHebrew:
-		_gac.Value = "\u0068\u0065\u0062\u0072\u0065\u0077"
-	case ST_CalendarTypeTaiwan:
-		_gac.Value = "\u0074\u0061\u0069\u0077\u0061\u006e"
-	case ST_CalendarTypeJapan:
-		_gac.Value = "\u006a\u0061\u0070a\u006e"
-	case ST_CalendarTypeThai:
-		_gac.Value = "\u0074\u0068\u0061\u0069"
-	case ST_CalendarTypeKorea:
-		_gac.Value = "\u006b\u006f\u0072e\u0061"
-	case ST_CalendarTypeSaka:
-		_gac.Value = "\u0073\u0061\u006b\u0061"
-	case ST_CalendarTypeGregorianXlitEnglish:
-		_gac.Value = "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068"
-	case ST_CalendarTypeGregorianXlitFrench:
-		_gac.Value = "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068"
-	case ST_CalendarTypeNone:
-		_gac.Value = "\u006e\u006f\u006e\u0065"
-	}
-	return _gac, nil
+func (_ff ST_AlgType) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_ff.String(), start)
 }
 
-var ST_PositiveUniversalMeasurePatternRe = _g.MustCompile(ST_PositiveUniversalMeasurePattern)
-
-func (_dfe ST_OnOff1) String() string {
-	switch _dfe {
-	case 0:
-		return ""
-	case 1:
-		return "\u006f\u006e"
-	case 2:
-		return "\u006f\u0066\u0066"
-	}
-	return ""
-}
+type ST_VerticalAlignRun byte
 
 const (
 	ST_CalendarTypeUnset                ST_CalendarType = 0
@@ -419,358 +409,10 @@ const (
 	ST_CalendarTypeNone                 ST_CalendarType = 14
 )
 
-func (_b *ST_TwipsMeasure) Validate() error { return _b.ValidateWithPath("") }
-func (_gbg *ST_TrueFalseBlank) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_gbg = 0
-	case "\u0074":
-		*_gbg = 1
-	case "\u0066":
-		*_gbg = 2
-	case "\u0074\u0072\u0075\u0065":
-		*_gbg = 3
-	case "\u0066\u0061\u006cs\u0065":
-		*_gbg = 4
-	case "\u0054\u0072\u0075\u0065":
-		*_gbg = 6
-	case "\u0046\u0061\u006cs\u0065":
-		*_gbg = 7
-	}
-	return nil
-}
-func (_c *ST_OnOff) Validate() error { return _c.ValidateWithPath("") }
-func (_eb *ST_VerticalAlignRun) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_eb = 0
-	case "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065":
-		*_eb = 1
-	case "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074":
-		*_eb = 2
-	case "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t":
-		*_eb = 3
-	}
-	return nil
-}
-func (_af ST_AlgType) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_af.String(), start)
-}
-func (_gf ST_CryptProv) ValidateWithPath(path string) error {
-	switch _gf {
-	case 0, 1, 2, 3:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gf))
-	}
-	return nil
-}
-func (_aa ST_AlgClass) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_aa.String(), start)
-}
-func (_daeg ST_XAlign) String() string {
-	switch _daeg {
-	case 0:
-		return ""
-	case 1:
-		return "\u006c\u0065\u0066\u0074"
-	case 2:
-		return "\u0063\u0065\u006e\u0074\u0065\u0072"
-	case 3:
-		return "\u0072\u0069\u0067h\u0074"
-	case 4:
-		return "\u0069\u006e\u0073\u0069\u0064\u0065"
-	case 5:
-		return "\u006fu\u0074\u0073\u0069\u0064\u0065"
-	}
-	return ""
-}
-func (_dd ST_TwipsMeasure) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	e.EncodeToken(start)
-	if _dd.ST_UnsignedDecimalNumber != nil {
-		e.EncodeToken(_df.CharData(_da.Sprintf("\u0025\u0064", *_dd.ST_UnsignedDecimalNumber)))
-	}
-	if _dd.ST_PositiveUniversalMeasure != nil {
-		e.EncodeToken(_df.CharData(*_dd.ST_PositiveUniversalMeasure))
-	}
-	return e.EncodeToken(_df.EndElement{Name: start.Name})
-}
-func (_cabg ST_XAlign) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_cabg.String(), start)
-}
+var ST_PositiveFixedPercentagePatternRe = _f.MustCompile(ST_PositiveFixedPercentagePattern)
 
-var ST_PositivePercentagePatternRe = _g.MustCompile(ST_PositivePercentagePattern)
-
-type ST_CalendarType byte
-
-func (_fbd ST_CryptProv) Validate() error { return _fbd.ValidateWithPath("") }
-
-const (
-	ST_VerticalAlignRunUnset       ST_VerticalAlignRun = 0
-	ST_VerticalAlignRunBaseline    ST_VerticalAlignRun = 1
-	ST_VerticalAlignRunSuperscript ST_VerticalAlignRun = 2
-	ST_VerticalAlignRunSubscript   ST_VerticalAlignRun = 3
-)
-
-var ST_PositiveFixedPercentagePatternRe = _g.MustCompile(ST_PositiveFixedPercentagePattern)
-
-func (_cb ST_OnOff) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	e.EncodeToken(start)
-	if _cb.Bool != nil {
-		e.EncodeToken(_df.CharData(_da.Sprintf("\u0025\u0064", _gc(*_cb.Bool))))
-	}
-	if _cb.ST_OnOff1 != ST_OnOff1Unset {
-		e.EncodeToken(_df.CharData(_cb.ST_OnOff1.String()))
-	}
-	return e.EncodeToken(_df.EndElement{Name: start.Name})
-}
-func (_add ST_VerticalAlignRun) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_add.String(), start)
-}
-func (_dea ST_TrueFalseBlank) Validate() error { return _dea.ValidateWithPath("") }
-func (_bee *ST_OnOff1) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_bee = 0
-	case "\u006f\u006e":
-		*_bee = 1
-	case "\u006f\u0066\u0066":
-		*_bee = 2
-	}
-	return nil
-}
-func (_beg *ST_OnOff1) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_ceb, _cd := d.Token()
-	if _cd != nil {
-		return _cd
-	}
-	if _adf, _ag := _ceb.(_df.EndElement); _ag && _adf.Name == start.Name {
-		*_beg = 1
-		return nil
-	}
-	if _cca, _ca := _ceb.(_df.CharData); !_ca {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ceb)
-	} else {
-		switch string(_cca) {
-		case "":
-			*_beg = 0
-		case "\u006f\u006e":
-			*_beg = 1
-		case "\u006f\u0066\u0066":
-			*_beg = 2
-		}
-	}
-	_ceb, _cd = d.Token()
-	if _cd != nil {
-		return _cd
-	}
-	if _abcb, _dae := _ceb.(_df.EndElement); _dae && _abcb.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ceb)
-}
-func (_gg ST_CryptProv) String() string {
-	switch _gg {
-	case 0:
-		return ""
-	case 1:
-		return "\u0072\u0073\u0061\u0041\u0045\u0053"
-	case 2:
-		return "\u0072s\u0061\u0046\u0075\u006c\u006c"
-	case 3:
-		return "\u0063\u0075\u0073\u0074\u006f\u006d"
-	}
-	return ""
-}
-
-const ST_PositivePercentagePattern = "\u005b0\u002d9\u005d\u002b\u0028\u005c\u002e[\u0030\u002d9\u005d\u002b\u0029\u003f\u0025"
-const (
-	ST_XAlignUnset   ST_XAlign = 0
-	ST_XAlignLeft    ST_XAlign = 1
-	ST_XAlignCenter  ST_XAlign = 2
-	ST_XAlignRight   ST_XAlign = 3
-	ST_XAlignInside  ST_XAlign = 4
-	ST_XAlignOutside ST_XAlign = 5
-)
-
-func (_bfd ST_TrueFalse) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_adc := _df.Attr{}
-	_adc.Name = name
-	switch _bfd {
-	case ST_TrueFalseUnset:
-		_adc.Value = ""
-	case ST_TrueFalseT:
-		_adc.Value = "\u0074"
-	case ST_TrueFalseF:
-		_adc.Value = "\u0066"
-	case ST_TrueFalseTrue:
-		_adc.Value = "\u0074\u0072\u0075\u0065"
-	case ST_TrueFalseFalse:
-		_adc.Value = "\u0066\u0061\u006cs\u0065"
-	}
-	return _adc, nil
-}
-func (_fc ST_OnOff1) Validate() error             { return _fc.ValidateWithPath("") }
-func (_baef ST_VerticalAlignRun) Validate() error { return _baef.ValidateWithPath("") }
-func (_efa ST_VerticalAlignRun) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_dfbd := _df.Attr{}
-	_dfbd.Name = name
-	switch _efa {
-	case ST_VerticalAlignRunUnset:
-		_dfbd.Value = ""
-	case ST_VerticalAlignRunBaseline:
-		_dfbd.Value = "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065"
-	case ST_VerticalAlignRunSuperscript:
-		_dfbd.Value = "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074"
-	case ST_VerticalAlignRunSubscript:
-		_dfbd.Value = "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t"
-	}
-	return _dfbd, nil
-}
-func (_fbc ST_AlgType) String() string {
-	switch _fbc {
-	case 0:
-		return ""
-	case 1:
-		return "\u0074y\u0070\u0065\u0041\u006e\u0079"
-	case 2:
-		return "\u0063\u0075\u0073\u0074\u006f\u006d"
-	}
-	return ""
-}
-
-const (
-	ST_TrueFalseBlankUnset  ST_TrueFalseBlank = 0
-	ST_TrueFalseBlankT      ST_TrueFalseBlank = 1
-	ST_TrueFalseBlankF      ST_TrueFalseBlank = 2
-	ST_TrueFalseBlankTrue   ST_TrueFalseBlank = 3
-	ST_TrueFalseBlankFalse  ST_TrueFalseBlank = 4
-	ST_TrueFalseBlankTrue_  ST_TrueFalseBlank = 6
-	ST_TrueFalseBlankFalse_ ST_TrueFalseBlank = 7
-)
-
-func (_cfb ST_AlgClass) ValidateWithPath(path string) error {
-	switch _cfb {
-	case 0, 1, 2:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_cfb))
-	}
-	return nil
-}
-func (_abg ST_TrueFalse) Validate() error { return _abg.ValidateWithPath("") }
-func (_db *ST_TrueFalse) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_bc, _cab := d.Token()
-	if _cab != nil {
-		return _cab
-	}
-	if _ddc, _bg := _bc.(_df.EndElement); _bg && _ddc.Name == start.Name {
-		*_db = 1
-		return nil
-	}
-	if _egc, _ef := _bc.(_df.CharData); !_ef {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bc)
-	} else {
-		switch string(_egc) {
-		case "":
-			*_db = 0
-		case "\u0074":
-			*_db = 1
-		case "\u0066":
-			*_db = 2
-		case "\u0074\u0072\u0075\u0065":
-			*_db = 3
-		case "\u0066\u0061\u006cs\u0065":
-			*_db = 4
-		}
-	}
-	_bc, _cab = d.Token()
-	if _cab != nil {
-		return _cab
-	}
-	if _bce, _bdc := _bc.(_df.EndElement); _bdc && _bce.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bc)
-}
-func (_fec *ST_XAlign) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_feb, _abd := d.Token()
-	if _abd != nil {
-		return _abd
-	}
-	if _fbb, _ed := _feb.(_df.EndElement); _ed && _fbb.Name == start.Name {
-		*_fec = 1
-		return nil
-	}
-	if _ega, _bdf := _feb.(_df.CharData); !_bdf {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _feb)
-	} else {
-		switch string(_ega) {
-		case "":
-			*_fec = 0
-		case "\u006c\u0065\u0066\u0074":
-			*_fec = 1
-		case "\u0063\u0065\u006e\u0074\u0065\u0072":
-			*_fec = 2
-		case "\u0072\u0069\u0067h\u0074":
-			*_fec = 3
-		case "\u0069\u006e\u0073\u0069\u0064\u0065":
-			*_fec = 4
-		case "\u006fu\u0074\u0073\u0069\u0064\u0065":
-			*_fec = 5
-		}
-	}
-	_feb, _abd = d.Token()
-	if _abd != nil {
-		return _abd
-	}
-	if _bgf, _daf := _feb.(_df.EndElement); _daf && _bgf.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _feb)
-}
-
-// ST_TwipsMeasure is a union type
-type ST_TwipsMeasure struct {
-	ST_UnsignedDecimalNumber    *uint64
-	ST_PositiveUniversalMeasure *string
-}
-
-func (_abb *ST_CalendarType) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_abb = 0
-	case "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n":
-		*_abb = 1
-	case "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073":
-		*_abb = 2
-	case "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068":
-		*_abb = 3
-	case "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063":
-		*_abb = 4
-	case "\u0068\u0069\u006ar\u0069":
-		*_abb = 5
-	case "\u0068\u0065\u0062\u0072\u0065\u0077":
-		*_abb = 6
-	case "\u0074\u0061\u0069\u0077\u0061\u006e":
-		*_abb = 7
-	case "\u006a\u0061\u0070a\u006e":
-		*_abb = 8
-	case "\u0074\u0068\u0061\u0069":
-		*_abb = 9
-	case "\u006b\u006f\u0072e\u0061":
-		*_abb = 10
-	case "\u0073\u0061\u006b\u0061":
-		*_abb = 11
-	case "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068":
-		*_abb = 12
-	case "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068":
-		*_abb = 13
-	case "\u006e\u006f\u006e\u0065":
-		*_abb = 14
-	}
-	return nil
-}
-func (_fae ST_TrueFalseBlank) String() string {
-	switch _fae {
+func (_ebf ST_TrueFalseBlank) String() string {
+	switch _ebf {
 	case 0:
 		return ""
 	case 1:
@@ -788,332 +430,69 @@ func (_fae ST_TrueFalseBlank) String() string {
 	}
 	return ""
 }
-func (_bca ST_VerticalAlignRun) String() string {
-	switch _bca {
+func (_ffd *ST_TrueFalse) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_bcee, _ege := d.Token()
+	if _ege != nil {
+		return _ege
+	}
+	if _gdc, _dca := _bcee.(_e.EndElement); _dca && _gdc.Name == start.Name {
+		*_ffd = 1
+		return nil
+	}
+	if _ceg, _fge := _bcee.(_e.CharData); !_fge {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bcee)
+	} else {
+		switch string(_ceg) {
+		case "":
+			*_ffd = 0
+		case "\u0074":
+			*_ffd = 1
+		case "\u0066":
+			*_ffd = 2
+		case "\u0074\u0072\u0075\u0065":
+			*_ffd = 3
+		case "\u0066\u0061\u006cs\u0065":
+			*_ffd = 4
+		}
+	}
+	_bcee, _ege = d.Token()
+	if _ege != nil {
+		return _ege
+	}
+	if _ded, _fe := _bcee.(_e.EndElement); _fe && _ded.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bcee)
+}
+func (_eaeb ST_YAlign) String() string {
+	switch _eaeb {
 	case 0:
 		return ""
 	case 1:
-		return "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065"
+		return "\u0069\u006e\u006c\u0069\u006e\u0065"
 	case 2:
-		return "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074"
+		return "\u0074\u006f\u0070"
 	case 3:
-		return "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t"
+		return "\u0063\u0065\u006e\u0074\u0065\u0072"
+	case 4:
+		return "\u0062\u006f\u0074\u0074\u006f\u006d"
+	case 5:
+		return "\u0069\u006e\u0073\u0069\u0064\u0065"
+	case 6:
+		return "\u006fu\u0074\u0073\u0069\u0064\u0065"
 	}
 	return ""
 }
-
-type ST_ConformanceClass byte
-
-func (_aeg ST_AlgType) ValidateWithPath(path string) error {
-	switch _aeg {
-	case 0, 1, 2:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_aeg))
-	}
-	return nil
-}
-func (_gbc ST_TrueFalse) ValidateWithPath(path string) error {
-	switch _gbc {
-	case 0, 1, 2, 3, 4:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gbc))
-	}
-	return nil
-}
-func (_gce ST_XAlign) ValidateWithPath(path string) error {
-	switch _gce {
-	case 0, 1, 2, 3, 4, 5:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gce))
-	}
-	return nil
-}
-
-const (
-	ST_OnOff1Unset ST_OnOff1 = 0
-	ST_OnOff1On    ST_OnOff1 = 1
-	ST_OnOff1Off   ST_OnOff1 = 2
-)
-
-func (_cc *ST_TwipsMeasure) ValidateWithPath(path string) error {
-	_ga := []string{}
-	if _cc.ST_UnsignedDecimalNumber != nil {
-		_ga = append(_ga, "\u0053T\u005f\u0055\u006e\u0073\u0069\u0067\u006e\u0065\u0064\u0044\u0065c\u0069\u006d\u0061\u006c\u004e\u0075\u006d\u0062\u0065\u0072")
-	}
-	if _cc.ST_PositiveUniversalMeasure != nil {
-		_ga = append(_ga, "S\u0054\u005f\u0050\u006f\u0073\u0069t\u0069\u0076\u0065\u0055\u006e\u0069\u0076\u0065\u0072s\u0061\u006c\u004de\u0061s\u0075\u0072\u0065")
-	}
-	if len(_ga) > 1 {
-		return _da.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _ga)
-	}
-	return nil
-}
-func (_eec *ST_YAlign) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_caf, _dddd := d.Token()
-	if _dddd != nil {
-		return _dddd
-	}
-	if _fda, _cfe := _caf.(_df.EndElement); _cfe && _fda.Name == start.Name {
-		*_eec = 1
-		return nil
-	}
-	if _bfg, _eggc := _caf.(_df.CharData); !_eggc {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _caf)
-	} else {
-		switch string(_bfg) {
-		case "":
-			*_eec = 0
-		case "\u0069\u006e\u006c\u0069\u006e\u0065":
-			*_eec = 1
-		case "\u0074\u006f\u0070":
-			*_eec = 2
-		case "\u0063\u0065\u006e\u0074\u0065\u0072":
-			*_eec = 3
-		case "\u0062\u006f\u0074\u0074\u006f\u006d":
-			*_eec = 4
-		case "\u0069\u006e\u0073\u0069\u0064\u0065":
-			*_eec = 5
-		case "\u006fu\u0074\u0073\u0069\u0064\u0065":
-			*_eec = 6
-		}
-	}
-	_caf, _dddd = d.Token()
-	if _dddd != nil {
-		return _dddd
-	}
-	if _fcbc, _gad := _caf.(_df.EndElement); _gad && _fcbc.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _caf)
-}
-
-type ST_XAlign byte
-
-func (_aba *ST_AlgClass) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_aba = 0
-	case "\u0068\u0061\u0073\u0068":
-		*_aba = 1
-	case "\u0063\u0075\u0073\u0074\u006f\u006d":
-		*_aba = 2
-	}
-	return nil
-}
-func (_gbgd ST_VerticalAlignRun) ValidateWithPath(path string) error {
-	switch _gbgd {
+func (_ebcc ST_VerticalAlignRun) ValidateWithPath(path string) error {
+	switch _ebcc {
 	case 0, 1, 2, 3:
 	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gbgd))
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_ebcc))
 	}
 	return nil
 }
-
-const (
-	ST_TrueFalseUnset ST_TrueFalse = 0
-	ST_TrueFalseT     ST_TrueFalse = 1
-	ST_TrueFalseF     ST_TrueFalse = 2
-	ST_TrueFalseTrue  ST_TrueFalse = 3
-	ST_TrueFalseFalse ST_TrueFalse = 4
-)
-
-type ST_AlgClass byte
-
-const ST_GuidPattern = "\u005c\u007b\u005b\u0030\u002d\u0039\u0041\u002d\u0046\u005d\u007b\u0038\u007d\u002d\u005b\u0030\u002d9\u0041\u002d\u0046\u005d\u007b\u0034\u007d\u002d\u005b\u0030-\u0039\u0041\u002d\u0046\u005d\u007b\u0034\u007d\u002d\u005b\u0030\u002d\u0039\u0041\u002d\u0046\u005d\u007b4\u007d\u002d\u005b\u0030\u002d\u0039A\u002d\u0046]\u007b\u00312\u007d\\\u007d"
-
-func (_aaf *ST_AlgClass) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_geg, _cgf := d.Token()
-	if _cgf != nil {
-		return _cgf
-	}
-	if _cff, _ce := _geg.(_df.EndElement); _ce && _cff.Name == start.Name {
-		*_aaf = 1
-		return nil
-	}
-	if _dac, _gb := _geg.(_df.CharData); !_gb {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _geg)
-	} else {
-		switch string(_dac) {
-		case "":
-			*_aaf = 0
-		case "\u0068\u0061\u0073\u0068":
-			*_aaf = 1
-		case "\u0063\u0075\u0073\u0074\u006f\u006d":
-			*_aaf = 2
-		}
-	}
-	_geg, _cgf = d.Token()
-	if _cgf != nil {
-		return _cgf
-	}
-	if _eeg, _fg := _geg.(_df.EndElement); _fg && _eeg.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _geg)
-}
-func (_efb *ST_TrueFalseBlank) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_gec, _gfa := d.Token()
-	if _gfa != nil {
-		return _gfa
-	}
-	if _cba, _aea := _gec.(_df.EndElement); _aea && _cba.Name == start.Name {
-		*_efb = 1
-		return nil
-	}
-	if _gefd, _gbe := _gec.(_df.CharData); !_gbe {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gec)
-	} else {
-		switch string(_gefd) {
-		case "":
-			*_efb = 0
-		case "\u0074":
-			*_efb = 1
-		case "\u0066":
-			*_efb = 2
-		case "\u0074\u0072\u0075\u0065":
-			*_efb = 3
-		case "\u0066\u0061\u006cs\u0065":
-			*_efb = 4
-		case "\u0054\u0072\u0075\u0065":
-			*_efb = 6
-		case "\u0046\u0061\u006cs\u0065":
-			*_efb = 7
-		}
-	}
-	_gec, _gfa = d.Token()
-	if _gfa != nil {
-		return _gfa
-	}
-	if _ddcg, _cef := _gec.(_df.EndElement); _cef && _ddcg.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gec)
-}
-func (_eef *ST_ConformanceClass) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_ceg, _bfce := d.Token()
-	if _bfce != nil {
-		return _bfce
-	}
-	if _afa, _bgd := _ceg.(_df.EndElement); _bgd && _afa.Name == start.Name {
-		*_eef = 1
-		return nil
-	}
-	if _dad, _dcg := _ceg.(_df.CharData); !_dcg {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ceg)
-	} else {
-		switch string(_dad) {
-		case "":
-			*_eef = 0
-		case "\u0073\u0074\u0072\u0069\u0063\u0074":
-			*_eef = 1
-		case "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c":
-			*_eef = 2
-		}
-	}
-	_ceg, _bfce = d.Token()
-	if _bfce != nil {
-		return _bfce
-	}
-	if _fbdb, _afe := _ceg.(_df.EndElement); _afe && _fbdb.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ceg)
-}
-
-var ST_UniversalMeasurePatternRe = _g.MustCompile(ST_UniversalMeasurePattern)
-
-const (
-	ST_YAlignUnset   ST_YAlign = 0
-	ST_YAlignInline  ST_YAlign = 1
-	ST_YAlignTop     ST_YAlign = 2
-	ST_YAlignCenter  ST_YAlign = 3
-	ST_YAlignBottom  ST_YAlign = 4
-	ST_YAlignInside  ST_YAlign = 5
-	ST_YAlignOutside ST_YAlign = 6
-)
-
-func (_cbac ST_XAlign) Validate() error { return _cbac.ValidateWithPath("") }
-func (_ggb ST_ConformanceClass) String() string {
-	switch _ggb {
-	case 0:
-		return ""
-	case 1:
-		return "\u0073\u0074\u0072\u0069\u0063\u0074"
-	case 2:
-		return "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c"
-	}
-	return ""
-}
-
-type ST_OnOff1 byte
-
-func (_aed ST_YAlign) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_aed.String(), start)
-}
-func (_aded ST_YAlign) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_aef := _df.Attr{}
-	_aef.Name = name
-	switch _aded {
-	case ST_YAlignUnset:
-		_aef.Value = ""
-	case ST_YAlignInline:
-		_aef.Value = "\u0069\u006e\u006c\u0069\u006e\u0065"
-	case ST_YAlignTop:
-		_aef.Value = "\u0074\u006f\u0070"
-	case ST_YAlignCenter:
-		_aef.Value = "\u0063\u0065\u006e\u0074\u0065\u0072"
-	case ST_YAlignBottom:
-		_aef.Value = "\u0062\u006f\u0074\u0074\u006f\u006d"
-	case ST_YAlignInside:
-		_aef.Value = "\u0069\u006e\u0073\u0069\u0064\u0065"
-	case ST_YAlignOutside:
-		_aef.Value = "\u006fu\u0074\u0073\u0069\u0064\u0065"
-	}
-	return _aef, nil
-}
-
-const (
-	ST_CryptProvUnset   ST_CryptProv = 0
-	ST_CryptProvRsaAES  ST_CryptProv = 1
-	ST_CryptProvRsaFull ST_CryptProv = 2
-	ST_CryptProvCustom  ST_CryptProv = 3
-)
-
-func (_fgg *ST_XAlign) UnmarshalXMLAttr(attr _df.Attr) error {
-	switch attr.Value {
-	case "":
-		*_fgg = 0
-	case "\u006c\u0065\u0066\u0074":
-		*_fgg = 1
-	case "\u0063\u0065\u006e\u0074\u0065\u0072":
-		*_fgg = 2
-	case "\u0072\u0069\u0067h\u0074":
-		*_fgg = 3
-	case "\u0069\u006e\u0073\u0069\u0064\u0065":
-		*_fgg = 4
-	case "\u006fu\u0074\u0073\u0069\u0064\u0065":
-		*_fgg = 5
-	}
-	return nil
-}
-
-const ST_PositiveUniversalMeasurePattern = "\u005b\u0030-9\u005d\u002b\u0028\\\u002e\u005b\u0030\u002d9]+\u0029?(\u006d\u006d\u007c\u0063\u006d\u007c\u0069n|\u0070\u0074\u007c\u0070\u0063\u007c\u0070i\u0029"
-
-func (_adg ST_AlgClass) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_cfd := _df.Attr{}
-	_cfd.Name = name
-	switch _adg {
-	case ST_AlgClassUnset:
-		_cfd.Value = ""
-	case ST_AlgClassHash:
-		_cfd.Value = "\u0068\u0061\u0073\u0068"
-	case ST_AlgClassCustom:
-		_cfd.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
-	}
-	return _cfd, nil
-}
-func (_gca ST_TrueFalse) String() string {
-	switch _gca {
+func (_ebc ST_TrueFalse) String() string {
+	switch _ebc {
 	case 0:
 		return ""
 	case 1:
@@ -1127,165 +506,467 @@ func (_gca ST_TrueFalse) String() string {
 	}
 	return ""
 }
-func (_bcf ST_ConformanceClass) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_bcf.String(), start)
-}
-func (_bfc ST_YAlign) ValidateWithPath(path string) error {
-	switch _bfc {
-	case 0, 1, 2, 3, 4, 5, 6:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bfc))
+func (_aa ST_CalendarType) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_ac := _e.Attr{}
+	_ac.Name = name
+	switch _aa {
+	case ST_CalendarTypeUnset:
+		_ac.Value = ""
+	case ST_CalendarTypeGregorian:
+		_ac.Value = "\u0067r\u0065\u0067\u006f\u0072\u0069\u0061n"
+	case ST_CalendarTypeGregorianUs:
+		_ac.Value = "g\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u0055\u0073"
+	case ST_CalendarTypeGregorianMeFrench:
+		_ac.Value = "\u0067\u0072\u0065\u0067\u006f\u0072\u0069\u0061\u006e\u004d\u0065\u0046r\u0065\u006e\u0063\u0068"
+	case ST_CalendarTypeGregorianArabic:
+		_ac.Value = "\u0067r\u0065g\u006f\u0072\u0069\u0061\u006e\u0041\u0072\u0061\u0062\u0069\u0063"
+	case ST_CalendarTypeHijri:
+		_ac.Value = "\u0068\u0069\u006ar\u0069"
+	case ST_CalendarTypeHebrew:
+		_ac.Value = "\u0068\u0065\u0062\u0072\u0065\u0077"
+	case ST_CalendarTypeTaiwan:
+		_ac.Value = "\u0074\u0061\u0069\u0077\u0061\u006e"
+	case ST_CalendarTypeJapan:
+		_ac.Value = "\u006a\u0061\u0070a\u006e"
+	case ST_CalendarTypeThai:
+		_ac.Value = "\u0074\u0068\u0061\u0069"
+	case ST_CalendarTypeKorea:
+		_ac.Value = "\u006b\u006f\u0072e\u0061"
+	case ST_CalendarTypeSaka:
+		_ac.Value = "\u0073\u0061\u006b\u0061"
+	case ST_CalendarTypeGregorianXlitEnglish:
+		_ac.Value = "g\u0072e\u0067\u006f\u0072\u0069\u0061\u006e\u0058\u006ci\u0074\u0045\u006e\u0067li\u0073\u0068"
+	case ST_CalendarTypeGregorianXlitFrench:
+		_ac.Value = "\u0067\u0072\u0065\u0067or\u0069\u0061\u006e\u0058\u006c\u0069\u0074\u0046\u0072\u0065\u006e\u0063\u0068"
+	case ST_CalendarTypeNone:
+		_ac.Value = "\u006e\u006f\u006e\u0065"
 	}
-	return nil
+	return _ac, nil
 }
 
 type ST_TrueFalse byte
 
-func (_ced ST_YAlign) Validate() error { return _ced.ValidateWithPath("") }
-
-const ST_FixedPercentagePattern = "-\u003f\u0028\u0028\u0031\u0030\u0030\u0029\u007c\u0028\u005b\u0030\u002d\u0039\u005d\u005b\u0030\u002d\u0039]\u003f\u0029\u0029\u0028\u005c\u002e\u005b\u0030\u002d\u0039][\u0030\u002d\u0039]\u003f)\u003f\u0025"
-
-func (_dfba *ST_AlgType) UnmarshalXMLAttr(attr _df.Attr) error {
+func (_aed ST_YAlign) Validate() error { return _aed.ValidateWithPath("") }
+func (_bfd ST_ConformanceClass) ValidateWithPath(path string) error {
+	switch _bfd {
+	case 0, 1, 2:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_bfd))
+	}
+	return nil
+}
+func (_cae *ST_AlgType) UnmarshalXMLAttr(attr _e.Attr) error {
 	switch attr.Value {
 	case "":
-		*_dfba = 0
+		*_cae = 0
 	case "\u0074y\u0070\u0065\u0041\u006e\u0079":
-		*_dfba = 1
+		*_cae = 1
 	case "\u0063\u0075\u0073\u0074\u006f\u006d":
-		*_dfba = 2
-	}
-	return nil
-}
-func (_gef ST_AlgClass) Validate() error { return _gef.ValidateWithPath("") }
-func (_ddf *ST_CryptProv) UnmarshalXML(d *_df.Decoder, start _df.StartElement) error {
-	_eee, _dfa := d.Token()
-	if _dfa != nil {
-		return _dfa
-	}
-	if _bec, _ba := _eee.(_df.EndElement); _ba && _bec.Name == start.Name {
-		*_ddf = 1
-		return nil
-	}
-	if _ddd, _cee := _eee.(_df.CharData); !_cee {
-		return _da.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _eee)
-	} else {
-		switch string(_ddd) {
-		case "":
-			*_ddf = 0
-		case "\u0072\u0073\u0061\u0041\u0045\u0053":
-			*_ddf = 1
-		case "\u0072s\u0061\u0046\u0075\u006c\u006c":
-			*_ddf = 2
-		case "\u0063\u0075\u0073\u0074\u006f\u006d":
-			*_ddf = 3
-		}
-	}
-	_eee, _dfa = d.Token()
-	if _dfa != nil {
-		return _dfa
-	}
-	if _aeb, _fa := _eee.(_df.EndElement); _fa && _aeb.Name == start.Name {
-		return nil
-	}
-	return _da.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _eee)
-}
-func (_cbc *ST_OnOff) ValidateWithPath(path string) error {
-	_ge := []string{}
-	if _cbc.Bool != nil {
-		_ge = append(_ge, "\u0042\u006f\u006f\u006c")
-	}
-	if _cbc.ST_OnOff1 != ST_OnOff1Unset {
-		_ge = append(_ge, "\u0053T\u005f\u004f\u006e\u004f\u0066\u00661")
-	}
-	if len(_ge) > 1 {
-		return _da.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _ge)
-	}
-	return nil
-}
-
-type ST_CryptProv byte
-
-func (_aag ST_TrueFalseBlank) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_acf := _df.Attr{}
-	_acf.Name = name
-	switch _aag {
-	case ST_TrueFalseBlankUnset:
-		_acf.Value = ""
-	case ST_TrueFalseBlankT:
-		_acf.Value = "\u0074"
-	case ST_TrueFalseBlankF:
-		_acf.Value = "\u0066"
-	case ST_TrueFalseBlankTrue:
-		_acf.Value = "\u0074\u0072\u0075\u0065"
-	case ST_TrueFalseBlankFalse:
-		_acf.Value = "\u0066\u0061\u006cs\u0065"
-	case ST_TrueFalseBlankTrue_:
-		_acf.Value = "\u0054\u0072\u0075\u0065"
-	case ST_TrueFalseBlankFalse_:
-		_acf.Value = "\u0046\u0061\u006cs\u0065"
-	}
-	return _acf, nil
-}
-func (_fac ST_OnOff1) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_fac.String(), start)
-}
-func (_ddee ST_CalendarType) Validate() error { return _ddee.ValidateWithPath("") }
-func (_gbea ST_TrueFalseBlank) ValidateWithPath(path string) error {
-	switch _gbea {
-	case 0, 1, 2, 3, 4, 6, 7:
-	default:
-		return _da.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gbea))
+		*_cae = 2
 	}
 	return nil
 }
 
 const ST_UniversalMeasurePattern = "\u002d\u003f\u005b\u0030\u002d\u0039\u005d\u002b\u0028\u005c\u002e\u005b\u0030\u002d\u0039\u005d\u002b\u0029\u003f\u0028\u006d\u006d\u007c\u0063m\u007c\u0069\u006e\u007c\u0070t\u007c\u0070c\u007c\u0070\u0069\u0029"
 
-func (_ade ST_OnOff1) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_ff := _df.Attr{}
-	_ff.Name = name
-	switch _ade {
-	case ST_OnOff1Unset:
-		_ff.Value = ""
-	case ST_OnOff1On:
-		_ff.Value = "\u006f\u006e"
-	case ST_OnOff1Off:
-		_ff.Value = "\u006f\u0066\u0066"
+func (_eece ST_ConformanceClass) Validate() error { return _eece.ValidateWithPath("") }
+func (_eb *ST_AlgClass) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_aag, _acf := d.Token()
+	if _acf != nil {
+		return _acf
 	}
-	return _ff, nil
+	if _ee, _bd := _aag.(_e.EndElement); _bd && _ee.Name == start.Name {
+		*_eb = 1
+		return nil
+	}
+	if _da, _df := _aag.(_e.CharData); !_df {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _aag)
+	} else {
+		switch string(_da) {
+		case "":
+			*_eb = 0
+		case "\u0068\u0061\u0073\u0068":
+			*_eb = 1
+		case "\u0063\u0075\u0073\u0074\u006f\u006d":
+			*_eb = 2
+		}
+	}
+	_aag, _acf = d.Token()
+	if _acf != nil {
+		return _acf
+	}
+	if _gf, _cfc := _aag.(_e.EndElement); _cfc && _gf.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _aag)
 }
-func (_cf ST_CalendarType) MarshalXML(e *_df.Encoder, start _df.StartElement) error {
-	return e.EncodeElement(_cf.String(), start)
+
+var ST_PositiveUniversalMeasurePatternRe = _f.MustCompile(ST_PositiveUniversalMeasurePattern)
+
+func (_acb ST_AlgType) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_dcb := _e.Attr{}
+	_dcb.Name = name
+	switch _acb {
+	case ST_AlgTypeUnset:
+		_dcb.Value = ""
+	case ST_AlgTypeTypeAny:
+		_dcb.Value = "\u0074y\u0070\u0065\u0041\u006e\u0079"
+	case ST_AlgTypeCustom:
+		_dcb.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
+	}
+	return _dcb, nil
 }
-func (_fcb *ST_TrueFalse) UnmarshalXMLAttr(attr _df.Attr) error {
+func ParseUnionST_OnOff(s string) (ST_OnOff, error) {
+	_dee := ST_OnOff{}
+	switch s {
+	case "\u0074\u0072\u0075\u0065", "\u0031", "\u006f\u006e":
+		_ga := true
+		_dee.Bool = &_ga
+	default:
+		_a := false
+		_dee.Bool = &_a
+	}
+	return _dee, nil
+}
+func (_db *ST_OnOff1) UnmarshalXMLAttr(attr _e.Attr) error {
 	switch attr.Value {
 	case "":
-		*_fcb = 0
-	case "\u0074":
-		*_fcb = 1
-	case "\u0066":
-		*_fcb = 2
-	case "\u0074\u0072\u0075\u0065":
-		*_fcb = 3
-	case "\u0066\u0061\u006cs\u0065":
-		*_fcb = 4
+		*_db = 0
+	case "\u006f\u006e":
+		*_db = 1
+	case "\u006f\u0066\u0066":
+		*_db = 2
 	}
 	return nil
 }
-func ParseUnionST_OnOff(s string) (ST_OnOff, error) {
-	_e := ST_OnOff{}
-	switch s {
-	case "\u0074\u0072\u0075\u0065", "\u0031", "\u006f\u006e":
-		_ee := true
-		_e.Bool = &_ee
-	default:
-		_be := false
-		_e.Bool = &_be
-	}
-	return _e, nil
+
+const (
+	ST_XAlignUnset   ST_XAlign = 0
+	ST_XAlignLeft    ST_XAlign = 1
+	ST_XAlignCenter  ST_XAlign = 2
+	ST_XAlignRight   ST_XAlign = 3
+	ST_XAlignInside  ST_XAlign = 4
+	ST_XAlignOutside ST_XAlign = 5
+)
+
+func (_baf ST_AlgClass) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_baf.String(), start)
 }
-func (_fd ST_CalendarType) String() string {
-	switch _fd {
+func (_cd ST_AlgClass) Validate() error { return _cd.ValidateWithPath("") }
+func (_gfe *ST_VerticalAlignRun) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_gae, _dgge := d.Token()
+	if _dgge != nil {
+		return _dgge
+	}
+	if _feg, _ffdf := _gae.(_e.EndElement); _ffdf && _feg.Name == start.Name {
+		*_gfe = 1
+		return nil
+	}
+	if _cff, _cad := _gae.(_e.CharData); !_cad {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _gae)
+	} else {
+		switch string(_cff) {
+		case "":
+			*_gfe = 0
+		case "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065":
+			*_gfe = 1
+		case "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074":
+			*_gfe = 2
+		case "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t":
+			*_gfe = 3
+		}
+	}
+	_gae, _dgge = d.Token()
+	if _dgge != nil {
+		return _dgge
+	}
+	if _cbf, _bde := _gae.(_e.EndElement); _bde && _cbf.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _gae)
+}
+
+var ST_GuidPatternRe = _f.MustCompile(ST_GuidPattern)
+
+func (_fg ST_TwipsMeasure) String() string {
+	if _fg.ST_UnsignedDecimalNumber != nil {
+		return _g.Sprintf("\u0025\u0076", *_fg.ST_UnsignedDecimalNumber)
+	}
+	if _fg.ST_PositiveUniversalMeasure != nil {
+		return _g.Sprintf("\u0025\u0076", *_fg.ST_PositiveUniversalMeasure)
+	}
+	return ""
+}
+func (_bbe *ST_XAlign) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_bbe = 0
+	case "\u006c\u0065\u0066\u0074":
+		*_bbe = 1
+	case "\u0063\u0065\u006e\u0074\u0065\u0072":
+		*_bbe = 2
+	case "\u0072\u0069\u0067h\u0074":
+		*_bbe = 3
+	case "\u0069\u006e\u0073\u0069\u0064\u0065":
+		*_bbe = 4
+	case "\u006fu\u0074\u0073\u0069\u0064\u0065":
+		*_bbe = 5
+	}
+	return nil
+}
+
+type ST_CryptProv byte
+
+func (_fc ST_TrueFalse) Validate() error { return _fc.ValidateWithPath("") }
+
+var ST_PositivePercentagePatternRe = _f.MustCompile(ST_PositivePercentagePattern)
+
+func (_fda ST_OnOff1) String() string {
+	switch _fda {
+	case 0:
+		return ""
+	case 1:
+		return "\u006f\u006e"
+	case 2:
+		return "\u006f\u0066\u0066"
+	}
+	return ""
+}
+func (_bce ST_CryptProv) Validate() error { return _bce.ValidateWithPath("") }
+func (_agd *ST_ConformanceClass) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_agd = 0
+	case "\u0073\u0074\u0072\u0069\u0063\u0074":
+		*_agd = 1
+	case "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c":
+		*_agd = 2
+	}
+	return nil
+}
+
+const (
+	ST_OnOff1Unset ST_OnOff1 = 0
+	ST_OnOff1On    ST_OnOff1 = 1
+	ST_OnOff1Off   ST_OnOff1 = 2
+)
+
+func (_adf ST_TrueFalseBlank) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_adf.String(), start)
+}
+func (_fgc *ST_AlgClass) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_fgc = 0
+	case "\u0068\u0061\u0073\u0068":
+		*_fgc = 1
+	case "\u0063\u0075\u0073\u0074\u006f\u006d":
+		*_fgc = 2
+	}
+	return nil
+}
+
+type ST_YAlign byte
+
+func (_aeae ST_XAlign) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_aeae.String(), start)
+}
+func (_ea *ST_OnOff) ValidateWithPath(path string) error {
+	_ca := []string{}
+	if _ea.Bool != nil {
+		_ca = append(_ca, "\u0042\u006f\u006f\u006c")
+	}
+	if _ea.ST_OnOff1 != ST_OnOff1Unset {
+		_ca = append(_ca, "\u0053T\u005f\u004f\u006e\u004f\u0066\u00661")
+	}
+	if len(_ca) > 1 {
+		return _g.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _ca)
+	}
+	return nil
+}
+
+const (
+	ST_YAlignUnset   ST_YAlign = 0
+	ST_YAlignInline  ST_YAlign = 1
+	ST_YAlignTop     ST_YAlign = 2
+	ST_YAlignCenter  ST_YAlign = 3
+	ST_YAlignBottom  ST_YAlign = 4
+	ST_YAlignInside  ST_YAlign = 5
+	ST_YAlignOutside ST_YAlign = 6
+)
+
+func (_bff ST_CryptProv) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_fb := _e.Attr{}
+	_fb.Name = name
+	switch _bff {
+	case ST_CryptProvUnset:
+		_fb.Value = ""
+	case ST_CryptProvRsaAES:
+		_fb.Value = "\u0072\u0073\u0061\u0041\u0045\u0053"
+	case ST_CryptProvRsaFull:
+		_fb.Value = "\u0072s\u0061\u0046\u0075\u006c\u006c"
+	case ST_CryptProvCustom:
+		_fb.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
+	}
+	return _fb, nil
+}
+
+const ST_PositiveFixedPercentagePattern = "\u0028\u0028\u0031\u0030\u0030\u0029\u007c\u0028\u005b\u0030\u002d\u0039\u005d\u005b\u0030\u002d\u0039\u005d\u003f\u0029\u0029\u0028\u005c\u002e[\u0030\u002d\u0039\u005d\u005b0\u002d\u0039]\u003f\u0029\u003f\u0025"
+
+var ST_PercentagePatternRe = _f.MustCompile(ST_PercentagePattern)
+
+const (
+	ST_AlgTypeUnset   ST_AlgType = 0
+	ST_AlgTypeTypeAny ST_AlgType = 1
+	ST_AlgTypeCustom  ST_AlgType = 2
+)
+const (
+	ST_CryptProvUnset   ST_CryptProv = 0
+	ST_CryptProvRsaAES  ST_CryptProv = 1
+	ST_CryptProvRsaFull ST_CryptProv = 2
+	ST_CryptProvCustom  ST_CryptProv = 3
+)
+const (
+	ST_TrueFalseBlankUnset  ST_TrueFalseBlank = 0
+	ST_TrueFalseBlankT      ST_TrueFalseBlank = 1
+	ST_TrueFalseBlankF      ST_TrueFalseBlank = 2
+	ST_TrueFalseBlankTrue   ST_TrueFalseBlank = 3
+	ST_TrueFalseBlankFalse  ST_TrueFalseBlank = 4
+	ST_TrueFalseBlankTrue_  ST_TrueFalseBlank = 6
+	ST_TrueFalseBlankFalse_ ST_TrueFalseBlank = 7
+)
+
+func (_aac ST_AlgType) String() string {
+	switch _aac {
+	case 0:
+		return ""
+	case 1:
+		return "\u0074y\u0070\u0065\u0041\u006e\u0079"
+	case 2:
+		return "\u0063\u0075\u0073\u0074\u006f\u006d"
+	}
+	return ""
+}
+func (_cfe ST_OnOff1) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_cfe.String(), start)
+}
+func (_ebe ST_ConformanceClass) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_ebe.String(), start)
+}
+func (_ef ST_AlgType) Validate() error { return _ef.ValidateWithPath("") }
+func (_cf ST_OnOff) String() string {
+	if _cf.Bool != nil {
+		return _g.Sprintf("\u0025\u0076", *_cf.Bool)
+	}
+	if _cf.ST_OnOff1 != ST_OnOff1Unset {
+		return _cf.ST_OnOff1.String()
+	}
+	return ""
+}
+
+type ST_TrueFalseBlank byte
+
+func (_cef ST_ConformanceClass) String() string {
+	switch _cef {
+	case 0:
+		return ""
+	case 1:
+		return "\u0073\u0074\u0072\u0069\u0063\u0074"
+	case 2:
+		return "\u0074\u0072\u0061n\u0073\u0069\u0074\u0069\u006f\u006e\u0061\u006c"
+	}
+	return ""
+}
+
+const ST_PositivePercentagePattern = "\u005b0\u002d9\u005d\u002b\u0028\u005c\u002e[\u0030\u002d9\u005d\u002b\u0029\u003f\u0025"
+
+// ST_TwipsMeasure is a union type
+type ST_TwipsMeasure struct {
+	ST_UnsignedDecimalNumber    *uint64
+	ST_PositiveUniversalMeasure *string
+}
+
+func (_bab ST_CalendarType) Validate() error { return _bab.ValidateWithPath("") }
+func (_gee *ST_TrueFalse) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_gee = 0
+	case "\u0074":
+		*_gee = 1
+	case "\u0066":
+		*_gee = 2
+	case "\u0074\u0072\u0075\u0065":
+		*_gee = 3
+	case "\u0066\u0061\u006cs\u0065":
+		*_gee = 4
+	}
+	return nil
+}
+func (_dea ST_VerticalAlignRun) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_dea.String(), start)
+}
+
+// ST_OnOff is a union type
+type ST_OnOff struct {
+	Bool      *bool
+	ST_OnOff1 ST_OnOff1
+}
+
+func (_degc ST_YAlign) ValidateWithPath(path string) error {
+	switch _degc {
+	case 0, 1, 2, 3, 4, 5, 6:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_degc))
+	}
+	return nil
+}
+
+type ST_OnOff1 byte
+
+func (_deg ST_VerticalAlignRun) String() string {
+	switch _deg {
+	case 0:
+		return ""
+	case 1:
+		return "\u0062\u0061\u0073\u0065\u006c\u0069\u006e\u0065"
+	case 2:
+		return "s\u0075\u0070\u0065\u0072\u0073\u0063\u0072\u0069\u0070\u0074"
+	case 3:
+		return "\u0073u\u0062\u0073\u0063\u0072\u0069\u0070t"
+	}
+	return ""
+}
+func (_aeba ST_TrueFalseBlank) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_gac := _e.Attr{}
+	_gac.Name = name
+	switch _aeba {
+	case ST_TrueFalseBlankUnset:
+		_gac.Value = ""
+	case ST_TrueFalseBlankT:
+		_gac.Value = "\u0074"
+	case ST_TrueFalseBlankF:
+		_gac.Value = "\u0066"
+	case ST_TrueFalseBlankTrue:
+		_gac.Value = "\u0074\u0072\u0075\u0065"
+	case ST_TrueFalseBlankFalse:
+		_gac.Value = "\u0066\u0061\u006cs\u0065"
+	case ST_TrueFalseBlankTrue_:
+		_gac.Value = "\u0054\u0072\u0075\u0065"
+	case ST_TrueFalseBlankFalse_:
+		_gac.Value = "\u0046\u0061\u006cs\u0065"
+	}
+	return _gac, nil
+}
+
+const (
+	ST_VerticalAlignRunUnset       ST_VerticalAlignRun = 0
+	ST_VerticalAlignRunBaseline    ST_VerticalAlignRun = 1
+	ST_VerticalAlignRunSuperscript ST_VerticalAlignRun = 2
+	ST_VerticalAlignRunSubscript   ST_VerticalAlignRun = 3
+)
+
+func (_deef ST_CalendarType) String() string {
+	switch _deef {
 	case 0:
 		return ""
 	case 1:
@@ -1319,16 +1000,339 @@ func (_fd ST_CalendarType) String() string {
 	}
 	return ""
 }
-func (_bd ST_AlgType) MarshalXMLAttr(name _df.Name) (_df.Attr, error) {
-	_gd := _df.Attr{}
-	_gd.Name = name
-	switch _bd {
-	case ST_AlgTypeUnset:
-		_gd.Value = ""
-	case ST_AlgTypeTypeAny:
-		_gd.Value = "\u0074y\u0070\u0065\u0041\u006e\u0079"
-	case ST_AlgTypeCustom:
-		_gd.Value = "\u0063\u0075\u0073\u0074\u006f\u006d"
+
+const ST_GuidPattern = "\u005c\u007b\u005b\u0030\u002d\u0039\u0041\u002d\u0046\u005d\u007b\u0038\u007d\u002d\u005b\u0030\u002d9\u0041\u002d\u0046\u005d\u007b\u0034\u007d\u002d\u005b\u0030-\u0039\u0041\u002d\u0046\u005d\u007b\u0034\u007d\u002d\u005b\u0030\u002d\u0039\u0041\u002d\u0046\u005d\u007b4\u007d\u002d\u005b\u0030\u002d\u0039A\u002d\u0046]\u007b\u00312\u007d\\\u007d"
+
+func (_gde *ST_TrueFalseBlank) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_cg, _deee := d.Token()
+	if _deee != nil {
+		return _deee
 	}
-	return _gd, nil
+	if _ede, _gc := _cg.(_e.EndElement); _gc && _ede.Name == start.Name {
+		*_gde = 1
+		return nil
+	}
+	if _ag, _cfed := _cg.(_e.CharData); !_cfed {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _cg)
+	} else {
+		switch string(_ag) {
+		case "":
+			*_gde = 0
+		case "\u0074":
+			*_gde = 1
+		case "\u0066":
+			*_gde = 2
+		case "\u0074\u0072\u0075\u0065":
+			*_gde = 3
+		case "\u0066\u0061\u006cs\u0065":
+			*_gde = 4
+		case "\u0054\u0072\u0075\u0065":
+			*_gde = 6
+		case "\u0046\u0061\u006cs\u0065":
+			*_gde = 7
+		}
+	}
+	_cg, _deee = d.Token()
+	if _deee != nil {
+		return _deee
+	}
+	if _dbb, _bdc := _cg.(_e.EndElement); _bdc && _dbb.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _cg)
+}
+func (_gea ST_VerticalAlignRun) Validate() error { return _gea.ValidateWithPath("") }
+func (_acee ST_OnOff1) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_fd := _e.Attr{}
+	_fd.Name = name
+	switch _acee {
+	case ST_OnOff1Unset:
+		_fd.Value = ""
+	case ST_OnOff1On:
+		_fd.Value = "\u006f\u006e"
+	case ST_OnOff1Off:
+		_fd.Value = "\u006f\u0066\u0066"
+	}
+	return _fd, nil
+}
+func (_fga ST_TrueFalse) ValidateWithPath(path string) error {
+	switch _fga {
+	case 0, 1, 2, 3, 4:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fga))
+	}
+	return nil
+}
+
+type ST_CalendarType byte
+
+func (_dc ST_CryptProv) String() string {
+	switch _dc {
+	case 0:
+		return ""
+	case 1:
+		return "\u0072\u0073\u0061\u0041\u0045\u0053"
+	case 2:
+		return "\u0072s\u0061\u0046\u0075\u006c\u006c"
+	case 3:
+		return "\u0063\u0075\u0073\u0074\u006f\u006d"
+	}
+	return ""
+}
+func (_fa *ST_OnOff) Validate() error { return _fa.ValidateWithPath("") }
+
+type ST_AlgType byte
+
+func (_dcbf ST_XAlign) ValidateWithPath(path string) error {
+	switch _dcbf {
+	case 0, 1, 2, 3, 4, 5:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_dcbf))
+	}
+	return nil
+}
+func (_bfg *ST_OnOff1) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_dcd, _gd := d.Token()
+	if _gd != nil {
+		return _gd
+	}
+	if _gdg, _gfb := _dcd.(_e.EndElement); _gfb && _gdg.Name == start.Name {
+		*_bfg = 1
+		return nil
+	}
+	if _gb, _bca := _dcd.(_e.CharData); !_bca {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _dcd)
+	} else {
+		switch string(_gb) {
+		case "":
+			*_bfg = 0
+		case "\u006f\u006e":
+			*_bfg = 1
+		case "\u006f\u0066\u0066":
+			*_bfg = 2
+		}
+	}
+	_dcd, _gd = d.Token()
+	if _gd != nil {
+		return _gd
+	}
+	if _bee, _cdb := _dcd.(_e.EndElement); _cdb && _bee.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _dcd)
+}
+func (_fbg ST_AlgType) ValidateWithPath(path string) error {
+	switch _fbg {
+	case 0, 1, 2:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fbg))
+	}
+	return nil
+}
+func (_fgg ST_YAlign) MarshalXMLAttr(name _e.Name) (_e.Attr, error) {
+	_cca := _e.Attr{}
+	_cca.Name = name
+	switch _fgg {
+	case ST_YAlignUnset:
+		_cca.Value = ""
+	case ST_YAlignInline:
+		_cca.Value = "\u0069\u006e\u006c\u0069\u006e\u0065"
+	case ST_YAlignTop:
+		_cca.Value = "\u0074\u006f\u0070"
+	case ST_YAlignCenter:
+		_cca.Value = "\u0063\u0065\u006e\u0074\u0065\u0072"
+	case ST_YAlignBottom:
+		_cca.Value = "\u0062\u006f\u0074\u0074\u006f\u006d"
+	case ST_YAlignInside:
+		_cca.Value = "\u0069\u006e\u0073\u0069\u0064\u0065"
+	case ST_YAlignOutside:
+		_cca.Value = "\u006fu\u0074\u0073\u0069\u0064\u0065"
+	}
+	return _cca, nil
+}
+func (_eec *ST_CryptProv) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_bda, _cdd := d.Token()
+	if _cdd != nil {
+		return _cdd
+	}
+	if _aea, _ace := _bda.(_e.EndElement); _ace && _aea.Name == start.Name {
+		*_eec = 1
+		return nil
+	}
+	if _bdf, _fgfg := _bda.(_e.CharData); !_fgfg {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _bda)
+	} else {
+		switch string(_bdf) {
+		case "":
+			*_eec = 0
+		case "\u0072\u0073\u0061\u0041\u0045\u0053":
+			*_eec = 1
+		case "\u0072s\u0061\u0046\u0075\u006c\u006c":
+			*_eec = 2
+		case "\u0063\u0075\u0073\u0074\u006f\u006d":
+			*_eec = 3
+		}
+	}
+	_bda, _cdd = d.Token()
+	if _cdd != nil {
+		return _cdd
+	}
+	if _bc, _cfd := _bda.(_e.EndElement); _cfd && _bc.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _bda)
+}
+func (_fac ST_CryptProv) ValidateWithPath(path string) error {
+	switch _fac {
+	case 0, 1, 2, 3:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_fac))
+	}
+	return nil
+}
+func (_ed *ST_TwipsMeasure) ValidateWithPath(path string) error {
+	_de := []string{}
+	if _ed.ST_UnsignedDecimalNumber != nil {
+		_de = append(_de, "\u0053T\u005f\u0055\u006e\u0073\u0069\u0067\u006e\u0065\u0064\u0044\u0065c\u0069\u006d\u0061\u006c\u004e\u0075\u006d\u0062\u0065\u0072")
+	}
+	if _ed.ST_PositiveUniversalMeasure != nil {
+		_de = append(_de, "S\u0054\u005f\u0050\u006f\u0073\u0069t\u0069\u0076\u0065\u0055\u006e\u0069\u0076\u0065\u0072s\u0061\u006c\u004de\u0061s\u0075\u0072\u0065")
+	}
+	if len(_de) > 1 {
+		return _g.Errorf("%\u0073\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u006d\u0065\u006d\u0062\u0065r\u0073\u0020\u0073e\u0074:\u0020\u0025\u0076", path, _de)
+	}
+	return nil
+}
+func (_ebfc ST_YAlign) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_ebfc.String(), start)
+}
+func (_ge ST_CalendarType) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	return e.EncodeElement(_ge.String(), start)
+}
+
+var ST_UniversalMeasurePatternRe = _f.MustCompile(ST_UniversalMeasurePattern)
+
+const ST_PositiveUniversalMeasurePattern = "\u005b\u0030-9\u005d\u002b\u0028\\\u002e\u005b\u0030\u002d9]+\u0029?(\u006d\u006d\u007c\u0063\u006d\u007c\u0069n|\u0070\u0074\u007c\u0070\u0063\u007c\u0070i\u0029"
+
+func (_dbe *ST_XAlign) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_ab, _edd := d.Token()
+	if _edd != nil {
+		return _edd
+	}
+	if _bge, _cbg := _ab.(_e.EndElement); _cbg && _bge.Name == start.Name {
+		*_dbe = 1
+		return nil
+	}
+	if _gfa, _faa := _ab.(_e.CharData); !_faa {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _ab)
+	} else {
+		switch string(_gfa) {
+		case "":
+			*_dbe = 0
+		case "\u006c\u0065\u0066\u0074":
+			*_dbe = 1
+		case "\u0063\u0065\u006e\u0074\u0065\u0072":
+			*_dbe = 2
+		case "\u0072\u0069\u0067h\u0074":
+			*_dbe = 3
+		case "\u0069\u006e\u0073\u0069\u0064\u0065":
+			*_dbe = 4
+		case "\u006fu\u0074\u0073\u0069\u0064\u0065":
+			*_dbe = 5
+		}
+	}
+	_ab, _edd = d.Token()
+	if _edd != nil {
+		return _edd
+	}
+	if _gge, _aba := _ab.(_e.EndElement); _aba && _gge.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _ab)
+}
+
+const (
+	ST_ConformanceClassUnset        ST_ConformanceClass = 0
+	ST_ConformanceClassStrict       ST_ConformanceClass = 1
+	ST_ConformanceClassTransitional ST_ConformanceClass = 2
+)
+
+func (_acc *ST_AlgType) UnmarshalXML(d *_e.Decoder, start _e.StartElement) error {
+	_aeaa, _be := d.Token()
+	if _be != nil {
+		return _be
+	}
+	if _accb, _eg := _aeaa.(_e.EndElement); _eg && _accb.Name == start.Name {
+		*_acc = 1
+		return nil
+	}
+	if _dd, _bag := _aeaa.(_e.CharData); !_bag {
+		return _g.Errorf("\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0063\u0068a\u0072\u0020\u0064\u0061\u0074\u0061\u002c\u0020\u0067\u006ft\u0020\u0025\u0054", _aeaa)
+	} else {
+		switch string(_dd) {
+		case "":
+			*_acc = 0
+		case "\u0074y\u0070\u0065\u0041\u006e\u0079":
+			*_acc = 1
+		case "\u0063\u0075\u0073\u0074\u006f\u006d":
+			*_acc = 2
+		}
+	}
+	_aeaa, _be = d.Token()
+	if _be != nil {
+		return _be
+	}
+	if _cda, _ecb := _aeaa.(_e.EndElement); _ecb && _cda.Name == start.Name {
+		return nil
+	}
+	return _g.Errorf("\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0065\u006e\u0064\u0020\u0065\u006ce\u006de\u006e\u0074\u002c\u0020\u0067\u006f\u0074 \u0025\u0076", _aeaa)
+}
+
+const ST_FixedPercentagePattern = "-\u003f\u0028\u0028\u0031\u0030\u0030\u0029\u007c\u0028\u005b\u0030\u002d\u0039\u005d\u005b\u0030\u002d\u0039]\u003f\u0029\u0029\u0028\u005c\u002e\u005b\u0030\u002d\u0039][\u0030\u002d\u0039]\u003f)\u003f\u0025"
+
+func (_d ST_OnOff) MarshalXML(e *_e.Encoder, start _e.StartElement) error {
+	e.EncodeToken(start)
+	if _d.Bool != nil {
+		e.EncodeToken(_e.CharData(_g.Sprintf("\u0025\u0064", _bf(*_d.Bool))))
+	}
+	if _d.ST_OnOff1 != ST_OnOff1Unset {
+		e.EncodeToken(_e.CharData(_d.ST_OnOff1.String()))
+	}
+	return e.EncodeToken(_e.EndElement{Name: start.Name})
+}
+func (_gce ST_TrueFalseBlank) ValidateWithPath(path string) error {
+	switch _gce {
+	case 0, 1, 2, 3, 4, 6, 7:
+	default:
+		return _g.Errorf("\u0025s\u003a\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0072a\u006eg\u0065 \u0076\u0061\u006c\u0075\u0065\u0020\u0025d", path, int(_gce))
+	}
+	return nil
+}
+
+type ST_ConformanceClass byte
+
+func (_cddf *ST_YAlign) UnmarshalXMLAttr(attr _e.Attr) error {
+	switch attr.Value {
+	case "":
+		*_cddf = 0
+	case "\u0069\u006e\u006c\u0069\u006e\u0065":
+		*_cddf = 1
+	case "\u0074\u006f\u0070":
+		*_cddf = 2
+	case "\u0063\u0065\u006e\u0074\u0065\u0072":
+		*_cddf = 3
+	case "\u0062\u006f\u0074\u0074\u006f\u006d":
+		*_cddf = 4
+	case "\u0069\u006e\u0073\u0069\u0064\u0065":
+		*_cddf = 5
+	case "\u006fu\u0074\u0073\u0069\u0064\u0065":
+		*_cddf = 6
+	}
+	return nil
+}
+func _bf(_gg bool) uint8 {
+	if _gg {
+		return 1
+	}
+	return 0
 }
