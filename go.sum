@@ -1,5 +1,5 @@
-bitbucket.org/shenghui0779/gopdf v1.1.1-0.20240208082338-fa5ac087fe09 h1:MBevhpSW5baMjJJsvUMJdbLvikYYvZQclkuDHK5cTpo=
-bitbucket.org/shenghui0779/gopdf v1.1.1-0.20240208082338-fa5ac087fe09/go.mod h1:5FeHZWo22SWPilsQEF5BlKnSvKn7Qq2DKOHBIng2AqU=
+bitbucket.org/shenghui0779/gopdf v1.2.0 h1:kOYGHwCKP/qlbxF5XMcM9zlAtFobETylSCBRWk6g1pw=
+bitbucket.org/shenghui0779/gopdf v1.2.0/go.mod h1:5FeHZWo22SWPilsQEF5BlKnSvKn7Qq2DKOHBIng2AqU=
 github.com/adrg/strutil v0.2.2/go.mod h1:EF2fjOFlGTepljfI+FzgTG13oXthR7ZAil9/aginnNQ=
 github.com/adrg/strutil v0.3.1 h1:OLvSS7CSJO8lBii4YmBt8jiK9QOtB9CzCzwl4Ic/Fz4=
 github.com/adrg/strutil v0.3.1/go.mod h1:8h90y18QLrs11IBffcGX3NW/GFBXCMcNg4M7H6MspPA=

@@ -3,7 +3,7 @@ module bitbucket.org/shenghui0779/gooffice
 go 1.17
 
 require (
-	bitbucket.org/shenghui0779/gopdf v1.1.1-0.20240208082338-fa5ac087fe09
+	bitbucket.org/shenghui0779/gopdf v1.2.0
 	github.com/richardlehane/msoleps v1.0.3
 	github.com/unidoc/emf v0.1.0
 	github.com/unidoc/unitype v0.4.0
