@@ -1,7 +1,6 @@
 package diskstore
 
 import (
-	_f "io/ioutil"
 	_e "os"
 	_d "strings"
 
@@ -17,9 +16,9 @@ func (_a diskStorage) Add(path string) error { return nil }
 // SetAsStorage sets temp storage as a disk storage
 func SetAsStorage() { _dd := diskStorage{}; _df.SetAsStorage(&_dd) }
 
-// TempFile creates a new temp file by calling ioutil TempFile
+// TempFile creates a new temp file by calling os CreateTemp
 func (_dg diskStorage) TempFile(dir, pattern string) (_df.File, error) {
-	return _f.TempFile(dir, pattern)
+	return _e.CreateTemp(dir, pattern)
 }
 
 // RemoveAll removes all files in the directory
@@ -32,5 +31,5 @@ func (_egd diskStorage) RemoveAll(dir string) error {
 
 type diskStorage struct{}
 
-// TempFile creates a new temp directory by calling ioutil TempDir
-func (_da diskStorage) TempDir(pattern string) (string, error) { return _f.TempDir("", pattern) }
+// TempDir creates a new temp directory by calling os MkdirTemp
+func (_da diskStorage) TempDir(pattern string) (string, error) { return _e.MkdirTemp("", pattern) }

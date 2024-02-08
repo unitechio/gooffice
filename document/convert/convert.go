@@ -4,7 +4,7 @@ import (
 	_d "bytes"
 	_de "errors"
 	_c "image/png"
-	_bg "io/ioutil"
+	_bg "io"
 	_e "regexp"
 	_g "strconv"
 	_a "strings"

@@ -6,7 +6,6 @@ import (
 	_b "errors"
 	_gc "fmt"
 	_e "io"
-	_fe "io/ioutil"
 	_ga "reflect"
 )
 
@@ -144,7 +143,7 @@ func (_aab *Writer) WritePropertyNoAlign(a interface{}) error {
 	return nil
 }
 func (_eg *Reader) skip(_bc int) error {
-	_, _gb := _e.CopyN(_fe.Discard, _eg, int64(_bc))
+	_, _gb := _e.CopyN(_e.Discard, _eg, int64(_bc))
 	if _gb != nil {
 		return _gb
 	}

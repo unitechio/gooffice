@@ -1,12 +1,11 @@
 package memstore
 
 import (
+	_eg "crypto/rand"
 	_bd "encoding/hex"
-	_ega "errors"
 	_f "fmt"
 	_g "io"
-	_b "io/ioutil"
-	_eg "math/rand"
+	_b "os"
 	_e "sync"
 
 	_ee "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
@@ -112,7 +111,7 @@ func (_fg *memStorage) RemoveAll(dir string) error {
 func (_ae *memStorage) Open(path string) (_ee.File, error) {
 	_ga, _cad := _ae._gge.Load(path)
 	if !_cad {
-		return nil, _ega.New(_f.Sprintf("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073", path))
+		return nil, _f.Errorf("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073", path)
 	}
 	return &memFile{_fc: _ga.(*memDataCell)}, nil
 }
