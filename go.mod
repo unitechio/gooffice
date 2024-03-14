@@ -1,9 +1,9 @@
 module bitbucket.org/shenghui0779/gooffice
 
-go 1.17
+go 1.18
 
 require (
-	bitbucket.org/shenghui0779/gopdf v1.2.0
+	bitbucket.org/shenghui0779/gopdf v1.3.0
 	github.com/richardlehane/msoleps v1.0.3
 	github.com/unidoc/emf v0.1.0
 	github.com/unidoc/unitype v0.4.0
@@ -22,10 +22,10 @@ require (
 	github.com/unidoc/pkcs7 v0.2.0 // indirect
 	github.com/unidoc/timestamp v0.0.0-20200412005513-91597fd3793a // indirect
 	github.com/unidoc/unichart v0.3.0 // indirect
-	golang.org/x/crypto v0.19.0 // indirect
+	golang.org/x/crypto v0.21.0 // indirect
 	golang.org/x/image v0.15.0 // indirect
-	golang.org/x/net v0.21.0 // indirect
-	golang.org/x/sys v0.17.0 // indirect
+	golang.org/x/net v0.22.0 // indirect
+	golang.org/x/sys v0.18.0 // indirect
 	golang.org/x/text v0.14.0 // indirect
 	golang.org/x/xerrors v0.0.0-20231012003039-104605ab7028 // indirect
 )
