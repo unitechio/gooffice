@@ -1,10 +1,10 @@
 package drawing
 
 import (
-	_a "bitbucket.org/shenghui0779/gooffice"
-	_ag "bitbucket.org/shenghui0779/gooffice/color"
-	_c "bitbucket.org/shenghui0779/gooffice/measurement"
-	_e "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_a "github.com/unitechio/gooffice"
+	_ag "github.com/unitechio/gooffice/color"
+	_c "github.com/unitechio/gooffice/measurement"
+	_e "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 // AddBreak adds a new line break to a paragraph.

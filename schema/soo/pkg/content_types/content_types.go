@@ -5,8 +5,8 @@ import (
 	_e "fmt"
 	_a "regexp"
 
-	_f "bitbucket.org/shenghui0779/gooffice"
-	_df "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_f "github.com/unitechio/gooffice"
+	_df "github.com/unitechio/gooffice/common/logger"
 )
 
 // Validate validates the CT_Types and its children

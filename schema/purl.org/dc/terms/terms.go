@@ -4,9 +4,9 @@ import (
 	_g "encoding/xml"
 	_gf "fmt"
 
-	_c "bitbucket.org/shenghui0779/gooffice"
-	_d "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_gd "bitbucket.org/shenghui0779/gooffice/schema/purl.org/dc/elements"
+	_c "github.com/unitechio/gooffice"
+	_d "github.com/unitechio/gooffice/common/logger"
+	_gd "github.com/unitechio/gooffice/schema/purl.org/dc/elements"
 )
 
 func (_cff *LCC) UnmarshalXML(d *_g.Decoder, start _g.StartElement) error {

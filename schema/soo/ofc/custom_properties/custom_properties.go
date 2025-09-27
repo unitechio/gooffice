@@ -6,10 +6,10 @@ import (
 	_fb "strconv"
 	_f "time"
 
-	_a "bitbucket.org/shenghui0779/gooffice"
-	_e "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_d "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/docPropsVTypes"
-	_eb "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_a "github.com/unitechio/gooffice"
+	_e "github.com/unitechio/gooffice/common/logger"
+	_d "github.com/unitechio/gooffice/schema/soo/ofc/docPropsVTypes"
+	_eb "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 func (_ee *CT_Property) MarshalXML(e *_c.Encoder, start _c.StartElement) error {

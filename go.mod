@@ -1,9 +1,9 @@
-module bitbucket.org/shenghui0779/gooffice
+module github.com/unitechio/gooffice
 
 go 1.18
 
 require (
-	bitbucket.org/shenghui0779/gopdf v1.3.0
+	github.com/unitechio/gopdf v1.3.0
 	github.com/richardlehane/msoleps v1.0.3
 	github.com/unidoc/emf v0.1.0
 	github.com/unidoc/unitype v0.4.0

@@ -4,8 +4,8 @@ import (
 	_f "encoding/xml"
 	_a "fmt"
 
-	_fb "bitbucket.org/shenghui0779/gooffice"
-	_aa "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_fb "github.com/unitechio/gooffice"
+	_aa "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 func (_db *LockedCanvas) UnmarshalXML(d *_f.Decoder, start _f.StartElement) error {

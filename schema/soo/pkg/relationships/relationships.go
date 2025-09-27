@@ -4,8 +4,8 @@ import (
 	_g "encoding/xml"
 	_d "fmt"
 
-	_e "bitbucket.org/shenghui0779/gooffice"
-	_gf "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_e "github.com/unitechio/gooffice"
+	_gf "github.com/unitechio/gooffice/common/logger"
 )
 
 func (_aba *ST_TargetMode) UnmarshalXMLAttr(attr _g.Attr) error {

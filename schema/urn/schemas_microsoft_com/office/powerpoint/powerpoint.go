@@ -4,7 +4,7 @@ import (
 	_c "encoding/xml"
 	_f "fmt"
 
-	_e "bitbucket.org/shenghui0779/gooffice"
+	_e "github.com/unitechio/gooffice"
 )
 
 // ValidateWithPath validates the CT_Empty and its children, prefixing error messages with path

@@ -4,8 +4,8 @@ import (
 	_b "encoding/xml"
 	_g "fmt"
 
-	_d "bitbucket.org/shenghui0779/gooffice"
-	_f "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_d "github.com/unitechio/gooffice"
+	_f "github.com/unitechio/gooffice/common/logger"
 )
 
 func (_cdc ST_Persistence) Validate() error { return _cdc.ValidateWithPath("") }

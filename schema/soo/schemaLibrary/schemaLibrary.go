@@ -4,8 +4,8 @@ import (
 	_c "encoding/xml"
 	_ce "fmt"
 
-	_ae "bitbucket.org/shenghui0779/gooffice"
-	_cf "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_ae "github.com/unitechio/gooffice"
+	_cf "github.com/unitechio/gooffice/common/logger"
 )
 
 type SchemaLibrary struct{ CT_SchemaLibrary }

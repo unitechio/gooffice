@@ -7,10 +7,10 @@ import (
 	_c "strings"
 	_d "time"
 
-	_fg "bitbucket.org/shenghui0779/gooffice"
-	_f "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_fe "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/spreadsheetDrawing"
-	_ca "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_fg "github.com/unitechio/gooffice"
+	_f "github.com/unitechio/gooffice/common/logger"
+	_fe "github.com/unitechio/gooffice/schema/soo/dml/spreadsheetDrawing"
+	_ca "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 func NewCT_SheetIdMap() *CT_SheetIdMap { _gdfgfb := &CT_SheetIdMap{}; return _gdfgfb }

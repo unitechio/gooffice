@@ -9,7 +9,7 @@ import (
 	_cc "math/rand"
 	_c "sync"
 
-	_dc "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_dc "github.com/unitechio/gooffice/common/tempstorage"
 )
 
 // RemoveAll removes all files according to the dir argument prefix

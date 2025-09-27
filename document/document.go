@@ -16,24 +16,24 @@ import (
 	_ae "strings"
 	_ed "unicode"
 
-	_c "bitbucket.org/shenghui0779/gooffice"
-	_dd "bitbucket.org/shenghui0779/gooffice/color"
-	_aee "bitbucket.org/shenghui0779/gooffice/common"
-	_daf "bitbucket.org/shenghui0779/gooffice/common/axcontrol"
-	_ec "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_de "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_ce "bitbucket.org/shenghui0779/gooffice/internal/formatutils"
-	_ebf "bitbucket.org/shenghui0779/gooffice/measurement"
-	_ba "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
-	_bb "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_fd "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
-	_fe "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/picture"
-	_bg "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_gc "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_eb "bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
-	_cg "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/vml"
-	_ad "bitbucket.org/shenghui0779/gooffice/vmldrawing"
-	_f "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_c "github.com/unitechio/gooffice"
+	_dd "github.com/unitechio/gooffice/color"
+	_aee "github.com/unitechio/gooffice/common"
+	_daf "github.com/unitechio/gooffice/common/axcontrol"
+	_ec "github.com/unitechio/gooffice/common/logger"
+	_de "github.com/unitechio/gooffice/common/tempstorage"
+	_ce "github.com/unitechio/gooffice/internal/formatutils"
+	_ebf "github.com/unitechio/gooffice/measurement"
+	_ba "github.com/unitechio/gooffice/schema/schemas.microsoft.com/office/activeX"
+	_bb "github.com/unitechio/gooffice/schema/soo/dml"
+	_fd "github.com/unitechio/gooffice/schema/soo/dml/chart"
+	_fe "github.com/unitechio/gooffice/schema/soo/dml/picture"
+	_bg "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
+	_gc "github.com/unitechio/gooffice/schema/soo/pkg/relationships"
+	_eb "github.com/unitechio/gooffice/schema/soo/wml"
+	_cg "github.com/unitechio/gooffice/schema/urn/schemas_microsoft_com/vml"
+	_ad "github.com/unitechio/gooffice/vmldrawing"
+	_f "github.com/unitechio/gooffice/zippkg"
 )
 
 // CharacterSpacingMeasure returns paragraph characters spacing with its measure which can be mm, cm, in, pt, pc or pi.
@@ -163,7 +163,7 @@ func (_cbgg TableProperties) SetCellSpacingAuto() {
 }
 
 // SetStrict is a shortcut for document.SetConformance,
-// as one of these values from bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes:
+// as one of these values from github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes:
 // ST_ConformanceClassUnset, ST_ConformanceClassStrict or ST_ConformanceClassTransitional.
 func (_fceae Document) SetStrict(strict bool) {
 	if strict {
@@ -8153,7 +8153,7 @@ func (_abcg RunProperties) VerticalAlignment() _bg.ST_VerticalAlignRun {
 }
 
 // SetConformance sets conformance attribute of the document
-// as one of these values from bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes:
+// as one of these values from github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes:
 // ST_ConformanceClassUnset, ST_ConformanceClassStrict or ST_ConformanceClassTransitional.
 func (_decbd Document) SetConformance(conformanceAttr _bg.ST_ConformanceClass) {
 	_decbd._cbd.ConformanceAttr = conformanceAttr

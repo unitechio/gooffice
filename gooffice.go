@@ -9,8 +9,8 @@ import (
 	_gf "strings"
 	_da "unicode"
 
-	_cg "bitbucket.org/shenghui0779/gooffice/algo"
-	_ef "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_cg "github.com/unitechio/gooffice/algo"
+	_ef "github.com/unitechio/gooffice/common/logger"
 )
 
 // XSDAny  is used to marshal/unmarshal xsd:any types in the OOXML schema.

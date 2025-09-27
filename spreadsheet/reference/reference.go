@@ -7,7 +7,7 @@ import (
 	_fa "strconv"
 	_f "strings"
 
-	_aac "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
+	_aac "github.com/unitechio/gooffice/spreadsheet/update"
 )
 
 // ParseRangeReference splits a range reference of the form "A1:B5" into its

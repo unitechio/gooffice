@@ -17,19 +17,19 @@ import (
 	_ec "strings"
 	_bc "time"
 
-	_ga "bitbucket.org/shenghui0779/gooffice"
-	_ad "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_fce "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_gd "bitbucket.org/shenghui0779/gooffice/common/tempstorage/diskstore"
-	_gf "bitbucket.org/shenghui0779/gooffice/measurement"
-	_ebc "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_cd "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/custom_properties"
-	_dc "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/docPropsVTypes"
-	_ce "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/extended_properties"
-	_acc "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/content_types"
-	_db "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/metadata/core_properties"
-	_gfd "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
-	_ed "bitbucket.org/shenghui0779/gooffice/zippkg"
+	_ga "github.com/unitechio/gooffice"
+	_ad "github.com/unitechio/gooffice/common/logger"
+	_fce "github.com/unitechio/gooffice/common/tempstorage"
+	_gd "github.com/unitechio/gooffice/common/tempstorage/diskstore"
+	_gf "github.com/unitechio/gooffice/measurement"
+	_ebc "github.com/unitechio/gooffice/schema/soo/dml"
+	_cd "github.com/unitechio/gooffice/schema/soo/ofc/custom_properties"
+	_dc "github.com/unitechio/gooffice/schema/soo/ofc/docPropsVTypes"
+	_ce "github.com/unitechio/gooffice/schema/soo/ofc/extended_properties"
+	_acc "github.com/unitechio/gooffice/schema/soo/pkg/content_types"
+	_db "github.com/unitechio/gooffice/schema/soo/pkg/metadata/core_properties"
+	_gfd "github.com/unitechio/gooffice/schema/soo/pkg/relationships"
+	_ed "github.com/unitechio/gooffice/zippkg"
 )
 
 // Append appends DocBase part of an office document to another DocBase.
@@ -742,7 +742,7 @@ type Table struct {
 func NewCoreProperties() CoreProperties { return CoreProperties{_bccg: _db.NewCoreProperties()} }
 
 // Company returns the name of the company that created the document.
-// For unioffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
+// For unioffice created documents, it defaults to github.com/unitechio/gooffice
 func (_age AppProperties) Company() string {
 	if _age._bf.Company != nil {
 		return *_age._bf.Company
@@ -1341,7 +1341,7 @@ func (_dfg AppProperties) Pages() int32 {
 type CustomProperties struct{ _aaa *_cd.Properties }
 
 // Application returns the name of the application that created the document.
-// For unioffice created documents, it defaults to bitbucket.org/shenghui0779/gooffice
+// For unioffice created documents, it defaults to github.com/unitechio/gooffice
 func (_fgd AppProperties) Application() string {
 	if _fgd._bf.Application != nil {
 		return *_fgd._bf.Application

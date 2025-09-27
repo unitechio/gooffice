@@ -10,7 +10,7 @@ Pure go library for creating and processing Office Word (.docx), Excel (.xlsx) a
 ### Installation
 
 ```shell
-go get -u bitbucket.org/shenghui0779/gooffice
+go get -u github.com/unitechio/gooffice
 ```
 
 ### Usage
@@ -22,10 +22,10 @@ import (
 	"fmt"
 	"log"
 
-	"bitbucket.org/shenghui0779/gooffice/color"
-	"bitbucket.org/shenghui0779/gooffice/document"
-	"bitbucket.org/shenghui0779/gooffice/measurement"
-	"bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
+	"github.com/unitechio/gooffice/color"
+	"github.com/unitechio/gooffice/document"
+	"github.com/unitechio/gooffice/measurement"
+	"github.com/unitechio/gooffice/schema/soo/wml"
 )
 
 func main() {

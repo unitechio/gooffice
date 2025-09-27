@@ -16,12 +16,12 @@ import (
 	_e "time"
 	_d "unicode"
 
-	_ca "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_eb "bitbucket.org/shenghui0779/gooffice/internal/mergesort"
-	_a "bitbucket.org/shenghui0779/gooffice/internal/wildcard"
-	_bbg "bitbucket.org/shenghui0779/gooffice/spreadsheet/format"
-	_gdg "bitbucket.org/shenghui0779/gooffice/spreadsheet/reference"
-	_ed "bitbucket.org/shenghui0779/gooffice/spreadsheet/update"
+	_ca "github.com/unitechio/gooffice/common/logger"
+	_eb "github.com/unitechio/gooffice/internal/mergesort"
+	_a "github.com/unitechio/gooffice/internal/wildcard"
+	_bbg "github.com/unitechio/gooffice/spreadsheet/format"
+	_gdg "github.com/unitechio/gooffice/spreadsheet/reference"
+	_ed "github.com/unitechio/gooffice/spreadsheet/update"
 )
 
 // Ifs is an implementation of the Excel IFS() function.

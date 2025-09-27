@@ -5,9 +5,9 @@ import (
 	_e "fmt"
 	_fa "strconv"
 
-	_a "bitbucket.org/shenghui0779/gooffice"
-	_g "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_a "github.com/unitechio/gooffice"
+	_g "github.com/unitechio/gooffice/common/logger"
+	_c "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 func NewEG_Anchor() *EG_Anchor {

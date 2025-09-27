@@ -7,13 +7,13 @@ import (
 	_gf "strconv"
 	_gd "time"
 
-	_gg "bitbucket.org/shenghui0779/gooffice"
-	_dc "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ae "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_a "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/picture"
-	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/math"
-	_ed "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_gb "bitbucket.org/shenghui0779/gooffice/schema/soo/schemaLibrary"
+	_gg "github.com/unitechio/gooffice"
+	_dc "github.com/unitechio/gooffice/common/logger"
+	_ae "github.com/unitechio/gooffice/schema/soo/dml"
+	_a "github.com/unitechio/gooffice/schema/soo/dml/picture"
+	_c "github.com/unitechio/gooffice/schema/soo/ofc/math"
+	_ed "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
+	_gb "github.com/unitechio/gooffice/schema/soo/schemaLibrary"
 )
 
 func (_gddc *CT_DecimalNumber) MarshalXML(e *_d.Encoder, start _d.StartElement) error {

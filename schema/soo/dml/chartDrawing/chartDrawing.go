@@ -5,9 +5,9 @@ import (
 	_ag "fmt"
 	_b "strconv"
 
-	_be "bitbucket.org/shenghui0779/gooffice"
-	_ad "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_be "github.com/unitechio/gooffice"
+	_ad "github.com/unitechio/gooffice/common/logger"
+	_c "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 type EG_ObjectChoicesChoice struct {

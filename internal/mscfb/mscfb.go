@@ -11,7 +11,7 @@ import (
 	_cd "unicode"
 	_ee "unicode/utf16"
 
-	_dd "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
+	_dd "github.com/unitechio/gooffice/internal/mscfb/rw"
 	_ce "github.com/richardlehane/msoleps/types"
 )
 

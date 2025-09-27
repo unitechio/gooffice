@@ -6,11 +6,11 @@ import (
 	_d "regexp"
 	_f "strconv"
 
-	_ga "bitbucket.org/shenghui0779/gooffice"
-	_b "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ae "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_fe "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chartDrawing"
-	_ba "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_ga "github.com/unitechio/gooffice"
+	_b "github.com/unitechio/gooffice/common/logger"
+	_ae "github.com/unitechio/gooffice/schema/soo/dml"
+	_fe "github.com/unitechio/gooffice/schema/soo/dml/chartDrawing"
+	_ba "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 func NewCT_ScatterSer() *CT_ScatterSer {

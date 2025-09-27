@@ -3,9 +3,9 @@ package picture
 import (
 	_a "encoding/xml"
 
-	_ab "bitbucket.org/shenghui0779/gooffice"
-	_f "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_fg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_ab "github.com/unitechio/gooffice"
+	_f "github.com/unitechio/gooffice/common/logger"
+	_fg "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 // Validate validates the CT_PictureNonVisual and its children

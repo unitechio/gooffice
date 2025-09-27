@@ -5,9 +5,9 @@ import (
 	_ab "fmt"
 	_b "strconv"
 
-	_be "bitbucket.org/shenghui0779/gooffice"
-	_f "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ba "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
+	_be "github.com/unitechio/gooffice"
+	_f "github.com/unitechio/gooffice/common/logger"
+	_ba "github.com/unitechio/gooffice/schema/soo/dml"
 )
 
 // ValidateWithPath validates the StyleDef and its children, prefixing error messages with path

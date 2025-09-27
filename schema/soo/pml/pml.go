@@ -6,10 +6,10 @@ import (
 	_gg "strconv"
 	_fb "time"
 
-	_b "bitbucket.org/shenghui0779/gooffice"
-	_gb "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_c "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_cd "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_b "github.com/unitechio/gooffice"
+	_gb "github.com/unitechio/gooffice/common/logger"
+	_c "github.com/unitechio/gooffice/schema/soo/dml"
+	_cd "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 func NewCT_ApplicationNonVisualDrawingProps() *CT_ApplicationNonVisualDrawingProps {

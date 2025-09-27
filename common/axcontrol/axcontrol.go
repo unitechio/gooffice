@@ -7,10 +7,10 @@ import (
 	_c "fmt"
 	_e "io"
 
-	_b "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_dc "bitbucket.org/shenghui0779/gooffice/internal/mscfb"
-	_eg "bitbucket.org/shenghui0779/gooffice/internal/mscfb/rw"
-	_bf "bitbucket.org/shenghui0779/gooffice/schema/schemas.microsoft.com/office/activeX"
+	_b "github.com/unitechio/gooffice/common/tempstorage"
+	_dc "github.com/unitechio/gooffice/internal/mscfb"
+	_eg "github.com/unitechio/gooffice/internal/mscfb/rw"
+	_bf "github.com/unitechio/gooffice/schema/schemas.microsoft.com/office/activeX"
 )
 
 func (_bfa *LabelControl) writePropMask(_agf *_eg.Writer) error {

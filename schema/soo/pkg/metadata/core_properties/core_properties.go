@@ -5,8 +5,8 @@ import (
 	_b "fmt"
 	_cd "time"
 
-	_be "bitbucket.org/shenghui0779/gooffice"
-	_ag "bitbucket.org/shenghui0779/gooffice/common/logger"
+	_be "github.com/unitechio/gooffice"
+	_ag "github.com/unitechio/gooffice/common/logger"
 )
 
 // Validate validates the CT_Keywords and its children

@@ -7,9 +7,9 @@ import (
 	_cf "strconv"
 	_gg "time"
 
-	_cg "bitbucket.org/shenghui0779/gooffice"
-	_a "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ee "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_cg "github.com/unitechio/gooffice"
+	_a "github.com/unitechio/gooffice/common/logger"
+	_ee "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 // Validate validates the Vector and its children

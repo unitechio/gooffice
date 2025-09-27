@@ -4,9 +4,9 @@ import (
 	_b "encoding/xml"
 	_c "fmt"
 
-	_cb "bitbucket.org/shenghui0779/gooffice"
-	_cg "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_g "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_cb "github.com/unitechio/gooffice"
+	_cg "github.com/unitechio/gooffice/common/logger"
+	_g "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 func (_fdb *ClientData) MarshalXML(e *_b.Encoder, start _b.StartElement) error {

@@ -5,13 +5,13 @@ import (
 	_b "fmt"
 	_a "strconv"
 
-	_ab "bitbucket.org/shenghui0779/gooffice"
-	_fb "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_bd "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
-	_d "bitbucket.org/shenghui0779/gooffice/schema/soo/wml"
-	_e "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/office/excel"
-	_g "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/office/powerpoint"
-	_ff "bitbucket.org/shenghui0779/gooffice/schema/urn/schemas_microsoft_com/office/word"
+	_ab "github.com/unitechio/gooffice"
+	_fb "github.com/unitechio/gooffice/common/logger"
+	_bd "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
+	_d "github.com/unitechio/gooffice/schema/soo/wml"
+	_e "github.com/unitechio/gooffice/schema/urn/schemas_microsoft_com/office/excel"
+	_g "github.com/unitechio/gooffice/schema/urn/schemas_microsoft_com/office/powerpoint"
+	_ff "github.com/unitechio/gooffice/schema/urn/schemas_microsoft_com/office/word"
 )
 
 func (_decc *OfcComplex) MarshalXML(e *_fg.Encoder, start _fg.StartElement) error {

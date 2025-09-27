@@ -4,12 +4,12 @@ import (
 	_fd "fmt"
 	_fg "math/rand"
 
-	_ce "bitbucket.org/shenghui0779/gooffice"
-	_e "bitbucket.org/shenghui0779/gooffice/color"
-	_ca "bitbucket.org/shenghui0779/gooffice/drawing"
-	_c "bitbucket.org/shenghui0779/gooffice/measurement"
-	_eg "bitbucket.org/shenghui0779/gooffice/schema/soo/dml"
-	_fe "bitbucket.org/shenghui0779/gooffice/schema/soo/dml/chart"
+	_ce "github.com/unitechio/gooffice"
+	_e "github.com/unitechio/gooffice/color"
+	_ca "github.com/unitechio/gooffice/drawing"
+	_c "github.com/unitechio/gooffice/measurement"
+	_eg "github.com/unitechio/gooffice/schema/soo/dml"
+	_fe "github.com/unitechio/gooffice/schema/soo/dml/chart"
 )
 
 // PieChart is a Pie chart.

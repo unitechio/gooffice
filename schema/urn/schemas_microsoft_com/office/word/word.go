@@ -5,7 +5,7 @@ import (
 	_b "fmt"
 	_fd "strconv"
 
-	_g "bitbucket.org/shenghui0779/gooffice"
+	_g "github.com/unitechio/gooffice"
 )
 
 func (_ebg ST_WrapType) ValidateWithPath(path string) error {

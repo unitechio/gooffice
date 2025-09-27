@@ -5,9 +5,9 @@ import (
 	_b "fmt"
 	_c "strconv"
 
-	_dc "bitbucket.org/shenghui0779/gooffice"
-	_a "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_ac "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/sharedTypes"
+	_dc "github.com/unitechio/gooffice"
+	_a "github.com/unitechio/gooffice/common/logger"
+	_ac "github.com/unitechio/gooffice/schema/soo/ofc/sharedTypes"
 )
 
 const (

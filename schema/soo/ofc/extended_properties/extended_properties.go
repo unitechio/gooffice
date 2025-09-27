@@ -3,9 +3,9 @@ package extended_properties
 import (
 	_b "encoding/xml"
 
-	_ba "bitbucket.org/shenghui0779/gooffice"
-	_ed "bitbucket.org/shenghui0779/gooffice/common/logger"
-	_bac "bitbucket.org/shenghui0779/gooffice/schema/soo/ofc/docPropsVTypes"
+	_ba "github.com/unitechio/gooffice"
+	_ed "github.com/unitechio/gooffice/common/logger"
+	_bac "github.com/unitechio/gooffice/schema/soo/ofc/docPropsVTypes"
 )
 
 // ValidateWithPath validates the CT_VectorLpstr and its children, prefixing error messages with path

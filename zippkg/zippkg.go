@@ -12,10 +12,10 @@ import (
 	_e "strings"
 	_a "time"
 
-	_ff "bitbucket.org/shenghui0779/gooffice"
-	_d "bitbucket.org/shenghui0779/gooffice/algo"
-	_ed "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
-	_aaf "bitbucket.org/shenghui0779/gooffice/schema/soo/pkg/relationships"
+	_ff "github.com/unitechio/gooffice"
+	_d "github.com/unitechio/gooffice/algo"
+	_ed "github.com/unitechio/gooffice/common/tempstorage"
+	_aaf "github.com/unitechio/gooffice/schema/soo/pkg/relationships"
 )
 
 // RelationsPathFor returns the relations path for a given filename.

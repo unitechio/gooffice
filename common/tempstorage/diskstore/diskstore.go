@@ -5,7 +5,7 @@ import (
 	_ae "os"
 	_g "strings"
 
-	_af "bitbucket.org/shenghui0779/gooffice/common/tempstorage"
+	_af "github.com/unitechio/gooffice/common/tempstorage"
 )
 
 // Open opens file from disk according to a path
